@@ -17,8 +17,8 @@ export function CtaPanel(): JSX.Element {
     <section aria-labelledby="home-cta-heading" className={`${HOME_CONTAINER} pb-16 sm:pb-20`}>
       <div className="relative isolate overflow-hidden rounded-2xl bg-neutral-900 px-6 py-20 text-center sm:px-12 sm:py-24">
         <div aria-hidden className="absolute inset-0 -z-10">
-          <LoopVideo media={HOME_MEDIA.cta} className="scale-110 blur-[2px]" />
-          <div className="absolute inset-0 bg-black/45" />
+          <LoopVideo media={HOME_MEDIA.cta} className="object-[50%_45%]" />
+          <div className="absolute inset-0 bg-black/35" />
         </div>
         <MotionToggle />
         <h2

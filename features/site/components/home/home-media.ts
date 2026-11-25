@@ -13,8 +13,8 @@ export const HOME_MEDIA = {
   panel: { video: '/home/hero-loop.mp4', poster: '/home/hero-loop-poster.jpg' },
   /** Inside the two highlighted headline words: a soft teal light leak. */
   text: { video: '/home/text-loop.mp4', poster: '/home/text-loop-poster.jpg' },
-  /** Behind the closing call to action. Reuses the panel clip until its own footage arrives. */
-  cta: { video: '/home/hero-loop.mp4', poster: '/home/hero-loop-poster.jpg' },
+  /** Behind the closing call to action: blue sky framed by yellow flowers, a plane passing. */
+  cta: { video: '/home/cta-loop.mp4', poster: '/home/cta-loop-poster.jpg' },
 } as const satisfies Record<string, LoopMedia>
 
 /**
