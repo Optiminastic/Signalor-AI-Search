@@ -447,6 +447,13 @@ Tuned for a compact, calm feel: **one uniform medium radius, tight padding, mini
 `CardHead` (muted title + right-aligned text action) -> `Metric` (big value + colored Badge).
 The action link ("Report" / "Details") is always top-right, `neutral-500`, hover -> `neutral-900`.
 
+### KPI strip (redesigned Overview)
+
+The redesign's headline numbers are quieter than `Metric`: one card holding the tiles, divided
+by 1px hairlines (`gap-px` on a `--cat-border` background); each tile is a 12.5px muted label,
+a large light value (34px, `font-normal`, `tabular-nums`, smaller muted unit) and a `Delta`
+change. No change is shown when there is nothing real to compare with. Use `KpiTile`.
+
 ### Badge vs Delta
 
 - **Badge** - the headline-number indicator chip: **white, `rounded-md`, `neutral-200` border**, a faint `1px` shadow, a **thin vertical accent bar** (`3px` wide, green up / red down) then the value in **dark `neutral-900` text**. The color lives only in the bar, not the text/background - a calm, tabular look next to the big metric.
@@ -490,7 +497,10 @@ Used for time range (`1D...1Y`) and the radar series toggle.
 - Compute geometry from data in code (see `LineChart`, `Radar`) - never hand-place points.
 - Gridlines are `#EDEDED`, 1px; ticks are `10px neutral-400`.
 - Series fill opacity `0.12`; series stroke `2px` solid.
-- Primary series = brand; a second series may use green. No third series color in one chart.
+- Primary series = brand; a second series may use green.
+- Exception, brand-vs-competitor charts: brand = `BRAND`, competitors = `chartCompetitorColor(i)`
+  (the competitor palette minus its near-black swatch, which disappears on dark cards). Keep it
+  to the brand plus at most 4 competitors, with a `TrendLegend` and the `readout` option on.
 
 ## B7b. Multi-page shell and the Tasks page
 
