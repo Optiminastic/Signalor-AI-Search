@@ -8,7 +8,9 @@ import { OverviewHeader } from '@/features/catalyst/components/overview/Overview
  */
 export function DashboardContent(): JSX.Element {
   return (
-    <div className="-mx-3 flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto px-3 pb-6">
+    // shrink-0 on every section: in this fixed-height scroll column a flex child would
+    // otherwise be squeezed to fit (and its overflow clipping would hide its content).
+    <div className="-mx-3 flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto px-3 pb-6 [&>*]:shrink-0">
       <OverviewHeader />
       <KpiStrip />
       <CompetitorTrendCard />

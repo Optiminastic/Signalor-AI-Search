@@ -5,8 +5,13 @@ import { MultiLineChart } from '@/features/catalyst/components/insights/MultiLin
 import { LatestRanking } from '@/features/catalyst/components/overview/LatestRanking'
 import { TrendLegend } from '@/features/catalyst/components/overview/TrendLegend'
 import { useCompetitorTrend } from '@/hooks/useCompetitorTrend'
+import { useElementWidth } from '@/hooks/useElementWidth'
 
 const TITLE = 'Visibility vs competitors'
+/** Chart height in px; the width follows the card so text stays at its real size. */
+const CHART_HEIGHT = 260
+/** The chart frame's padding and border, subtracted from the card's content width. */
+const FRAME_INSET = 26
 
 function TrendHeading(): JSX.Element {
   return (
@@ -24,9 +29,11 @@ function TrendHeading(): JSX.Element {
 /** How often AI names you and your top competitors, one point per analysis. */
 export function CompetitorTrendCard(): JSX.Element {
   const trend = useCompetitorTrend()
+  const [chartBox, boxWidth] = useElementWidth<HTMLElement>()
   const hasTrend = trend.analyses >= 2 && trend.series.length > 0
   return (
     <section
+      ref={chartBox}
       aria-labelledby="overview-trend-heading"
       className="flex flex-col gap-5 rounded-2xl border border-[var(--cat-card-border)] bg-[var(--cat-card)] p-5"
     >
@@ -44,7 +51,9 @@ export function CompetitorTrendCard(): JSX.Element {
             <MultiLineChart
               series={trend.series}
               xLabels={trend.labels}
-              height={220}
+              height={CHART_HEIGHT}
+              width={Math.max(320, boxWidth - FRAME_INSET)}
+              yMax={trend.yMax}
               readout
               label={TITLE}
             />

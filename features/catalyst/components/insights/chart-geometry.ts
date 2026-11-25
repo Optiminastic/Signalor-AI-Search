@@ -5,10 +5,11 @@ export const PAD_R = 8
 export const PAD_T = 8
 export const PAD_B = 20
 
-/** Chart size in viewBox units. */
+/** Chart size in viewBox units, and the value at the top gridline (100 for a 0-100% chart). */
 export interface Size {
   width: number
   height: number
+  max: number
 }
 
 function plotH(height: number): number {
@@ -16,8 +17,13 @@ function plotH(height: number): number {
 }
 
 /** 0 maps to the bottom gridline, so a zero series sits flat on the baseline. */
-export function yOf(value: number, height: number): number {
-  return PAD_T + (1 - Math.max(0, Math.min(100, value)) / 100) * plotH(height)
+export function yOf(value: number, height: number, max = 100): number {
+  return PAD_T + (1 - Math.max(0, Math.min(max, value)) / max) * plotH(height)
+}
+
+/** Five gridlines, evenly spaced from 0 to `max`. */
+export function ticksFor(max: number): number[] {
+  return [0, 1, 2, 3, 4].map(i => (max * i) / 4)
 }
 
 export function xOf(index: number, count: number, width: number): number {

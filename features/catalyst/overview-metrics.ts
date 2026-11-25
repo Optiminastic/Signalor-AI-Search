@@ -108,3 +108,30 @@ export function trendSeries(
   }
   return series.sort((a, b) => Number(b.isBrand) - Number(a.isBrand))
 }
+
+/** Top-of-axis values whose quarters are whole numbers (0, 1, 2, 3, 4 / 0, 5, 10, 15, 20 …). */
+const NICE_MAX = [4, 8, 20, 40, 60, 80, 100]
+
+/** The smallest "nice" axis top that leaves a little headroom over the highest point. */
+export function niceMax(series: { points: number[] }[]): number {
+  const highest = Math.max(0, ...series.flatMap(s => s.points))
+  return NICE_MAX.find(n => n >= highest * 1.1) ?? 100
+}
+
+const DAY = new Intl.DateTimeFormat(undefined, { month: 'short', day: 'numeric' })
+const DAY_TIME = new Intl.DateTimeFormat(undefined, {
+  month: 'short',
+  day: 'numeric',
+  hour: '2-digit',
+  minute: '2-digit',
+})
+
+/** One label per analysis; analyses on the same day also show the time, so no two read alike. */
+export function analysisLabels(isoDates: string[]): string[] {
+  const days = isoDates.map(d => DAY.format(new Date(d)))
+  return isoDates.map((d, i) =>
+    days.indexOf(days[i] ?? '') === days.lastIndexOf(days[i] ?? '')
+      ? (days[i] ?? '')
+      : DAY_TIME.format(new Date(d)),
+  )
+}

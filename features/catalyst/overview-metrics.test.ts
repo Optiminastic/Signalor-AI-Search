@@ -3,8 +3,10 @@ import { describe, expect, it } from 'vitest'
 import { BRAND, chartCompetitorColor, COMPETITOR_PALETTE } from '@/features/catalyst/constants'
 import {
   aiSessions,
+  analysisLabels,
   brandSentiment,
   brandVisibility,
+  niceMax,
   percentChange,
   pointsChange,
   rowVisibility,
@@ -143,5 +145,31 @@ describe('trendSeries', () => {
 
   it('is empty without runs', () => {
     expect(trendSeries([])).toEqual([])
+  })
+})
+
+describe('niceMax', () => {
+  it('fits the axis to small values with a little headroom', () => {
+    expect(niceMax([{ points: [0, 4.2] }, { points: [7.5, 0] }])).toBe(20)
+    expect(niceMax([{ points: [3] }])).toBe(4)
+  })
+
+  it('keeps the 0-100 axis for large values and empty charts get the smallest axis', () => {
+    expect(niceMax([{ points: [95] }])).toBe(100)
+    expect(niceMax([])).toBe(4)
+  })
+})
+
+describe('analysisLabels', () => {
+  it('uses the date alone when every analysis is on a different day', () => {
+    const labels = analysisLabels(['2026-11-05T10:00:00Z', '2026-11-12T10:00:00Z'])
+    expect(new Set(labels).size).toBe(2)
+    expect(labels.every(l => !/\d{1,2}:\d{2}/.test(l))).toBe(true)
+  })
+
+  it('adds the time when two analyses share a day, so no two labels read alike', () => {
+    const labels = analysisLabels(['2026-11-12T09:15:00Z', '2026-11-12T14:40:00Z'])
+    expect(labels[0]).not.toBe(labels[1])
+    expect(labels.every(l => /\d{1,2}:\d{2}/.test(l))).toBe(true)
   })
 })

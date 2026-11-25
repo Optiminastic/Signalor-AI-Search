@@ -5,6 +5,8 @@ import {
   indexAtFraction,
   PAD_L,
   PAD_R,
+  ticksFor,
+  yOf,
 } from '@/features/catalyst/components/insights/chart-geometry'
 import { ReadoutPanel } from '@/features/catalyst/components/insights/ChartReadout'
 import { MultiLineChart } from '@/features/catalyst/components/insights/MultiLineChart'
@@ -73,5 +75,34 @@ describe('MultiLineChart readout option', () => {
     )
     expect(html).not.toContain('tabindex')
     expect(html).not.toContain('role="group"')
+  })
+})
+
+describe('axis scaling', () => {
+  it('spaces five gridlines from 0 to the chosen max', () => {
+    expect(ticksFor(20)).toEqual([0, 5, 10, 15, 20])
+  })
+
+  it('draws the max on the top gridline and clamps values above it', () => {
+    expect(yOf(20, 180, 20)).toBe(yOf(100, 180))
+    expect(yOf(50, 180, 20)).toBe(yOf(20, 180, 20))
+  })
+
+  it('labels the axis with the scaled ticks when yMax is set', () => {
+    const html = renderToStaticMarkup(
+      <MultiLineChart series={SERIES} xLabels={['a', 'b']} yMax={80} />,
+    )
+    expect(html).toContain('>60<')
+    expect(html).not.toContain('>75<')
+  })
+})
+
+describe('x labels', () => {
+  it('aligns the first and last labels to the edges so neither is clipped', () => {
+    const html = renderToStaticMarkup(
+      <MultiLineChart series={SERIES} xLabels={['Nov 5', 'Nov 12']} />,
+    )
+    expect(html).toMatch(/text-anchor="start"[^>]*>Nov 5</)
+    expect(html).toMatch(/text-anchor="end"[^>]*>Nov 12</)
   })
 })

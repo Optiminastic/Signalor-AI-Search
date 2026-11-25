@@ -9,6 +9,7 @@ import {
   PAD_L,
   PAD_R,
   xOf,
+  ticksFor,
   yOf,
   type Size,
 } from '@/features/catalyst/components/insights/chart-geometry'
@@ -17,29 +18,28 @@ import type { TrendSeries } from '@/hooks/useInsights'
 
 const W = 680
 const DEFAULT_H = 180
-const TICKS = [0, 25, 50, 75, 100]
 
-function linePoints(points: number[], { width, height }: Size): string {
+function linePoints(points: number[], { width, height, max }: Size): string {
   return points
-    .map((v, i) => `${xOf(i, points.length, width).toFixed(1)},${yOf(v, height).toFixed(1)}`)
+    .map((v, i) => `${xOf(i, points.length, width).toFixed(1)},${yOf(v, height, max).toFixed(1)}`)
     .join(' ')
 }
 
-function GridLines({ width, height }: Size): JSX.Element {
+function GridLines({ width, height, max }: Size): JSX.Element {
   return (
     <>
-      {TICKS.map(tick => (
+      {ticksFor(max).map(tick => (
         <g key={tick}>
           <line
             x1={PAD_L}
             x2={width - PAD_R}
-            y1={yOf(tick, height)}
-            y2={yOf(tick, height)}
+            y1={yOf(tick, height, max)}
+            y2={yOf(tick, height, max)}
             stroke="var(--cat-grid)"
           />
           <text
             x={PAD_L - 6}
-            y={yOf(tick, height) + 3}
+            y={yOf(tick, height, max) + 3}
             fontSize={9}
             textAnchor="end"
             fill="var(--cat-ink-3)"
@@ -50,6 +50,13 @@ function GridLines({ width, height }: Size): JSX.Element {
       ))}
     </>
   )
+}
+
+/** The first and last labels align to the plot's edges so they're never clipped. */
+function anchorFor(index: number, count: number): 'start' | 'middle' | 'end' {
+  if (count <= 1) return 'middle'
+  if (index === 0) return 'start'
+  return index === count - 1 ? 'end' : 'middle'
 }
 
 /** At most ~6 labels, thinned by a fixed step so the axis never crowds. */
@@ -70,7 +77,7 @@ function XLabels({ labels, width, height }: Size & { labels: string[] }): JSX.El
             x={xOf(i, labels.length, width)}
             y={height - 6}
             fontSize={9}
-            textAnchor="middle"
+            textAnchor={anchorFor(i, labels.length)}
             fill="var(--cat-ink-3)"
           >
             {label}
@@ -97,7 +104,7 @@ function SeriesLine({ s, size }: { s: TrendSeries; size: Size }): JSX.Element {
         <circle
           key={i}
           cx={xOf(i, s.points.length, size.width)}
-          cy={yOf(v, size.height)}
+          cy={yOf(v, size.height, size.max)}
           r={2.5}
           fill="var(--color-background-primary-default)"
           stroke={s.color}
@@ -149,6 +156,8 @@ interface MultiLineChartProps {
   readout?: boolean
   /** Accessible name for the chart when `readout` makes it focusable. */
   label?: string
+  /** Value at the top gridline (default 100). Lower it when every series is small. */
+  yMax?: number
 }
 
 type ActiveIndex = ReturnType<typeof useActiveIndex>
@@ -221,8 +230,9 @@ export function MultiLineChart({
   width = W,
   readout = false,
   label = 'Trend chart',
+  yMax = 100,
 }: MultiLineChartProps): JSX.Element {
-  const size = { width, height }
+  const size = { width, height, max: yMax }
   const count = xLabels.length
   const { hover, index, show, svgProps } = useReadout({ enabled: readout, count, width, label })
   return (

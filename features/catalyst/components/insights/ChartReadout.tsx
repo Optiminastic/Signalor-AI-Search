@@ -30,7 +30,9 @@ export function ActiveMarker({ index, count, series, size }: MarkerProps): JSX.E
       {series.map(s => {
         const value = s.points[index]
         if (value === undefined) return null
-        return <circle key={s.key} cx={x} cy={yOf(value, size.height)} r={4} fill={s.color} />
+        return (
+          <circle key={s.key} cx={x} cy={yOf(value, size.height, size.max)} r={4} fill={s.color} />
+        )
       })}
     </g>
   )
