@@ -1,6 +1,7 @@
 import Link from 'next/link'
 
 import { HOME_CONTAINER, HOME_PRIMARY_BUTTON } from '@/features/site/components/home/home-styles'
+import { SectionHeading } from '@/features/site/components/home/SectionHeading'
 import { ArrowRight } from '@/features/site/components/icons'
 import { cn } from '@/lib/utils'
 
@@ -52,19 +53,17 @@ function FeatureItem({ feature, active }: { feature: Feature; active: boolean })
 /** Section heading left, the main action right, then four features side by side. */
 export function FeatureColumns(): JSX.Element {
   return (
-    <section aria-labelledby="home-features-heading" className={`${HOME_CONTAINER} py-20 sm:py-28`}>
-      <div className="flex flex-col gap-6 sm:flex-row sm:items-end sm:justify-between">
-        <h2
-          id="home-features-heading"
-          className="text-foreground max-w-md text-3xl leading-[1.15] font-semibold tracking-tight sm:text-4xl"
-        >
-          Features that make AI visibility simple
-        </h2>
-        <Link href="/ai-visibility" className={`${HOME_PRIMARY_BUTTON} self-start sm:self-auto`}>
-          Explore all features
-          <ArrowRight className="size-4" />
-        </Link>
-      </div>
+    <section aria-labelledby="home-features-heading" className={`${HOME_CONTAINER} py-16 sm:py-20`}>
+      <SectionHeading
+        id="home-features-heading"
+        title="Features that make AI visibility simple"
+        action={
+          <Link href="/ai-visibility" className={HOME_PRIMARY_BUTTON}>
+            Explore all features
+            <ArrowRight className="size-4" />
+          </Link>
+        }
+      />
       <ul className="mt-12 grid gap-x-8 gap-y-10 sm:grid-cols-2 lg:grid-cols-4">
         {FEATURES.map((feature, index) => (
           <FeatureItem key={feature.title} feature={feature} active={index === 0} />

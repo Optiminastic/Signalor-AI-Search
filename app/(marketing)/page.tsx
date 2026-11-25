@@ -1,11 +1,18 @@
 import type { Metadata } from 'next'
 
+import { CompareSection } from '@/features/site/components/home/CompareSection'
+import { CtaPanel } from '@/features/site/components/home/CtaPanel'
+import { EngineStrip } from '@/features/site/components/home/EngineStrip'
+import { FaqSection } from '@/features/site/components/home/FaqSection'
 import { FeatureColumns } from '@/features/site/components/home/FeatureColumns'
 import { HeroSection } from '@/features/site/components/home/HeroSection'
 import { HomeHeader } from '@/features/site/components/home/HomeHeader'
 import { HomeMotionScope } from '@/features/site/components/home/home-motion'
 import { HomeThemeScope } from '@/features/site/components/home/home-theme'
+import { HowItWorksSteps } from '@/features/site/components/home/HowItWorksSteps'
+import { IntegrationsRow } from '@/features/site/components/home/IntegrationsRow'
 import { ProductShowcase } from '@/features/site/components/home/ProductShowcase'
+import { SiteFooter } from '@/features/site/components/home/SiteFooter'
 import { JsonLd } from '@/features/site/components/seo/json-ld'
 import {
   AGGREGATE_RATING,
@@ -15,15 +22,6 @@ import {
   SITE_BRAND,
   SITE_URL,
 } from '@/features/site/lib/seo'
-import { HomeCta } from '@/features/site/components/landing/home-cta'
-import { HomeFaq } from '@/features/site/components/landing/home-faq'
-import { HomeHowItWorks } from '@/features/site/components/landing/home-how-it-works'
-import { HomeIntegrations } from '@/features/site/components/landing/home-integrations'
-import { HomeLetsTalk } from '@/features/site/components/landing/home-lets-talk'
-import { HomeLogoCloud } from '@/features/site/components/landing/home-logo-cloud'
-import { HomeSpotlights } from '@/features/site/components/landing/home-spotlights'
-import { HomeVsClaude } from '@/features/site/components/landing/home-vs-claude'
-import { HomeFooter } from '@/features/site/components/landing/home-footer'
 
 const HOMEPAGE_FAQ = [
   {
@@ -105,23 +103,16 @@ export default function HomePage(): JSX.Element {
         <main className="relative">
           <HeroSection />
           <ProductShowcase />
+          <EngineStrip />
           <FeatureColumns />
-          {/* Not redesigned yet: kept light in dark mode until each is redone. */}
-          <div className="home-light bg-[#fafafa]">
-            <div className="border-border max-w-8xl mx-auto border-x">
-              <HomeLogoCloud />
-              <HomeVsClaude />
-              <HomeSpotlights />
-              <HomeHowItWorks />
-              <HomeIntegrations />
-              <HomeFaq items={HOMEPAGE_FAQ} />
-              <HomeLetsTalk />
-            </div>
-            <HomeCta />
-            <HomeFooter />
-          </div>
+          <HowItWorksSteps />
+          <CompareSection />
+          <IntegrationsRow />
+          <FaqSection items={HOMEPAGE_FAQ} />
+          <CtaPanel />
         </main>
       </HomeMotionScope>
+      <SiteFooter />
     </HomeThemeScope>
   )
 }
