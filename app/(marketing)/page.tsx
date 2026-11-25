@@ -1,7 +1,10 @@
 import type { Metadata } from 'next'
 
-import { LandingNav } from '@/features/landing/components/LandingNav'
-
+import { FeatureColumns } from '@/features/site/components/home/FeatureColumns'
+import { HeroSection } from '@/features/site/components/home/HeroSection'
+import { HomeHeader } from '@/features/site/components/home/HomeHeader'
+import { HomeThemeScope } from '@/features/site/components/home/home-theme'
+import { ProductShowcase } from '@/features/site/components/home/ProductShowcase'
 import { JsonLd } from '@/features/site/components/seo/json-ld'
 import {
   AGGREGATE_RATING,
@@ -13,8 +16,6 @@ import {
 } from '@/features/site/lib/seo'
 import { HomeCta } from '@/features/site/components/landing/home-cta'
 import { HomeFaq } from '@/features/site/components/landing/home-faq'
-import { HomeFeatures } from '@/features/site/components/landing/home-features'
-import { HomeHero } from '@/features/site/components/landing/home-hero'
 import { HomeHowItWorks } from '@/features/site/components/landing/home-how-it-works'
 import { HomeIntegrations } from '@/features/site/components/landing/home-integrations'
 import { HomeLetsTalk } from '@/features/site/components/landing/home-lets-talk'
@@ -93,33 +94,31 @@ const homeProductJsonLd = {
 
 export default function HomePage(): JSX.Element {
   return (
-    <div className="min-h-screen overflow-x-clip bg-[#fafafa] font-sans">
+    <HomeThemeScope>
       <JsonLd id="ld-home-breadcrumb" data={breadcrumbJsonLd([{ name: 'Home', path: '/' }])} />
       <JsonLd id="ld-home-faq" data={faqJsonLd(HOMEPAGE_FAQ)} />
       <JsonLd id="ld-home-product" data={homeProductJsonLd} />
 
-      <header className="border-border border-b">
-        <div className="border-border max-w-8xl mx-auto border-x">
-          <LandingNav />
-        </div>
-      </header>
+      <HomeHeader />
       <main className="relative">
-        {/* Gutter ASCII streams — temporarily off. */}
-        {/* <HomeGutterMarks /> */}
-        <HomeHero />
-        <div className="border-border max-w-8xl mx-auto border-x">
-          <HomeLogoCloud />
-          <HomeVsClaude />
-          <HomeFeatures />
-          <HomeSpotlights />
-          <HomeHowItWorks />
-          <HomeIntegrations />
-          <HomeFaq items={HOMEPAGE_FAQ} />
-          <HomeLetsTalk />
+        <HeroSection />
+        <ProductShowcase />
+        <FeatureColumns />
+        {/* Not redesigned yet: kept light in dark mode until each is redone. */}
+        <div className="home-light bg-[#fafafa]">
+          <div className="border-border max-w-8xl mx-auto border-x">
+            <HomeLogoCloud />
+            <HomeVsClaude />
+            <HomeSpotlights />
+            <HomeHowItWorks />
+            <HomeIntegrations />
+            <HomeFaq items={HOMEPAGE_FAQ} />
+            <HomeLetsTalk />
+          </div>
+          <HomeCta />
+          <HomeFooter />
         </div>
-        <HomeCta />
       </main>
-      <HomeFooter />
-    </div>
+    </HomeThemeScope>
   )
 }
