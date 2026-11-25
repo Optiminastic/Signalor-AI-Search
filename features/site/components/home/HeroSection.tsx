@@ -1,6 +1,5 @@
 import Link from 'next/link'
 
-import { HOME_PHOTOS } from '@/features/site/components/home/home-photos'
 import {
   HOME_OUTLINE_BUTTON,
   HOME_PRIMARY_BUTTON,
@@ -19,13 +18,8 @@ export function HeroSection(): JSX.Element {
           className="text-foreground text-[2.4rem] leading-[1.15] font-medium tracking-tight text-balance sm:text-5xl sm:leading-[1.12] lg:text-[3.15rem]"
         >
           Get your brand cited in
-          <br className="hidden sm:block" />{' '}
-          <PhotoPill photo={HOME_PHOTOS.pillOne} fallback="ink">
-            AI answers.
-          </PhotoPill>
-          <PhotoPill photo={HOME_PHOTOS.pillTwo} fallback="brand">
-            Automatically.
-          </PhotoPill>
+          <br className="hidden sm:block" /> <PhotoPill crop="first">AI answers.</PhotoPill>
+          <PhotoPill crop="second">Automatically.</PhotoPill>
         </h1>
         <p className="text-muted-foreground mx-auto mt-6 max-w-xl text-[15px] leading-relaxed text-pretty sm:text-base">
           Stop guessing why ChatGPT, Claude, Gemini and Perplexity recommend your competitors. See

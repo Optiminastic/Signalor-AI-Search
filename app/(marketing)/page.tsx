@@ -3,6 +3,7 @@ import type { Metadata } from 'next'
 import { FeatureColumns } from '@/features/site/components/home/FeatureColumns'
 import { HeroSection } from '@/features/site/components/home/HeroSection'
 import { HomeHeader } from '@/features/site/components/home/HomeHeader'
+import { HomeMotionScope } from '@/features/site/components/home/home-motion'
 import { HomeThemeScope } from '@/features/site/components/home/home-theme'
 import { ProductShowcase } from '@/features/site/components/home/ProductShowcase'
 import { JsonLd } from '@/features/site/components/seo/json-ld'
@@ -100,25 +101,27 @@ export default function HomePage(): JSX.Element {
       <JsonLd id="ld-home-product" data={homeProductJsonLd} />
 
       <HomeHeader />
-      <main className="relative">
-        <HeroSection />
-        <ProductShowcase />
-        <FeatureColumns />
-        {/* Not redesigned yet: kept light in dark mode until each is redone. */}
-        <div className="home-light bg-[#fafafa]">
-          <div className="border-border max-w-8xl mx-auto border-x">
-            <HomeLogoCloud />
-            <HomeVsClaude />
-            <HomeSpotlights />
-            <HomeHowItWorks />
-            <HomeIntegrations />
-            <HomeFaq items={HOMEPAGE_FAQ} />
-            <HomeLetsTalk />
+      <HomeMotionScope>
+        <main className="relative">
+          <HeroSection />
+          <ProductShowcase />
+          <FeatureColumns />
+          {/* Not redesigned yet: kept light in dark mode until each is redone. */}
+          <div className="home-light bg-[#fafafa]">
+            <div className="border-border max-w-8xl mx-auto border-x">
+              <HomeLogoCloud />
+              <HomeVsClaude />
+              <HomeSpotlights />
+              <HomeHowItWorks />
+              <HomeIntegrations />
+              <HomeFaq items={HOMEPAGE_FAQ} />
+              <HomeLetsTalk />
+            </div>
+            <HomeCta />
+            <HomeFooter />
           </div>
-          <HomeCta />
-          <HomeFooter />
-        </div>
-      </main>
+        </main>
+      </HomeMotionScope>
     </HomeThemeScope>
   )
 }

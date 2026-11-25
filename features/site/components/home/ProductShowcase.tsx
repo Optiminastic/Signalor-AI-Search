@@ -3,7 +3,8 @@
 import Image from 'next/image'
 
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
-import { HOME_PHOTOS } from '@/features/site/components/home/home-photos'
+import { LoopVideo } from '@/features/site/components/home/LoopVideo'
+import { MotionToggle } from '@/features/site/components/home/MotionToggle'
 import { SHOWCASE_STEPS, type ShowcaseStep } from '@/features/site/components/home/showcase-steps'
 
 /**
@@ -14,15 +15,15 @@ import { SHOWCASE_STEPS, type ShowcaseStep } from '@/features/site/components/ho
 const CORNER =
   'pointer-events-none absolute size-4 bg-[radial-gradient(circle_at_var(--at),transparent_15.5px,var(--home-canvas)_16px)]'
 
+/** The looping clip that fills the panel, softened like an out-of-focus photo. */
 function PanelFill(): JSX.Element {
-  const photo = HOME_PHOTOS.showcase
   return (
-    <div aria-hidden className="bg-muted absolute inset-0 -z-10 overflow-hidden rounded-b-2xl">
-      {photo ? (
-        <Image src={photo} alt="" fill sizes="100vw" className="object-cover" priority />
-      ) : (
-        <div className="home-grid-bg absolute inset-0 opacity-70" />
-      )}
+    <div
+      aria-hidden
+      className="absolute inset-0 -z-10 overflow-hidden rounded-b-2xl bg-neutral-900"
+    >
+      <LoopVideo className="scale-110 object-[50%_70%] blur-[3px] brightness-[1.18] saturate-[1.1] dark:brightness-100" />
+      <div className="absolute inset-0 bg-black/10 dark:bg-black/30" />
     </div>
   )
 }
@@ -51,10 +52,14 @@ function Notch(): JSX.Element {
   return (
     <div className="flex h-14">
       <div className="flex-1 rounded-br-2xl bg-[var(--home-canvas)]" />
-      <div className="relative flex items-center px-3">
+      <div className="relative flex items-center overflow-hidden px-3">
+        {/* The tab gets its own window on the clip's brightest part (the sunlit book). */}
+        <LoopVideo className="scale-[1.4] object-[42%_62%] blur-[3px] brightness-[1.1] dark:brightness-90" />
         <span className={`${CORNER} top-0 left-0 [--at:100%_100%]`} />
         <span className={`${CORNER} top-0 right-0 [--at:0_100%]`} />
-        <StepChips />
+        <div className="relative">
+          <StepChips />
+        </div>
       </div>
       <div className="flex-1 rounded-bl-2xl bg-[var(--home-canvas)]" />
     </div>
@@ -89,6 +94,7 @@ export function ProductShowcase(): JSX.Element {
         <div className="relative isolate w-full">
           <PanelFill />
           <Notch />
+          <MotionToggle />
           <span className={`${CORNER} top-14 left-0 [--at:100%_100%]`} />
           <span className={`${CORNER} top-14 right-0 [--at:0_100%]`} />
           <div className="flex overflow-hidden rounded-b-2xl px-[5%] pt-4">
