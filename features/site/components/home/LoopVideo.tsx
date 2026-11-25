@@ -2,11 +2,13 @@
 
 import { useEffect, useRef } from 'react'
 
-import { HOME_MEDIA } from '@/features/site/components/home/home-media'
+import type { LoopMedia } from '@/features/site/components/home/home-media'
 import { useHomeMotion } from '@/features/site/components/home/home-motion'
 import { cn } from '@/lib/utils'
 
 interface LoopVideoProps {
+  /** Which clip to play (see HOME_MEDIA). */
+  media: LoopMedia
   /** Sizing, cropping (object-position) and effects for this placement. */
   className?: string
 }
@@ -16,7 +18,7 @@ interface LoopVideoProps {
  * browsers only autoplay muted video, and React doesn't render `muted` into the
  * server HTML. Playback follows the shared pause button and the motion setting.
  */
-export function LoopVideo({ className }: LoopVideoProps): JSX.Element {
+export function LoopVideo({ media, className }: LoopVideoProps): JSX.Element {
   const ref = useRef<HTMLVideoElement>(null)
   const { paused } = useHomeMotion()
   useEffect(() => {
@@ -34,8 +36,8 @@ export function LoopVideo({ className }: LoopVideoProps): JSX.Element {
   return (
     <video
       ref={ref}
-      src={HOME_MEDIA.video}
-      poster={HOME_MEDIA.poster}
+      src={media.video}
+      poster={media.poster}
       muted
       loop
       playsInline

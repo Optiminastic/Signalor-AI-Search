@@ -3,6 +3,7 @@
 import Image from 'next/image'
 
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
+import { HOME_MEDIA } from '@/features/site/components/home/home-media'
 import { LoopVideo } from '@/features/site/components/home/LoopVideo'
 import { MotionToggle } from '@/features/site/components/home/MotionToggle'
 import { SHOWCASE_STEPS, type ShowcaseStep } from '@/features/site/components/home/showcase-steps'
@@ -22,7 +23,10 @@ function PanelFill(): JSX.Element {
       aria-hidden
       className="absolute inset-0 -z-10 overflow-hidden rounded-b-2xl bg-neutral-900"
     >
-      <LoopVideo className="scale-110 object-[50%_70%] blur-[3px] brightness-[1.18] saturate-[1.1] dark:brightness-100" />
+      <LoopVideo
+        media={HOME_MEDIA.panel}
+        className="scale-110 object-[50%_70%] blur-[3px] brightness-[1.18] saturate-[1.1] dark:brightness-100"
+      />
       <div className="absolute inset-0 bg-black/10 dark:bg-black/30" />
     </div>
   )
@@ -54,7 +58,10 @@ function Notch(): JSX.Element {
       <div className="flex-1 rounded-br-2xl bg-[var(--home-canvas)]" />
       <div className="relative flex items-center overflow-hidden px-3">
         {/* The tab gets its own window on the clip's brightest part (the sunlit book). */}
-        <LoopVideo className="scale-[1.4] object-[42%_62%] blur-[3px] brightness-[1.1] dark:brightness-90" />
+        <LoopVideo
+          media={HOME_MEDIA.panel}
+          className="scale-[1.4] object-[42%_62%] blur-[3px] brightness-[1.1] dark:brightness-90"
+        />
         <span className={`${CORNER} top-0 left-0 [--at:100%_100%]`} />
         <span className={`${CORNER} top-0 right-0 [--at:0_100%]`} />
         <div className="relative">
