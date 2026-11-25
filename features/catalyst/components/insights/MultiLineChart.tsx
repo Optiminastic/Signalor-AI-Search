@@ -1,34 +1,23 @@
+'use client'
+
+import { useState } from 'react'
+import type { KeyboardEvent, PointerEvent, SVGProps } from 'react'
+
 import { ChartFrame } from '@/features/catalyst/components/ChartFrame'
+import {
+  indexAtFraction,
+  PAD_L,
+  PAD_R,
+  xOf,
+  yOf,
+  type Size,
+} from '@/features/catalyst/components/insights/chart-geometry'
+import { ActiveMarker, ReadoutPanel } from '@/features/catalyst/components/insights/ChartReadout'
 import type { TrendSeries } from '@/hooks/useInsights'
 
 const W = 680
 const DEFAULT_H = 180
-const PAD_L = 30
-const PAD_R = 8
-const PAD_T = 8
-const PAD_B = 20
 const TICKS = [0, 25, 50, 75, 100]
-
-function plotH(height: number): number {
-  return height - PAD_T - PAD_B
-}
-
-/** 0 maps to the bottom gridline, so a zero series sits flat on the baseline. */
-function yOf(value: number, height: number): number {
-  return PAD_T + (1 - Math.max(0, Math.min(100, value)) / 100) * plotH(height)
-}
-
-/** Chart size in viewBox units. A narrower width keeps labels readable in small columns. */
-interface Size {
-  width: number
-  height: number
-}
-
-function xOf(index: number, count: number, width: number): number {
-  const plotW = width - PAD_L - PAD_R
-  if (count <= 1) return PAD_L + plotW / 2
-  return PAD_L + (index / (count - 1)) * plotW
-}
 
 function linePoints(points: number[], { width, height }: Size): string {
   return points
@@ -119,6 +108,36 @@ function SeriesLine({ s, size }: { s: TrendSeries; size: Size }): JSX.Element {
   )
 }
 
+/** Hover / arrow-key state for the readout: which data index is active, if any. */
+function useActiveIndex(
+  count: number,
+  width: number,
+): {
+  active: number | null
+  clear: () => void
+  onPointerMove: (e: PointerEvent<SVGSVGElement>) => void
+  onKeyDown: (e: KeyboardEvent<SVGSVGElement>) => void
+  onFocus: () => void
+} {
+  const [active, setActive] = useState<number | null>(null)
+  const move = (step: number): void =>
+    setActive(current => Math.max(0, Math.min(count - 1, (current ?? count - 1) + step)))
+  return {
+    active,
+    clear: () => setActive(null),
+    onPointerMove: e => {
+      const rect = e.currentTarget.getBoundingClientRect()
+      setActive(indexAtFraction((e.clientX - rect.left) / rect.width, count, width))
+    },
+    onKeyDown: e => {
+      if (e.key === 'ArrowLeft') move(-1)
+      if (e.key === 'ArrowRight') move(1)
+      if (e.key === 'Escape') setActive(null)
+    },
+    onFocus: () => setActive(count - 1),
+  }
+}
+
 interface MultiLineChartProps {
   series: TrendSeries[]
   xLabels: string[]
@@ -126,6 +145,72 @@ interface MultiLineChartProps {
   height?: number
   /** viewBox width (default 680). Use a smaller one in narrow columns so labels stay legible. */
   width?: number
+  /** Show every series' value at the hovered (or arrow-key focused) point. */
+  readout?: boolean
+  /** Accessible name for the chart when `readout` makes it focusable. */
+  label?: string
+}
+
+type ActiveIndex = ReturnType<typeof useActiveIndex>
+
+interface Readout {
+  hover: ActiveIndex
+  /** The active data index (0 when none). */
+  index: number
+  /** Whether the marker and panel are drawn. */
+  show: boolean
+  /** Handlers that make the SVG focusable and readable; empty when the readout is off. */
+  svgProps: SVGProps<SVGSVGElement>
+}
+
+/** Everything the optional hover / arrow-key readout needs, off unless `enabled`. */
+interface ReadoutOptions {
+  enabled: boolean
+  count: number
+  width: number
+  label: string
+}
+
+function useReadout({ enabled, count, width, label }: ReadoutOptions): Readout {
+  const hover = useActiveIndex(count, width)
+  const svgProps: SVGProps<SVGSVGElement> = enabled
+    ? {
+        tabIndex: 0,
+        role: 'group',
+        'aria-label': `${label}. Use the left and right arrow keys to read values.`,
+        onPointerMove: hover.onPointerMove,
+        onKeyDown: hover.onKeyDown,
+        onFocus: hover.onFocus,
+        onBlur: hover.clear,
+      }
+    : {}
+  return {
+    hover,
+    index: hover.active ?? 0,
+    show: enabled && hover.active !== null && count > 0,
+    svgProps,
+  }
+}
+
+/** Grid, axis labels and one line per series. */
+function ChartLayers({
+  series,
+  xLabels,
+  size,
+}: {
+  series: TrendSeries[]
+  xLabels: string[]
+  size: Size
+}): JSX.Element {
+  return (
+    <>
+      <GridLines {...size} />
+      <XLabels labels={xLabels} {...size} />
+      {series.map(s => (
+        <SeriesLine key={s.key} s={s} size={size} />
+      ))}
+    </>
+  )
 }
 
 /** Multi-series 0-100% line chart (inline SVG, no chart lib). */
@@ -134,17 +219,33 @@ export function MultiLineChart({
   xLabels,
   height = DEFAULT_H,
   width = W,
+  readout = false,
+  label = 'Trend chart',
 }: MultiLineChartProps): JSX.Element {
   const size = { width, height }
+  const count = xLabels.length
+  const { hover, index, show, svgProps } = useReadout({ enabled: readout, count, width, label })
   return (
     <ChartFrame>
-      <svg viewBox={`0 0 ${width} ${height}`} className="w-full">
-        <GridLines {...size} />
-        <XLabels labels={xLabels} {...size} />
-        {series.map(s => (
-          <SeriesLine key={s.key} s={s} size={size} />
-        ))}
-      </svg>
+      <div className="relative" onPointerLeave={hover.clear}>
+        <svg
+          viewBox={`0 0 ${width} ${height}`}
+          className="w-full rounded-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--cat-ink-3)]"
+          {...svgProps}
+        >
+          <ChartLayers series={series} xLabels={xLabels} size={size} />
+          {show && <ActiveMarker index={index} count={count} series={series} size={size} />}
+        </svg>
+        {show && (
+          <ReadoutPanel
+            index={index}
+            count={count}
+            label={xLabels[index] ?? ''}
+            series={series}
+            width={width}
+          />
+        )}
+      </div>
     </ChartFrame>
   )
 }

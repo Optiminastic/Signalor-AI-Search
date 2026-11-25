@@ -30,6 +30,9 @@ export const queryKeys = {
     integrations: (email: string, orgId: number) =>
       ['catalyst', 'integrations', email, orgId] as const,
     worldVisibility: (slug: string) => ['catalyst', 'world-visibility', slug] as const,
+    /** The raw competitor matrix (useCompetitorMatrix caches a reshaped copy under its own key). */
+    visibilityMatrix: (slug: string) => ['catalyst', 'visibility-matrix', slug] as const,
+    rankings: (slug: string) => ['catalyst', 'rankings', slug] as const,
   },
   runs: {
     byOrg: (orgId: number) => ['runs', 'org', orgId] as const,

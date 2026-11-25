@@ -28,6 +28,29 @@ export const POS_BG = '#E7F7EF'
 export const NEG = '#E5484D'
 export const NEG_BG = '#FDECEC'
 
+/** Competitor swatches, in order (own brand uses BRAND). Shared by avatars and charts. */
+export const COMPETITOR_PALETTE = [
+  '#111827',
+  '#0EA5A4',
+  '#6366F1',
+  '#F59E0B',
+  '#2563EB',
+  '#DB2777',
+  '#059669',
+  '#7C3AED',
+] as const
+
+/** The swatch for the n-th competitor (wraps around the palette). */
+export function competitorColor(index: number): string {
+  return COMPETITOR_PALETTE[index % COMPETITOR_PALETTE.length] ?? COMPETITOR_PALETTE[0]
+}
+
+/** Competitor colours for chart lines: the palette without its near-black first swatch,
+ *  which disappears on the dark theme's cards. */
+export function chartCompetitorColor(index: number): string {
+  return competitorColor((index % (COMPETITOR_PALETTE.length - 1)) + 1)
+}
+
 /* Logo sizing scale (px). Keeps brand favicons and engine/model logos visually
    consistent across the app. `base` is the default content logo (list rows,
    cards, opportunities, rankings, citations, share-of-voice); `chip` is for

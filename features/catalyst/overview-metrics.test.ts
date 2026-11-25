@@ -1,0 +1,147 @@
+import { describe, expect, it } from 'vitest'
+
+import { BRAND, chartCompetitorColor, COMPETITOR_PALETTE } from '@/features/catalyst/constants'
+import {
+  aiSessions,
+  brandSentiment,
+  brandVisibility,
+  percentChange,
+  pointsChange,
+  rowVisibility,
+  shareOfVoice,
+  trendSeries,
+} from '@/features/catalyst/overview-metrics'
+import type { VisibilityMatrix } from '@/lib/api/prompts'
+
+function row(
+  name: string,
+  cells: Record<string, number>,
+  isBrand = false,
+): VisibilityMatrix['rows'][number] {
+  return { name, domain: `${name.toLowerCase()}.com`, is_brand: isBrand, cells }
+}
+
+function matrix(rows: VisibilityMatrix['rows']): VisibilityMatrix {
+  return { engines: ['chatgpt', 'claude'], rows }
+}
+
+const BRAND_ROW = row('Brand', { chatgpt: 40, claude: 20 }, true)
+const RUN = matrix([
+  BRAND_ROW,
+  row('Rival', { chatgpt: 60, claude: 60 }),
+  row('Other', { chatgpt: 0, claude: 0 }),
+])
+
+describe('visibility from the matrix', () => {
+  it('averages a player across engines', () => {
+    expect(rowVisibility(BRAND_ROW)).toBe(30)
+  })
+
+  it('treats a player with no engine cells as 0', () => {
+    expect(rowVisibility(row('Empty', {}))).toBe(0)
+  })
+
+  it('reads the brand row, or null without one', () => {
+    expect(brandVisibility(RUN)).toBe(30)
+    expect(brandVisibility(matrix([row('Rival', { chatgpt: 10 })]))).toBeNull()
+    expect(brandVisibility(undefined)).toBeNull()
+  })
+})
+
+describe('shareOfVoice', () => {
+  it('is the brand share of all players mentions', () => {
+    expect(shareOfVoice(RUN)).toBeCloseTo(33.33, 1) // 30 / (30 + 60 + 0)
+  })
+
+  it('is 100 when the brand is the only player mentioned', () => {
+    expect(shareOfVoice(matrix([row('Brand', { chatgpt: 50 }, true)]))).toBe(100)
+  })
+
+  it('is null when nobody is mentioned', () => {
+    expect(
+      shareOfVoice(matrix([row('Brand', { chatgpt: 0 }, true), row('Rival', { chatgpt: 0 })])),
+    ).toBeNull()
+  })
+})
+
+describe('brandSentiment', () => {
+  it('reads the brand row', () => {
+    expect(
+      brandSentiment([
+        { is_you: false, sentiment: 90 },
+        { is_you: true, sentiment: 72 },
+      ]),
+    ).toBe(72)
+  })
+
+  it('is null when no answer mentions the brand', () => {
+    expect(brandSentiment([{ is_you: true }])).toBeNull()
+    expect(brandSentiment([])).toBeNull()
+  })
+})
+
+describe('aiSessions', () => {
+  it('counts AI answer engines and skips search and direct', () => {
+    const sources = [
+      { source: 'chatgpt.com', sessions: 12 },
+      { source: 'perplexity.ai', sessions: 3 },
+      { source: 'google', sessions: 500 },
+      { source: 'bing', sessions: 40 },
+      { source: '(direct)', sessions: 90 },
+    ]
+    expect(aiSessions(sources)).toBe(15)
+  })
+})
+
+describe('changes', () => {
+  it('reports points and percent changes to one decimal', () => {
+    expect(pointsChange(33.26, 30)).toBe(3.3)
+    expect(percentChange(30, 20)).toBe(50)
+  })
+
+  it('hides the change when there is nothing to compare with', () => {
+    expect(pointsChange(30, null)).toBeNull()
+    expect(pointsChange(null, 30)).toBeNull()
+    expect(percentChange(5, 0)).toBeNull()
+  })
+})
+
+describe('trendSeries', () => {
+  const older = matrix([
+    row('Brand', { chatgpt: 20, claude: 20 }, true),
+    row('Rival', { chatgpt: 50, claude: 50 }),
+  ])
+
+  it('puts the brand first in red, then competitors by latest visibility', () => {
+    const series = trendSeries([older, RUN])
+    expect(series.map(s => s.label)).toEqual(['Brand', 'Rival'])
+    expect(series[0]).toMatchObject({ color: BRAND, isBrand: true, points: [20, 30] })
+    expect(series[1]).toMatchObject({ color: chartCompetitorColor(0), points: [50, 60] })
+  })
+
+  it('leaves out a player missing from any run instead of inventing values', () => {
+    expect(trendSeries([older, RUN]).some(s => s.label === 'Other')).toBe(false)
+  })
+
+  it('caps the number of competitors', () => {
+    const many = matrix([
+      row('Brand', { chatgpt: 1 }, true),
+      ...['A', 'B', 'C', 'D', 'E', 'F'].map((n, i) => row(n, { chatgpt: 10 + i })),
+    ])
+    const series = trendSeries([many], 4)
+    expect(series.filter(s => !s.isBrand).map(s => s.label)).toEqual(['F', 'E', 'D', 'C'])
+  })
+
+  it('never draws a competitor in the near-black swatch (invisible in dark mode)', () => {
+    const many = matrix([
+      row('Brand', { chatgpt: 1 }, true),
+      ...['A', 'B', 'C', 'D'].map((n, i) => row(n, { chatgpt: 10 + i })),
+    ])
+    const colors = trendSeries([many]).map(s => s.color)
+    expect(colors).not.toContain(COMPETITOR_PALETTE[0])
+  })
+
+  it('is empty without runs', () => {
+    expect(trendSeries([])).toEqual([])
+  })
+})
