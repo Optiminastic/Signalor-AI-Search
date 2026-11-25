@@ -559,7 +559,7 @@ Consequences when you put a dropdown, popover or menu inside one:
 - The fix is to raise the **animated ancestor**, not the menu: give it `relative z-30` (or similar). Raising the menu itself does nothing.
 - Keep that value under the top bar's `z-40` so overlays never cover app chrome.
 
-Known instances already fixed this way: the task-detail header (`relative z-20`) and the Overview greeting row that hosts `OverviewActions` (`relative z-30`).
+Known instance already fixed this way: the task-detail header (`relative z-20`).
 
 ## B9. Extending this dashboard
 
