@@ -17,8 +17,7 @@ chart, or dropdown that already exists here.**
 | Card / panel shell                          | `Card` (+ `CardHead` for title + optional action link) | `components/Card.tsx`, `components/CardHead.tsx` |
 | Visibility-page card head                   | `VisCardHead`                                          | `components/visibility/VisCardHead.tsx`          |
 | Page frame (sidebar + scroll + agent panel) | `CatalystShell`                                        | `components/CatalystShell.tsx`                   |
-| Overview grid + toolbar row                 | `DashboardContent`, `overview/DashboardGreeting`       | `components/DashboardContent.tsx`                |
-| Loading skeleton                            | `DashboardSkeleton`                                    | `components/DashboardSkeleton.tsx`               |
+| Overview (cleared, being rebuilt)           | `DashboardContent`                                     | `components/DashboardContent.tsx`                |
 | Empty / error / loading wrapper             | `DataState`                                            | `components/DataState.tsx`                       |
 
 Overview grid convention: 3 equal columns (`grid sm:grid-cols-2 xl:grid-cols-3`,
@@ -47,7 +46,6 @@ Overview grid convention: 3 equal columns (`grid sm:grid-cols-2 xl:grid-cols-3`,
 | Simple line / area                  | `LineChart`, `AreaChart`                                             | `components/LineChart.tsx`, `components/AreaChart.tsx` |
 | Multi-series line (grid + axes)     | `MultiLineChart`                                                     | `components/insights/MultiLineChart.tsx`               |
 | Donut / progress ring (270° gauge)  | `GaugeRing`                                                          | `components/visibility/GaugeRing.tsx`                  |
-| Full-circle segmented donut         | pattern in `VisibilityBreakdownCard` (`buildSegments` + `DonutArcs`) | `components/cards/VisibilityBreakdownCard.tsx`         |
 | Vertical bars per engine (w/ logos) | `MiniBars`                                                           | `components/visibility/MiniBars.tsx`                   |
 | Two-series grouped columns          | `GroupedColumns`                                                     | `components/GroupedColumns.tsx`                        |
 | Radar / spider                      | `Radar`                                                              | `components/Radar.tsx`                                 |
@@ -72,17 +70,17 @@ mandates the tick meter. Filled ticks `bg-[#e04a3d]`, empty `bg-[var(--cat-hover
 
 ## 5. Controls, buttons, dropdowns
 
-| Need                                      | Use                                                                            | Path                                      |
-| ----------------------------------------- | ------------------------------------------------------------------------------ | ----------------------------------------- |
-| Brand CTA (primary button)                | `PrimaryButton` (pass `icon`, `iconOnly`)                                      | `components/PrimaryButton.tsx`            |
-| Secondary chip / icon tile / search field | `control-styles` (`CONTROL_CHIP`, `ICON_TILE`, `CONTROL_RING`, `SEARCH_FIELD`) | `components/control-styles.ts`            |
-| Dropdown / select menu                    | copy the `Dropdown` + `MenuItem` + `SelectChip` pattern                        | `components/OverviewActions.tsx`          |
-| Segmented tab control (1D/1W/…)           | `RangeTabs`                                                                    | `components/RangeTabs.tsx`                |
-| Engine / company logo tile                | `EngineLogo`                                                                   | `components/EngineLogo.tsx`               |
-| Tooltip (accessible)                      | `Tooltip` (radix)                                                              | `features/site/components/ui/tooltip.tsx` |
+| Need                                      | Use                                                                            | Path                                        |
+| ----------------------------------------- | ------------------------------------------------------------------------------ | ------------------------------------------- |
+| Brand CTA (primary button)                | `PrimaryButton` (pass `icon`, `iconOnly`)                                      | `components/PrimaryButton.tsx`              |
+| Secondary chip / icon tile / search field | `control-styles` (`CONTROL_CHIP`, `ICON_TILE`, `CONTROL_RING`, `SEARCH_FIELD`) | `components/control-styles.ts`              |
+| Dropdown / menu                           | copy the share-menu pattern (button + `role="menu"` popover)                   | `components/tasks/detail/TaskShareMenu.tsx` |
+| Segmented tab control (1D/1W/…)           | `RangeTabs`                                                                    | `components/RangeTabs.tsx`                  |
+| Engine / company logo tile                | `EngineLogo`                                                                   | `components/EngineLogo.tsx`                 |
+| Tooltip (accessible)                      | `Tooltip` (radix)                                                              | `features/site/components/ui/tooltip.tsx`   |
 
-Note: `@radix-ui/react-select` and `@base-ui/react` are effectively unused — menus
-are hand-rolled. Copy the `OverviewActions` dropdown; don't reach for radix select.
+Note: `@radix-ui/react-select` is unused and menus are hand-rolled; `@base-ui/react` now
+backs the shadcn primitives in `components/ui/` (button, badge, tabs, accordion, separator).
 All controls are **34px tall** so toolbars line up.
 
 ---
@@ -118,22 +116,21 @@ All controls are **34px tall** so toolbars line up.
 All keyed on the run **slug** from `useActiveProject().slug`; all read
 `@/lib/api/analyzer` (or sibling api modules). URL/paths via `useBrandPath()`.
 
-| Data                                                      | Hook                                              |
-| --------------------------------------------------------- | ------------------------------------------------- |
-| Active brand + run slug + email                           | `useActiveProject`                                |
-| Overview rollup (mention/rec/cite %, SoV, trend, engines) | `useOverview`                                     |
-| GEO score + trend for a range                             | `useGeoScore`                                     |
-| Citation coverage (brand/competitor/other)                | `useCitations`                                    |
-| Top AI sources (mentions/sentiment/spark)                 | `useTopSources`                                   |
-| Engagement opportunities (backlinks)                      | `useOpportunities`                                |
-| GEO pillars (score breakdown)                             | `usePillars` / `usePillarBreakdown`               |
-| Competitor visibility matrix                              | `useCompetitorMatrix` / `useCompetitors`          |
-| Tracked prompts                                           | `usePrompts`                                      |
-| Growth Agent plan / AI insights                           | `useAgentPlan` / `useAgentInsights`               |
-| GA4 world presence                                        | `useWorldPresence`                                |
-| Re-analyze + cooldown                                     | `useNewAnalysis`, `useAnalysisCooldown`           |
-| Shared filters (date range + engine)                      | `overview/OverviewFilters` → `useOverviewFilters` |
-| Is the dashboard ready to render                          | `useDashboardReady`                               |
+| Data                                                      | Hook                                     |
+| --------------------------------------------------------- | ---------------------------------------- |
+| Active brand + run slug + email                           | `useActiveProject`                       |
+| Overview rollup (mention/rec/cite %, SoV, trend, engines) | `useOverview`                            |
+| GEO score + trend for a range                             | `useGeoScore`                            |
+| Citation coverage (brand/competitor/other)                | `useCitations`                           |
+| Top AI sources (mentions/sentiment/spark)                 | `useTopSources`                          |
+| Engagement opportunities (backlinks)                      | `useOpportunities`                       |
+| GEO pillars (score breakdown)                             | `usePillars` / `usePillarBreakdown`      |
+| Competitor visibility matrix                              | `useCompetitorMatrix` / `useCompetitors` |
+| Tracked prompts                                           | `usePrompts`                             |
+| Growth Agent plan / AI insights                           | `useAgentPlan` / `useAgentInsights`      |
+| GA4 world presence                                        | `useWorldPresence`                       |
+| Re-analyze + cooldown                                     | `useNewAnalysis`, `useAnalysisCooldown`  |
+| Is the dashboard ready to render                          | `useDashboardReady`                      |
 
 Building a card? Add a thin hook in `hooks/` that adapts an api call to a typed
 view model (see `useTopSources.ts` / `useOpportunities.ts` as the template), then a
