@@ -1,6 +1,7 @@
 import { TickBar } from '@/features/catalyst/components/brands/BrandBits'
 import { BrandFavicon } from '@/features/catalyst/components/competitors/BrandFavicon'
 import { DataState } from '@/features/catalyst/components/DataState'
+import { InfoTip } from '@/features/catalyst/components/overview/InfoTip'
 import type { LeaderEntry } from '@/features/catalyst/overview-metrics'
 import type { CompetitorTrend } from '@/hooks/useCompetitorTrend'
 
@@ -8,6 +9,37 @@ import type { CompetitorTrend } from '@/hooks/useCompetitorTrend'
 const SHOWN = 7
 const TICKS = 18
 const LOGO = 20
+/** Column widths shared by the heading row and every brand row, so they line up. */
+const COL = {
+  rank: 'w-4 shrink-0',
+  logo: 'w-5 shrink-0',
+  name: 'w-[112px] shrink-0',
+  value: 'w-[64px] shrink-0 text-right',
+  change: 'w-[72px] shrink-0 text-right',
+} as const
+const VISIBILITY_HELP =
+  'AI visibility: the share of AI answers (ChatGPT, Gemini, Claude and others) that name this brand, in your latest analysis.'
+const CHANGE_HELP =
+  'How much AI visibility moved since the analysis before, in percentage points. +1.8 pts means 19.4% became 21.2%.'
+
+/** The column names above the rows: what each number is. */
+function ColumnHeadings(): JSX.Element {
+  return (
+    <div className="flex items-center gap-2.5 border-b border-[var(--cat-card-border)] px-2.5 pb-2 text-[11.5px] font-medium text-[var(--cat-ink-3)]">
+      <span className={COL.rank}>#</span>
+      <span className={COL.logo} />
+      <span className="flex-1">Brand</span>
+      <span className={`${COL.value} inline-flex items-center justify-end gap-1`}>
+        Visibility
+        <InfoTip text={VISIBILITY_HELP} />
+      </span>
+      <span className={`${COL.change} inline-flex items-center justify-end gap-1`}>
+        Change
+        <InfoTip text={CHANGE_HELP} />
+      </span>
+    </div>
+  )
+}
 const UP = 'text-[#15803d] dark:text-[#4ade80]'
 const DOWN = 'text-[#c13b2f] dark:text-[#f87171]'
 
@@ -30,7 +62,7 @@ function share(value: number, top: number): number {
 
 function Name({ entry }: { entry: LeaderEntry }): JSX.Element {
   return (
-    <span className="w-[112px] truncate font-medium text-[var(--cat-ink)]">
+    <span className={`${COL.name} truncate font-medium text-[var(--cat-ink)]`}>
       {entry.name}
       {entry.isBrand && (
         <span className="ml-1.5 text-[11px] font-normal text-[var(--cat-ink-3)]">You</span>
@@ -50,7 +82,7 @@ function LeaderRow({
 }): JSX.Element {
   return (
     <li className="flex items-center gap-2.5 px-2.5 py-2 text-[13px]">
-      <span className="w-4 text-[12px] text-[var(--cat-ink-3)] tabular-nums">{rank}</span>
+      <span className={`${COL.rank} text-[12px] text-[var(--cat-ink-3)] tabular-nums`}>{rank}</span>
       <BrandFavicon domain={entry.domain} name={entry.name} color={entry.color} size={LOGO} />
       <Name entry={entry} />
       <span className="hidden flex-1 xl:block">
@@ -61,10 +93,12 @@ function LeaderRow({
           color={entry.color}
         />
       </span>
-      <span className="ml-auto font-semibold text-[var(--cat-ink)] tabular-nums xl:ml-0">
+      <span
+        className={`${COL.value} ml-auto font-semibold text-[var(--cat-ink)] tabular-nums xl:ml-0`}
+      >
         {entry.value}%
       </span>
-      <span className="w-[72px] text-right text-[12px] font-medium tabular-nums">
+      <span className={`${COL.change} text-[12px] font-medium tabular-nums`}>
         <Change entry={entry} />
       </span>
     </li>
@@ -87,7 +121,7 @@ export function LeaderboardCard({ trend }: { trend: CompetitorTrend }): JSX.Elem
           Leaderboard
         </h2>
         <p className="mt-0.5 text-[12.5px] text-[var(--cat-ink-3)]">
-          Share of AI answers naming each brand, latest analysis
+          Who AI names most often, in your latest analysis
         </p>
       </div>
       <DataState
@@ -97,7 +131,8 @@ export function LeaderboardCard({ trend }: { trend: CompetitorTrend }): JSX.Elem
         emptyTitle="No ranking yet"
         emptyHint="Your ranking appears after your first analysis."
       >
-        <ol className="flex flex-col gap-0.5">
+        <ColumnHeadings />
+        <ol className="flex flex-col gap-0.5 pt-1">
           {trend.leaders.slice(0, SHOWN).map((entry, i) => (
             <LeaderRow key={entry.key} entry={entry} rank={i + 1} top={top} />
           ))}

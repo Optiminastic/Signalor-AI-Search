@@ -75,6 +75,13 @@ describe('LeaderboardCard', () => {
     expect(html).toMatch(/background:#a1a1aa[^>]*>N</)
   })
 
+  it('names every column so the numbers explain themselves', () => {
+    expect(html).toContain('>Brand<')
+    expect(html).toContain('Visibility')
+    expect(html).toContain('Change')
+    expect(html).toContain('percentage points')
+  })
+
   it('shows an empty state before the first analysis', () => {
     const empty = renderToStaticMarkup(<LeaderboardCard trend={{ ...TREND, leaders: [] }} />)
     expect(empty).toContain('No ranking yet')
