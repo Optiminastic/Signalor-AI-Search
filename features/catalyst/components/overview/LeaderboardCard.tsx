@@ -49,9 +49,7 @@ function LeaderRow({
   top: number
 }): JSX.Element {
   return (
-    <li
-      className={`flex items-center gap-2.5 rounded-lg px-2.5 py-2 text-[13px] ${entry.isBrand ? 'bg-[var(--cat-hover)]' : ''}`}
-    >
+    <li className="flex items-center gap-2.5 px-2.5 py-2 text-[13px]">
       <span className="w-4 text-[12px] text-[var(--cat-ink-3)] tabular-nums">{rank}</span>
       <BrandFavicon domain={entry.domain} name={entry.name} color={entry.color} size={LOGO} />
       <Name entry={entry} />

@@ -12,8 +12,11 @@ import type { CompetitorTrend } from '@/hooks/useCompetitorTrend'
 import { useElementSize } from '@/hooks/useElementSize'
 
 const TITLE = 'Visibility vs competitors'
-/** The chart never gets shorter than this; it grows to fill the card beside the leaderboard. */
-const MIN_CHART_HEIGHT = 300
+/**
+ * The chart's floor. The leaderboard beside it sets the row's height and the chart
+ * fills whatever that leaves, so neither card ends with empty space.
+ */
+const MIN_CHART_HEIGHT = 200
 
 type ChartView = 'bars' | 'lines'
 const VIEWS: { value: ChartView; label: string }[] = [
