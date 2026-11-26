@@ -517,9 +517,11 @@ Used for time range (`1D...1Y`) and the radar series toggle.
   flex and truncate, and its tick meter shows only when the card is wide enough (container
   query). The 65/35 row starts at `xl`; below it the cards stack.
 - Second Overview row (50/50 from `xl`): Visibility by engine and Prompt performance.
-  Engine donut colours are the `--cat-engine-1..5` tokens, validated (lightness, CVD,
-  contrast) separately for light and dark; segments keep a 3px gap and the legend names
-  every engine, as secondary encoding. After editing `globals.css`, restart the dev server
+  The engine card is an editorial pie: each wedge angled by its share and reaching further
+  out the stronger the engine, the strongest pulled out; big % labels sit on leader lines,
+  spread so none overlap. Colours are the `--cat-engine-1..5` tokens, validated (lightness,
+  CVD, contrast) separately for light and dark; wedges keep a 2px card-colour seam and every
+  wedge is labelled directly, as secondary encoding. After editing `globals.css`, restart the dev server
   if new tokens don't appear - Turbopack can keep serving the old stylesheet.
 
 ## B7b. Multi-page shell and the Tasks page
