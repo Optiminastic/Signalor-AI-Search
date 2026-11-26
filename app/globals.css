@@ -918,6 +918,12 @@
   --cat-border-soft: #ededed;
   /* White cards on the grey page are outlined by a visible hairline. */
   --cat-card-border: #e8e8ea;
+  /* Overview engine donut: one hue per engine, validated (CVD/contrast) per theme. */
+  --cat-engine-1: #3b9ae0;
+  --cat-engine-2: #f59e42;
+  --cat-engine-3: #8b7cf6;
+  --cat-engine-4: #2fbe7e;
+  --cat-engine-5: #e5604d;
   --cat-grid: #e5e5e5;
   --cat-ink: #0a0a0a; /* text/primary */
   /* ink-2 / ink-3 darkened for WCAG AA (4.5:1) on every light surface: ink-3 was
@@ -953,6 +959,11 @@
   --cat-control-border: #2e2e33; /* dark: a touch stronger than --cat-border */
   --cat-border-soft: #1c1c1f;
   --cat-card-border: #1c1c1f; /* dark keeps the visible card seam */
+  --cat-engine-1: #3b9ae0;
+  --cat-engine-2: #d17a1f;
+  --cat-engine-3: #8b7cf6;
+  --cat-engine-4: #25a46a;
+  --cat-engine-5: #e5604d;
   --cat-grid: #27272a;
   --cat-ink: #fafafa; /* zinc-50 */
   --cat-ink-2: #a1a1aa; /* zinc-400 */

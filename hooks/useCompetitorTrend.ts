@@ -1,5 +1,6 @@
 'use client'
 
+import { engineBreakdown, type EngineEntry } from '@/features/catalyst/overview-engines'
 import {
   analysisLabels,
   leaderboard,
@@ -20,6 +21,8 @@ export interface CompetitorTrend {
   yMax: number
   /** Everyone in the latest analysis, ranked, with their previous value. */
   leaders: LeaderEntry[]
+  /** Your visibility per engine in the latest analysis, with rank and change. */
+  engines: EngineEntry[]
   analyses: number
   isLoading: boolean
   isError: boolean
@@ -41,6 +44,7 @@ export function useCompetitorTrend(limit?: number): CompetitorTrend {
     labels: analysisLabels(oldestFirst.map(r => r.created_at)),
     yMax: niceMax([{ points: totals }]),
     leaders: leaderboard(loaded.at(-1), loaded.at(-2), series),
+    engines: engineBreakdown(loaded.at(-1), loaded.at(-2)),
     analyses: runs.length,
     isLoading: runsLoading || isLoading,
     isError,

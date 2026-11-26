@@ -11,6 +11,7 @@ const TREND: CompetitorTrend = {
   analyses: 2,
   isLoading: false,
   isError: false,
+  engines: [],
   leaders: [
     {
       key: 'p',

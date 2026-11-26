@@ -3,6 +3,7 @@
  * (design previews). The page labels it "Sample data"; production never sets the flag.
  */
 import { overviewColor } from '@/features/catalyst/constants'
+import { DEMO_ENGINES } from '@/features/catalyst/overview-demo-sections'
 import {
   analysisLabels,
   niceMax,
@@ -88,6 +89,7 @@ export function demoTrend(limit: number, now = new Date()): CompetitorTrend {
     labels: analysisLabels(demoDates(now).slice(-take)),
     yMax: niceMax([{ points: totals }]),
     leaders: demoLeaders(series),
+    engines: DEMO_ENGINES,
     analyses: take,
     isLoading: false,
     isError: false,

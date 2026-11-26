@@ -202,3 +202,15 @@ export const CURRENT_USER = {
  *  tracker component so a task row can link to it without importing the whole
  *  view into its bundle. */
 export const PROMPT_PARAM = 'prompt'
+
+/** Engine donut colours (theme tokens, validated per theme); engines past five fold into the last. */
+export const ENGINE_PALETTE = [
+  'var(--cat-engine-1)',
+  'var(--cat-engine-2)',
+  'var(--cat-engine-3)',
+  'var(--cat-engine-4)',
+  'var(--cat-engine-5)',
+] as const
+export function engineColor(index: number): string {
+  return ENGINE_PALETTE[Math.min(index, ENGINE_PALETTE.length - 1)] ?? ENGINE_PALETTE[0]
+}

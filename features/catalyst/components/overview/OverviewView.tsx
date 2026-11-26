@@ -3,10 +3,12 @@
 import { useState } from 'react'
 
 import { AnalyticsCard } from '@/features/catalyst/components/overview/AnalyticsCard'
+import { EngineVisibilityCard } from '@/features/catalyst/components/overview/EngineVisibilityCard'
 import { ExportButton } from '@/features/catalyst/components/overview/ExportButton'
 import { KpiStrip } from '@/features/catalyst/components/overview/KpiStrip'
 import { LeaderboardCard } from '@/features/catalyst/components/overview/LeaderboardCard'
 import { OverviewHeader } from '@/features/catalyst/components/overview/OverviewHeader'
+import { PromptPerformanceCard } from '@/features/catalyst/components/overview/PromptPerformanceCard'
 import { Segmented } from '@/features/catalyst/components/overview/Segmented'
 import { useActiveProject } from '@/hooks/useActiveProject'
 import type { CompetitorTrend } from '@/hooks/useCompetitorTrend'
@@ -56,7 +58,7 @@ function Toolbar({ range, onRange, kpis, trend, brand }: ToolbarProps): JSX.Elem
 export function OverviewView(): JSX.Element {
   const [range, setRange] = useState(DEFAULT_RANGE)
   const { activeOrg } = useActiveProject()
-  const { kpis, trend, lastAnalysed, isDemo } = useOverviewData(range)
+  const { kpis, trend, prompts, lastAnalysed, isDemo } = useOverviewData(range)
   const brand = activeOrg?.name ?? 'your brand'
   return (
     <>
@@ -72,6 +74,10 @@ export function OverviewView(): JSX.Element {
       <div className="grid gap-4 xl:grid-cols-[minmax(0,65fr)_minmax(0,35fr)]">
         <AnalyticsCard trend={trend} />
         <LeaderboardCard trend={trend} />
+      </div>
+      <div className="grid gap-4 xl:grid-cols-2">
+        <EngineVisibilityCard trend={trend} />
+        <PromptPerformanceCard prompts={prompts} />
       </div>
     </>
   )

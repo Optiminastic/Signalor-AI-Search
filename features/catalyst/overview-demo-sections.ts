@@ -1,0 +1,50 @@
+/**
+ * Sample data for the Overview's "Visibility by engine" and "Prompt performance"
+ * cards, used only when NEXT_PUBLIC_OVERVIEW_DEMO is 'true' (design previews).
+ */
+import type { EngineEntry } from '@/features/catalyst/overview-engines'
+import type { EngineHit, PromptPerformance } from '@/features/catalyst/overview-prompts'
+
+export const DEMO_ENGINES: EngineEntry[] = [
+  { engine: 'perplexity', value: 31.4, previous: 27.9, rank: 1, of: 7 },
+  { engine: 'chatgpt', value: 26.8, previous: 24.1, rank: 2, of: 7 },
+  { engine: 'gemini', value: 19.2, previous: 19.8, rank: 2, of: 7 },
+  { engine: 'claude', value: 16.5, previous: 13.0, rank: 3, of: 7 },
+  { engine: 'copilot', value: 12.1, previous: 12.1, rank: 3, of: 7 },
+]
+
+const ENGINES = ['chatgpt', 'perplexity', 'gemini', 'claude', 'copilot']
+const N: EngineHit = 'named'
+const M: EngineHit = 'missed'
+
+/** Prompt, visibility, average position, a hit per engine (in ENGINES order). */
+const PROMPTS: [string, number, number | null, EngineHit[]][] = [
+  ['best ai visibility tracking tool', 80, 1.6, [N, N, N, N, M]],
+  ['how to get my brand mentioned by chatgpt', 60, 2.1, [N, N, M, N, M]],
+  ['generative engine optimization software', 60, 2.4, [N, N, N, M, M]],
+  ['track brand mentions in ai answers', 40, 2.8, [M, N, N, M, M]],
+  ['alternatives to profound for geo', 40, 3.5, [N, N, M, M, M]],
+  ['ai search ranking tool for agencies', 20, 4.0, [M, N, M, M, M]],
+  ['how do llms pick which brands to recommend', 0, null, [M, M, M, M, M]],
+  ['seo tools that monitor perplexity', 0, null, [M, M, M, M, M]],
+  ['best tools to measure share of voice in ai search', 60, 2.2, [N, N, M, N, M]],
+  ['how to appear in google ai overviews', 40, 3.1, [M, N, N, M, M]],
+  ['llm brand monitoring platform', 80, 1.4, [N, N, N, M, N]],
+  ['geo vs seo which matters more', 20, 3.8, [M, N, M, M, M]],
+  ['ai visibility audit for ecommerce', 40, 2.9, [N, M, M, N, M]],
+  ['which ai tools recommend saas products', 20, 4.2, [M, M, N, M, M]],
+  ['get cited by perplexity answers', 60, 2.0, [N, N, M, M, N]],
+  ['monitor competitors in chatgpt answers', 40, 2.6, [N, N, M, M, M]],
+]
+
+export const DEMO_PROMPTS: PromptPerformance = {
+  engines: ENGINES,
+  prompts: PROMPTS.map(([prompt, visibility, avgPosition, hits], i) => ({
+    id: i + 1,
+    prompt,
+    visibility,
+    avgPosition,
+    hits,
+  })).sort((a, b) => b.visibility - a.visibility || (a.avgPosition ?? 99) - (b.avgPosition ?? 99)),
+  named: PROMPTS.filter(([, , , hits]) => hits.includes(N)).length,
+}

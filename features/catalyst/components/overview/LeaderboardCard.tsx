@@ -2,6 +2,7 @@ import { TickBar } from '@/features/catalyst/components/brands/BrandBits'
 import { BrandFavicon } from '@/features/catalyst/components/competitors/BrandFavicon'
 import { DataState } from '@/features/catalyst/components/DataState'
 import { InfoTip } from '@/features/catalyst/components/overview/InfoTip'
+import { PointsChange } from '@/features/catalyst/components/overview/PointsChange'
 import type { LeaderEntry } from '@/features/catalyst/overview-metrics'
 import type { CompetitorTrend } from '@/hooks/useCompetitorTrend'
 
@@ -44,21 +45,6 @@ function ColumnHeadings(): JSX.Element {
     </div>
   )
 }
-const UP = 'text-[#15803d] dark:text-[#4ade80]'
-const DOWN = 'text-[#c13b2f] dark:text-[#f87171]'
-
-function Change({ entry }: { entry: LeaderEntry }): JSX.Element {
-  if (entry.previous === null) return <span className="text-[var(--cat-ink-3)]">new</span>
-  const diff = Math.round((entry.value - entry.previous) * 10) / 10
-  if (diff === 0) return <span className="text-[var(--cat-ink-3)]">no change</span>
-  return (
-    <span className={diff > 0 ? UP : DOWN}>
-      {diff > 0 ? '+' : '-'}
-      {Math.abs(diff)} pts
-    </span>
-  )
-}
-
 /** How close a brand is to the leader, as a 0-100 meter value. */
 function share(value: number, top: number): number {
   return top > 0 ? Math.round((value / top) * 100) : 0
@@ -101,7 +87,7 @@ function LeaderRow({
         {entry.value}%
       </span>
       <span className={`${COL.change} text-[12px] font-medium tabular-nums`}>
-        <Change entry={entry} />
+        <PointsChange value={entry.value} previous={entry.previous} />
       </span>
     </li>
   )
