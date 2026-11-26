@@ -509,7 +509,9 @@ Used for time range (`1D...1Y`) and the radar series toggle.
   own line (`LineMarkers`, nudged apart by `spreadLabels` where lines run close). No black
   readout boxes on the Overview. SVG ids for gradients and clips must be built from safe characters only (strip
   everything but letters, digits, `-`, `_`) - a space in `url(#id)` silently fills black.
-- The Overview row is chart 65% / leaderboard 35%.
+- The Overview row is chart 65% / leaderboard 35%. The leaderboard's rows set the row height
+  and the chart fills it (floor 200px), so neither card ends with empty space. Your row is
+  marked only by the "You" tag, no background box.
 
 ## B7b. Multi-page shell and the Tasks page
 
