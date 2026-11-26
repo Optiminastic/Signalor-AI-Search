@@ -5,8 +5,22 @@ import { linePath, TrendLineChart } from '@/features/catalyst/components/overvie
 import type { PlayerSeries } from '@/features/catalyst/overview-metrics'
 
 const SERIES: PlayerSeries[] = [
-  { key: 'you', label: 'Signalor', color: '#4F8EF7', points: [10, 20, 30], isBrand: true },
-  { key: 'peec ai', label: 'Peec AI', color: '#F06BAA', points: [25, 24, 26], isBrand: false },
+  {
+    key: 'you',
+    label: 'Signalor',
+    domain: 'signalor.ai',
+    color: '#4F8EF7',
+    points: [10, 20, 30],
+    isBrand: true,
+  },
+  {
+    key: 'peec ai',
+    label: 'Peec AI',
+    domain: '',
+    color: '#F06BAA',
+    points: [25, 24, 26],
+    isBrand: false,
+  },
 ]
 const LABELS = ['10 Nov', '17 Nov', '24 Nov']
 
@@ -34,6 +48,13 @@ describe('TrendLineChart', () => {
     expect(html.match(/<circle/g)).toHaveLength(2)
     expect(html).toContain('24 Nov')
     expect(html).toContain('fill="#18181b"')
+  })
+
+  it('pins each brand logo and value on its line instead of a dark tooltip', () => {
+    expect(html).toContain('favicons?domain=signalor.ai')
+    expect(html).toContain('>30%<')
+    expect(html).not.toContain('bg-neutral-900')
+    expect(html).toContain('24 Nov: Signalor 30%, Peec AI 26%')
   })
 
   it('fills under each line in its colour, fading to the baseline', () => {

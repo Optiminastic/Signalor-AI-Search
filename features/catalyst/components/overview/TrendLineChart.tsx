@@ -2,9 +2,9 @@
 
 import { useId } from 'react'
 
-import { BarTooltip } from '@/features/catalyst/components/overview/BarTooltip'
 import { ChartGrid } from '@/features/catalyst/components/overview/ChartGrid'
 import { ChartXLabels } from '@/features/catalyst/components/overview/ChartXLabels'
+import { LineMarkers } from '@/features/catalyst/components/overview/LineMarkers'
 import {
   barCenter,
   PAD_TOP,
@@ -23,8 +23,6 @@ const DOT = 3.5
 /** Gradient fill under each line: strongest at the line, gone by the baseline. */
 const BRAND_FILL = 0.22
 const RIVAL_FILL = 0.12
-/** Past this share of the width the tooltip opens to the left instead. */
-const FLIP_AT = 0.62
 
 interface TrendLineChartProps {
   series: PlayerSeries[]
@@ -164,7 +162,7 @@ function LinesSvg({ series, labels, frame, hover, label }: LinesSvgProps): JSX.E
   )
 }
 
-/** One line per brand across the analyses; hovering shows a guide, dots and every value. */
+/** One line per brand across the analyses; hovering pins each brand's logo and value on its line. */
 export function TrendLineChart({
   series,
   labels,
@@ -175,17 +173,15 @@ export function TrendLineChart({
 }: TrendLineChartProps): JSX.Element {
   const frame: Frame = { width, height, max, count: labels.length }
   const hover = useActiveIndex(frame)
-  const tooltipLeft = barCenter(hover.active, frame)
   return (
     <div className="relative">
       <LinesSvg series={series} labels={labels} frame={frame} hover={hover} label={label} />
       {labels.length > 0 && (
-        <BarTooltip
-          label={labels[hover.active] ?? ''}
+        <LineMarkers
           series={series}
+          frame={frame}
           index={hover.active}
-          left={tooltipLeft}
-          flip={tooltipLeft > width * FLIP_AT}
+          date={labels[hover.active] ?? ''}
         />
       )}
     </div>

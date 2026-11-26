@@ -4,8 +4,8 @@ import { overviewCsv } from '@/features/catalyst/overview-export'
 import type { PlayerSeries } from '@/features/catalyst/overview-metrics'
 
 const SERIES: PlayerSeries[] = [
-  { key: 'you', label: 'Signalor', color: '#000', points: [2, 6], isBrand: true },
-  { key: 'r', label: 'Acme, Inc', color: '#000', points: [7.5, 0], isBrand: false },
+  { key: 'you', label: 'Signalor', domain: '', color: '#000', points: [2, 6], isBrand: true },
+  { key: 'r', label: 'Acme, Inc', domain: '', color: '#000', points: [7.5, 0], isBrand: false },
 ]
 
 describe('overviewCsv', () => {

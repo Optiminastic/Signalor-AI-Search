@@ -50,8 +50,15 @@ describe('stacked bar geometry', () => {
 })
 
 const SERIES: PlayerSeries[] = [
-  { key: 'you', label: 'Signalor', color: '#4F8EF7', points: [2, 6], isBrand: true },
-  { key: 'rival', label: 'Otterly', color: '#F06BAA', points: [7.5, 0], isBrand: false },
+  { key: 'you', label: 'Signalor', domain: '', color: '#4F8EF7', points: [2, 6], isBrand: true },
+  {
+    key: 'rival',
+    label: 'Otterly',
+    domain: '',
+    color: '#F06BAA',
+    points: [7.5, 0],
+    isBrand: false,
+  },
 ]
 
 function render(series = SERIES): string {

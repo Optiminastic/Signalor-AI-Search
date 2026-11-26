@@ -65,6 +65,8 @@ export function percentChange(current: number | null, previous: number | null): 
 export interface PlayerSeries {
   key: string
   label: string
+  /** The brand's site, for its logo; empty when unknown. */
+  domain: string
   color: string
   points: number[]
   isBrand: boolean
@@ -103,7 +105,14 @@ export function trendSeries(
     if (!isBrand && series.filter(s => !s.isBrand).length >= competitors) continue
     const points = pointsFor(playerKey(row), runs)
     if (!points) continue
-    series.push({ key: playerKey(row), label: row.name, color: '', points, isBrand })
+    series.push({
+      key: playerKey(row),
+      label: row.name,
+      domain: row.domain,
+      color: '',
+      points,
+      isBrand,
+    })
   }
   // Brand first, then competitors by latest visibility; colours follow that order.
   return series

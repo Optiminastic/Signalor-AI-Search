@@ -75,6 +75,7 @@ export function demoTrend(limit: number, now = new Date()): CompetitorTrend {
   const series: PlayerSeries[] = PLAYERS.map(([label, points, isBrand], i) => ({
     key: label.toLowerCase(),
     label,
+    domain: DOMAINS[label] ?? '',
     isBrand,
     color: overviewColor(i),
     points: points.slice(-take),
