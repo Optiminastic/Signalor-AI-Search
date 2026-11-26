@@ -12,27 +12,29 @@ describe('DomainAnalysisCard', () => {
     <DomainAnalysisCard view={{ data: domainAnalysis(DEMO_DOMAINS), ...ready }} />,
   )
 
-  it('draws a bubble per top category in its colour, with its citations inside', () => {
-    expect(html).toContain('background:#3b9ae0')
-    expect(html).toContain('>35<')
-    expect(html).toContain('Technology')
+  it('draws a bubble per top source type in its colour, with its citations inside', () => {
+    expect(html).toContain('background:var(--cat-src-brand)')
+    expect(html).toContain('>50<')
+    expect(html).toContain('Brand')
+    expect(html).toContain('Social media')
   })
 
-  it('lists the top categories with citations, share and a bar', () => {
-    expect(html).toContain('(26%)')
+  it('lists the top types with citations, share and a bar', () => {
+    expect(html).toContain('(34%)')
     expect(
       html.match(/rounded-xl border border-\[var\(--cat-card-border\)\] px-3 py-2"/g),
     ).toHaveLength(5)
   })
 
-  it('ends with the most-cited sites and the totals', () => {
-    expect(html).toContain('favicons?domain=github.com')
-    expect(html).toContain('13 sites')
-    expect(html).toContain('across 8 categories')
+  it('ends with the most-cited sites, the totals and the types not listed', () => {
+    expect(html).toContain('favicons?domain=g2.com')
+    expect(html).toContain('15 sites')
+    expect(html).toContain('across 7 categories')
+    expect(html).toContain('also Education, Unclassified')
   })
 
-  it('counts categories and sites in the header and notes pending sites', () => {
-    expect(html).toMatch(/>8<\/span> categories/)
+  it('notes sites still being classified in the header', () => {
+    expect(html).toMatch(/>7<\/span> categories/)
     expect(html).toMatch(/Classifying (<!-- -->)?1(<!-- -->)? (<!-- -->)?site/)
   })
 

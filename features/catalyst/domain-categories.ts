@@ -3,40 +3,42 @@
  * that name your brand. Categories come from the backend, which reads each site's
  * homepage and asks the AI to classify it into one of DOMAIN_CATEGORIES. Pure.
  */
-import {
-  Activity,
-  Building2,
-  Code2,
-  CreditCard,
-  FileText,
-  Flag,
-  Globe,
-  Lightbulb,
-  Play,
-  ShoppingBag,
-  Star,
-  Sun,
-  Users,
-} from '@/lib/icons'
+import { Building2, FileText, Globe2, HelpCircle, Lightbulb, PenLine, Users } from '@/lib/icons'
 
 /**
- * The fixed set the backend classifies into; keep in sync with ranking-be. Each category
- * keeps its own colour wherever it appears (colour follows the category, not its rank).
+ * The source types the backend classifies cited sites into; keep in sync with
+ * ranking-be. Each keeps its own colour wherever it appears (colour follows the type,
+ * never its rank). Colours are theme tokens (`--cat-src-*`, validated per theme in
+ * globals.css); `ink` is the text colour that reads on the fill.
  */
 export const DOMAIN_CATEGORIES = {
-  technology: { label: 'Technology', icon: Code2, color: '#3b9ae0' },
-  business: { label: 'Business', icon: Building2, color: '#8b7cf6' },
-  education: { label: 'Education', icon: Lightbulb, color: '#f59e42' },
-  news: { label: 'News & media', icon: FileText, color: '#e5604d' },
-  reviews: { label: 'Reviews', icon: Star, color: '#eab308' },
-  community: { label: 'Community', icon: Users, color: '#2fbe7e' },
-  health: { label: 'Health', icon: Activity, color: '#ec4899' },
-  finance: { label: 'Finance', icon: CreditCard, color: '#14b8a6' },
-  ecommerce: { label: 'E-commerce', icon: ShoppingBag, color: '#f97316' },
-  government: { label: 'Government', icon: Flag, color: '#64748b' },
-  agriculture: { label: 'Agriculture', icon: Sun, color: '#84cc16' },
-  entertainment: { label: 'Entertainment', icon: Play, color: '#a855f7' },
-  other: { label: 'Other', icon: Globe, color: '#a1a1aa' },
+  brand: { label: 'Brand', icon: Building2, color: 'var(--cat-src-brand)', ink: '#ffffff' },
+  blogs: {
+    label: 'Blogs & personal sites',
+    icon: PenLine,
+    color: 'var(--cat-src-blogs)',
+    ink: '#18181b',
+  },
+  news: { label: 'News / media', icon: FileText, color: 'var(--cat-src-news)', ink: '#ffffff' },
+  social: { label: 'Social media', icon: Users, color: 'var(--cat-src-social)', ink: '#18181b' },
+  encyclopedia: {
+    label: 'Encyclopedia',
+    icon: Globe2,
+    color: 'var(--cat-src-encyclopedia)',
+    ink: '#18181b',
+  },
+  education: {
+    label: 'Education',
+    icon: Lightbulb,
+    color: 'var(--cat-src-education)',
+    ink: '#ffffff',
+  },
+  unclassified: {
+    label: 'Unclassified',
+    icon: HelpCircle,
+    color: 'var(--cat-src-unclassified)',
+    ink: '#18181b',
+  },
 } as const
 
 export type DomainCategory = keyof typeof DOMAIN_CATEGORIES

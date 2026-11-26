@@ -36,12 +36,3 @@ describe('packBubbles', () => {
     expect(packBubbles([], W, H)).toEqual([])
   })
 })
-
-describe('inkOn', () => {
-  it('uses dark text on light fills and white on dark ones', async () => {
-    const { inkOn } = await import('@/features/catalyst/components/overview/CategoryBubbles')
-    expect(inkOn('#eab308')).toBe('#18181b')
-    expect(inkOn('#84cc16')).toBe('#18181b')
-    expect(inkOn('#3b9ae0')).toBe('#ffffff')
-  })
-})

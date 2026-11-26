@@ -8,17 +8,9 @@ const HEIGHT = 250
 const MIN_FONT = 11
 const MAX_FONT = 34
 
-/** Dark text on light fills (amber, lime...), white on the rest. */
-export function inkOn(hex: string): string {
-  const n = Number.parseInt(hex.slice(1), 16)
-  const [r, g, b] = [(n >> 16) & 255, (n >> 8) & 255, n & 255]
-  const luminance = (0.299 * r + 0.587 * g + 0.114 * b) / 255
-  return luminance > 0.62 ? '#18181b' : '#ffffff'
-}
-
 /** One category: its bubble with the citations inside, and a name tag on its edge. */
 function BubbleItem({ row, bubble }: { row: CategoryRow; bubble: Bubble }): JSX.Element {
-  const { label, color } = DOMAIN_CATEGORIES[row.category]
+  const { label, color, ink } = DOMAIN_CATEGORIES[row.category]
   return (
     <div>
       <span
@@ -29,7 +21,7 @@ function BubbleItem({ row, bubble }: { row: CategoryRow; bubble: Bubble }): JSX.
           width: bubble.r * 2,
           height: bubble.r * 2,
           background: color,
-          color: inkOn(color),
+          color: ink,
           fontSize: Math.max(MIN_FONT, Math.min(MAX_FONT, bubble.r * 0.45)),
         }}
       >

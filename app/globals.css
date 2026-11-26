@@ -924,6 +924,14 @@
   --cat-engine-3: #8b7cf6;
   --cat-engine-4: #2fbe7e;
   --cat-engine-5: #e5604d;
+  /* Domain analysis source types, validated (all pairs, CVD, contrast) per theme. */
+  --cat-src-brand: #2563eb;
+  --cat-src-blogs: #b78af2;
+  --cat-src-news: #c4372a;
+  --cat-src-social: #e8971a;
+  --cat-src-encyclopedia: #62cf8f;
+  --cat-src-education: #0e9fb5;
+  --cat-src-unclassified: #a1a1aa;
   --cat-grid: #e5e5e5;
   --cat-ink: #0a0a0a; /* text/primary */
   /* ink-2 / ink-3 darkened for WCAG AA (4.5:1) on every light surface: ink-3 was
@@ -964,6 +972,13 @@
   --cat-engine-3: #8b7cf6;
   --cat-engine-4: #25a46a;
   --cat-engine-5: #e5604d;
+  --cat-src-brand: #2563eb;
+  --cat-src-blogs: #a070e0;
+  --cat-src-news: #c4372a;
+  --cat-src-social: #d4800f;
+  --cat-src-encyclopedia: #3fb468;
+  --cat-src-education: #1394ae;
+  --cat-src-unclassified: #71717a;
   --cat-grid: #27272a;
   --cat-ink: #fafafa; /* zinc-50 */
   --cat-ink-2: #a1a1aa; /* zinc-400 */

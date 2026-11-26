@@ -126,20 +126,22 @@ export const DEMO_SENTIMENT: SentimentBreakdown = {
   ],
 }
 
-/** Sample cited domains with categories (one still being classified). */
+/** Sample cited domains with their source type (one still being classified). */
 export const DEMO_DOMAINS: CitedDomain[] = [
-  { domain: 'github.com', citations: 21, category: 'technology' },
-  { domain: 'stackoverflow.com', citations: 14, category: 'technology' },
+  { domain: 'g2.com', citations: 18, category: 'brand' },
+  { domain: 'signalor.ai', citations: 12, category: 'brand' },
+  { domain: 'capterra.com', citations: 11, category: 'brand' },
+  { domain: 'tryprofound.com', citations: 9, category: 'brand' },
+  { domain: 'reddit.com', citations: 16, category: 'social' },
+  { domain: 'youtube.com', citations: 10, category: 'social' },
+  { domain: 'linkedin.com', citations: 9, category: 'social' },
+  { domain: 'wikipedia.org', citations: 14, category: 'encyclopedia' },
   { domain: 'techcrunch.com', citations: 12, category: 'news' },
-  { domain: 'g2.com', citations: 18, category: 'reviews' },
-  { domain: 'capterra.com', citations: 11, category: 'reviews' },
-  { domain: 'reddit.com', citations: 16, category: 'community' },
-  { domain: 'hbr.org', citations: 9, category: 'business' },
-  { domain: 'forbes.com', citations: 8, category: 'business' },
+  { domain: 'forbes.com', citations: 8, category: 'news' },
+  { domain: 'medium.com', citations: 8, category: 'blogs' },
+  { domain: 'neilpatel.com', citations: 7, category: 'blogs' },
   { domain: 'coursera.org', citations: 7, category: 'education' },
   { domain: 'mit.edu', citations: 5, category: 'education' },
-  { domain: 'shopify.com', citations: 6, category: 'ecommerce' },
-  { domain: 'theverge.com', citations: 5, category: 'news' },
-  { domain: 'agfundernews.com', citations: 3, category: 'agriculture' },
+  { domain: 'agfundernews.com', citations: 3, category: 'unclassified' },
   { domain: 'newtool.io', citations: 4, category: null },
 ]

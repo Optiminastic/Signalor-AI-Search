@@ -521,8 +521,10 @@ Used for time range (`1D...1Y`) and the radar series toggle.
   cards fill the row height (the pie grows, the per-engine tone rows spread) so none ends with empty space.
   Sentiment uses its own diverging green / grey / red (`TONE_COLOR`), darker than and
   distinct from the engine colours, and every tone is named in words beside its colour.
-- Domain analysis (beside Citation changes, 40%): overlapping bubbles, one per top site
-  category, area = citations, fill = the category's fixed colour from `DOMAIN_CATEGORIES`
+- Domain analysis (beside Citation changes, 40%): overlapping bubbles, one per source type
+  (Brand, Blogs & personal sites, News / media, Social media, Encyclopedia, Education,
+  Unclassified), area = citations, fill = the type's fixed `--cat-src-*` token (validated
+  all-pairs for CVD and contrast, separately for light and dark)
   (colour follows the category, never its rank), each with a name tag; stacked tiles with
   citations (share) and a thin colour bar; a strip of the most-cited sites' logos with the
   totals. Bubbles and tiles sit side by side only when the card is 600px+ (container query).
