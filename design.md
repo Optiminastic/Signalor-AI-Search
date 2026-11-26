@@ -512,6 +512,11 @@ Used for time range (`1D...1Y`) and the radar series toggle.
 - The Overview row is chart 65% / leaderboard 35%. The leaderboard's rows set the row height
   and the chart fills it (floor 200px), so neither card ends with empty space. Your row is
   marked only by the "You" tag, no background box.
+- Sidebar (quiet & flat): no floating card - it sits on the page canvas. The selected
+  page is a white pill with a hairline ring and dark semibold text (the Overview card
+  surface), never a brand-colour fill; other rows are muted ink until hovered. Pages are
+  grouped under small caps section labels (Monitor / Optimize / Connect) instead of
+  collapsible groups; in the collapsed rail a label becomes a short hairline.
 - Nothing on the Overview may be wider than its card: hidden popovers still count towards the
   page's scroll width. `InfoTip`s near a card's right edge use `align="end"`; leaderboard names
   flex and truncate, and its tick meter shows only when the card is wide enough (container

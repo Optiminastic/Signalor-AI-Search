@@ -3,7 +3,6 @@
 import type { TablerIcon } from '@tabler/icons-react'
 import { useParams, usePathname } from 'next/navigation'
 
-import { Badge } from '@/components/base/badges/badge'
 import { TransitionLink } from '@/components/TransitionLink'
 
 interface NavItemProps {
@@ -25,11 +24,13 @@ export function resolveHref(href: string, slug: string | undefined): string {
   return href ? `/dashboard/${slug}/${href}` : `/dashboard/${slug}`
 }
 
-function Trailing({ badge, active }: { badge?: number; active: boolean }): JSX.Element | null {
+function Trailing({ badge }: { badge?: number }): JSX.Element | null {
   if (!badge) return null
-  // BoardUI's own Badge, so the count matches the kit exactly (primary when the
-  // row is selected, neutral otherwise).
-  return <Badge color={active ? 'primary' : 'neutral'}>{badge}</Badge>
+  return (
+    <span className="min-w-[20px] rounded-full bg-[var(--cat-hover)] px-1.5 text-center text-[11px] leading-[18px] font-semibold text-[var(--cat-ink-2)] tabular-nums">
+      {badge}
+    </span>
+  )
 }
 
 function isActive(pathname: string, href: string, isIndex: boolean): boolean {
@@ -62,13 +63,11 @@ function isNavActive({ pathname, href, slug, alsoMatch }: ActiveArgs): boolean {
 function NavRight({
   collapsed,
   badge,
-  active,
 }: {
   collapsed?: boolean
   badge?: number
-  active: boolean
 }): JSX.Element | null {
-  if (!collapsed) return <Trailing badge={badge} active={active} />
+  if (!collapsed) return <Trailing badge={badge} />
   if (!badge) return null
   return <span className="absolute top-1 right-1 h-1.5 w-1.5 rounded-full bg-[#e04a3d]" />
 }
@@ -86,34 +85,32 @@ export function NavItem({
   const slug = typeof params?.slug === 'string' ? params.slug : undefined
   const fullHref = resolveHref(href, slug)
   const active = isNavActive({ pathname, href, slug, alsoMatch })
-  // BoardUI's exact nav-item treatment: rounded-2lg (10px), a top-to-bottom
-  // brand gradient with the `shadow-nav-selected` ring for the selected row,
-  // and a `background/secondary/hover` wash otherwise. Retinted from BoardUI's
-  // blue to Signalor red; every other value is theirs.
+  // Quiet, flat rows: the selected page is a white pill outlined by a hairline (the
+  // same surface as the Overview cards); the rest are muted until hovered.
   const stateClass = active
-    ? 'bg-linear-to-b from-[#e04a3d] to-[#c53f34] shadow-nav-selected'
-    : 'hover:bg-background-secondary-hover'
+    ? 'bg-[var(--cat-card)] text-[var(--cat-ink)] shadow-[0_1px_2px_rgba(0,0,0,0.05)] ring-1 ring-[var(--cat-card-border)]'
+    : 'text-[var(--cat-ink-2)] hover:bg-[var(--cat-hover)] hover:text-[var(--cat-ink)]'
 
   return (
     <TransitionLink
       href={fullHref}
       title={collapsed ? label : undefined}
-      className={`rounded-2lg relative flex items-center justify-between overflow-hidden p-2 transition-[background-color] duration-300 ease-in-out ${collapsed ? 'w-9 justify-center' : 'w-full'} ${stateClass}`}
+      className={`relative flex items-center justify-between overflow-hidden rounded-lg px-2.5 py-[7px] transition-colors duration-150 ${collapsed ? 'w-9 justify-center px-0' : 'w-full'} ${stateClass}`}
     >
-      <span className="flex min-w-0 items-center gap-2">
+      <span className="flex min-w-0 items-center gap-2.5">
         <Icon
-          size={20}
-          className={`shrink-0 ${active ? 'text-white' : 'text-foreground-icon-secondary'}`}
+          size={18}
+          className={`shrink-0 ${active ? 'text-[var(--cat-ink)]' : 'text-[var(--cat-ink-3)]'}`}
         />
         {!collapsed && (
           <span
-            className={`text-body-medium truncate whitespace-nowrap ${active ? 'text-white' : 'text-text-secondary'}`}
+            className={`truncate text-[13.5px] whitespace-nowrap ${active ? 'font-semibold' : 'font-medium'}`}
           >
             {label}
           </span>
         )}
       </span>
-      <NavRight collapsed={collapsed} badge={badge} active={active} />
+      <NavRight collapsed={collapsed} badge={badge} />
     </TransitionLink>
   )
 }
