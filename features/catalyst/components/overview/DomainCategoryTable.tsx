@@ -48,13 +48,8 @@ function ShareBar({ share, color }: { share: number; color: string }): JSX.Eleme
 function CategoryCell({ row }: { row: CategoryRow }): JSX.Element {
   const { label, icon: Icon, color } = DOMAIN_CATEGORIES[row.category]
   return (
-    <span className="flex min-w-0 items-center gap-3">
-      <span
-        className="grid size-9 shrink-0 place-items-center rounded-full"
-        style={{ backgroundColor: `${color}22`, color }}
-      >
-        <Icon size={16} strokeWidth={2} />
-      </span>
+    <span className="flex min-w-0 items-center gap-2.5">
+      <Icon size={16} strokeWidth={2} className="shrink-0 text-[var(--cat-ink-3)]" aria-hidden />
       <span className="min-w-0 flex-1">
         <span className="block truncate text-[13px] font-semibold text-[var(--cat-ink)]">
           {label}

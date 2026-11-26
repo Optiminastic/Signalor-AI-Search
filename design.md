@@ -522,7 +522,7 @@ Used for time range (`1D...1Y`) and the radar series toggle.
   Sentiment uses its own diverging green / grey / red (`TONE_COLOR`), darker than and
   distinct from the engine colours, and every tone is named in words beside its colour.
 - Domain analysis (last Overview card) is a leaderboard-style table, one row per site
-  category: icon in a tint of the category colour, the name with a slim solid share bar
+  category: a plain monochrome icon (no tinted bubble - that reads as generated), the name with a slim solid share bar
   (an approved exception to the tick-meter rule, by request) and the % beside it, then
   sites / citations / per site and the top sites. Each category has a fixed colour in
   `DOMAIN_CATEGORIES` (colour follows the category, never its rank); the row's label
