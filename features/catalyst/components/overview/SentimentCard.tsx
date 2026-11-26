@@ -1,0 +1,154 @@
+import { DataState } from '@/features/catalyst/components/DataState'
+import { EngineLogo } from '@/features/catalyst/components/EngineLogo'
+import { InfoTip } from '@/features/catalyst/components/overview/InfoTip'
+import { PointsChange } from '@/features/catalyst/components/overview/PointsChange'
+import { engineLabel } from '@/features/catalyst/engine-logos'
+import {
+  scoreBand,
+  TONES,
+  toneShare,
+  type Tone,
+  type ToneSplit,
+} from '@/features/catalyst/overview-sentiment'
+import type { SentimentView } from '@/hooks/useOverviewData'
+
+/** Diverging: green / neutral grey / red, kept distinct from the engine colours. */
+export const TONE_COLOR: Record<Tone, string> = {
+  positive: '#16a34a',
+  neutral: '#a1a1aa',
+  negative: '#dc2626',
+}
+const TONE_LABEL: Record<Tone, string> = {
+  positive: 'Positive',
+  neutral: 'Neutral',
+  negative: 'Negative',
+}
+const GAUGE_W = 168
+const GAUGE_STROKE = 12
+const GAUGE_R = (GAUGE_W - GAUGE_STROKE) / 2
+const GAUGE_H = GAUGE_R + GAUGE_STROKE
+const ARC = `M${GAUGE_STROKE / 2},${GAUGE_H - GAUGE_STROKE / 2} A${GAUGE_R},${GAUGE_R} 0 0 1 ${GAUGE_W - GAUGE_STROKE / 2},${GAUGE_H - GAUGE_STROKE / 2}`
+const HELP =
+  'How AI talks about you in the answers that name you. The score runs 0-100 (50 is neutral); the split counts each answer as positive, neutral or negative.'
+
+/** The 0-100 score on a half ring, coloured by its band, with the change below. */
+function Gauge({ score, previous }: { score: number; previous: number | null }): JSX.Element {
+  return (
+    <div className="relative mx-auto shrink-0" style={{ width: GAUGE_W, height: GAUGE_H }}>
+      <svg width={GAUGE_W} height={GAUGE_H} aria-hidden>
+        <path
+          d={ARC}
+          fill="none"
+          stroke="var(--cat-hover)"
+          strokeWidth={GAUGE_STROKE}
+          strokeLinecap="round"
+          pathLength={100}
+        />
+        <path
+          d={ARC}
+          fill="none"
+          stroke={TONE_COLOR[scoreBand(score)]}
+          strokeWidth={GAUGE_STROKE}
+          strokeLinecap="round"
+          pathLength={100}
+          strokeDasharray={`${Math.max(0, Math.min(100, score))} 100`}
+        />
+      </svg>
+      <div className="absolute inset-x-0 bottom-0 flex flex-col items-center">
+        <span className="text-[28px] leading-none font-semibold tracking-tight text-[var(--cat-ink)] tabular-nums">
+          {Math.round(score)}
+          <span className="ml-0.5 text-[12px] font-medium text-[var(--cat-ink-3)]">/100</span>
+        </span>
+        <span className="mt-1 text-[11.5px] font-medium tabular-nums">
+          <PointsChange value={score} previous={previous} />
+        </span>
+      </div>
+    </div>
+  )
+}
+
+/** Positive / neutral / negative as shares of the answers that name you. */
+function ToneStats({ split }: { split: ToneSplit }): JSX.Element {
+  return (
+    <dl className="grid grid-cols-3 gap-3 border-t border-[var(--cat-card-border)] pt-3">
+      {TONES.map(tone => (
+        <div key={tone} className="min-w-0">
+          <dd className="text-[18px] leading-none font-semibold text-[var(--cat-ink)] tabular-nums">
+            {toneShare(split, tone)}%
+          </dd>
+          <dt className="mt-1.5 flex items-center gap-1.5 truncate text-[11.5px] text-[var(--cat-ink-3)]">
+            <span
+              aria-hidden
+              className="size-2 shrink-0 rounded-full"
+              style={{ background: TONE_COLOR[tone] }}
+            />
+            {TONE_LABEL[tone]} · {split[tone]}
+          </dt>
+        </div>
+      ))}
+    </dl>
+  )
+}
+
+/** One engine's tone as a thin split bar. */
+function EngineTone({ engine, split }: { engine: string; split: ToneSplit }): JSX.Element {
+  return (
+    <li className="flex items-center gap-2.5 text-[12px]">
+      <EngineLogo name={engine} size={14} />
+      <span className="w-[72px] shrink-0 truncate text-[var(--cat-ink-2)]">
+        {engineLabel(engine)}
+      </span>
+      <span
+        className="flex h-2 min-w-0 flex-1 gap-[2px] overflow-hidden rounded-full"
+        aria-label={`${engineLabel(engine)}: ${toneShare(split, 'positive')}% positive, ${toneShare(split, 'negative')}% negative`}
+      >
+        {TONES.map(tone =>
+          split[tone] > 0 ? (
+            <span
+              key={tone}
+              className="h-full"
+              style={{ width: `${toneShare(split, tone)}%`, background: TONE_COLOR[tone] }}
+            />
+          ) : null,
+        )}
+      </span>
+      <span className="w-[36px] shrink-0 text-right font-semibold text-[var(--cat-ink)] tabular-nums">
+        {toneShare(split, 'positive')}%
+      </span>
+    </li>
+  )
+}
+
+/** How AI talks about you: the score, the tone split, and the tone per engine. */
+export function SentimentCard({ sentiment }: { sentiment: SentimentView }): JSX.Element {
+  const { breakdown, score, previous } = sentiment
+  return (
+    <section
+      aria-labelledby="overview-sentiment-heading"
+      className="flex min-w-0 flex-col gap-4 rounded-2xl border border-[var(--cat-card-border)] bg-[var(--cat-card)] p-5"
+    >
+      <h2
+        id="overview-sentiment-heading"
+        className="inline-flex items-center gap-1.5 text-[15px] font-semibold text-[var(--cat-ink)]"
+      >
+        Sentiment
+        <InfoTip text={HELP} />
+      </h2>
+      <DataState
+        isLoading={sentiment.isLoading}
+        isError={sentiment.isError}
+        isEmpty={breakdown.overall.total === 0 && score === null}
+        emptyTitle="No sentiment yet"
+        emptyHint="Sentiment appears once AI names you in an answer."
+      >
+        {score !== null && <Gauge score={score} previous={previous} />}
+        <ToneStats split={breakdown.overall} />
+        <ul className="flex flex-1 flex-col justify-around gap-2.5">
+          {breakdown.byEngine.map(e => (
+            <EngineTone key={e.engine} engine={e.engine} split={e.split} />
+          ))}
+        </ul>
+      </DataState>
+    </section>
+  )
+}

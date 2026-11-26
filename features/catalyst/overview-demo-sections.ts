@@ -4,6 +4,7 @@
  */
 import type { EngineEntry } from '@/features/catalyst/overview-engines'
 import type { EngineHit, PromptPerformance } from '@/features/catalyst/overview-prompts'
+import type { SentimentBreakdown, ToneSplit } from '@/features/catalyst/overview-sentiment'
 import type { CitationStats } from '@/hooks/useCitations'
 
 export const DEMO_ENGINES: EngineEntry[] = [
@@ -103,4 +104,23 @@ export const DEMO_PREVIOUS_CITATIONS: CitationStats = {
     isCompetitor: domain === 'tryprofound.com' || domain === 'otterly.ai',
     url: `https://${domain}`,
   })),
+}
+
+const tone = (positive: number, neutral: number, negative: number): ToneSplit => ({
+  positive,
+  neutral,
+  negative,
+  total: positive + neutral + negative,
+})
+
+/** Sample tone of the answers that name you, overall and per engine (engine card order). */
+export const DEMO_SENTIMENT: SentimentBreakdown = {
+  overall: tone(31, 13, 4),
+  byEngine: [
+    { engine: 'perplexity', split: tone(9, 3, 0) },
+    { engine: 'chatgpt', split: tone(7, 2, 1) },
+    { engine: 'gemini', split: tone(6, 3, 1) },
+    { engine: 'claude', split: tone(6, 2, 0) },
+    { engine: 'copilot', split: tone(3, 3, 2) },
+  ],
 }

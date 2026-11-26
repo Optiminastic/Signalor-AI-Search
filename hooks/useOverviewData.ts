@@ -1,20 +1,24 @@
 'use client'
 
-import { citationChanges, type ChangeRow } from '@/features/catalyst/overview-citation-changes'
+import { citationChanges } from '@/features/catalyst/overview-citation-changes'
 import { demoDates, demoKpis, demoTrend } from '@/features/catalyst/overview-demo'
 import {
   DEMO_CITATIONS,
   DEMO_PREVIOUS_CITATIONS,
   DEMO_PROMPTS,
+  DEMO_SENTIMENT,
 } from '@/features/catalyst/overview-demo-sections'
 import { promptPerformance, type PromptPerformance } from '@/features/catalyst/overview-prompts'
+import { sentimentBreakdown, type SentimentBreakdown } from '@/features/catalyst/overview-sentiment'
 import { useActiveProject } from '@/hooks/useActiveProject'
-import { useCitations, type CitationStats } from '@/hooks/useCitations'
+import { useCitationChanges, type ChangesView } from '@/hooks/useCitationChanges'
 import { useCompetitorTrend, type CompetitorTrend } from '@/hooks/useCompetitorTrend'
 import { useCompletedRuns } from '@/hooks/useCompletedRuns'
 import { useOverviewKpis, type Kpi } from '@/hooks/useOverviewKpis'
 import { usePrompts } from '@/hooks/usePrompts'
 import { env } from '@/lib/env'
+
+export type { ChangesView } from '@/hooks/useCitationChanges'
 
 /** Design previews only: the Overview shows labelled sample data instead of the brand's numbers. */
 const DEMO = env.NEXT_PUBLIC_OVERVIEW_DEMO === 'true'
@@ -26,16 +30,11 @@ export interface PromptsView {
   isError: boolean
 }
 
-export interface CitationsView {
-  data: CitationStats | undefined
-  isLoading: boolean
-  isError: boolean
-}
-
-export interface ChangesView {
-  rows: ChangeRow[]
-  /** False when there is no earlier analysis to compare with. */
-  hasPrevious: boolean
+export interface SentimentView {
+  breakdown: SentimentBreakdown
+  /** The 0-100 sentiment score (the Sentiment KPI); null when there is none. */
+  score: number | null
+  previous: number | null
   isLoading: boolean
   isError: boolean
 }
@@ -44,12 +43,47 @@ interface OverviewData {
   kpis: Kpi[]
   trend: CompetitorTrend
   prompts: PromptsView
-  citations: CitationsView
   changes: ChangesView
+  sentiment: SentimentView
   /** ISO date of the latest analysis, if any. */
   lastAnalysed?: string
   /** True when the numbers are sample data. */
   isDemo: boolean
+}
+
+/** The sentiment card's data: the KPI's score (so both agree) with the tone of the answers. */
+function sentimentView(
+  kpis: Kpi[],
+  breakdown: SentimentBreakdown,
+  isLoading: boolean,
+): SentimentView {
+  const kpi = kpis.find(k => k.key === 'sentiment')
+  return {
+    breakdown,
+    score: kpi?.value ?? null,
+    previous: kpi?.previous ?? null,
+    isLoading,
+    isError: false,
+  }
+}
+
+/** The labelled sample data shown on design previews. */
+function demoData(range: number): OverviewData {
+  const kpis = demoKpis()
+  const ready = { isLoading: false, isError: false }
+  return {
+    kpis,
+    trend: demoTrend(range),
+    prompts: { data: DEMO_PROMPTS, ...ready },
+    changes: {
+      rows: citationChanges(DEMO_CITATIONS, DEMO_PREVIOUS_CITATIONS),
+      hasPrevious: true,
+      ...ready,
+    },
+    sentiment: sentimentView(kpis, DEMO_SENTIMENT, false),
+    lastAnalysed: demoDates().at(-1),
+    isDemo: true,
+  }
 }
 
 /** Everything the Overview shows: the brand's real numbers, or sample data in a design preview. */
@@ -57,49 +91,27 @@ export function useOverviewData(range: number): OverviewData {
   const { runs } = useCompletedRuns(2)
   const { kpis } = useOverviewKpis()
   const trend = useCompetitorTrend(range)
-  const latest = runs[0]
   // Same run slug as the Prompts page, so both share one cached query and agree.
   const { slug } = useActiveProject()
   const tracked = usePrompts(slug)
-  const citations = useCitations(slug)
-  // The analysis before the one shown: the second completed run when the shown one is the
-  // latest completed, else (the shown one is still running) the latest completed.
-  const previousSlug = runs[0]?.slug === slug ? runs[1]?.slug : runs[0]?.slug
-  const previousCitations = useCitations(previousSlug)
-  if (DEMO) {
-    return {
-      kpis: demoKpis(),
-      trend: demoTrend(range),
-      prompts: { data: DEMO_PROMPTS, isLoading: false, isError: false },
-      citations: { data: DEMO_CITATIONS, isLoading: false, isError: false },
-      changes: {
-        rows: citationChanges(DEMO_CITATIONS, DEMO_PREVIOUS_CITATIONS),
-        hasPrevious: true,
-        isLoading: false,
-        isError: false,
-      },
-      lastAnalysed: demoDates().at(-1),
-      isDemo: true,
-    }
-  }
-  const prompts = {
-    data: tracked.data ? promptPerformance(tracked.data.prompts) : NO_PROMPTS,
-    isLoading: tracked.isLoading,
-    isError: tracked.isError,
-  }
-  const changes = {
-    rows: citations.data ? citationChanges(citations.data, previousCitations.data) : [],
-    hasPrevious: Boolean(previousCitations.data),
-    isLoading: citations.isLoading || (Boolean(previousSlug) && previousCitations.isLoading),
-    isError: citations.isError,
-  }
+  const changes = useCitationChanges(slug, runs)
+  if (DEMO) return demoData(range)
+  const engineOrder = trend.engines.map(e => e.engine)
   return {
     kpis,
     trend,
-    prompts,
-    citations,
+    prompts: {
+      data: tracked.data ? promptPerformance(tracked.data.prompts) : NO_PROMPTS,
+      isLoading: tracked.isLoading,
+      isError: tracked.isError,
+    },
     changes,
-    lastAnalysed: latest?.created_at,
+    sentiment: sentimentView(
+      kpis,
+      sentimentBreakdown(tracked.data?.prompts ?? [], engineOrder),
+      tracked.isLoading,
+    ),
+    lastAnalysed: runs[0]?.created_at,
     isDemo: false,
   }
 }
