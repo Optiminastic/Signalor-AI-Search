@@ -516,7 +516,9 @@ Used for time range (`1D...1Y`) and the radar series toggle.
   page's scroll width. `InfoTip`s near a card's right edge use `align="end"`; leaderboard names
   flex and truncate, and its tick meter shows only when the card is wide enough (container
   query). The 65/35 row starts at `xl`; below it the cards stack.
-- Second Overview row (50/50 from `xl`): Visibility by engine and Prompt performance.
+- Second Overview row: Visibility by engine 30% / Top cited sources 20% / Prompt performance
+  50% from `2xl`; at `xl` engine and sources share a row and prompts spans it below. Shorter
+  cards fill the row height (the pie grows, source rows spread) so none ends with empty space.
   The engine card is an editorial pie: each wedge angled by its share and reaching further
   out the stronger the engine, the strongest pulled out; big % labels sit on leader lines,
   spread so none overlap. Colours are the `--cat-engine-1..5` tokens, validated (lightness,
