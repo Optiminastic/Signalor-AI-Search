@@ -3,7 +3,12 @@
  * (design previews). The page labels it "Sample data"; production never sets the flag.
  */
 import { overviewColor } from '@/features/catalyst/constants'
-import { analysisLabels, niceMax, type PlayerSeries } from '@/features/catalyst/overview-metrics'
+import {
+  analysisLabels,
+  niceMax,
+  type LeaderEntry,
+  type PlayerSeries,
+} from '@/features/catalyst/overview-metrics'
 import type { CompetitorTrend } from '@/hooks/useCompetitorTrend'
 import { buildKpis, type Kpi } from '@/hooks/useOverviewKpis'
 
@@ -16,8 +21,46 @@ const PLAYERS: [string, number[], boolean][] = [
   ['Profound', [22.4, 23.1, 22.8, 23.6, 24.2, 23.9, 24.8, 24.1, 23.7, 24.5, 23.9, 24.3], false],
   ['Otterly', [15.8, 15.2, 15.6, 14.9, 14.1, 14.4, 13.6, 13.1, 12.8, 12.2, 11.9, 11.4], false],
   ['Peec AI', [8.3, 8.9, 9.4, 9.1, 10.2, 10.8, 10.6, 11.4, 11.9, 12.3, 12.8, 13.1], false],
-  ['Tryprofound', [5.2, 4.9, 5.4, 5.1, 4.8, 5.3, 5.0, 4.7, 5.1, 4.9, 5.2, 4.8], false],
+  ['Rankscale', [5.2, 4.9, 5.4, 5.1, 4.8, 5.3, 5.0, 4.7, 5.1, 4.9, 5.2, 4.8], false],
 ]
+
+/** Brands in the leaderboard but not drawn in the chart (outside the top four): latest, previous. */
+const DOMAINS: Record<string, string> = {
+  Signalor: 'signalor.ai',
+  Profound: 'tryprofound.com',
+  Otterly: 'otterly.ai',
+  'Peec AI': 'peec.ai',
+  Rankscale: 'rankscale.ai',
+  'Scrunch AI': 'scrunchai.com',
+  AthenaHQ: 'athenahq.ai',
+}
+
+const ALSO_RANKED: [string, number, number][] = [
+  ['Scrunch AI', 4.1, 3.6],
+  ['AthenaHQ', 2.9, 3.3],
+]
+
+function demoLeaders(series: PlayerSeries[]): LeaderEntry[] {
+  const drawn = series.map(s => ({
+    key: s.key,
+    name: s.label,
+    domain: DOMAINS[s.label] ?? '',
+    isBrand: s.isBrand,
+    value: s.points.at(-1) ?? 0,
+    previous: s.points.at(-2) ?? null,
+    color: s.color,
+  }))
+  const others = ALSO_RANKED.map(([name, value, previous]) => ({
+    key: name.toLowerCase(),
+    name,
+    domain: DOMAINS[name] ?? '',
+    isBrand: false,
+    value,
+    previous,
+    color: '#a1a1aa',
+  }))
+  return [...drawn, ...others].sort((a, b) => b.value - a.value)
+}
 
 /** The analysis dates: weekly, the newest one this week. */
 export function demoDates(now = new Date()): string[] {
@@ -43,6 +86,7 @@ export function demoTrend(limit: number, now = new Date()): CompetitorTrend {
     series,
     labels: analysisLabels(demoDates(now).slice(-take)),
     yMax: niceMax([{ points: totals }]),
+    leaders: demoLeaders(series),
     analyses: take,
     isLoading: false,
     isError: false,

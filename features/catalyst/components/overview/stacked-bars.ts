@@ -7,9 +7,9 @@ export const PAD_LEFT = 40
 export const PAD_RIGHT = 8
 export const PAD_TOP = 12
 export const PAD_BOTTOM = 30
-const BAR_SHARE = 0.42 // bar width as a share of its slot
+const BAR_SHARE = 0.72 // bar width as a share of its slot (gaps ~ a third of a bar)
 const MIN_BAR = 10
-const MAX_BAR = 34
+const MAX_BAR = 44
 
 export interface Frame {
   width: number

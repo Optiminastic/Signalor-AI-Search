@@ -19,14 +19,23 @@ export function StatusPill({ status }: { status: BrandStatus }): JSX.Element {
 }
 
 /** Segmented meter — a row of ticks filled up to `value` (like the GEO gauge). */
+/** Filled ticks are brand red unless a colour is given (then set inline); empty ticks are muted. */
+function tickClass(isFilled: boolean, color: string | undefined): string {
+  if (!isFilled) return 'bg-[var(--cat-hover)]'
+  return color ? '' : 'bg-[#e04a3d]'
+}
+
 export function TickBar({
   value,
   ticks = 22,
   showValue = true,
+  color,
 }: {
   value: number
   ticks?: number
   showValue?: boolean
+  /** Filled-tick colour; brand red when omitted. */
+  color?: string
 }): JSX.Element {
   const filled = Math.round((Math.min(100, Math.max(0, value)) / 100) * ticks)
   return (
@@ -35,7 +44,8 @@ export function TickBar({
         {Array.from({ length: ticks }, (_, i) => (
           <span
             key={i}
-            className={`h-3.5 w-[3px] rounded-[1px] ${i < filled ? 'bg-[#e04a3d]' : 'bg-[var(--cat-hover)]'}`}
+            className={`h-3.5 w-[3px] rounded-[1px] ${tickClass(i < filled, color)}`}
+            style={i < filled && color ? { backgroundColor: color } : undefined}
           />
         ))}
       </div>

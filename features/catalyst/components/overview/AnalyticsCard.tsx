@@ -4,15 +4,15 @@ import { DataState } from '@/features/catalyst/components/DataState'
 import { StackedBarChart } from '@/features/catalyst/components/overview/StackedBarChart'
 import { TrendLegend } from '@/features/catalyst/components/overview/TrendLegend'
 import type { CompetitorTrend } from '@/hooks/useCompetitorTrend'
-import { useElementWidth } from '@/hooks/useElementWidth'
+import { useElementSize } from '@/hooks/useElementSize'
 
 const TITLE = 'Visibility vs competitors'
-const CHART_HEIGHT = 300
-const MIN_WIDTH = 300
+/** The chart never gets shorter than this; it grows to fill the card beside the leaderboard. */
+const MIN_CHART_HEIGHT = 300
 
 function Heading({ trend }: { trend: CompetitorTrend }): JSX.Element {
   return (
-    <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+    <div className="flex flex-col gap-3">
       <div>
         <h2
           id="overview-analytics-heading"
@@ -31,30 +31,34 @@ function Heading({ trend }: { trend: CompetitorTrend }): JSX.Element {
 
 /** One stacked bar per analysis: you and your competitors, each segment their visibility. */
 export function AnalyticsCard({ trend }: { trend: CompetitorTrend }): JSX.Element {
-  const [box, width] = useElementWidth<HTMLElement>()
+  // The chart fills this box; it's drawn absolutely so it never sizes the box itself.
+  const [box, size] = useElementSize<HTMLDivElement>()
   return (
     <section
-      ref={box}
       aria-labelledby="overview-analytics-heading"
-      className="flex flex-col gap-5 rounded-2xl border border-[var(--cat-card-border)] bg-[var(--cat-card)] p-5"
+      className="flex flex-col gap-4 rounded-2xl border border-[var(--cat-card-border)] bg-[var(--cat-card)] p-5"
     >
       <Heading trend={trend} />
-      <DataState
-        isLoading={trend.isLoading || width === 0}
-        isError={trend.isError}
-        isEmpty={trend.analyses === 0}
-        emptyTitle="No analysis yet"
-        emptyHint="Run your first analysis to see how you compare."
-      >
-        <StackedBarChart
-          series={trend.series}
-          labels={trend.labels}
-          width={Math.max(MIN_WIDTH, width)}
-          height={CHART_HEIGHT}
-          max={trend.yMax}
-          label={TITLE}
-        />
-      </DataState>
+      <div ref={box} className="relative flex-1" style={{ minHeight: MIN_CHART_HEIGHT }}>
+        <div className="absolute inset-0">
+          <DataState
+            isLoading={trend.isLoading || size.width === 0}
+            isError={trend.isError}
+            isEmpty={trend.analyses === 0}
+            emptyTitle="No analysis yet"
+            emptyHint="Run your first analysis to see how you compare."
+          >
+            <StackedBarChart
+              series={trend.series}
+              labels={trend.labels}
+              width={size.width}
+              height={Math.max(MIN_CHART_HEIGHT, size.height)}
+              max={trend.yMax}
+              label={TITLE}
+            />
+          </DataState>
+        </div>
+      </div>
     </section>
   )
 }

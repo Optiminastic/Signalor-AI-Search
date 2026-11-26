@@ -2,8 +2,10 @@
 
 import {
   analysisLabels,
+  leaderboard,
   niceMax,
   trendSeries,
+  type LeaderEntry,
   type PlayerSeries,
 } from '@/features/catalyst/overview-metrics'
 import { useCompletedRuns } from '@/hooks/useCompletedRuns'
@@ -16,6 +18,8 @@ export interface CompetitorTrend {
   labels: string[]
   /** Top of the stacked chart's axis, fitted to the tallest bar. */
   yMax: number
+  /** Everyone in the latest analysis, ranked, with their previous value. */
+  leaders: LeaderEntry[]
   analyses: number
   isLoading: boolean
   isError: boolean
@@ -36,6 +40,7 @@ export function useCompetitorTrend(limit?: number): CompetitorTrend {
     series,
     labels: analysisLabels(oldestFirst.map(r => r.created_at)),
     yMax: niceMax([{ points: totals }]),
+    leaders: leaderboard(loaded.at(-1), loaded.at(-2), series),
     analyses: runs.length,
     isLoading: runsLoading || isLoading,
     isError,

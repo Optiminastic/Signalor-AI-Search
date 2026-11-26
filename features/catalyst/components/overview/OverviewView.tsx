@@ -5,6 +5,7 @@ import { useState } from 'react'
 import { AnalyticsCard } from '@/features/catalyst/components/overview/AnalyticsCard'
 import { ExportButton } from '@/features/catalyst/components/overview/ExportButton'
 import { KpiStrip } from '@/features/catalyst/components/overview/KpiStrip'
+import { LeaderboardCard } from '@/features/catalyst/components/overview/LeaderboardCard'
 import { OverviewHeader } from '@/features/catalyst/components/overview/OverviewHeader'
 import { Segmented } from '@/features/catalyst/components/overview/Segmented'
 import { useActiveProject } from '@/hooks/useActiveProject'
@@ -68,7 +69,10 @@ export function OverviewView(): JSX.Element {
         }
       />
       <KpiStrip kpis={kpis} />
-      <AnalyticsCard trend={trend} />
+      <div className="grid gap-4 lg:grid-cols-2">
+        <AnalyticsCard trend={trend} />
+        <LeaderboardCard trend={trend} />
+      </div>
     </>
   )
 }

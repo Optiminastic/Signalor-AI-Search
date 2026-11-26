@@ -6,6 +6,7 @@ import {
   analysisLabels,
   brandSentiment,
   brandVisibility,
+  leaderboard,
   niceMax,
   percentChange,
   pointsChange,
@@ -170,5 +171,35 @@ describe('analysisLabels', () => {
     const labels = analysisLabels(['2026-11-12T09:15:00Z', '2026-11-12T14:40:00Z'])
     expect(labels[0]).not.toBe(labels[1])
     expect(labels.every(l => /\d{1,2}:\d{2}/.test(l))).toBe(true)
+  })
+})
+
+describe('leaderboard', () => {
+  const before = matrix([
+    row('Brand', { chatgpt: 20, claude: 20 }, true),
+    row('Rival', { chatgpt: 50, claude: 50 }),
+  ])
+
+  it('ranks everyone in the latest analysis with their previous value', () => {
+    const series = trendSeries([before, RUN])
+    const board = leaderboard(RUN, before, series)
+    expect(board.map(e => e.name)).toEqual(['Rival', 'Brand', 'Other'])
+    expect(board[1]).toMatchObject({
+      isBrand: true,
+      value: 30,
+      previous: 20,
+      color: overviewColor(0),
+    })
+  })
+
+  it('marks brands missing from the analysis before as new, and colours undrawn ones neutral', () => {
+    const board = leaderboard(RUN, before, trendSeries([before, RUN]))
+    const other = board.find(e => e.name === 'Other')
+    expect(other?.previous).toBeNull()
+    expect(other?.color).toBe('#a1a1aa')
+  })
+
+  it('is empty without an analysis', () => {
+    expect(leaderboard(undefined, undefined, [])).toEqual([])
   })
 })

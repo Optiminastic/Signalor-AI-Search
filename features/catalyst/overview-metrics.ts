@@ -137,3 +137,49 @@ export function analysisLabels(isoDates: string[]): string[] {
       : DAY_TIME.format(new Date(d)),
   )
 }
+
+export interface LeaderEntry {
+  key: string
+  name: string
+  /** The brand's site, for its logo; empty when unknown. */
+  domain: string
+  isBrand: boolean
+  /** Visibility in the latest analysis (0-100). */
+  value: number
+  /** Visibility in the analysis before; null when the brand wasn't in it. */
+  previous: number | null
+  color: string
+}
+
+/** Brands outside the chart's series get a neutral dot. */
+const NEUTRAL = '#a1a1aa'
+
+/**
+ * Everyone in the latest analysis, ranked by visibility, with their value in the
+ * analysis before. Colours match the chart's series where the brand is drawn.
+ */
+export function leaderboard(
+  latest: VisibilityMatrix | undefined,
+  previous: VisibilityMatrix | undefined,
+  series: PlayerSeries[],
+): LeaderEntry[] {
+  if (!latest) return []
+  const before = new Map((previous?.rows ?? []).map(r => [playerKey(r), rowVisibility(r)]))
+  const colors = new Map(series.map(s => [s.key, s.color]))
+  return latest.rows
+    .map(row => {
+      const key = playerKey(row)
+      const round = (v: number): number => Math.round(v * 10) / 10
+      const prior = before.get(key)
+      return {
+        key,
+        name: row.name,
+        domain: row.domain,
+        isBrand: row.is_brand,
+        value: round(rowVisibility(row)),
+        previous: prior === undefined ? null : round(prior),
+        color: colors.get(key) ?? NEUTRAL,
+      }
+    })
+    .sort((a, b) => b.value - a.value)
+}
