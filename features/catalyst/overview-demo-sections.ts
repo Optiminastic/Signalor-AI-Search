@@ -77,3 +77,30 @@ export const DEMO_CITATIONS: CitationStats = {
     url: `https://${domain}`,
   })),
 }
+
+/** Sample citations for the analysis before, so the changes table has movement to show. */
+const CITED_BEFORE: [string, number][] = [
+  ['reddit.com', 61],
+  ['g2.com', 58],
+  ['signalor.ai', 24],
+  ['tryprofound.com', 35],
+  ['youtube.com', 27],
+  ['otterly.ai', 26],
+  ['producthunt.com', 14],
+]
+const CITED_BEFORE_TOTAL = 380
+
+export const DEMO_PREVIOUS_CITATIONS: CitationStats = {
+  total: CITED_BEFORE_TOTAL,
+  brand: 24,
+  competitor: 61,
+  other: CITED_BEFORE_TOTAL - 24 - 61,
+  brandPct: Math.round((24 / CITED_BEFORE_TOTAL) * 100),
+  domains: CITED_BEFORE.map(([domain, total]) => ({
+    domain,
+    total,
+    isBrand: domain === 'signalor.ai',
+    isCompetitor: domain === 'tryprofound.com' || domain === 'otterly.ai',
+    url: `https://${domain}`,
+  })),
+}

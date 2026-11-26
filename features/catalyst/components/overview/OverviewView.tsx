@@ -3,6 +3,7 @@
 import { useState } from 'react'
 
 import { AnalyticsCard } from '@/features/catalyst/components/overview/AnalyticsCard'
+import { CitationChangesCard } from '@/features/catalyst/components/overview/CitationChangesCard'
 import { EngineVisibilityCard } from '@/features/catalyst/components/overview/EngineVisibilityCard'
 import { ExportButton } from '@/features/catalyst/components/overview/ExportButton'
 import { KpiStrip } from '@/features/catalyst/components/overview/KpiStrip'
@@ -59,7 +60,7 @@ function Toolbar({ range, onRange, kpis, trend, brand }: ToolbarProps): JSX.Elem
 export function OverviewView(): JSX.Element {
   const [range, setRange] = useState(DEFAULT_RANGE)
   const { activeOrg } = useActiveProject()
-  const { kpis, trend, prompts, citations, lastAnalysed, isDemo } = useOverviewData(range)
+  const { kpis, trend, prompts, citations, changes, lastAnalysed, isDemo } = useOverviewData(range)
   const brand = activeOrg?.name ?? 'your brand'
   return (
     <>
@@ -84,6 +85,7 @@ export function OverviewView(): JSX.Element {
           <PromptPerformanceCard prompts={prompts} engineOrder={trend.engines.map(e => e.engine)} />
         </div>
       </div>
+      <CitationChangesCard changes={changes} />
     </>
   )
 }
