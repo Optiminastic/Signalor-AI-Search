@@ -67,7 +67,7 @@ export function AnalyticsCard({ trend }: { trend: CompetitorTrend }): JSX.Elemen
   return (
     <section
       aria-labelledby="overview-analytics-heading"
-      className="flex flex-col gap-4 rounded-2xl border border-[var(--cat-card-border)] bg-[var(--cat-card)] p-5"
+      className="flex min-w-0 flex-col gap-4 rounded-2xl border border-[var(--cat-card-border)] bg-[var(--cat-card)] p-5"
     >
       <Heading trend={trend} view={view} onView={setView} />
       <div ref={box} className="relative flex-1" style={{ minHeight: MIN_CHART_HEIGHT }}>

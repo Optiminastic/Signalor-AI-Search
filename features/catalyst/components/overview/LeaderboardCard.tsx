@@ -13,9 +13,12 @@ const LOGO = 20
 const COL = {
   rank: 'w-4 shrink-0',
   logo: 'w-5 shrink-0',
-  name: 'w-[112px] shrink-0',
-  value: 'w-[64px] shrink-0 text-right',
-  change: 'w-[72px] shrink-0 text-right',
+  // The name takes the room that's left and truncates, so a row never outgrows its card.
+  name: 'min-w-0 flex-1',
+  value: 'w-[56px] shrink-0 text-right',
+  change: 'w-[64px] shrink-0 text-right',
+  // The meter shows only when the card itself is wide enough (container query).
+  meter: 'hidden shrink-0 @[420px]:block',
 } as const
 const VISIBILITY_HELP =
   'AI visibility: the share of AI answers (ChatGPT, Gemini, Claude and others) that name this brand, in your latest analysis.'
@@ -28,14 +31,15 @@ function ColumnHeadings(): JSX.Element {
     <div className="flex items-center gap-2.5 border-b border-[var(--cat-card-border)] px-2.5 pb-2 text-[11.5px] font-medium text-[var(--cat-ink-3)]">
       <span className={COL.rank}>#</span>
       <span className={COL.logo} />
-      <span className="flex-1">Brand</span>
+      <span className={`${COL.name} truncate`}>Brand</span>
+      <span className={`${COL.meter} w-[88px]`} />
       <span className={`${COL.value} inline-flex items-center justify-end gap-1`}>
         Visibility
-        <InfoTip text={VISIBILITY_HELP} />
+        <InfoTip text={VISIBILITY_HELP} align="end" />
       </span>
       <span className={`${COL.change} inline-flex items-center justify-end gap-1`}>
         Change
-        <InfoTip text={CHANGE_HELP} />
+        <InfoTip text={CHANGE_HELP} align="end" />
       </span>
     </div>
   )
@@ -85,7 +89,7 @@ function LeaderRow({
       <span className={`${COL.rank} text-[12px] text-[var(--cat-ink-3)] tabular-nums`}>{rank}</span>
       <BrandFavicon domain={entry.domain} name={entry.name} color={entry.color} size={LOGO} />
       <Name entry={entry} />
-      <span className="hidden flex-1 xl:block">
+      <span className={COL.meter}>
         <TickBar
           value={share(entry.value, top)}
           ticks={TICKS}
@@ -93,9 +97,7 @@ function LeaderRow({
           color={entry.color}
         />
       </span>
-      <span
-        className={`${COL.value} ml-auto font-semibold text-[var(--cat-ink)] tabular-nums xl:ml-0`}
-      >
+      <span className={`${COL.value} font-semibold text-[var(--cat-ink)] tabular-nums`}>
         {entry.value}%
       </span>
       <span className={`${COL.change} text-[12px] font-medium tabular-nums`}>
@@ -111,7 +113,7 @@ export function LeaderboardCard({ trend }: { trend: CompetitorTrend }): JSX.Elem
   return (
     <section
       aria-labelledby="overview-leaderboard-heading"
-      className="flex flex-col gap-4 rounded-2xl border border-[var(--cat-card-border)] bg-[var(--cat-card)] p-5"
+      className="@container flex min-w-0 flex-col gap-4 rounded-2xl border border-[var(--cat-card-border)] bg-[var(--cat-card)] p-5"
     >
       <div>
         <h2
