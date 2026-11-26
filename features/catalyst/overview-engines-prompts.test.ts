@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 
 import { engineBreakdown, engineSummary } from '@/features/catalyst/overview-engines'
 import {
+  answerBars,
   averagePosition,
   promptBuckets,
   promptPerformance,
@@ -184,5 +185,23 @@ describe('averagePosition', () => {
 
   it('is null when no prompt names you', () => {
     expect(averagePosition([entry(null)])).toBeNull()
+  })
+})
+
+describe('answerBars', () => {
+  it('gives a bar per answer, named ones first, skipping engines that have not answered', () => {
+    const bars = answerBars({
+      engines: ['chatgpt', 'claude'],
+      prompts: [
+        { id: 1, prompt: 'a', visibility: 50, avgPosition: 2, hits: ['missed', 'named'] },
+        { id: 2, prompt: 'b', visibility: 50, avgPosition: 3, hits: ['named', 'none'] },
+      ],
+      named: 2,
+    })
+    expect(bars.map(b => [b.prompt, b.engine, b.named])).toEqual([
+      ['a', 'claude', true],
+      ['b', 'chatgpt', true],
+      ['a', 'chatgpt', false],
+    ])
   })
 })

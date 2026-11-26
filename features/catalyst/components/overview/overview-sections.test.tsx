@@ -1,13 +1,8 @@
 import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it } from 'vitest'
 
-import {
-  bandOrder,
-  PromptBand,
-  STRENGTH_COLOR,
-  strengthOf,
-} from '@/features/catalyst/components/overview/PromptBand'
-import { PromptList } from '@/features/catalyst/components/overview/PromptList'
+import { AnswerProgress, namedShade } from '@/features/catalyst/components/overview/AnswerProgress'
+import { PromptList, strengthOf } from '@/features/catalyst/components/overview/PromptList'
 import type { PromptEntry } from '@/features/catalyst/overview-prompts'
 
 const entry = (id: number, visibility: number): PromptEntry => ({
@@ -18,35 +13,36 @@ const entry = (id: number, visibility: number): PromptEntry => ({
   hits: [],
 })
 
-describe('PromptBand', () => {
-  it('shades strong, partial and not named prompts', () => {
+describe('AnswerProgress', () => {
+  const bars = [
+    { key: '1', prompt: 'best tool', engine: 'chatgpt', named: true },
+    { key: '2', prompt: 'best tool', engine: 'claude', named: true },
+    { key: '3', prompt: 'other', engine: 'chatgpt', named: false },
+    { key: '4', prompt: 'other', engine: 'claude', named: false },
+  ]
+
+  it('fills named answers in teal and pins the share at the boundary', () => {
+    const html = renderToStaticMarkup(<AnswerProgress bars={bars} />)
+    expect(html).toContain('50% of answers name you')
+    expect(html).toContain('left:50%')
+    expect(html).toContain(`background-color:${namedShade(1, 2)}`)
+    expect(html).toContain('2 of 4 AI answers')
+  })
+
+  it('shades named answers from light to deep teal', () => {
+    expect(namedShade(0, 3)).toBe('rgb(127,216,234)')
+    expect(namedShade(2, 3)).toBe('rgb(10,143,176)')
+  })
+})
+
+describe('strengthOf', () => {
+  it('sorts prompts into strong, partial and not named', () => {
     expect([strengthOf(80), strengthOf(60), strengthOf(20), strengthOf(0)]).toEqual([
       'strong',
       'strong',
       'partial',
       'missing',
     ])
-  })
-
-  it('keeps the tracking order so strong prompts do not merge into one block', () => {
-    expect(bandOrder([entry(3, 80), entry(1, 0), entry(2, 60)]).map(p => p.id)).toEqual([1, 2, 3])
-  })
-
-  it('draws a stripe per prompt and reads one out on hover', () => {
-    const prompts = [entry(1, 80), entry(2, 0), entry(3, 40)]
-    const idle = renderToStaticMarkup(
-      <PromptBand prompts={prompts} active={null} onActive={() => undefined} />,
-    )
-    // A strong prompt gets a wide dark stripe, a partial one a thinner one, a missing one none.
-    expect(idle).toContain(`width:max(2px, 80%);background-color:${STRENGTH_COLOR.strong}`)
-    expect(idle).toContain(`width:max(2px, 40%);background-color:${STRENGTH_COLOR.partial}`)
-    expect(idle.match(/width:max\(/g)).toHaveLength(2)
-    expect(idle).toContain('Each stripe is one tracked prompt')
-    const reading = renderToStaticMarkup(
-      <PromptBand prompts={prompts} active={3} onActive={() => undefined} />,
-    )
-    expect(reading).toContain('prompt 3')
-    expect(reading).toContain('40% of answers')
   })
 })
 

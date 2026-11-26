@@ -1,7 +1,19 @@
 import { EngineLogo } from '@/features/catalyst/components/EngineLogo'
-import { STRENGTH_COLOR, strengthOf } from '@/features/catalyst/components/overview/PromptBand'
 import { engineLabel } from '@/features/catalyst/engine-logos'
-import type { EngineHit, PromptEntry } from '@/features/catalyst/overview-prompts'
+import { STRONG_AT, type EngineHit, type PromptEntry } from '@/features/catalyst/overview-prompts'
+
+/** How strongly AI names you for a prompt: one hue, light to dark. */
+type Strength = 'missing' | 'partial' | 'strong'
+const STRENGTH_COLOR: Record<Strength, string> = {
+  missing: '#bfeef8',
+  partial: '#3cc3e0',
+  strong: '#0a8fb0',
+}
+
+export function strengthOf(visibility: number): Strength {
+  if (visibility >= STRONG_AT) return 'strong'
+  return visibility > 0 ? 'partial' : 'missing'
+}
 
 /** Prompts listed on the Overview; the full list lives on the Prompts page. */
 export const PROMPTS_SHOWN = 5

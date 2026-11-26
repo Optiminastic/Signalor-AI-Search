@@ -1,17 +1,20 @@
 'use client'
 
 import Link from 'next/link'
-import { useState } from 'react'
 
 import { DataState } from '@/features/catalyst/components/DataState'
+import { AnswerProgress } from '@/features/catalyst/components/overview/AnswerProgress'
 import { InfoTip } from '@/features/catalyst/components/overview/InfoTip'
-import { OverviewStat } from '@/features/catalyst/components/overview/OverviewStat'
-import { PromptBand } from '@/features/catalyst/components/overview/PromptBand'
 import { PromptList } from '@/features/catalyst/components/overview/PromptList'
-import { averagePosition, STRONG_AT, type PromptEntry } from '@/features/catalyst/overview-prompts'
+import {
+  answerBars,
+  averagePosition,
+  STRONG_AT,
+  type PromptEntry,
+} from '@/features/catalyst/overview-prompts'
 import { useBrandPath } from '@/hooks/useBrandPath'
 import type { PromptsView } from '@/hooks/useOverviewData'
-import { ArrowRight } from '@/lib/icons'
+import { ArrowRight, Crosshair, MessageSquareText } from '@/lib/icons'
 
 const HELP = `Each tracked prompt is checked on every AI engine. Strong: named in ${STRONG_AT}% or more of its answers; partial: named sometimes; not named: never. Position is where you appear, on average, when named.`
 /** The accent for the headline share, the band's strongest shade. */
@@ -41,21 +44,60 @@ function Heading({ total }: { total: number }): JSX.Element {
   )
 }
 
-function TopStats({ prompts, named }: { prompts: PromptEntry[]; named: number }): JSX.Element {
-  const share = prompts.length ? Math.round((named / prompts.length) * 100) : 0
-  const position = averagePosition(prompts)
+interface TileProps {
+  icon: typeof Crosshair
+  value: string
+  label: string
+}
+
+/** A small tinted tile: icon, value, label. */
+function Tile({ icon: Icon, value, label }: TileProps): JSX.Element {
   return (
-    <div className="grid grid-cols-3 gap-4">
-      <OverviewStat value={`${share}%`} caption="of prompts name you" tone={ACCENT} />
-      <OverviewStat value={position === null ? '-' : `#${position}`} caption="Average position" />
-      <OverviewStat value={`${named}/${prompts.length}`} caption="Prompts named" />
+    <div className="flex min-w-0 items-center gap-2.5 rounded-xl bg-[#effafd] px-3 py-2.5 dark:bg-[var(--cat-hover)]">
+      <span className="grid size-8 shrink-0 place-items-center rounded-full bg-[var(--cat-card)] text-[#0a8fb0] dark:text-[#3cc3e0]">
+        <Icon size={15} strokeWidth={2} />
+      </span>
+      <div className="min-w-0">
+        <p className="text-[15px] leading-none font-semibold text-[var(--cat-ink)] tabular-nums">
+          {value}
+        </p>
+        <p className="mt-1 truncate text-[11.5px] text-[var(--cat-ink-3)]">{label}</p>
+      </div>
     </div>
   )
 }
 
-/** Your tracked prompts: the headline numbers, a stripe per prompt, and your best prompts. */
+/** The headline share on the left, average position and prompts named as tiles on the right. */
+function TopStats({ prompts, named }: { prompts: PromptEntry[]; named: number }): JSX.Element {
+  const share = prompts.length ? Math.round((named / prompts.length) * 100) : 0
+  const position = averagePosition(prompts)
+  return (
+    <div className="flex flex-wrap items-end justify-between gap-4">
+      <div>
+        <p
+          className={`text-[40px] leading-none font-semibold tracking-tight tabular-nums ${ACCENT}`}
+        >
+          {share}
+          <span className="ml-0.5 text-[20px]">%</span>
+        </p>
+        <p className="mt-1.5 text-[12px] text-[var(--cat-ink-3)]">
+          of your tracked prompts name you
+        </p>
+      </div>
+      <div className="grid grid-cols-2 gap-2">
+        <Tile
+          icon={Crosshair}
+          value={position === null ? '-' : `#${position}`}
+          label="Average position"
+        />
+        <Tile icon={MessageSquareText} value={`${named}/${prompts.length}`} label="Prompts named" />
+      </div>
+    </div>
+  )
+}
+
+/** Your tracked prompts: the headline share, every AI answer as a bar, and your best prompts. */
 export function PromptPerformanceCard({ prompts }: { prompts: PromptsView }): JSX.Element {
-  const [active, setActive] = useState<number | null>(null)
   const { prompts: list, named, engines } = prompts.data
   return (
     <section
@@ -71,7 +113,7 @@ export function PromptPerformanceCard({ prompts }: { prompts: PromptsView }): JS
         emptyHint="Prompts appear here once your first analysis has run."
       >
         <TopStats prompts={list} named={named} />
-        <PromptBand prompts={list} active={active} onActive={setActive} />
+        <AnswerProgress bars={answerBars(prompts.data)} />
         <PromptList prompts={list} engines={engines} />
       </DataState>
     </section>

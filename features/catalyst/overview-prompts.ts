@@ -88,3 +88,26 @@ export function averagePosition(prompts: PromptEntry[]): number | null {
   if (placed.length === 0) return null
   return Math.round((placed.reduce((sum, v) => sum + v, 0) / placed.length) * 10) / 10
 }
+
+export interface AnswerBar {
+  key: string
+  prompt: string
+  engine: string
+  named: boolean
+}
+
+/**
+ * Every answer the engines gave to your prompts, one bar each: answers that named
+ * you first (best prompts first within each), so they fill the bar from the left.
+ * Engines that haven't answered yet are left out.
+ */
+export function answerBars(performance: PromptPerformance): AnswerBar[] {
+  const bars = performance.prompts.flatMap(p =>
+    performance.engines.flatMap((engine, i) => {
+      const hit = p.hits[i] ?? 'none'
+      if (hit === 'none') return []
+      return [{ key: `${p.id}-${engine}`, prompt: p.prompt, engine, named: hit === 'named' }]
+    }),
+  )
+  return [...bars.filter(b => b.named), ...bars.filter(b => !b.named)]
+}
