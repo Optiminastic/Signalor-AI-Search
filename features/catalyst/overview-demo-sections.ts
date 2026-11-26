@@ -4,6 +4,7 @@
  */
 import type { EngineEntry } from '@/features/catalyst/overview-engines'
 import type { EngineHit, PromptPerformance } from '@/features/catalyst/overview-prompts'
+import type { CitationStats } from '@/hooks/useCitations'
 
 export const DEMO_ENGINES: EngineEntry[] = [
   { engine: 'perplexity', value: 31.4, previous: 27.9, rank: 1, of: 7 },
@@ -47,4 +48,32 @@ export const DEMO_PROMPTS: PromptPerformance = {
     hits,
   })).sort((a, b) => b.visibility - a.visibility || (a.avgPosition ?? 99) - (b.avgPosition ?? 99)),
   named: PROMPTS.filter(([, , , hits]) => hits.includes(N)).length,
+}
+
+/** Sample citations: a few big third-party sites, two competitors and your own site. */
+const CITED: [string, number, boolean, boolean][] = [
+  ['reddit.com', 74, false, false],
+  ['g2.com', 51, false, false],
+  ['signalor.ai', 40, true, false],
+  ['tryprofound.com', 33, false, true],
+  ['youtube.com', 29, false, false],
+  ['capterra.com', 22, false, false],
+  ['otterly.ai', 19, false, true],
+  ['medium.com', 17, false, false],
+]
+const CITED_TOTAL = 412
+
+export const DEMO_CITATIONS: CitationStats = {
+  total: CITED_TOTAL,
+  brand: 40,
+  competitor: 52,
+  other: CITED_TOTAL - 40 - 52,
+  brandPct: Math.round((40 / CITED_TOTAL) * 100),
+  domains: CITED.map(([domain, total, isBrand, isCompetitor]) => ({
+    domain,
+    total,
+    isBrand,
+    isCompetitor,
+    url: `https://${domain}`,
+  })),
 }

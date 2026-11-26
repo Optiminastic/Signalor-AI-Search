@@ -11,7 +11,7 @@ import { engineSummary, type EngineEntry } from '@/features/catalyst/overview-en
 import type { CompetitorTrend } from '@/hooks/useCompetitorTrend'
 
 const HELP =
-  'The share of each AI engine’s answers that name you, in your latest analysis. Each wedge is an engine: wider and reaching further out where you are named more. Rank is your place among the brands you track on that engine.'
+  'The share of each AI engine’s answers that name you, in your latest analysis. Each wedge is an engine: wider and reaching further out where you are named more. #1 means no tracked competitor is named more often on that engine.'
 const UP = 'text-[#15803d] dark:text-[#4ade80]'
 const DOWN = 'text-[#c13b2f] dark:text-[#f87171]'
 

@@ -15,10 +15,11 @@ import { engineLabel } from '@/features/catalyst/engine-logos'
 import type { EngineEntry } from '@/features/catalyst/overview-engines'
 import { useElementSize } from '@/hooks/useElementSize'
 
-const HEIGHT = 220
-const MAX_RADIUS = 84
+/** The pie area's floor; it grows to fill its card so the row has no empty space. */
+const MIN_HEIGHT = 220
+const MAX_RADIUS = 96
 /** Room kept each side of the pie for the labels. */
-const LABEL_ROOM = 110
+const LABEL_ROOM = 112
 const DIMMED = 0.3
 
 interface EnginePieProps {
@@ -55,9 +56,7 @@ function Label({
       <span className="mt-1 flex items-center gap-1.5 text-[11px] whitespace-nowrap text-[var(--cat-ink-3)]">
         <EngineLogo name={entry.engine} size={13} />
         <span className="font-medium text-[var(--cat-ink-2)]">{engineLabel(entry.engine)}</span>
-        <span>
-          #{entry.rank} of {entry.of}
-        </span>
+        <span>· #{entry.rank}</span>
       </span>
     </div>
   )
@@ -65,6 +64,7 @@ function Label({
 
 interface PieSvgProps {
   width: number
+  height: number
   center: Point
   wedges: Wedge[]
   spots: LabelSpot[]
@@ -76,6 +76,7 @@ interface PieSvgProps {
 /** The wedges and their leader lines. */
 function PieSvg({
   width,
+  height,
   center,
   wedges,
   spots,
@@ -84,7 +85,7 @@ function PieSvg({
   onActive,
 }: PieSvgProps): JSX.Element {
   return (
-    <svg width={width} height={HEIGHT} aria-hidden className="absolute inset-0">
+    <svg width={width} height={height} aria-hidden className="absolute inset-0">
       {spots.map((spot, i) => (
         <polyline
           key={`line-${engines[i]?.engine ?? i}`}
@@ -112,30 +113,42 @@ function PieSvg({
   )
 }
 
+/** The drawing size (at least the floor), the pie's radius and its centre for a measured box. */
+function pieLayout(size: { width: number; height: number }): {
+  width: number
+  height: number
+  radius: number
+  center: Point
+} {
+  const height = Math.max(MIN_HEIGHT, size.height)
+  const radius = Math.max(56, Math.min(MAX_RADIUS, height / 2 - 20, size.width / 2 - LABEL_ROOM))
+  return { width: size.width, height, radius, center: { x: size.width / 2, y: height / 2 } }
+}
+
 /**
  * The editorial pie: a wedge per engine, angled by its share of your visibility
  * and reaching further out the stronger it is, with big labels on leader lines.
  */
 export function EnginePie({ engines, active, onActive }: EnginePieProps): JSX.Element {
-  const [box, { width }] = useElementSize<HTMLDivElement>()
-  const radius = Math.max(56, Math.min(MAX_RADIUS, HEIGHT / 2 - 20, width / 2 - LABEL_ROOM))
-  const center = { x: width / 2, y: HEIGHT / 2 }
+  const [box, size] = useElementSize<HTMLDivElement>()
+  const { width, height, radius, center } = pieLayout(size)
   const wedges = pieWedges(
     engines.map(e => e.value),
     radius,
   )
-  const spots = labelSpots(wedges, { center, fullRadius: radius, height: HEIGHT })
+  const spots = labelSpots(wedges, { center, fullRadius: radius, height })
   const dim = (i: number): boolean => active !== null && active !== i
   return (
     <div
       ref={box}
-      className="relative w-full"
-      style={{ height: HEIGHT }}
+      className="relative w-full flex-1 overflow-hidden"
+      style={{ minHeight: MIN_HEIGHT }}
       onPointerLeave={() => onActive(null)}
     >
       {width > 0 && (
         <PieSvg
           width={width}
+          height={height}
           center={center}
           wedges={wedges}
           spots={spots}
