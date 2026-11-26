@@ -502,10 +502,12 @@ Used for time range (`1D...1Y`) and the radar series toggle.
 - Exception, the Overview's brand-vs-competitor chart (`StackedBarChart`): series use
   `overviewColor(i)` - your brand first, then at most 4 competitors. Bars are pastel (30%
   opacity); the active bar (hovered, or the latest) is full colour with diagonal stripes and a
-  dark tooltip listing every brand. A Bars / Lines switch offers the same data as lines
+  light tooltip (card, hairline border, soft shadow) listing every brand with its colour and logo. A Bars / Lines switch offers the same data as lines
   (`TrendLineChart`): smooth curves that never overshoot a value, each with a gradient fill in
   its colour fading to the baseline (brand 22%, rivals 12% at the line), the brand drawn last and
-  thicker. SVG ids for gradients and clips must be built from safe characters only (strip
+  thicker. Instead of a tooltip, the hovered analysis pins each brand's logo and value on its
+  own line (`LineMarkers`, nudged apart by `spreadLabels` where lines run close). No black
+  readout boxes on the Overview. SVG ids for gradients and clips must be built from safe characters only (strip
   everything but letters, digits, `-`, `_`) - a space in `url(#id)` silently fills black.
 - The Overview row is chart 65% / leaderboard 35%.
 
