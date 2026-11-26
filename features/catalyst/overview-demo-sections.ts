@@ -2,6 +2,7 @@
  * Sample data for the Overview's "Visibility by engine" and "Prompt performance"
  * cards, used only when NEXT_PUBLIC_OVERVIEW_DEMO is 'true' (design previews).
  */
+import type { CitedDomain } from '@/features/catalyst/domain-categories'
 import type { EngineEntry } from '@/features/catalyst/overview-engines'
 import type { EngineHit, PromptPerformance } from '@/features/catalyst/overview-prompts'
 import type { SentimentBreakdown, ToneSplit } from '@/features/catalyst/overview-sentiment'
@@ -124,3 +125,21 @@ export const DEMO_SENTIMENT: SentimentBreakdown = {
     { engine: 'copilot', split: tone(3, 3, 2) },
   ],
 }
+
+/** Sample cited domains with categories (one still being classified). */
+export const DEMO_DOMAINS: CitedDomain[] = [
+  { domain: 'github.com', citations: 21, category: 'technology' },
+  { domain: 'stackoverflow.com', citations: 14, category: 'technology' },
+  { domain: 'techcrunch.com', citations: 12, category: 'news' },
+  { domain: 'g2.com', citations: 18, category: 'reviews' },
+  { domain: 'capterra.com', citations: 11, category: 'reviews' },
+  { domain: 'reddit.com', citations: 16, category: 'community' },
+  { domain: 'hbr.org', citations: 9, category: 'business' },
+  { domain: 'forbes.com', citations: 8, category: 'business' },
+  { domain: 'coursera.org', citations: 7, category: 'education' },
+  { domain: 'mit.edu', citations: 5, category: 'education' },
+  { domain: 'shopify.com', citations: 6, category: 'ecommerce' },
+  { domain: 'theverge.com', citations: 5, category: 'news' },
+  { domain: 'agfundernews.com', citations: 3, category: 'agriculture' },
+  { domain: 'newtool.io', citations: 4, category: null },
+]

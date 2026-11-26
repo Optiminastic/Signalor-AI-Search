@@ -1,9 +1,12 @@
 'use client'
 
+import type { DomainAnalysisView } from '@/features/catalyst/components/overview/DomainAnalysisCard'
+import { domainAnalysis } from '@/features/catalyst/domain-categories'
 import { citationChanges } from '@/features/catalyst/overview-citation-changes'
 import { demoDates, demoKpis, demoTrend } from '@/features/catalyst/overview-demo'
 import {
   DEMO_CITATIONS,
+  DEMO_DOMAINS,
   DEMO_PREVIOUS_CITATIONS,
   DEMO_PROMPTS,
   DEMO_SENTIMENT,
@@ -45,6 +48,7 @@ interface OverviewData {
   prompts: PromptsView
   changes: ChangesView
   sentiment: SentimentView
+  domains: DomainAnalysisView
   /** ISO date of the latest analysis, if any. */
   lastAnalysed?: string
   /** True when the numbers are sample data. */
@@ -81,6 +85,7 @@ function demoData(range: number): OverviewData {
       ...ready,
     },
     sentiment: sentimentView(kpis, DEMO_SENTIMENT, false),
+    domains: { data: domainAnalysis(DEMO_DOMAINS), ...ready },
     lastAnalysed: demoDates().at(-1),
     isDemo: true,
   }
@@ -111,6 +116,8 @@ export function useOverviewData(range: number): OverviewData {
       sentimentBreakdown(tracked.data?.prompts ?? [], engineOrder),
       tracked.isLoading,
     ),
+    // Real categories arrive with the backend endpoint; until then the card shows its empty state.
+    domains: { data: domainAnalysis([]), isLoading: false, isError: false },
     lastAnalysed: runs[0]?.created_at,
     isDemo: false,
   }
