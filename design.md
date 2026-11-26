@@ -512,6 +512,10 @@ Used for time range (`1D...1Y`) and the radar series toggle.
 - The Overview row is chart 65% / leaderboard 35%. The leaderboard's rows set the row height
   and the chart fills it (floor 200px), so neither card ends with empty space. Your row is
   marked only by the "You" tag, no background box.
+- Nothing on the Overview may be wider than its card: hidden popovers still count towards the
+  page's scroll width. `InfoTip`s near a card's right edge use `align="end"`; leaderboard names
+  flex and truncate, and its tick meter shows only when the card is wide enough (container
+  query). The 65/35 row starts at `xl`; below it the cards stack.
 
 ## B7b. Multi-page shell and the Tasks page
 
