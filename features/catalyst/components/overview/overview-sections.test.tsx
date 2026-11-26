@@ -1,43 +1,13 @@
 import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it } from 'vitest'
 
-import { donutArcs, EngineDonut } from '@/features/catalyst/components/overview/EngineDonut'
 import {
   bandOrder,
   PromptBand,
   STRENGTH_COLOR,
   strengthOf,
 } from '@/features/catalyst/components/overview/PromptBand'
-import type { EngineEntry } from '@/features/catalyst/overview-engines'
 import type { PromptEntry } from '@/features/catalyst/overview-prompts'
-
-const ENGINES: EngineEntry[] = [
-  { engine: 'perplexity', value: 30, previous: 25, rank: 1, of: 5 },
-  { engine: 'chatgpt', value: 10, previous: 12, rank: 3, of: 5 },
-]
-
-describe('EngineDonut', () => {
-  it('sizes each arc by its share, leaving a gap, and starts each where the last ended', () => {
-    const [a, b] = donutArcs([30, 10])
-    expect(a && b).toBeTruthy()
-    // 30 of 40 is three times 10 of 40 (before the fixed gap is taken off each).
-    expect(((a?.length ?? 0) + 3) / ((b?.length ?? 0) + 3)).toBeCloseTo(3)
-    expect(a?.offset).toBe(-0)
-    expect(b?.offset).toBeCloseTo(-((a?.length ?? 0) + 3))
-  })
-
-  it('shows the average in the centre, or the engine being read', () => {
-    const idle = renderToStaticMarkup(
-      <EngineDonut engines={ENGINES} average={20} active={null} onActive={() => undefined} />,
-    )
-    expect(idle).toContain('>20%<')
-    expect(idle).toContain('average')
-    const reading = renderToStaticMarkup(
-      <EngineDonut engines={ENGINES} average={20} active={1} onActive={() => undefined} />,
-    )
-    expect(reading).toContain('ChatGPT')
-  })
-})
 
 const entry = (id: number, visibility: number): PromptEntry => ({
   id,

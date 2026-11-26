@@ -12,7 +12,7 @@ export const STRENGTH_COLOR: Record<Strength, string> = {
   partial: '#3cc3e0',
   strong: '#0a8fb0',
 }
-const BAND_HEIGHT = 76
+const BAND_HEIGHT = 56
 const DIMMED = 0.45
 /** A named prompt's stripe never gets thinner than this, so a weak one still shows. */
 const MIN_STRIPE = 2

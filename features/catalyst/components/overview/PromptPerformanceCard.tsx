@@ -99,7 +99,7 @@ export function PromptPerformanceCard({ prompts }: { prompts: PromptsView }): JS
   return (
     <section
       aria-labelledby="overview-prompts-heading"
-      className="flex min-w-0 flex-col gap-5 rounded-2xl border border-[var(--cat-card-border)] bg-[var(--cat-card)] p-5"
+      className="flex min-w-0 flex-col gap-4 rounded-2xl border border-[var(--cat-card-border)] bg-[var(--cat-card)] p-5"
     >
       <Heading total={list.length} />
       <DataState
