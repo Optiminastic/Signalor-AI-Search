@@ -1,8 +1,6 @@
-import { TickBar } from '@/features/catalyst/components/brands/BrandBits'
 import { BrandFavicon } from '@/features/catalyst/components/competitors/BrandFavicon'
 import { DataState } from '@/features/catalyst/components/DataState'
 import { InfoTip } from '@/features/catalyst/components/overview/InfoTip'
-import { overviewColor } from '@/features/catalyst/constants'
 import {
   DOMAIN_CATEGORIES,
   type CategoryRow,
@@ -10,11 +8,19 @@ import {
 } from '@/features/catalyst/domain-categories'
 import { Loader2 } from '@/lib/icons'
 
-/** One hue: the rows are labelled, so the meter only shows how much. */
-const METER = overviewColor(0)
-const TICKS = 24
-const LOGOS = 3
-const LOGO = 18
+/** Categories drawn as tiles; the rest are listed in one line underneath. */
+const TILES = 6
+const SITES_NAMED = 2
+const LOGO = 16
+/** Each tile's own gradient (decoration: every tile is labelled). */
+const GRADIENTS = [
+  ['#ff8f84', '#f7c33f'],
+  ['#f2d43a', '#5cc0d6'],
+  ['#5aaef7', '#9be38a'],
+  ['#9b8cf7', '#f59ac8'],
+  ['#3cc7c0', '#c6e36b'],
+  ['#f9a65a', '#f2788f'],
+] as const
 const HELP =
   'The sites cited in AI answers that name you, grouped by what kind of site they are. Each site is read from its homepage and classified by AI once, then kept.'
 
@@ -24,106 +30,75 @@ export interface DomainAnalysisView {
   isError: boolean
 }
 
-/** Distinct domains and categories. */
-function Totals({ data }: { data: DomainAnalysis }): JSX.Element {
-  return (
-    <dl className="grid grid-cols-2 gap-3 border-t border-[var(--cat-card-border)] pt-3">
-      <div>
-        <dd className="text-[18px] leading-none font-semibold text-[var(--cat-ink)] tabular-nums">
-          {data.domainCount}
-        </dd>
-        <dt className="mt-1 text-[11.5px] text-[var(--cat-ink-3)]">Domains</dt>
-      </div>
-      <div>
-        <dd className="text-[18px] leading-none font-semibold text-[var(--cat-ink)] tabular-nums">
-          {data.categories.length}
-        </dd>
-        <dt className="mt-1 text-[11.5px] text-[var(--cat-ink-3)]">Categories</dt>
-      </div>
-    </dl>
-  )
+function gradient(index: number): string {
+  const [from, to] = GRADIENTS[index % GRADIENTS.length] ?? GRADIENTS[0]
+  return `linear-gradient(90deg, ${from}, ${to})`
 }
 
-/** The headline: the category most of your citations come from, and the totals. */
-function Summary({ data }: { data: DomainAnalysis }): JSX.Element {
-  const lead = data.categories[0]
-  const Icon = lead ? DOMAIN_CATEGORIES[lead.category].icon : null
+/** 0% ... 100% with the bar split at the share and a marker above the split. */
+function ShareBar({ share, index }: { share: number; index: number }): JSX.Element {
+  const at = Math.max(4, Math.min(96, share))
   return (
-    <div className="flex flex-col gap-4">
-      {lead && Icon && (
-        <div>
-          <span className="grid size-10 place-items-center rounded-xl bg-[var(--cat-hover)] text-[var(--cat-ink)]">
-            <Icon size={20} strokeWidth={2} />
-          </span>
-          <p className="mt-3 text-[30px] leading-none font-semibold tracking-tight text-[var(--cat-ink)] tabular-nums">
-            {lead.share}%
-          </p>
-          <p className="mt-1.5 text-[12.5px] text-[var(--cat-ink-3)]">
-            of the citations of you come from{' '}
-            <span className="font-medium text-[var(--cat-ink)]">
-              {DOMAIN_CATEGORIES[lead.category].label}
-            </span>{' '}
-            sites
-          </p>
-        </div>
-      )}
-      <Totals data={data} />
-      {data.pending > 0 && (
-        <p className="inline-flex items-center gap-1.5 text-[11.5px] text-[var(--cat-ink-3)]">
-          <Loader2 size={12} className="animate-spin" />
-          Classifying {data.pending} more {data.pending === 1 ? 'domain' : 'domains'}…
-        </p>
-      )}
+    <div>
+      <div className="relative mb-1.5 flex justify-between text-[11px] text-[var(--cat-ink-3)]">
+        <span>0%</span>
+        <span
+          aria-hidden
+          className="absolute top-0.5 -translate-x-1/2 border-x-[5px] border-t-[7px] border-x-transparent border-t-[var(--cat-ink-2)]"
+          style={{ left: `${at}%` }}
+        />
+        <span>100%</span>
+      </div>
+      <div
+        className="relative h-10 overflow-hidden rounded-full"
+        style={{ background: gradient(index) }}
+      >
+        {/* The part past the share is washed out, split from the share by a hairline. */}
+        <span
+          className="absolute inset-y-0 right-0 bg-[var(--cat-card)]/55"
+          style={{ left: `${at}%` }}
+        />
+        <span
+          className="absolute inset-y-0 w-[2px] -translate-x-1/2 bg-[var(--cat-ink-2)]"
+          style={{ left: `${at}%` }}
+        />
+      </div>
     </div>
   )
 }
 
-function CategoryItem({ row, top }: { row: CategoryRow; top: number }): JSX.Element {
-  const { label, icon: Icon } = DOMAIN_CATEGORIES[row.category]
+function Tile({ row, index }: { row: CategoryRow; index: number }): JSX.Element {
+  const { label } = DOMAIN_CATEGORIES[row.category]
+  const named = row.domains.slice(0, SITES_NAMED)
   return (
-    <li className="flex items-center gap-3 py-2 text-[13px]">
-      <span className="grid size-7 shrink-0 place-items-center rounded-lg bg-[var(--cat-hover)] text-[var(--cat-ink-2)]">
-        <Icon size={14} strokeWidth={2} />
-      </span>
-      <span className="w-[110px] shrink-0 truncate font-medium text-[var(--cat-ink)]">{label}</span>
-      <span className="hidden min-w-0 flex-1 @[520px]:block">
-        <TickBar
-          value={top > 0 ? Math.round((row.share / top) * 100) : 0}
-          ticks={TICKS}
-          showValue={false}
-          color={METER}
-        />
-      </span>
-      <span className="ml-auto flex shrink-0 -space-x-1.5 @[520px]:ml-0">
-        {row.domains.slice(0, LOGOS).map(d => (
-          <span
-            key={d.domain}
-            title={d.domain}
-            className="rounded-full bg-[var(--cat-card)] p-0.5 ring-1 ring-[var(--cat-card-border)]"
-          >
-            <BrandFavicon domain={d.domain} name={d.domain} color={METER} size={LOGO} />
+    <li className="flex min-w-0 flex-col gap-4">
+      <ShareBar share={row.share} index={index} />
+      <p className="text-[44px] leading-none font-light tracking-tight text-[var(--cat-ink)] tabular-nums">
+        {row.share}
+        <span className="text-[var(--cat-ink-3)]">%</span>
+      </p>
+      <p className="text-[12.5px] leading-snug text-[var(--cat-ink-3)]">
+        of citations of you come from{' '}
+        <span className="font-medium text-[var(--cat-ink)]">{label}</span> sites
+        {named.length > 0 && <> like {named.map(d => d.domain).join(', ')}</>}
+      </p>
+      <span className="flex items-center gap-1.5">
+        {row.domains.slice(0, 4).map(d => (
+          <span key={d.domain} title={d.domain}>
+            <BrandFavicon domain={d.domain} name={d.domain} color="#a1a1aa" size={LOGO} />
           </span>
         ))}
-      </span>
-      <span className="w-[70px] shrink-0 text-right text-[11.5px] text-[var(--cat-ink-3)] tabular-nums">
-        {row.domains.length} {row.domains.length === 1 ? 'domain' : 'domains'}
-      </span>
-      <span className="w-[40px] shrink-0 text-right font-semibold text-[var(--cat-ink)] tabular-nums">
-        {row.share}%
+        <span className="ml-1 text-[11.5px] text-[var(--cat-ink-3)] tabular-nums">
+          {row.domains.length} {row.domains.length === 1 ? 'site' : 'sites'}
+        </span>
       </span>
     </li>
   )
 }
 
-/** What kind of sites cite you: the leading category, then every category with its top sites. */
-export function DomainAnalysisCard({ view }: { view: DomainAnalysisView }): JSX.Element {
-  const { data } = view
-  const top = Math.max(0, ...data.categories.map(c => c.share))
+function Header({ data }: { data: DomainAnalysis }): JSX.Element {
   return (
-    <section
-      aria-labelledby="overview-domains-heading"
-      className="flex min-w-0 flex-col gap-4 rounded-2xl border border-[var(--cat-card-border)] bg-[var(--cat-card)] p-5"
-    >
+    <div className="flex items-start justify-between gap-3">
       <div>
         <h2
           id="overview-domains-heading"
@@ -136,6 +111,47 @@ export function DomainAnalysisCard({ view }: { view: DomainAnalysisView }): JSX.
           What kind of sites are cited in AI answers that name you
         </p>
       </div>
+      {data.categories.length > 0 && (
+        <span className="shrink-0 rounded-md bg-[#d9f99d] px-2 py-0.5 text-[11.5px] font-medium text-[#3f6212] dark:bg-[#26391a] dark:text-[#bef264]">
+          <span className="font-semibold">{data.categories.length}</span> categories ·{' '}
+          {data.domainCount} sites
+        </span>
+      )}
+    </div>
+  )
+}
+
+/** Categories past the tiles, and how many sites are still being classified. */
+function Footer({ data }: { data: DomainAnalysis }): JSX.Element | null {
+  const rest = data.categories.slice(TILES)
+  if (rest.length === 0 && data.pending === 0) return null
+  return (
+    <div className="flex flex-wrap items-center gap-x-4 gap-y-1 border-t border-[var(--cat-card-border)] pt-3 text-[12px] text-[var(--cat-ink-3)]">
+      {rest.length > 0 && (
+        <span>
+          +{rest.length} more:{' '}
+          {rest.map(r => `${DOMAIN_CATEGORIES[r.category].label} ${r.share}%`).join(', ')}
+        </span>
+      )}
+      {data.pending > 0 && (
+        <span className="inline-flex items-center gap-1.5">
+          <Loader2 size={12} className="animate-spin" />
+          Classifying {data.pending} more {data.pending === 1 ? 'site' : 'sites'}…
+        </span>
+      )}
+    </div>
+  )
+}
+
+/** What kind of sites cite you: a tile per leading category with its share bar and big number. */
+export function DomainAnalysisCard({ view }: { view: DomainAnalysisView }): JSX.Element {
+  const { data } = view
+  return (
+    <section
+      aria-labelledby="overview-domains-heading"
+      className="flex min-w-0 flex-col gap-5 rounded-2xl border border-[var(--cat-card-border)] bg-[var(--cat-card)] p-5"
+    >
+      <Header data={data} />
       <DataState
         isLoading={view.isLoading}
         isError={view.isError}
@@ -143,14 +159,12 @@ export function DomainAnalysisCard({ view }: { view: DomainAnalysisView }): JSX.
         emptyTitle="No cited sites yet"
         emptyHint="Sites appear once AI names you in an answer and cites its sources."
       >
-        <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,2.4fr)]">
-          <Summary data={data} />
-          <ol className="@container divide-y divide-[var(--cat-card-border)]">
-            {data.categories.map(row => (
-              <CategoryItem key={row.category} row={row} top={top} />
-            ))}
-          </ol>
-        </div>
+        <ol className="grid gap-x-8 gap-y-8 sm:grid-cols-2 xl:grid-cols-3">
+          {data.categories.slice(0, TILES).map((row, i) => (
+            <Tile key={row.category} row={row} index={i} />
+          ))}
+        </ol>
+        <Footer data={data} />
       </DataState>
     </section>
   )

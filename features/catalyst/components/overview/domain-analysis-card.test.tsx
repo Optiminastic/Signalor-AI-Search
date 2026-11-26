@@ -12,21 +12,22 @@ describe('DomainAnalysisCard', () => {
     <DomainAnalysisCard view={{ data: domainAnalysis(DEMO_DOMAINS), ...ready }} />,
   )
 
-  it('leads with the category most citations come from', () => {
+  it('draws a tile per leading category with its share bar, big number and sites', () => {
     expect(html).toContain('Technology')
-    expect(html).toContain('of the citations of you come from')
-  })
-
-  it('lists every category with its share, domain count and top site logos', () => {
-    for (const label of ['Reviews', 'Community', 'Education', 'Agriculture']) {
-      expect(html).toContain(label)
-    }
+    expect(html).toContain('of citations of you come from')
+    expect(html).toContain('like github.com, stackoverflow.com')
+    expect(html).toContain('linear-gradient(90deg, #ff8f84, #f7c33f)')
     expect(html).toContain('favicons?domain=github.com')
-    expect(html).toContain('2 domains')
   })
 
-  it('says how many domains are still being classified', () => {
-    expect(html).toContain('Classifying 1 more domain')
+  it('shows six tiles and lists the remaining categories in one line', () => {
+    expect(html.match(/<li class=/g)).toHaveLength(6)
+    expect(html).toMatch(/\+2 more: .*Agriculture/)
+  })
+
+  it('counts categories and sites in the header and notes pending sites', () => {
+    expect(html).toMatch(/>8<\/span> categories/)
+    expect(html).toContain('Classifying 1 more site')
   })
 
   it('shows an empty state before any cited sites', () => {
