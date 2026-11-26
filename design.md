@@ -449,10 +449,11 @@ The action link ("Report" / "Details") is always top-right, `neutral-500`, hover
 
 ### KPI strip (redesigned Overview)
 
-The redesign's headline numbers are quieter than `Metric`: one card holding the tiles, divided
-by 1px hairlines (`gap-px` on a `--cat-border` background); each tile is a 12.5px muted label,
-a large light value (34px, `font-normal`, `tabular-nums`, smaller muted unit) and a `Delta`
-change. No change is shown when there is nothing real to compare with. Use `KpiTile`.
+One card holding the tiles, divided by 1px hairlines (`gap-px` on a `--cat-border` background).
+Each tile: a 3px accent bar in its `overviewColor`, a 13px label and an `InfoTip`; the value
+(24px semibold, `tabular-nums`) with its % change beside it; then a hairline and the absolute
+change ("3.2 pts vs last analysis") with a small tinted arrow. When there is nothing real to
+compare with, the row says so ("No earlier data") instead of showing a change. Use `KpiTile`.
 
 ### Badge vs Delta
 
@@ -498,9 +499,10 @@ Used for time range (`1D...1Y`) and the radar series toggle.
 - Gridlines are `#EDEDED`, 1px; ticks are `10px neutral-400`.
 - Series fill opacity `0.12`; series stroke `2px` solid.
 - Primary series = brand; a second series may use green.
-- Exception, brand-vs-competitor charts: brand = `BRAND`, competitors = `chartCompetitorColor(i)`
-  (the competitor palette minus its near-black swatch, which disappears on dark cards). Keep it
-  to the brand plus at most 4 competitors, with a `TrendLegend` and the `readout` option on.
+- Exception, the Overview's brand-vs-competitor chart (`StackedBarChart`): series use
+  `overviewColor(i)` - your brand first, then at most 4 competitors. Bars are pastel (30%
+  opacity); the active bar (hovered, or the latest) is full colour with diagonal stripes and a
+  dark tooltip listing every brand.
 
 ## B7b. Multi-page shell and the Tasks page
 
