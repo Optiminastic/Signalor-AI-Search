@@ -98,10 +98,13 @@ export interface AnswerBar {
 
 /**
  * Every answer the engines gave to your prompts, one bar each: answers that named
- * you first (best prompts first within each), so they fill the bar from the left.
- * Engines that haven't answered yet are left out.
+ * you first, grouped by engine in `engineOrder` (so colours line up with the engine
+ * card), then the rest. Engines that haven't answered yet are left out.
  */
-export function answerBars(performance: PromptPerformance): AnswerBar[] {
+export function answerBars(
+  performance: PromptPerformance,
+  engineOrder: string[] = [],
+): AnswerBar[] {
   const bars = performance.prompts.flatMap(p =>
     performance.engines.flatMap((engine, i) => {
       const hit = p.hits[i] ?? 'none'
@@ -109,5 +112,10 @@ export function answerBars(performance: PromptPerformance): AnswerBar[] {
       return [{ key: `${p.id}-${engine}`, prompt: p.prompt, engine, named: hit === 'named' }]
     }),
   )
-  return [...bars.filter(b => b.named), ...bars.filter(b => !b.named)]
+  const rank = (engine: string): number => {
+    const at = engineOrder.indexOf(engine)
+    return at < 0 ? engineOrder.length + performance.engines.indexOf(engine) : at
+  }
+  const named = bars.filter(b => b.named).sort((a, b) => rank(a.engine) - rank(b.engine))
+  return [...named, ...bars.filter(b => !b.named)]
 }

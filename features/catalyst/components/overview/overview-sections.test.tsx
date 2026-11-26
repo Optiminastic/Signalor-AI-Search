@@ -1,7 +1,7 @@
 import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it } from 'vitest'
 
-import { AnswerProgress, namedShade } from '@/features/catalyst/components/overview/AnswerProgress'
+import { AnswerProgress } from '@/features/catalyst/components/overview/AnswerProgress'
 import { PromptList, strengthOf } from '@/features/catalyst/components/overview/PromptList'
 import type { PromptEntry } from '@/features/catalyst/overview-prompts'
 
@@ -20,18 +20,20 @@ describe('AnswerProgress', () => {
     { key: '3', prompt: 'other', engine: 'chatgpt', named: false },
     { key: '4', prompt: 'other', engine: 'claude', named: false },
   ]
+  const colorOf = (engine: string): string => (engine === 'chatgpt' ? '#f59e42' : '#8b7cf6')
+  const html = renderToStaticMarkup(<AnswerProgress bars={bars} colorOf={colorOf} />)
 
-  it('fills named answers in teal and pins the share at the boundary', () => {
-    const html = renderToStaticMarkup(<AnswerProgress bars={bars} />)
+  it('fills named answers in their engine colour and pins the share at the boundary', () => {
     expect(html).toContain('50% of answers name you')
     expect(html).toContain('left:50%')
-    expect(html).toContain(`background-color:${namedShade(1, 2)}`)
+    expect(html).toContain('background-color:#f59e42')
+    expect(html).toContain('background-color:#8b7cf6')
     expect(html).toContain('2 of 4 AI answers')
   })
 
-  it('shades named answers from light to deep teal', () => {
-    expect(namedShade(0, 3)).toBe('rgb(127,216,234)')
-    expect(namedShade(2, 3)).toBe('rgb(10,143,176)')
+  it('names each colour in a legend with its named count', () => {
+    expect(html).toContain('ChatGPT')
+    expect(html).toContain('1/2')
   })
 })
 

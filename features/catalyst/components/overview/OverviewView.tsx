@@ -77,7 +77,7 @@ export function OverviewView(): JSX.Element {
       </div>
       <div className="grid gap-4 xl:grid-cols-2">
         <EngineVisibilityCard trend={trend} />
-        <PromptPerformanceCard prompts={prompts} />
+        <PromptPerformanceCard prompts={prompts} engineOrder={trend.engines.map(e => e.engine)} />
       </div>
     </>
   )

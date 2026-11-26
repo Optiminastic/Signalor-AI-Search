@@ -189,7 +189,7 @@ describe('averagePosition', () => {
 })
 
 describe('answerBars', () => {
-  it('gives a bar per answer, named ones first, skipping engines that have not answered', () => {
+  it('gives a bar per answer, named ones first (grouped by engine), skipping unanswered', () => {
     const bars = answerBars({
       engines: ['chatgpt', 'claude'],
       prompts: [
@@ -199,9 +199,26 @@ describe('answerBars', () => {
       named: 2,
     })
     expect(bars.map(b => [b.prompt, b.engine, b.named])).toEqual([
-      ['a', 'claude', true],
       ['b', 'chatgpt', true],
+      ['a', 'claude', true],
       ['a', 'chatgpt', false],
     ])
+  })
+})
+
+describe('answerBars engine order', () => {
+  it('groups named answers by the engine card order', () => {
+    const bars = answerBars(
+      {
+        engines: ['chatgpt', 'claude'],
+        prompts: [
+          { id: 1, prompt: 'a', visibility: 100, avgPosition: 1, hits: ['named', 'named'] },
+          { id: 2, prompt: 'b', visibility: 100, avgPosition: 1, hits: ['named', 'named'] },
+        ],
+        named: 2,
+      },
+      ['claude', 'chatgpt'],
+    )
+    expect(bars.map(b => b.engine)).toEqual(['claude', 'claude', 'chatgpt', 'chatgpt'])
   })
 })
