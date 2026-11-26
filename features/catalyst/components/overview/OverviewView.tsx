@@ -69,7 +69,7 @@ export function OverviewView(): JSX.Element {
         }
       />
       <KpiStrip kpis={kpis} />
-      <div className="grid gap-4 lg:grid-cols-2">
+      <div className="grid gap-4 lg:grid-cols-[minmax(0,65fr)_minmax(0,35fr)]">
         <AnalyticsCard trend={trend} />
         <LeaderboardCard trend={trend} />
       </div>

@@ -55,7 +55,7 @@ function LeaderRow({
       <span className="w-4 text-[12px] text-[var(--cat-ink-3)] tabular-nums">{rank}</span>
       <BrandFavicon domain={entry.domain} name={entry.name} color={entry.color} size={LOGO} />
       <Name entry={entry} />
-      <span className="hidden flex-1 sm:block">
+      <span className="hidden flex-1 xl:block">
         <TickBar
           value={share(entry.value, top)}
           ticks={TICKS}
@@ -63,7 +63,7 @@ function LeaderRow({
           color={entry.color}
         />
       </span>
-      <span className="ml-auto font-semibold text-[var(--cat-ink)] tabular-nums sm:ml-0">
+      <span className="ml-auto font-semibold text-[var(--cat-ink)] tabular-nums xl:ml-0">
         {entry.value}%
       </span>
       <span className="w-[72px] text-right text-[12px] font-medium tabular-nums">

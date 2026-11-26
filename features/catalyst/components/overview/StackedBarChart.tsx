@@ -1,22 +1,21 @@
 'use client'
 
-import { useId, useState } from 'react'
-import type { KeyboardEvent, PointerEvent } from 'react'
+import { useId } from 'react'
 
 import { BarTooltip } from '@/features/catalyst/components/overview/BarTooltip'
+import { ChartGrid } from '@/features/catalyst/components/overview/ChartGrid'
+import { ChartXLabels } from '@/features/catalyst/components/overview/ChartXLabels'
 import {
-  barAt,
   barCenter,
   barWidth,
-  gridValues,
-  labelStep,
-  PAD_BOTTOM,
-  PAD_LEFT,
-  PAD_RIGHT,
   stackSegments,
   yOfValue,
   type Frame,
 } from '@/features/catalyst/components/overview/stacked-bars'
+import {
+  useActiveIndex,
+  type ActiveIndex,
+} from '@/features/catalyst/components/overview/useActiveIndex'
 import type { PlayerSeries } from '@/features/catalyst/overview-metrics'
 
 const INACTIVE_OPACITY = 0.3
@@ -34,56 +33,6 @@ interface StackedBarChartProps {
   max: number
   /** Accessible name. */
   label: string
-}
-
-/** Which bar is highlighted: the hovered (or arrow-key) one, else the latest. */
-function useActiveBar(frame: Frame): {
-  active: number
-  onPointerMove: (e: PointerEvent<SVGSVGElement>) => void
-  onPointerLeave: () => void
-  onKeyDown: (e: KeyboardEvent<SVGSVGElement>) => void
-} {
-  const last = frame.count - 1
-  const [chosen, setChosen] = useState<number | null>(null)
-  const active = Math.min(chosen ?? last, last)
-  const move = (step: number): void => setChosen(Math.max(0, Math.min(last, active + step)))
-  return {
-    active,
-    onPointerMove: e =>
-      setChosen(barAt(e.clientX - e.currentTarget.getBoundingClientRect().left, frame)),
-    onPointerLeave: () => setChosen(null),
-    onKeyDown: e => {
-      if (e.key === 'ArrowLeft') move(-1)
-      if (e.key === 'ArrowRight') move(1)
-    },
-  }
-}
-
-function Grid({ frame }: { frame: Frame }): JSX.Element {
-  return (
-    <g>
-      {gridValues(frame.max).map(v => (
-        <g key={v}>
-          <line
-            x1={PAD_LEFT}
-            x2={frame.width - PAD_RIGHT}
-            y1={yOfValue(v, frame)}
-            y2={yOfValue(v, frame)}
-            stroke="var(--cat-grid)"
-          />
-          <text
-            x={PAD_LEFT - 10}
-            y={yOfValue(v, frame) + 4}
-            fontSize={11}
-            textAnchor="end"
-            fill="var(--cat-ink-3)"
-          >
-            {v}%
-          </text>
-        </g>
-      ))}
-    </g>
-  )
 }
 
 interface BarProps {
@@ -141,37 +90,6 @@ function Bar({ series, index, frame, active, ids }: BarProps): JSX.Element {
   )
 }
 
-function XLabels({
-  labels,
-  frame,
-  active,
-}: {
-  labels: string[]
-  frame: Frame
-  active: number
-}): JSX.Element {
-  const step = labelStep(labels.length)
-  return (
-    <g>
-      {labels.map((text, i) =>
-        i % step === 0 || i === active ? (
-          <text
-            key={i}
-            x={barCenter(i, frame)}
-            y={frame.height - PAD_BOTTOM + 20}
-            fontSize={11.5}
-            textAnchor="middle"
-            fill={i === active ? 'var(--cat-ink)' : 'var(--cat-ink-3)'}
-            fontWeight={i === active ? 600 : 400}
-          >
-            {text}
-          </text>
-        ) : null,
-      )}
-    </g>
-  )
-}
-
 /** The diagonal stripes laid over the active bar. */
 function Hatch({ id }: { id: string }): JSX.Element {
   return (
@@ -189,19 +107,17 @@ function Hatch({ id }: { id: string }): JSX.Element {
   )
 }
 
-type ActiveBar = ReturnType<typeof useActiveBar>
-
 interface BarsSvgProps {
   series: PlayerSeries[]
   labels: string[]
   frame: Frame
-  bars: ActiveBar
+  bars: ActiveIndex
   label: string
 }
 
 /** The drawing: gridlines, the bars and the date labels, focusable for arrow keys. */
 function BarsSvg({ series, labels, frame, bars, label }: BarsSvgProps): JSX.Element {
-  const id = useId().replace(/:/g, '')
+  const id = useId().replace(/[^a-zA-Z0-9_-]/g, '')
   const ids = { clip: `${id}-clip`, hatch: `${id}-hatch` }
   return (
     <svg
@@ -216,11 +132,11 @@ function BarsSvg({ series, labels, frame, bars, label }: BarsSvgProps): JSX.Elem
       onKeyDown={bars.onKeyDown}
     >
       <Hatch id={ids.hatch} />
-      <Grid frame={frame} />
+      <ChartGrid frame={frame} />
       {labels.map((_, i) => (
         <Bar key={i} series={series} index={i} frame={frame} active={i === bars.active} ids={ids} />
       ))}
-      <XLabels labels={labels} frame={frame} active={bars.active} />
+      <ChartXLabels labels={labels} frame={frame} active={bars.active} highlight="bold" />
     </svg>
   )
 }
@@ -235,7 +151,7 @@ export function StackedBarChart({
   label,
 }: StackedBarChartProps): JSX.Element {
   const frame: Frame = { width, height, max, count: labels.length }
-  const bars = useActiveBar(frame)
+  const bars = useActiveIndex(frame)
   const tooltipLeft = barCenter(bars.active, frame) + barWidth(frame) / 2
   return (
     <div className="relative">
