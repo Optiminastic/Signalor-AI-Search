@@ -10,6 +10,7 @@ import {
   type LeaderEntry,
   type PlayerSeries,
 } from '@/features/catalyst/overview-metrics'
+import { barsFor, bucketEnds, smoothAt } from '@/features/catalyst/overview-range'
 import type { CompetitorTrend } from '@/hooks/useCompetitorTrend'
 import { buildKpis, type Kpi } from '@/hooks/useOverviewKpis'
 
@@ -70,27 +71,30 @@ export function demoDates(now = new Date()): string[] {
   )
 }
 
-/** The chart's sample series for the last `limit` analyses. */
-export function demoTrend(limit: number, now = new Date()): CompetitorTrend {
-  const take = Math.max(1, Math.min(limit, ANALYSES))
-  const series: PlayerSeries[] = PLAYERS.map(([label, points, isBrand], i) => ({
+/** The chart's sample series: evenly spaced bars across the last `days` days, smoothed. */
+export function demoTrend(days: number, now = new Date()): CompetitorTrend {
+  const dates = demoDates(now)
+  const ends = bucketEnds(days, barsFor(days), now)
+  const full: PlayerSeries[] = PLAYERS.map(([label, points, isBrand], i) => ({
     key: label.toLowerCase(),
     label,
     domain: DOMAINS[label] ?? '',
     isBrand,
     color: overviewColor(i),
-    points: points.slice(-take),
+    points,
   }))
+  const series = full.map(s => ({ ...s, points: smoothAt(dates, s.points, ends) }))
   const totals = (series[0]?.points ?? []).map((_, i) =>
     series.reduce((sum, s) => sum + (s.points[i] ?? 0), 0),
   )
   return {
     series,
-    labels: analysisLabels(demoDates(now).slice(-take)),
+    labels: analysisLabels(ends),
     yMax: niceMax([{ points: totals }]),
-    leaders: demoLeaders(series),
+    leaders: demoLeaders(full),
     engines: DEMO_ENGINES,
-    analyses: take,
+    analyses: ends.length,
+    totalAnalyses: ANALYSES,
     isLoading: false,
     isError: false,
   }

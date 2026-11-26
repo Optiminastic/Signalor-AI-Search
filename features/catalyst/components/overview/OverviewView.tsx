@@ -13,20 +13,13 @@ import { OverviewHeader } from '@/features/catalyst/components/overview/Overview
 import { PromptPerformanceCard } from '@/features/catalyst/components/overview/PromptPerformanceCard'
 import { Segmented } from '@/features/catalyst/components/overview/Segmented'
 import { SentimentCard } from '@/features/catalyst/components/overview/SentimentCard'
+import { DEFAULT_RANGE_DAYS, RANGE_OPTIONS } from '@/features/catalyst/overview-range'
 import { useActiveProject } from '@/hooks/useActiveProject'
 import type { CompetitorTrend } from '@/hooks/useCompetitorTrend'
-import { OVERVIEW_MAX_RUNS } from '@/hooks/useCompletedRuns'
 import { useOverviewData } from '@/hooks/useOverviewData'
 import type { Kpi } from '@/hooks/useOverviewKpis'
 import { CalendarDays } from '@/lib/icons'
 
-/** How many past analyses the chart shows. */
-const RANGES = [
-  { value: 4, label: 'Last 4' },
-  { value: 8, label: 'Last 8' },
-  { value: OVERVIEW_MAX_RUNS, label: 'All' },
-]
-const DEFAULT_RANGE = 8
 const DATE = new Intl.DateTimeFormat(undefined, { dateStyle: 'medium' })
 
 interface ToolbarProps {
@@ -39,12 +32,12 @@ interface ToolbarProps {
 
 function Toolbar({ range, onRange, kpis, trend, brand }: ToolbarProps): JSX.Element {
   return (
-    <div className="flex flex-wrap items-center justify-between gap-3">
+    <div className="flex flex-wrap items-center gap-3">
       <Segmented
-        options={RANGES}
+        options={[...RANGE_OPTIONS]}
         value={range}
         onChange={onRange}
-        label="Analyses shown in the chart"
+        label="Time range shown in the chart"
       />
       <div className="flex items-center gap-3">
         <span className="hidden items-center gap-1.5 text-[12.5px] text-[var(--cat-ink-3)] sm:inline-flex">
@@ -59,7 +52,7 @@ function Toolbar({ range, onRange, kpis, trend, brand }: ToolbarProps): JSX.Elem
 
 /** The Overview: header and toolbar, the five numbers, and the competitor chart. */
 export function OverviewView(): JSX.Element {
-  const [range, setRange] = useState(DEFAULT_RANGE)
+  const [range, setRange] = useState<number>(DEFAULT_RANGE_DAYS)
   const { activeOrg } = useActiveProject()
   const { kpis, trend, prompts, changes, sentiment, domains, lastAnalysed, isDemo } =
     useOverviewData(range)

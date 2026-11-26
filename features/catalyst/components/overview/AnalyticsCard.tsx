@@ -76,8 +76,12 @@ export function AnalyticsCard({ trend }: { trend: CompetitorTrend }): JSX.Elemen
             isLoading={trend.isLoading || size.width === 0}
             isError={trend.isError}
             isEmpty={trend.analyses === 0}
-            emptyTitle="No analysis yet"
-            emptyHint="Run your first analysis to see how you compare."
+            emptyTitle={trend.totalAnalyses > 0 ? 'No analysis in this period' : 'No analysis yet'}
+            emptyHint={
+              trend.totalAnalyses > 0
+                ? 'Pick a longer range to see earlier analyses.'
+                : 'Run your first analysis to see how you compare.'
+            }
           >
             {view === 'bars' ? (
               <StackedBarChart {...chart} max={trend.yMax} />

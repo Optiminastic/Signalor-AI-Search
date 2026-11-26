@@ -6,7 +6,7 @@ interface OverviewHeaderProps {
   lastAnalysed?: string
   /** A small tag beside the title, e.g. "Sample data". */
   badge?: string
-  /** The toolbar row under the title. */
+  /** The toolbar beside the title (wraps under it on narrow screens). */
   toolbar: ReactNode
 }
 
@@ -18,8 +18,8 @@ export function OverviewHeader({
   toolbar,
 }: OverviewHeaderProps): JSX.Element {
   return (
-    <header className="flex flex-col gap-4 pt-1">
-      <div>
+    <header className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3 pt-1">
+      <div className="min-w-0">
         <div className="flex items-center gap-2.5">
           <h1 className="text-[20px] font-semibold tracking-tight text-[var(--cat-ink)]">
             Overview

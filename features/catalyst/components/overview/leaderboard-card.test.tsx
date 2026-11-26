@@ -9,6 +9,7 @@ const TREND: CompetitorTrend = {
   labels: [],
   yMax: 20,
   analyses: 2,
+  totalAnalyses: 2,
   isLoading: false,
   isError: false,
   engines: [],
