@@ -35,11 +35,14 @@ interface StackedBarChartProps {
   label: string
 }
 
+type BarState = 'idle' | 'active' | 'dimmed'
+
 interface BarProps {
   series: PlayerSeries[]
   index: number
   frame: Frame
-  active: boolean
+  /** idle: nothing hovered, full colour; active: the hovered bar; dimmed: the others. */
+  state: BarState
   ids: { clip: string; hatch: string }
 }
 
@@ -58,7 +61,7 @@ function EmptyBar({ index, frame }: { index: number; frame: Frame }): JSX.Elemen
   )
 }
 
-function Bar({ series, index, frame, active, ids }: BarProps): JSX.Element {
+function Bar({ series, index, frame, state, ids }: BarProps): JSX.Element {
   const width = barWidth(frame)
   const x = barCenter(index, frame) - width / 2
   const values = series.map(s => ({ key: s.key, value: s.points[index] ?? 0 }))
@@ -81,13 +84,21 @@ function Bar({ series, index, frame, active, ids }: BarProps): JSX.Element {
             width={width}
             height={seg.height}
             fill={series[i]?.color}
-            fillOpacity={active ? 1 : INACTIVE_OPACITY}
+            fillOpacity={state === 'dimmed' ? INACTIVE_OPACITY : 1}
           />
         ))}
-        {active && <rect x={x} y={top} width={width} height={total} fill={`url(#${ids.hatch})`} />}
+        {state === 'active' && (
+          <rect x={x} y={top} width={width} height={total} fill={`url(#${ids.hatch})`} />
+        )}
       </g>
     </g>
   )
+}
+
+/** Full colour for every bar until one is hovered; then it stands out and the rest dim. */
+export function barState(index: number, hovered: number | null): BarState {
+  if (hovered === null) return 'idle'
+  return index === hovered ? 'active' : 'dimmed'
 }
 
 /** The diagonal stripes laid over the active bar. */
@@ -134,14 +145,21 @@ function BarsSvg({ series, labels, frame, bars, label }: BarsSvgProps): JSX.Elem
       <Hatch id={ids.hatch} />
       <ChartGrid frame={frame} />
       {labels.map((_, i) => (
-        <Bar key={i} series={series} index={i} frame={frame} active={i === bars.active} ids={ids} />
+        <Bar
+          key={i}
+          series={series}
+          index={i}
+          frame={frame}
+          state={barState(i, bars.hovered)}
+          ids={ids}
+        />
       ))}
-      <ChartXLabels labels={labels} frame={frame} active={bars.active} highlight="bold" />
+      <ChartXLabels labels={labels} frame={frame} active={bars.hovered ?? -1} highlight="bold" />
     </svg>
   )
 }
 
-/** Stacked bars, one per analysis; the active bar is saturated and striped, with a dark readout. */
+/** Stacked bars, one per analysis, all in full colour; hovering one stripes it, dims the rest and shows its readout. */
 export function StackedBarChart({
   series,
   labels,
@@ -152,15 +170,16 @@ export function StackedBarChart({
 }: StackedBarChartProps): JSX.Element {
   const frame: Frame = { width, height, max, count: labels.length }
   const bars = useActiveIndex(frame)
-  const tooltipLeft = barCenter(bars.active, frame) + barWidth(frame) / 2
+  const hovered = bars.hovered
+  const tooltipLeft = barCenter(hovered ?? 0, frame) + barWidth(frame) / 2
   return (
     <div className="relative">
       <BarsSvg series={series} labels={labels} frame={frame} bars={bars} label={label} />
-      {labels.length > 0 && (
+      {hovered !== null && (
         <BarTooltip
-          label={labels[bars.active] ?? ''}
+          label={labels[hovered] ?? ''}
           series={series}
-          index={bars.active}
+          index={hovered}
           left={tooltipLeft}
           flip={tooltipLeft > width * 0.62}
         />

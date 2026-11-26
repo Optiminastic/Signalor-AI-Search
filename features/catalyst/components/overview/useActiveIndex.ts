@@ -6,7 +6,10 @@ import type { KeyboardEvent, PointerEvent } from 'react'
 import { barAt, type Frame } from '@/features/catalyst/components/overview/stacked-bars'
 
 export interface ActiveIndex {
+  /** The hovered (or arrow-key) analysis, else the latest. */
   active: number
+  /** The hovered (or arrow-key) analysis; null when nothing is being read. */
+  hovered: number | null
   onPointerMove: (e: PointerEvent<SVGSVGElement>) => void
   onPointerLeave: () => void
   onKeyDown: (e: KeyboardEvent<SVGSVGElement>) => void
@@ -20,6 +23,7 @@ export function useActiveIndex(frame: Frame): ActiveIndex {
   const move = (step: number): void => setChosen(Math.max(0, Math.min(last, active + step)))
   return {
     active,
+    hovered: chosen === null ? null : active,
     onPointerMove: e =>
       setChosen(barAt(e.clientX - e.currentTarget.getBoundingClientRect().left, frame)),
     onPointerLeave: () => setChosen(null),

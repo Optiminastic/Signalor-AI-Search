@@ -1,6 +1,7 @@
 import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it } from 'vitest'
 
+import { BarTooltip } from '@/features/catalyst/components/overview/BarTooltip'
 import {
   barAt,
   barCenter,
@@ -12,7 +13,7 @@ import {
   yOfValue,
   type Frame,
 } from '@/features/catalyst/components/overview/stacked-bars'
-import { StackedBarChart } from '@/features/catalyst/components/overview/StackedBarChart'
+import { barState, StackedBarChart } from '@/features/catalyst/components/overview/StackedBarChart'
 import type { PlayerSeries } from '@/features/catalyst/overview-metrics'
 
 const FRAME: Frame = { width: 840, height: 300, max: 20, count: 4 }
@@ -75,14 +76,22 @@ function render(series = SERIES): string {
 }
 
 describe('StackedBarChart', () => {
-  it('highlights the latest analysis by default, striped and labelled', () => {
+  it('shows every bar in full colour, unstriped and without a readout, until one is hovered', () => {
     const html = render()
-    expect(html).toContain('fill="url(#')
-    expect(html).toMatch(/font-weight="600"[^>]*>Nov 12</)
+    expect(html).not.toContain('fill="url(#')
+    expect(html).not.toContain('fill-opacity="0.3"')
+    expect(html).not.toContain('(you)')
   })
 
-  it('lists every brand at the active bar in the dark readout, yours marked', () => {
-    const html = render()
+  it('stripes the hovered bar and dims the rest only while hovering', () => {
+    expect([barState(0, null), barState(1, null)]).toEqual(['idle', 'idle'])
+    expect([barState(0, 1), barState(1, 1)]).toEqual(['dimmed', 'active'])
+  })
+
+  it('lists every brand at the hovered bar in the readout, yours marked', () => {
+    const html = renderToStaticMarkup(
+      <BarTooltip label="Nov 12" series={SERIES} index={1} left={100} flip={false} />,
+    )
     expect(html).toContain('Nov 12')
     expect(html).toContain('>6%<')
     expect(html).toContain('>0%<')
