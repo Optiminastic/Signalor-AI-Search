@@ -12,22 +12,25 @@ describe('DomainAnalysisCard', () => {
     <DomainAnalysisCard view={{ data: domainAnalysis(DEMO_DOMAINS), ...ready }} />,
   )
 
-  it('draws a tile per leading category with its share bar, big number and sites', () => {
+  it('lists a row per category with its share bar, sites, citations and top sites', () => {
     expect(html).toContain('Technology')
-    expect(html).toContain('of citations of you come from')
-    expect(html).toContain('like github.com, stackoverflow.com')
-    expect(html).toContain('linear-gradient(90deg, #ff8f84, #f7c33f)')
+    expect(html).toContain('>26%<')
+    // each category in its own colour: technology blue, agriculture lime
+    expect(html).toContain('background:#3b9ae0')
+    expect(html).toContain('background:#84cc16')
+    expect(html).toMatch(/github\.com<span[^>]*>\+1</)
     expect(html).toContain('favicons?domain=github.com')
+    for (const head of ['Sites', 'Citations', 'Per site', 'Top sites']) expect(html).toContain(head)
   })
 
-  it('shows six tiles and lists the remaining categories in one line', () => {
-    expect(html.match(/<li class=/g)).toHaveLength(6)
-    expect(html).toMatch(/\+2 more: .*Agriculture/)
+  it('shows eight rows at most, highlighting the leading category', () => {
+    expect(html.match(/<tr class="border-t/g)).toHaveLength(8)
+    expect(html).toContain('bg-[var(--cat-hover)]/60')
   })
 
   it('counts categories and sites in the header and notes pending sites', () => {
     expect(html).toMatch(/>8<\/span> categories/)
-    expect(html).toContain('Classifying 1 more site')
+    expect(html).toMatch(/Classifying (<!-- -->)?1(<!-- -->)? (<!-- -->)?site/)
   })
 
   it('shows an empty state before any cited sites', () => {

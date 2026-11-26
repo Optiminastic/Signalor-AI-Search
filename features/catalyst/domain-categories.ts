@@ -19,21 +19,24 @@ import {
   Users,
 } from '@/lib/icons'
 
-/** The fixed set the backend classifies into; keep in sync with ranking-be. */
+/**
+ * The fixed set the backend classifies into; keep in sync with ranking-be. Each category
+ * keeps its own colour wherever it appears (colour follows the category, not its rank).
+ */
 export const DOMAIN_CATEGORIES = {
-  technology: { label: 'Technology', icon: Code2 },
-  business: { label: 'Business', icon: Building2 },
-  education: { label: 'Education', icon: Lightbulb },
-  news: { label: 'News & media', icon: FileText },
-  reviews: { label: 'Reviews', icon: Star },
-  community: { label: 'Community', icon: Users },
-  health: { label: 'Health', icon: Activity },
-  finance: { label: 'Finance', icon: CreditCard },
-  ecommerce: { label: 'E-commerce', icon: ShoppingBag },
-  government: { label: 'Government', icon: Flag },
-  agriculture: { label: 'Agriculture', icon: Sun },
-  entertainment: { label: 'Entertainment', icon: Play },
-  other: { label: 'Other', icon: Globe },
+  technology: { label: 'Technology', icon: Code2, color: '#3b9ae0' },
+  business: { label: 'Business', icon: Building2, color: '#8b7cf6' },
+  education: { label: 'Education', icon: Lightbulb, color: '#f59e42' },
+  news: { label: 'News & media', icon: FileText, color: '#e5604d' },
+  reviews: { label: 'Reviews', icon: Star, color: '#eab308' },
+  community: { label: 'Community', icon: Users, color: '#2fbe7e' },
+  health: { label: 'Health', icon: Activity, color: '#ec4899' },
+  finance: { label: 'Finance', icon: CreditCard, color: '#14b8a6' },
+  ecommerce: { label: 'E-commerce', icon: ShoppingBag, color: '#f97316' },
+  government: { label: 'Government', icon: Flag, color: '#64748b' },
+  agriculture: { label: 'Agriculture', icon: Sun, color: '#84cc16' },
+  entertainment: { label: 'Entertainment', icon: Play, color: '#a855f7' },
+  other: { label: 'Other', icon: Globe, color: '#a1a1aa' },
 } as const
 
 export type DomainCategory = keyof typeof DOMAIN_CATEGORIES
