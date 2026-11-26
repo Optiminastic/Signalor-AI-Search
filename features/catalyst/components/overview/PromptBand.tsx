@@ -12,7 +12,7 @@ export const STRENGTH_COLOR: Record<Strength, string> = {
   partial: '#3cc3e0',
   strong: '#0a8fb0',
 }
-const BAND_HEIGHT = 56
+const BAND_HEIGHT = 40
 const DIMMED = 0.45
 /** A named prompt's stripe never gets thinner than this, so a weak one still shows. */
 const MIN_STRIPE = 2
@@ -99,7 +99,7 @@ export function PromptBand({ prompts, active, onActive }: PromptBandProps): JSX.
     onActive(ordered[next]?.id ?? null)
   }
   return (
-    <div className="flex flex-col gap-2.5">
+    <div className="flex flex-col gap-1.5">
       <div
         role="group"
         tabIndex={0}
@@ -119,7 +119,7 @@ export function PromptBand({ prompts, active, onActive }: PromptBandProps): JSX.
           />
         ))}
       </div>
-      <div aria-live="polite" className="min-h-[18px]">
+      <div aria-live="polite" className="min-h-[16px]">
         {reading ? <Readout entry={reading} /> : <Legend />}
       </div>
     </div>

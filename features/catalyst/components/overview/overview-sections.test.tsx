@@ -7,6 +7,7 @@ import {
   STRENGTH_COLOR,
   strengthOf,
 } from '@/features/catalyst/components/overview/PromptBand'
+import { PromptList } from '@/features/catalyst/components/overview/PromptList'
 import type { PromptEntry } from '@/features/catalyst/overview-prompts'
 
 const entry = (id: number, visibility: number): PromptEntry => ({
@@ -46,5 +47,26 @@ describe('PromptBand', () => {
     )
     expect(reading).toContain('prompt 3')
     expect(reading).toContain('40% of answers')
+  })
+})
+
+describe('PromptList', () => {
+  it('lists at least five prompts with engine logos, visibility and position', () => {
+    const prompts = [1, 2, 3, 4, 5, 6].map(id => ({
+      ...entry(id, 100 - id * 10),
+      hits: ['named', 'missed'] as const,
+    }))
+    const html = renderToStaticMarkup(
+      <PromptList
+        prompts={prompts.map(p => ({ ...p, hits: [...p.hits] }))}
+        engines={['chatgpt', 'claude']}
+      />,
+    )
+    expect(html.match(/<li class=/g)).toHaveLength(5)
+    expect(html).toContain('prompt 1')
+    expect(html).not.toContain('prompt 6')
+    expect(html).toContain('ChatGPT named you')
+    expect(html).toContain('Claude did not name you')
+    expect(html).toContain('#2.0')
   })
 })

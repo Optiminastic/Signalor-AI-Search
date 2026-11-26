@@ -6,17 +6,9 @@ import { useState } from 'react'
 import { DataState } from '@/features/catalyst/components/DataState'
 import { InfoTip } from '@/features/catalyst/components/overview/InfoTip'
 import { OverviewStat } from '@/features/catalyst/components/overview/OverviewStat'
-import {
-  PromptBand,
-  STRENGTH_COLOR,
-  type Strength,
-} from '@/features/catalyst/components/overview/PromptBand'
-import {
-  averagePosition,
-  promptBuckets,
-  STRONG_AT,
-  type PromptEntry,
-} from '@/features/catalyst/overview-prompts'
+import { PromptBand } from '@/features/catalyst/components/overview/PromptBand'
+import { PromptList } from '@/features/catalyst/components/overview/PromptList'
+import { averagePosition, STRONG_AT, type PromptEntry } from '@/features/catalyst/overview-prompts'
 import { useBrandPath } from '@/hooks/useBrandPath'
 import type { PromptsView } from '@/hooks/useOverviewData'
 import { ArrowRight } from '@/lib/icons'
@@ -61,45 +53,14 @@ function TopStats({ prompts, named }: { prompts: PromptEntry[]; named: number })
   )
 }
 
-const BUCKETS: { key: Strength; label: string }[] = [
-  { key: 'strong', label: `Strong (${STRONG_AT}%+)` },
-  { key: 'partial', label: 'Partial' },
-  { key: 'missing', label: 'Not named' },
-]
-
-/** Strong / partial / not named counts, each with its band shade. */
-function BottomStats({ prompts }: { prompts: PromptEntry[] }): JSX.Element {
-  const buckets = promptBuckets(prompts)
-  return (
-    <dl className="grid grid-cols-3 gap-4">
-      {BUCKETS.map(b => (
-        <div key={b.key} className="min-w-0">
-          <dd className="text-[19px] leading-none font-semibold text-[var(--cat-ink)] tabular-nums">
-            {buckets[b.key]}
-            <span className="ml-1 text-[11px] font-normal text-[var(--cat-ink-3)]">prompts</span>
-          </dd>
-          <dt className="mt-1.5 flex items-center gap-1.5 truncate text-[12px] text-[var(--cat-ink-3)]">
-            <span
-              aria-hidden
-              className="size-2 shrink-0 rounded-[2px]"
-              style={{ background: STRENGTH_COLOR[b.key] }}
-            />
-            {b.label}
-          </dt>
-        </div>
-      ))}
-    </dl>
-  )
-}
-
-/** Your tracked prompts: the headline numbers, a stripe per prompt, and the strong/partial/missing split. */
+/** Your tracked prompts: the headline numbers, a stripe per prompt, and your best prompts. */
 export function PromptPerformanceCard({ prompts }: { prompts: PromptsView }): JSX.Element {
   const [active, setActive] = useState<number | null>(null)
-  const { prompts: list, named } = prompts.data
+  const { prompts: list, named, engines } = prompts.data
   return (
     <section
       aria-labelledby="overview-prompts-heading"
-      className="flex min-w-0 flex-col gap-4 rounded-2xl border border-[var(--cat-card-border)] bg-[var(--cat-card)] p-5"
+      className="flex min-w-0 flex-col gap-3 rounded-2xl border border-[var(--cat-card-border)] bg-[var(--cat-card)] p-5"
     >
       <Heading total={list.length} />
       <DataState
@@ -111,7 +72,7 @@ export function PromptPerformanceCard({ prompts }: { prompts: PromptsView }): JS
       >
         <TopStats prompts={list} named={named} />
         <PromptBand prompts={list} active={active} onActive={setActive} />
-        <BottomStats prompts={list} />
+        <PromptList prompts={list} engines={engines} />
       </DataState>
     </section>
   )
