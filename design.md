@@ -519,6 +519,8 @@ Used for time range (`1D...1Y`) and the radar series toggle.
 - Second Overview row: Visibility by engine 30% / Sentiment 20% / Prompt performance
   50% from `2xl`; at `xl` engine and sources share a row and prompts spans it below. Shorter
   cards fill the row height (the pie grows, the per-engine tone rows spread) so none ends with empty space.
+  Sentiment uses its own diverging green / grey / red (`TONE_COLOR`), darker than and
+  distinct from the engine colours, and every tone is named in words beside its colour.
   The engine card is an editorial pie: each wedge angled by its share and reaching further
   out the stronger the engine, the strongest pulled out; big % labels sit on leader lines,
   spread so none overlap. Colours are the `--cat-engine-1..5` tokens, validated (lightness,
