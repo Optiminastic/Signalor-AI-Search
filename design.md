@@ -516,6 +516,11 @@ Used for time range (`1D...1Y`) and the radar series toggle.
   page's scroll width. `InfoTip`s near a card's right edge use `align="end"`; leaderboard names
   flex and truncate, and its tick meter shows only when the card is wide enough (container
   query). The 65/35 row starts at `xl`; below it the cards stack.
+- Second Overview row (50/50 from `xl`): Visibility by engine and Prompt performance.
+  Engine donut colours are the `--cat-engine-1..5` tokens, validated (lightness, CVD,
+  contrast) separately for light and dark; segments keep a 3px gap and the legend names
+  every engine, as secondary encoding. After editing `globals.css`, restart the dev server
+  if new tokens don't appear - Turbopack can keep serving the old stylesheet.
 
 ## B7b. Multi-page shell and the Tasks page
 
