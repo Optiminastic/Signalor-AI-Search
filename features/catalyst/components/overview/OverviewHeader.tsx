@@ -1,21 +1,41 @@
-'use client'
+import type { ReactNode } from 'react'
 
-import { useCompletedRuns } from '@/hooks/useCompletedRuns'
+interface OverviewHeaderProps {
+  brand: string
+  /** Date of the latest analysis, already formatted; omitted when there is none. */
+  lastAnalysed?: string
+  /** A small tag beside the title, e.g. "Sample data". */
+  badge?: string
+  /** The toolbar row under the title. */
+  toolbar: ReactNode
+}
 
-const DATE = new Intl.DateTimeFormat(undefined, { dateStyle: 'medium' })
-
-/** Page title and when the numbers were last measured. */
-export function OverviewHeader(): JSX.Element {
-  const { runs } = useCompletedRuns()
-  const latest = runs[0]
+/** Page title, what it shows, and the toolbar. */
+export function OverviewHeader({
+  brand,
+  lastAnalysed,
+  badge,
+  toolbar,
+}: OverviewHeaderProps): JSX.Element {
   return (
-    <header className="flex flex-col gap-1 pt-1 pb-2">
-      <h1 className="text-[22px] font-medium tracking-tight text-[var(--cat-ink)]">Overview</h1>
-      {latest && (
-        <p className="text-[13px] text-[var(--cat-ink-3)]">
-          Last analysed {DATE.format(new Date(latest.created_at))}
+    <header className="flex flex-col gap-4 pt-1">
+      <div>
+        <div className="flex items-center gap-2.5">
+          <h1 className="text-[20px] font-semibold tracking-tight text-[var(--cat-ink)]">
+            Overview
+          </h1>
+          {badge && (
+            <span className="rounded-md bg-[var(--cat-hover)] px-1.5 py-0.5 text-[11px] font-semibold text-[var(--cat-ink-2)]">
+              {badge}
+            </span>
+          )}
+        </div>
+        <p className="mt-0.5 text-[12.5px] text-[var(--cat-ink-3)]">
+          How AI engines see {brand}
+          {lastAnalysed && <> · last analysed {lastAnalysed}</>}
         </p>
-      )}
+      </div>
+      {toolbar}
     </header>
   )
 }

@@ -1,0 +1,74 @@
+'use client'
+
+import { useState } from 'react'
+
+import { AnalyticsCard } from '@/features/catalyst/components/overview/AnalyticsCard'
+import { ExportButton } from '@/features/catalyst/components/overview/ExportButton'
+import { KpiStrip } from '@/features/catalyst/components/overview/KpiStrip'
+import { OverviewHeader } from '@/features/catalyst/components/overview/OverviewHeader'
+import { Segmented } from '@/features/catalyst/components/overview/Segmented'
+import { useActiveProject } from '@/hooks/useActiveProject'
+import type { CompetitorTrend } from '@/hooks/useCompetitorTrend'
+import { OVERVIEW_MAX_RUNS } from '@/hooks/useCompletedRuns'
+import { useOverviewData } from '@/hooks/useOverviewData'
+import type { Kpi } from '@/hooks/useOverviewKpis'
+import { CalendarDays } from '@/lib/icons'
+
+/** How many past analyses the chart shows. */
+const RANGES = [
+  { value: 4, label: 'Last 4' },
+  { value: 8, label: 'Last 8' },
+  { value: OVERVIEW_MAX_RUNS, label: 'All' },
+]
+const DEFAULT_RANGE = 8
+const DATE = new Intl.DateTimeFormat(undefined, { dateStyle: 'medium' })
+
+interface ToolbarProps {
+  range: number
+  onRange: (range: number) => void
+  kpis: Kpi[]
+  trend: CompetitorTrend
+  brand: string
+}
+
+function Toolbar({ range, onRange, kpis, trend, brand }: ToolbarProps): JSX.Element {
+  return (
+    <div className="flex flex-wrap items-center justify-between gap-3">
+      <Segmented
+        options={RANGES}
+        value={range}
+        onChange={onRange}
+        label="Analyses shown in the chart"
+      />
+      <div className="flex items-center gap-3">
+        <span className="hidden items-center gap-1.5 text-[12.5px] text-[var(--cat-ink-3)] sm:inline-flex">
+          <CalendarDays size={14} strokeWidth={2} />
+          Compared with the previous analysis
+        </span>
+        <ExportButton kpis={kpis} series={trend.series} labels={trend.labels} brand={brand} />
+      </div>
+    </div>
+  )
+}
+
+/** The Overview: header and toolbar, the five numbers, and the competitor chart. */
+export function OverviewView(): JSX.Element {
+  const [range, setRange] = useState(DEFAULT_RANGE)
+  const { activeOrg } = useActiveProject()
+  const { kpis, trend, lastAnalysed, isDemo } = useOverviewData(range)
+  const brand = activeOrg?.name ?? 'your brand'
+  return (
+    <>
+      <OverviewHeader
+        brand={brand}
+        lastAnalysed={lastAnalysed ? DATE.format(new Date(lastAnalysed)) : undefined}
+        badge={isDemo ? 'Sample data' : undefined}
+        toolbar={
+          <Toolbar range={range} onRange={setRange} kpis={kpis} trend={trend} brand={brand} />
+        }
+      />
+      <KpiStrip kpis={kpis} />
+      <AnalyticsCard trend={trend} />
+    </>
+  )
+}

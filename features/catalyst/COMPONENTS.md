@@ -12,15 +12,18 @@ chart, or dropdown that already exists here.**
 
 ## 1. Layout & shell
 
-| Need                                        | Use                                                                               | Path                                                      |
-| ------------------------------------------- | --------------------------------------------------------------------------------- | --------------------------------------------------------- |
-| Card / panel shell                          | `Card` (+ `CardHead` for title + optional action link)                            | `components/Card.tsx`, `components/CardHead.tsx`          |
-| Visibility-page card head                   | `VisCardHead`                                                                     | `components/visibility/VisCardHead.tsx`                   |
-| Page frame (sidebar + scroll + agent panel) | `CatalystShell`                                                                   | `components/CatalystShell.tsx`                            |
-| Overview page (header, KPI strip, trend)    | `DashboardContent` → `overview/OverviewHeader`, `KpiStrip`, `CompetitorTrendCard` | `components/DashboardContent.tsx`, `components/overview/` |
-| KPI tile (label, large light value, change) | `KpiTile` (+ `formatKpi`)                                                         | `components/overview/KpiTile.tsx`                         |
-| Brand/competitor line legend                | `TrendLegend`                                                                     | `components/overview/TrendLegend.tsx`                     |
-| Empty / error / loading wrapper             | `DataState`                                                                       | `components/DataState.tsx`                                |
+| Need                                                         | Use                                                                                          | Path                                                      |
+| ------------------------------------------------------------ | -------------------------------------------------------------------------------------------- | --------------------------------------------------------- |
+| Card / panel shell                                           | `Card` (+ `CardHead` for title + optional action link)                                       | `components/Card.tsx`, `components/CardHead.tsx`          |
+| Visibility-page card head                                    | `VisCardHead`                                                                                | `components/visibility/VisCardHead.tsx`                   |
+| Page frame (sidebar + scroll + agent panel)                  | `CatalystShell`                                                                              | `components/CatalystShell.tsx`                            |
+| Overview page (header, toolbar, KPIs, chart)                 | `DashboardContent` → `overview/OverviewView` (`OverviewHeader`, `KpiStrip`, `AnalyticsCard`) | `components/DashboardContent.tsx`, `components/overview/` |
+| KPI tile (accent bar, value + % change, absolute change row) | `KpiTile` (+ `formatKpi`, `formatChange`), `InfoTip`                                         | `components/overview/KpiTile.tsx`                         |
+| Stacked bars per analysis (striped active bar, dark tooltip) | `StackedBarChart` (geometry: `stacked-bars.ts`), `BarTooltip`                                | `components/overview/StackedBarChart.tsx`                 |
+| Pill tabs / segmented control                                | `Segmented`                                                                                  | `components/overview/Segmented.tsx`                       |
+| Brand/competitor chart key                                   | `TrendLegend`                                                                                | `components/overview/TrendLegend.tsx`                     |
+| CSV export of the Overview                                   | `ExportButton` (`overviewCsv` in `overview-export.ts`)                                       | `components/overview/ExportButton.tsx`                    |
+| Empty / error / loading wrapper                              | `DataState`                                                                                  | `components/DataState.tsx`                                |
 
 Overview grid convention: 3 equal columns (`grid sm:grid-cols-2 xl:grid-cols-3`,
 `items-start`), each column a `flex flex-col gap-2` that stacks its own cards
@@ -46,7 +49,7 @@ Overview grid convention: 3 equal columns (`grid sm:grid-cols-2 xl:grid-cols-3`,
 | Sparkline (mini area+line)          | `Sparkline`                                                          | `components/visibility/Sparkline.tsx`                  |
 | Hero trend line (red→blue gradient) | `GeoTrendLine`                                                       | `components/cards/GeoTrendLine.tsx`                    |
 | Simple line / area                  | `LineChart`, `AreaChart`                                             | `components/LineChart.tsx`, `components/AreaChart.tsx` |
-| Multi-series line (grid + axes)     | `MultiLineChart` (`readout` = hover/arrow-key values panel)          | `components/insights/MultiLineChart.tsx`               |
+| Multi-series line (grid + axes)     | `MultiLineChart`                                                     | `components/insights/MultiLineChart.tsx`               |
 | Donut / progress ring (270° gauge)  | `GaugeRing`                                                          | `components/visibility/GaugeRing.tsx`                  |
 | Vertical bars per engine (w/ logos) | `MiniBars`                                                           | `components/visibility/MiniBars.tsx`                   |
 | Two-series grouped columns          | `GroupedColumns`                                                     | `components/GroupedColumns.tsx`                        |
@@ -118,25 +121,26 @@ All controls are **34px tall** so toolbars line up.
 All keyed on the run **slug** from `useActiveProject().slug`; all read
 `@/lib/api/analyzer` (or sibling api modules). URL/paths via `useBrandPath()`.
 
-| Data                                                      | Hook                                                         |
-| --------------------------------------------------------- | ------------------------------------------------------------ |
-| Active brand + run slug + email                           | `useActiveProject`                                           |
-| Overview rollup (mention/rec/cite %, SoV, trend, engines) | `useOverview`                                                |
-| GEO score + trend for a range                             | `useGeoScore`                                                |
-| Citation coverage (brand/competitor/other)                | `useCitations`                                               |
-| Top AI sources (mentions/sentiment/spark)                 | `useTopSources`                                              |
-| Engagement opportunities (backlinks)                      | `useOpportunities`                                           |
-| GEO pillars (score breakdown)                             | `usePillars` / `usePillarBreakdown`                          |
-| Competitor visibility matrix                              | `useCompetitorMatrix` / `useCompetitors`                     |
-| Tracked prompts                                           | `usePrompts`                                                 |
-| Growth Agent plan / AI insights                           | `useAgentPlan` / `useAgentInsights`                          |
-| GA4 world presence                                        | `useWorldPresence`                                           |
-| Re-analyze + cooldown                                     | `useNewAnalysis`, `useAnalysisCooldown`                      |
-| Overview KPIs (vs previous analysis)                      | `useOverviewKpis`                                            |
-| Brand vs competitors over the last analyses               | `useCompetitorTrend` (raw matrices: `useRunMatrices`)        |
-| Completed analyses of the active brand                    | `useCompletedRuns`                                           |
-| Overview maths (visibility, share of voice, changes)      | `features/catalyst/overview-metrics.ts`                      |
-| Competitor colours (avatars / chart lines)                | `competitorColor` / `chartCompetitorColor` in `constants.ts` |
+| Data                                                                | Hook                                                    |
+| ------------------------------------------------------------------- | ------------------------------------------------------- |
+| Active brand + run slug + email                                     | `useActiveProject`                                      |
+| Overview rollup (mention/rec/cite %, SoV, trend, engines)           | `useOverview`                                           |
+| GEO score + trend for a range                                       | `useGeoScore`                                           |
+| Citation coverage (brand/competitor/other)                          | `useCitations`                                          |
+| Top AI sources (mentions/sentiment/spark)                           | `useTopSources`                                         |
+| Engagement opportunities (backlinks)                                | `useOpportunities`                                      |
+| GEO pillars (score breakdown)                                       | `usePillars` / `usePillarBreakdown`                     |
+| Competitor visibility matrix                                        | `useCompetitorMatrix` / `useCompetitors`                |
+| Tracked prompts                                                     | `usePrompts`                                            |
+| Growth Agent plan / AI insights                                     | `useAgentPlan` / `useAgentInsights`                     |
+| GA4 world presence                                                  | `useWorldPresence`                                      |
+| Re-analyze + cooldown                                               | `useNewAnalysis`, `useAnalysisCooldown`                 |
+| Overview KPIs (vs previous analysis)                                | `useOverviewKpis`                                       |
+| Brand vs competitors over the last analyses                         | `useCompetitorTrend` (raw matrices: `useRunMatrices`)   |
+| Completed analyses of the active brand                              | `useCompletedRuns`                                      |
+| Overview maths (visibility, share of voice, changes)                | `features/catalyst/overview-metrics.ts`                 |
+| Competitor colours (avatars) / Overview palette                     | `competitorColor` / `overviewColor` in `constants.ts`   |
+| Overview sample data (design previews, `NEXT_PUBLIC_OVERVIEW_DEMO`) | `useOverviewData`, `features/catalyst/overview-demo.ts` |
 
 Building a card? Add a thin hook in `hooks/` that adapts an api call to a typed
 view model (see `useTopSources.ts` / `useOpportunities.ts` as the template), then a

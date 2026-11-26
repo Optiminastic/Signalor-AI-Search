@@ -903,22 +903,21 @@
    sidebar (background/secondary) → cards (background/primary, the elevated
    surface) → inputs (background/tertiary); text/icons at neutral 500 / 400. */
 :root {
-  /* BoardUI light ladder: the main content is WHITE, cards are a soft grey, the
-     sidebar is grey. (Dark inverts: darkest main, lighter cards.) */
-  --cat-canvas: #ffffff; /* page / main content — white */
-  --cat-content: #ffffff;
-  --cat-card: #f4f4f5; /* cards — soft grey on the white main */
+  /* Redesign light ladder: a soft grey page with WHITE cards outlined by a
+     hairline (dark keeps darkest page, lighter cards). Keep --cat-canvas in sync
+     with LIGHT_CANVAS in CatalystThemeProvider. */
+  --cat-canvas: #f5f5f6; /* page / main content — soft grey */
+  --cat-content: #f5f5f6;
+  --cat-card: #ffffff; /* cards — white on the grey page */
   --cat-track: #e5e5e5; /* meter tracks */
-  --cat-hover: #ebebeb; /* row hover on a grey card */
+  --cat-hover: #f2f2f3; /* row hover on a white card */
   --cat-border: #e5e5e5; /* neutral-200 */
   /* Slightly stronger than --cat-border: the flat (shadow-less) border that
      defines selects, dropdowns and icon tiles on the white page. */
   --cat-control-border: #e0e0e0;
   --cat-border-soft: #ededed;
-  /* Floating cards match the sidebar, whose border is white (invisible on the
-     near-white fill) so only the shadow defines the edge. Nested elements keep
-     the visible --cat-border-soft. */
-  --cat-card-border: #ffffff;
+  /* White cards on the grey page are outlined by a visible hairline. */
+  --cat-card-border: #e8e8ea;
   --cat-grid: #e5e5e5;
   --cat-ink: #0a0a0a; /* text/primary */
   /* ink-2 / ink-3 darkened for WCAG AA (4.5:1) on every light surface: ink-3 was

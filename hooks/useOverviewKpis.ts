@@ -2,12 +2,11 @@
 
 import { useQueries } from '@tanstack/react-query'
 
+import { overviewColor } from '@/features/catalyst/constants'
 import {
   aiSessions,
   brandSentiment,
   brandVisibility,
-  percentChange,
-  pointsChange,
   shareOfVoice,
 } from '@/features/catalyst/overview-metrics'
 import { useCitations } from '@/hooks/useCitations'
@@ -23,50 +22,53 @@ export type KpiState = 'ready' | 'loading' | 'empty' | 'connect'
 export interface Kpi {
   key: 'visibility' | 'sov' | 'citations' | 'sentiment' | 'traffic'
   label: string
-  /** What the number means, shown on hover/focus. */
+  /** What the number means (the info tooltip). */
   help: string
+  /** Accent bar colour. */
+  color: string
   value: number | null
+  /** The same number last time; null hides both changes. */
+  previous: number | null
+  /** '%' for rates, '' for counts (visits) and 0-100 scores. */
   unit: '%' | ''
-  /** Since the previous analysis (or the previous 7 days for traffic); null hides it. */
-  change: { value: number; unit: 'pts' | '%' } | null
+  /** How the absolute change reads: "3.2 pts" or "120 visits". */
+  changeUnit: 'pts' | 'visits'
+  /** What "last time" means for this number. */
+  comparedWith: string
   state: KpiState
 }
 
-type KpiFields = Omit<Kpi, 'key' | 'label' | 'help' | 'unit'>
+export type KpiData = Pick<Kpi, 'value' | 'previous' | 'state'>
 
-function fields(value: number | null, change: Kpi['change'], loading: boolean): KpiFields {
-  if (loading) return { value: null, change: null, state: 'loading' }
+const VS_ANALYSIS = 'vs last analysis'
+
+function data(value: number | null, previous: number | null, loading: boolean): KpiData {
+  if (loading) return { value: null, previous: null, state: 'loading' }
   return {
     value,
-    change: value === null ? null : change,
+    previous: value === null ? null : previous,
     state: value === null ? 'empty' : 'ready',
   }
 }
 
-function pts(value: number | null): Kpi['change'] {
-  return value === null ? null : { value, unit: 'pts' }
-}
-
-function useMatrixKpis(slugs: string[]): [KpiFields, KpiFields] {
+function useMatrixKpis(slugs: string[]): [KpiData, KpiData] {
   const { matrices, isLoading } = useRunMatrices(slugs)
   const [now, before] = matrices
-  const visibility = brandVisibility(now)
-  const sov = shareOfVoice(now)
   return [
-    fields(visibility, pts(pointsChange(visibility, brandVisibility(before))), isLoading),
-    fields(sov, pts(pointsChange(sov, shareOfVoice(before))), isLoading),
+    data(brandVisibility(now), brandVisibility(before), isLoading),
+    data(shareOfVoice(now), shareOfVoice(before), isLoading),
   ]
 }
 
-function useCitationKpi(current?: string, previous?: string): KpiFields {
+function useCitationKpi(current?: string, previous?: string): KpiData {
   const now = useCitations(current)
   const before = useCitations(previous)
   const value = now.data && now.data.total > 0 ? now.data.brandPct : null
   const prior = before.data && before.data.total > 0 ? before.data.brandPct : null
-  return fields(value, pts(pointsChange(value, prior)), now.isLoading)
+  return data(value, prior, now.isLoading)
 }
 
-function useSentimentKpi(slugs: string[]): KpiFields {
+function useSentimentKpi(slugs: string[]): KpiData {
   const results = useQueries({
     queries: slugs.map(slug => ({
       queryKey: queryKeys.catalyst.rankings(slug),
@@ -75,25 +77,75 @@ function useSentimentKpi(slugs: string[]): KpiFields {
   })
   const value = results[0]?.data ? brandSentiment(results[0].data.rows) : null
   const prior = results[1]?.data ? brandSentiment(results[1].data.rows) : null
-  return fields(value, pts(pointsChange(value, prior)), Boolean(results[0]?.isLoading))
+  return data(value, prior, Boolean(results[0]?.isLoading))
 }
 
-function useTrafficKpi(): KpiFields {
+/** AI visits in the last 7 days; the previous 7 days = the 14-day total minus the last 7. */
+function useTrafficKpi(): KpiData {
   const week = useGaData(7)
   const fortnight = useGaData(14)
-  if (!week.connected) return { value: null, change: null, state: 'connect' }
+  if (!week.connected) return { value: null, previous: null, state: 'connect' }
   const now = week.data ? aiSessions(week.data.traffic_sources) : null
   const both = fortnight.data ? aiSessions(fortnight.data.traffic_sources) : null
   const prior = now !== null && both !== null ? both - now : null
-  const change = percentChange(now, prior)
-  return fields(
-    now,
-    change === null ? null : { value: change, unit: '%' },
-    week.isLoading || week.syncing,
-  )
+  return data(now, prior, week.isLoading || week.syncing)
 }
 
-/** The five Overview numbers, each compared with the previous analysis. */
+type KpiCopy = Omit<Kpi, keyof KpiData | 'color'>
+
+const COPY: KpiCopy[] = [
+  {
+    key: 'visibility',
+    label: 'AI visibility',
+    help: 'Share of AI answers that name you, averaged across engines.',
+    unit: '%',
+    changeUnit: 'pts',
+    comparedWith: VS_ANALYSIS,
+  },
+  {
+    key: 'sov',
+    label: 'Share of voice',
+    help: 'Your mentions as a share of all mentions of you and your tracked competitors.',
+    unit: '%',
+    changeUnit: 'pts',
+    comparedWith: VS_ANALYSIS,
+  },
+  {
+    key: 'citations',
+    label: 'Citation share',
+    help: 'Share of all links cited in AI answers that point to your site.',
+    unit: '%',
+    changeUnit: 'pts',
+    comparedWith: VS_ANALYSIS,
+  },
+  {
+    key: 'sentiment',
+    label: 'Sentiment',
+    help: 'How positively AI describes you, 0 to 100, over answers that mention you. 50 is neutral.',
+    unit: '',
+    changeUnit: 'pts',
+    comparedWith: VS_ANALYSIS,
+  },
+  {
+    key: 'traffic',
+    label: 'AI traffic',
+    help: 'Visits from AI engines in the last 7 days (Google Analytics).',
+    unit: '',
+    changeUnit: 'visits',
+    comparedWith: 'vs previous 7 days',
+  },
+]
+
+/** The five KPIs from their values, in order, with their labels, explanations and colours. */
+export function buildKpis(values: KpiData[]): Kpi[] {
+  return COPY.map((copy, i) => ({
+    ...copy,
+    color: overviewColor(i),
+    ...(values[i] ?? { value: null, previous: null, state: 'empty' as const }),
+  }))
+}
+
+/** The five Overview numbers, each with its previous value. */
 export function useOverviewKpis(): { kpis: Kpi[]; isLoading: boolean } {
   const { runs, isLoading } = useCompletedRuns()
   const slugs = runs.slice(0, 2).map(r => r.slug)
@@ -101,42 +153,5 @@ export function useOverviewKpis(): { kpis: Kpi[]; isLoading: boolean } {
   const citations = useCitationKpi(slugs[0], slugs[1])
   const sentiment = useSentimentKpi(slugs)
   const traffic = useTrafficKpi()
-  const kpis: Kpi[] = [
-    {
-      key: 'visibility',
-      label: 'AI visibility',
-      help: 'Share of AI answers that name you, averaged across engines.',
-      unit: '%',
-      ...visibility,
-    },
-    {
-      key: 'sov',
-      label: 'Share of voice',
-      help: 'Your mentions as a share of all mentions of you and your tracked competitors.',
-      unit: '%',
-      ...sov,
-    },
-    {
-      key: 'citations',
-      label: 'Citation share',
-      help: 'Share of all links cited in AI answers that point to your site.',
-      unit: '%',
-      ...citations,
-    },
-    {
-      key: 'sentiment',
-      label: 'Sentiment score',
-      help: 'How positively AI describes you, 0 to 100, over answers that mention you. 50 is neutral.',
-      unit: '',
-      ...sentiment,
-    },
-    {
-      key: 'traffic',
-      label: 'AI traffic',
-      help: 'Visits from AI engines in the last 7 days (Google Analytics).',
-      unit: '',
-      ...traffic,
-    },
-  ]
-  return { kpis, isLoading }
+  return { kpis: buildKpis([visibility, sov, citations, sentiment, traffic]), isLoading }
 }

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { BRAND, chartCompetitorColor, COMPETITOR_PALETTE } from '@/features/catalyst/constants'
+import { overviewColor } from '@/features/catalyst/constants'
 import {
   aiSessions,
   analysisLabels,
@@ -114,11 +114,11 @@ describe('trendSeries', () => {
     row('Rival', { chatgpt: 50, claude: 50 }),
   ])
 
-  it('puts the brand first in red, then competitors by latest visibility', () => {
+  it('puts the brand first, then competitors by latest visibility, coloured in that order', () => {
     const series = trendSeries([older, RUN])
     expect(series.map(s => s.label)).toEqual(['Brand', 'Rival'])
-    expect(series[0]).toMatchObject({ color: BRAND, isBrand: true, points: [20, 30] })
-    expect(series[1]).toMatchObject({ color: chartCompetitorColor(0), points: [50, 60] })
+    expect(series[0]).toMatchObject({ color: overviewColor(0), isBrand: true, points: [20, 30] })
+    expect(series[1]).toMatchObject({ color: overviewColor(1), points: [50, 60] })
   })
 
   it('leaves out a player missing from any run instead of inventing values', () => {
@@ -134,13 +134,12 @@ describe('trendSeries', () => {
     expect(series.filter(s => !s.isBrand).map(s => s.label)).toEqual(['F', 'E', 'D', 'C'])
   })
 
-  it('never draws a competitor in the near-black swatch (invisible in dark mode)', () => {
+  it('gives the brand and four competitors five different colours', () => {
     const many = matrix([
       row('Brand', { chatgpt: 1 }, true),
       ...['A', 'B', 'C', 'D'].map((n, i) => row(n, { chatgpt: 10 + i })),
     ])
-    const colors = trendSeries([many]).map(s => s.color)
-    expect(colors).not.toContain(COMPETITOR_PALETTE[0])
+    expect(new Set(trendSeries([many]).map(s => s.color)).size).toBe(5)
   })
 
   it('is empty without runs', () => {

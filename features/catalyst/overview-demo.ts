@@ -1,0 +1,61 @@
+/**
+ * Sample data for the Overview, used only when NEXT_PUBLIC_OVERVIEW_DEMO is 'true'
+ * (design previews). The page labels it "Sample data"; production never sets the flag.
+ */
+import { overviewColor } from '@/features/catalyst/constants'
+import { analysisLabels, niceMax, type PlayerSeries } from '@/features/catalyst/overview-metrics'
+import type { CompetitorTrend } from '@/hooks/useCompetitorTrend'
+import { buildKpis, type Kpi } from '@/hooks/useOverviewKpis'
+
+const WEEK_MS = 7 * 24 * 60 * 60 * 1000
+const ANALYSES = 12
+
+/** Weekly visibility per brand, oldest first: you climbing, rivals steady, slipping, rising and flat. */
+const PLAYERS: [string, number[], boolean][] = [
+  ['Signalor', [6.1, 7.4, 8.2, 9.8, 11.3, 12.1, 13.6, 15.2, 16.4, 17.9, 19.4, 21.2], true],
+  ['Profound', [22.4, 23.1, 22.8, 23.6, 24.2, 23.9, 24.8, 24.1, 23.7, 24.5, 23.9, 24.3], false],
+  ['Otterly', [15.8, 15.2, 15.6, 14.9, 14.1, 14.4, 13.6, 13.1, 12.8, 12.2, 11.9, 11.4], false],
+  ['Peec AI', [8.3, 8.9, 9.4, 9.1, 10.2, 10.8, 10.6, 11.4, 11.9, 12.3, 12.8, 13.1], false],
+  ['Tryprofound', [5.2, 4.9, 5.4, 5.1, 4.8, 5.3, 5.0, 4.7, 5.1, 4.9, 5.2, 4.8], false],
+]
+
+/** The analysis dates: weekly, the newest one this week. */
+export function demoDates(now = new Date()): string[] {
+  return Array.from({ length: ANALYSES }, (_, i) =>
+    new Date(now.getTime() - (ANALYSES - 1 - i) * WEEK_MS).toISOString(),
+  )
+}
+
+/** The chart's sample series for the last `limit` analyses. */
+export function demoTrend(limit: number, now = new Date()): CompetitorTrend {
+  const take = Math.max(1, Math.min(limit, ANALYSES))
+  const series: PlayerSeries[] = PLAYERS.map(([label, points, isBrand], i) => ({
+    key: label.toLowerCase(),
+    label,
+    isBrand,
+    color: overviewColor(i),
+    points: points.slice(-take),
+  }))
+  const totals = (series[0]?.points ?? []).map((_, i) =>
+    series.reduce((sum, s) => sum + (s.points[i] ?? 0), 0),
+  )
+  return {
+    series,
+    labels: analysisLabels(demoDates(now).slice(-take)),
+    yMax: niceMax([{ points: totals }]),
+    analyses: take,
+    isLoading: false,
+    isError: false,
+  }
+}
+
+/** The five sample KPIs, each with a previous value so both changes show. */
+export function demoKpis(): Kpi[] {
+  return buildKpis([
+    { value: 21.2, previous: 19.4, state: 'ready' },
+    { value: 28.4, previous: 26.1, state: 'ready' },
+    { value: 9.6, previous: 10.3, state: 'ready' },
+    { value: 74, previous: 69, state: 'ready' },
+    { value: 1284, previous: 1093, state: 'ready' },
+  ])
+}

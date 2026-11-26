@@ -45,10 +45,14 @@ export function competitorColor(index: number): string {
   return COMPETITOR_PALETTE[index % COMPETITOR_PALETTE.length] ?? COMPETITOR_PALETTE[0]
 }
 
-/** Competitor colours for chart lines: the palette without its near-black first swatch,
- *  which disappears on the dark theme's cards. */
-export function chartCompetitorColor(index: number): string {
-  return competitorColor((index % (COMPETITOR_PALETTE.length - 1)) + 1)
+/**
+ * The Overview's five colours, in order: the KPI accent bars, and the chart's series
+ * (your brand first, then up to four competitors). All read on light and dark cards.
+ */
+export const OVERVIEW_PALETTE = ['#4F8EF7', '#F06BAA', '#F59E42', '#8B7CF6', '#2FBE7E'] as const
+
+export function overviewColor(index: number): string {
+  return OVERVIEW_PALETTE[index % OVERVIEW_PALETTE.length] ?? OVERVIEW_PALETTE[0]
 }
 
 /* Logo sizing scale (px). Keeps brand favicons and engine/model logos visually

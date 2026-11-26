@@ -1,4 +1,4 @@
-import { BRAND, chartCompetitorColor } from '@/features/catalyst/constants'
+import { overviewColor } from '@/features/catalyst/constants'
 import { answerEngineOf } from '@/features/catalyst/live-visitors'
 import type { VisibilityMatrix } from '@/lib/api/prompts'
 
@@ -103,10 +103,12 @@ export function trendSeries(
     if (!isBrand && series.filter(s => !s.isBrand).length >= competitors) continue
     const points = pointsFor(playerKey(row), runs)
     if (!points) continue
-    const color = isBrand ? BRAND : chartCompetitorColor(series.filter(s => !s.isBrand).length)
-    series.push({ key: playerKey(row), label: row.name, color, points, isBrand })
+    series.push({ key: playerKey(row), label: row.name, color: '', points, isBrand })
   }
-  return series.sort((a, b) => Number(b.isBrand) - Number(a.isBrand))
+  // Brand first, then competitors by latest visibility; colours follow that order.
+  return series
+    .sort((a, b) => Number(b.isBrand) - Number(a.isBrand))
+    .map((s, i) => ({ ...s, color: overviewColor(i) }))
 }
 
 /** Top-of-axis values whose quarters are whole numbers (0, 1, 2, 3, 4 / 0, 5, 10, 15, 20 …). */

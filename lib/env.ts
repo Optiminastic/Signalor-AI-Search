@@ -33,6 +33,9 @@ export const env = createEnv({
     // When 'true', the onboarding service returns mocked data instead of calling
     // the backend/OTP — lets the full UI be clicked through without infra.
     NEXT_PUBLIC_USE_STUBS: z.enum(['true', 'false']).default('false'),
+    // When 'true', the dashboard Overview shows labelled sample data instead of the
+    // brand's numbers - for design previews only. Never set it in production.
+    NEXT_PUBLIC_OVERVIEW_DEMO: z.enum(['true', 'false']).default('false'),
     // Analytics — all optional; each tracker stays dormant (or falls back to a
     // built-in default) when its key is unset, and none fire until the user
     // grants consent via the cookie banner.
@@ -53,6 +56,7 @@ export const env = createEnv({
     NEXT_PUBLIC_APP_URL: process.env.NEXT_PUBLIC_APP_URL,
     NEXT_PUBLIC_API_URL: process.env.NEXT_PUBLIC_API_URL,
     NEXT_PUBLIC_USE_STUBS: process.env.NEXT_PUBLIC_USE_STUBS,
+    NEXT_PUBLIC_OVERVIEW_DEMO: process.env.NEXT_PUBLIC_OVERVIEW_DEMO,
     NEXT_PUBLIC_AMPLITUDE_API_KEY: process.env.NEXT_PUBLIC_AMPLITUDE_API_KEY,
     NEXT_PUBLIC_CLARITY_PROJECT_ID: process.env.NEXT_PUBLIC_CLARITY_PROJECT_ID,
   },
