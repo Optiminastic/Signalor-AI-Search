@@ -6,37 +6,40 @@ import { citationChanges } from '@/features/catalyst/overview-citation-changes'
 import { DEMO_CITATIONS, DEMO_PREVIOUS_CITATIONS } from '@/features/catalyst/overview-demo-sections'
 
 const rows = citationChanges(DEMO_CITATIONS, DEMO_PREVIOUS_CITATIONS)
+const ready = { isLoading: false, isError: false }
 
 describe('CitationChangesCard', () => {
   const html = renderToStaticMarkup(
-    <CitationChangesCard changes={{ rows, hasPrevious: true, isLoading: false, isError: false }} />,
+    <CitationChangesCard changes={{ rows, hasPrevious: true, ...ready }} />,
   )
 
-  it('has a tab per change type with its count', () => {
-    for (const label of ['Top', 'New', 'Increased', 'Decreased', 'Stable'])
+  it('has a tab per change type with its count in a badge', () => {
+    for (const label of ['All', 'New', 'Increased', 'Decreased', 'Stable']) {
       expect(html).toContain(label)
-    expect(html).toContain(`Top ${rows.length}`)
+    }
+    expect(html).toMatch(new RegExp(`All<span[^>]*>${rows.length}</span>`))
   })
 
-  it('lists sources with citations, share, change and a status word', () => {
+  it('shows each source with its citations, share and where the share came from', () => {
     expect(html).toContain('reddit.com')
-    expect(html).toContain('>74<')
-    expect(html).toContain('>Increased<')
-    expect(html).toContain('>New<')
+    expect(html).toContain('74 citations')
+    expect(html).toMatch(/\d+(\.\d)?% → 18%/)
+    expect(html).toContain('Not cited before')
+  })
+
+  it('marks your site and competitors with chips and status with a word and icon', () => {
+    expect(html).toContain('>You<')
+    expect(html).toContain('>Competitor<')
+    expect(html).toContain('Increased</span>')
   })
 
   it('explains that changes come later when there is no earlier analysis', () => {
     const first = renderToStaticMarkup(
       <CitationChangesCard
-        changes={{
-          rows: citationChanges(DEMO_CITATIONS, undefined),
-          hasPrevious: false,
-          isLoading: false,
-          isError: false,
-        }}
+        changes={{ rows: citationChanges(DEMO_CITATIONS, undefined), hasPrevious: false, ...ready }}
       />,
     )
     expect(first).toContain('Changes appear after your next analysis')
-    expect(first).not.toContain('>Stable<')
+    expect(first).not.toContain('Stable</span>')
   })
 })
