@@ -12,20 +12,23 @@ describe('DomainAnalysisCard', () => {
     <DomainAnalysisCard view={{ data: domainAnalysis(DEMO_DOMAINS), ...ready }} />,
   )
 
-  it('lists a row per category with its share bar, sites, citations and top sites', () => {
-    expect(html).toContain('Technology')
-    expect(html).toContain('>26%<')
-    // each category in its own colour: technology blue, agriculture lime
+  it('draws a bubble per top category in its colour, with its citations inside', () => {
     expect(html).toContain('background:#3b9ae0')
-    expect(html).toContain('background:#84cc16')
-    expect(html).toMatch(/github\.com<span[^>]*>\+1</)
-    expect(html).toContain('favicons?domain=github.com')
-    for (const head of ['Sites', 'Citations', 'Per site', 'Top sites']) expect(html).toContain(head)
+    expect(html).toContain('>35<')
+    expect(html).toContain('Technology')
   })
 
-  it('shows eight rows at most, highlighting the leading category', () => {
-    expect(html.match(/<tr class="border-t/g)).toHaveLength(8)
-    expect(html).toContain('bg-[var(--cat-hover)]/60')
+  it('lists the top categories with citations, share and a bar', () => {
+    expect(html).toContain('(26%)')
+    expect(
+      html.match(/rounded-xl border border-\[var\(--cat-card-border\)\] px-3 py-2"/g),
+    ).toHaveLength(5)
+  })
+
+  it('ends with the most-cited sites and the totals', () => {
+    expect(html).toContain('favicons?domain=github.com')
+    expect(html).toContain('13 sites')
+    expect(html).toContain('across 8 categories')
   })
 
   it('counts categories and sites in the header and notes pending sites', () => {

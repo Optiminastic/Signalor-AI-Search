@@ -87,8 +87,11 @@ export function OverviewView(): JSX.Element {
           <PromptPerformanceCard prompts={prompts} engineOrder={trend.engines.map(e => e.engine)} />
         </div>
       </div>
-      <CitationChangesCard changes={changes} />
-      <DomainAnalysisCard view={domains} />
+      {/* Citation changes and domain analysis side by side on wide screens, stacked below. */}
+      <div className="grid gap-4 xl:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">
+        <CitationChangesCard changes={changes} />
+        <DomainAnalysisCard view={domains} />
+      </div>
     </>
   )
 }
