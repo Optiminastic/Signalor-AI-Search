@@ -14,6 +14,7 @@ import {
   INTEGRATIONS_NAV,
   MAIN_NAV,
   OPTIMIZATION_NAV,
+  PLAN_NAV,
   SIGNALS_NAV,
   SOCIALS_NAV,
 } from '@/features/catalyst/constants'
@@ -70,6 +71,7 @@ function SidebarNav({ collapsed }: { collapsed: boolean }): JSX.Element {
     >
       <NavSection collapsed={collapsed}>
         <NavItem {...MAIN_NAV[0]} collapsed={collapsed} />
+        <NavItem {...PLAN_NAV} collapsed={collapsed} />
         <NavItem {...actionsNav} collapsed={collapsed} />
       </NavSection>
       <NavSection label="Monitor" collapsed={collapsed}>

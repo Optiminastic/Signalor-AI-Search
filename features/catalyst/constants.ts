@@ -1,5 +1,6 @@
 import {
   IconAppsFilled,
+  IconClipboardListFilled,
   IconLayoutGridFilled,
   IconLinkFilled,
   IconMessageCircleFilled,
@@ -126,6 +127,14 @@ export const SIGNALS_NAV: NavEntry = {
   label: 'Signals',
   href: 'visibility',
   alsoMatch: ['insights', 'crawlers', 'competitors', 'brand-profile', 'sitemap', 'prompt-tracker'],
+}
+
+// Plan: the 30-60-90 day roadmap of deliverables (Smart Forecast + SOW & Governance).
+// Distinct from Actions' daily task list: a deliverable groups the work, Actions do it.
+export const PLAN_NAV: NavEntry = {
+  icon: IconClipboardListFilled,
+  label: 'Plan',
+  href: 'plan',
 }
 
 // Actions (the plan + tasks board) stays a top-level entry so its open-task
