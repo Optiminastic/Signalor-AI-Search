@@ -21,7 +21,6 @@ const render = (filter: PlanFilter): string =>
 describe('ForecastTable', () => {
   it('lists every deliverable with its tags, timeline and status', () => {
     const html = render('all')
-    expect(html).toContain('5 deliverables')
     expect(html).toContain('Organization &amp; Person sameAs Schema')
     expect(html).toContain('Client Dev')
     expect(html).toContain('Nov 18 (16d)')
@@ -30,14 +29,14 @@ describe('ForecastTable', () => {
 
   it('offers the action that fits each status', () => {
     const html = render('all')
-    expect(html).toContain('Share ↗')
+    expect(html).toContain('>Share<')
     expect(html.match(/>Verify</g)).toHaveLength(2)
     expect(html).toContain('>Details<')
   })
 
   it('filters to what is awaiting the client', () => {
     const html = render('awaiting_client')
-    expect(html).toContain('2 deliverables')
+    expect(html).toContain('Showing 2 of 5')
     expect(html).not.toContain('Product Page FAQPage JSON-LD')
   })
 

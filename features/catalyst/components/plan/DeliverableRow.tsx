@@ -10,6 +10,7 @@ import {
   type PillarLags,
 } from '@/features/catalyst/plan/plan-types'
 import { timelineSteps } from '@/features/catalyst/plan/plan-view-model'
+import { ArrowUpRight } from '@/lib/icons'
 
 /** Each status: a dot and its word (never colour alone). */
 const STATUS_TONE: Record<DeliverableStatus, { dot: string; text: string }> = {
@@ -40,9 +41,10 @@ function ShareButton({ onShare }: { onShare: () => void }): JSX.Element {
     <button
       type="button"
       onClick={onShare}
-      className={`${PLAN_OUTLINE_BUTTON} h-[30px] border-[#e04a3d] text-[#c13b2f] dark:text-[#ef6a5e]`}
+      className="inline-flex h-[30px] items-center gap-1 rounded-lg border border-[#e04a3d] bg-[var(--cat-card)] px-3 text-[13px] font-medium whitespace-nowrap text-[#c13b2f] transition-colors hover:bg-[#fdecea] dark:text-[#ef6a5e] dark:hover:bg-[#2e1816]"
     >
-      Share ↗
+      Share
+      <ArrowUpRight size={14} strokeWidth={2.2} aria-hidden />
     </button>
   )
 }

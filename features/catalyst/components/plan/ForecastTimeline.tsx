@@ -20,14 +20,20 @@ function Dot({ state }: { state: StepState }): JSX.Element {
 }
 
 /** Green for a good measured result, red for a bad one, plain ink otherwise. */
-function toneFor(emphasis: TimelineStep['emphasis']): string {
-  if (emphasis === 'positive') return 'text-[#15803d] dark:text-[#4ade80]'
-  if (emphasis === 'negative') return 'text-[#c13b2f] dark:text-[#f87171]'
-  return 'text-[var(--cat-ink)]'
+function toneFor(step: TimelineStep): string {
+  if (step.emphasis === 'positive') return 'text-[#15803d] dark:text-[#4ade80]'
+  if (step.emphasis === 'negative') return 'text-[#c13b2f] dark:text-[#f87171]'
+  // Estimates and windows read quieter than things that actually happened.
+  return step.state === 'done' ? 'text-[var(--cat-ink)]' : 'font-normal text-[var(--cat-ink-2)]'
+}
+
+/** A measured impact reads as a small badge, as in the wireframe. */
+function isBadge(step: TimelineStep): boolean {
+  return step.label === 'Impact' && step.state === 'done'
 }
 
 function Step({ step, last }: { step: TimelineStep; last: boolean }): JSX.Element {
-  const tone = toneFor(step.emphasis)
+  const tone = toneFor(step)
   return (
     <div className="flex min-w-0 flex-1 flex-col gap-1">
       <div className="flex items-center gap-1.5">
@@ -44,7 +50,13 @@ function Step({ step, last }: { step: TimelineStep; last: boolean }): JSX.Elemen
         )}
       </div>
       <span className="text-[11px] text-[var(--cat-ink-3)]">{step.label}</span>
-      <span className={`text-[12px] font-medium whitespace-nowrap tabular-nums ${tone}`}>
+      <span
+        className={`w-fit text-[12px] font-medium whitespace-nowrap tabular-nums ${tone} ${
+          isBadge(step)
+            ? `rounded px-1.5 py-px ${step.emphasis === 'negative' ? 'bg-[#fdecea] dark:bg-[#2e1816]' : 'bg-[#e7f6ec] dark:bg-[#15291d]'}`
+            : ''
+        }`}
+      >
         {step.value}
       </span>
     </div>

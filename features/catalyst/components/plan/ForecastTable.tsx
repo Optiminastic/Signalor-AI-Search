@@ -91,9 +91,11 @@ export function ForecastTable({
     <div className="flex flex-col">
       <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--cat-card-border)] px-4 py-3">
         <FilterChips filter={filter} onFilter={onFilter} />
-        <span className="text-[12px] text-[var(--cat-ink-3)] tabular-nums">
-          {rows.length} {rows.length === 1 ? 'deliverable' : 'deliverables'}
-        </span>
+        {filter !== 'all' && (
+          <span className="text-[12px] text-[var(--cat-ink-3)] tabular-nums">
+            Showing {rows.length} of {deliverables.length}
+          </span>
+        )}
       </div>
       {rows.length === 0 ? (
         <p className="px-4 py-10 text-center text-[13px] text-[var(--cat-ink-3)]">
