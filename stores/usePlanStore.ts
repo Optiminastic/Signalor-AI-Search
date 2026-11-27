@@ -1,6 +1,7 @@
 import { create } from 'zustand'
 
-import { SAMPLE_DELIVERABLES } from '@/features/catalyst/plan/plan-sample'
+import { SAMPLE_DELIVERABLES, SAMPLE_SOW } from '@/features/catalyst/plan/plan-sample'
+import type { SowQuota } from '@/features/catalyst/plan/plan-sow'
 import type { Deliverable, Owner, Pillar } from '@/features/catalyst/plan/plan-types'
 
 export interface NewDeliverable {
@@ -11,6 +12,8 @@ export interface NewDeliverable {
 
 interface PlanState {
   deliverables: Deliverable[]
+  /** The SOW quotas per pillar (SOW & Governance tab). */
+  sow: SowQuota[]
   add: (input: NewDeliverable) => void
   /** Hand it to the client: stamps the shared date once. */
   share: (id: string, now?: string) => void
@@ -27,6 +30,7 @@ interface PlanState {
  */
 export const usePlanStore = create<PlanState>()(set => ({
   deliverables: SAMPLE_DELIVERABLES,
+  sow: SAMPLE_SOW,
   add: ({ title, pillar, owner }) =>
     set(s => ({
       deliverables: [
