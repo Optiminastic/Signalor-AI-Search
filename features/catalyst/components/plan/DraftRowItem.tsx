@@ -12,14 +12,14 @@ interface DraftRowItemProps {
   onRemove: () => void
 }
 
-function AutoTag({ show }: { show: boolean }): JSX.Element | null {
-  if (!show) return null
+/** Always takes the same width, so the selects line up whether or not a row has guesses. */
+function AutoTag({ show }: { show: boolean }): JSX.Element {
   return (
     <span
-      title="Guessed from the title; change it if it's wrong"
-      className="text-[10.5px] text-[var(--cat-ink-3)]"
+      title={show ? "Guessed from the title; change it if it's wrong" : undefined}
+      className="w-7 text-[10.5px] text-[var(--cat-ink-3)]"
     >
-      auto
+      {show ? 'auto' : ''}
     </span>
   )
 }
