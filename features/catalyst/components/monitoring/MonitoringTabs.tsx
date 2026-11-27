@@ -2,6 +2,7 @@
 
 import {
   IconBugFilled,
+  IconCoinPoundFilled,
   IconEyeFilled,
   IconMessageFilled,
   IconRosetteDiscountCheckFilled,
@@ -17,6 +18,8 @@ import { CompetitorsView } from '@/features/catalyst/components/competitors/Comp
 import { CrawlerLogsView } from '@/features/catalyst/components/crawlers/CrawlerLogsView'
 import { InsightsView } from '@/features/catalyst/components/insights/InsightsView'
 import { MarketIntelView } from '@/features/catalyst/components/monitoring/MarketIntelView'
+import { OutcomesActionsView } from '@/features/catalyst/components/outcomes/OutcomesActionsView'
+import { OutcomesBacklinksView } from '@/features/catalyst/components/outcomes/OutcomesBacklinksView'
 import { PromptTrackerView } from '@/features/catalyst/components/prompt-tracker/PromptTrackerView'
 import { SitemapView } from '@/features/catalyst/components/sitemap/SitemapView'
 import { SiteOneView } from '@/features/catalyst/components/siteone/SiteOneView'
@@ -38,7 +41,7 @@ interface MonitoringGroup {
 }
 
 /**
- * Four tabs, grouped by the question each answers, with the old nine surfaces
+ * Five tabs, grouped by the question each answers, with the old nine surfaces
  * kept as sub-views. Nine top-level tabs made the bar scroll and gave equal
  * weight to a daily surface (Prompts) and a rarely-opened one (SiteOne).
  *
@@ -81,6 +84,16 @@ const GROUPS: MonitoringGroup[] = [
     views: [
       { key: 'profile', label: 'Profile', View: BrandProfileView },
       { key: 'analytics', label: 'Analytics', View: AnalyticsView },
+    ],
+  },
+  {
+    // What each action caused: the Signals epic (ranking-be/.planning/epics/signals.md).
+    key: 'outcomes',
+    label: 'Outcomes',
+    icon: IconCoinPoundFilled,
+    views: [
+      { key: 'actions', label: 'Actions', View: OutcomesActionsView },
+      { key: 'backlinks', label: 'Backlinks', View: OutcomesBacklinksView },
     ],
   },
 ]

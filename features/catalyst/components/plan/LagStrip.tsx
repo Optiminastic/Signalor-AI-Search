@@ -1,5 +1,5 @@
-import { InfoTip } from '@/features/catalyst/components/overview/InfoTip'
 import { PLAN_CARD } from '@/features/catalyst/components/plan/plan-styles'
+import { StatCell as Cell } from '@/features/catalyst/components/StatCell'
 import type { LagSummary } from '@/features/catalyst/plan/plan-forecast'
 import type { PillarLags } from '@/features/catalyst/plan/plan-types'
 
@@ -28,43 +28,6 @@ interface LagStripProps {
   /** Filters the table to deliverables awaiting the client. */
   onAwaitingClick: () => void
   simulating: boolean
-}
-
-interface CellProps {
-  label: string
-  help: string
-  value: string
-  footer: JSX.Element
-  /** Makes the number and footer a button (the info tip is a button of its own). */
-  onClick?: () => void
-}
-
-function Cell({ label, help, value, footer, onClick }: CellProps): JSX.Element {
-  const body = (
-    <>
-      <span className="block text-[24px] leading-none font-semibold tracking-tight text-[var(--cat-ink)] tabular-nums">
-        {value}
-      </span>
-      <span className="mt-1.5 flex items-center gap-1.5 text-[11.5px] text-[var(--cat-ink-3)]">
-        {footer}
-      </span>
-    </>
-  )
-  return (
-    <div className="flex min-w-0 flex-col gap-1.5 px-4 py-3.5">
-      <p className="inline-flex items-center gap-1.5 text-[12.5px] text-[var(--cat-ink-2)]">
-        {label}
-        <InfoTip text={help} />
-      </p>
-      {onClick ? (
-        <button type="button" onClick={onClick} className="w-fit text-left hover:opacity-80">
-          {body}
-        </button>
-      ) : (
-        <div>{body}</div>
-      )}
-    </div>
-  )
 }
 
 function lagFooter(isEstimate: boolean, simulating: boolean): JSX.Element {

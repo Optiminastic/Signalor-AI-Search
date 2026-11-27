@@ -4,8 +4,9 @@ import { useRef } from 'react'
 
 import { PLAN_OUTLINE_BUTTON } from '@/features/catalyst/components/plan/plan-styles'
 import { PrimaryButton } from '@/features/catalyst/components/PrimaryButton'
+import { ToolbarSelect } from '@/features/catalyst/components/ToolbarSelect'
 import { PLAN_FILTERS, type PlanFilter } from '@/features/catalyst/plan/plan-view-model'
-import { ArrowUp, ChevronDown, Download, Plus, SlidersHorizontal } from '@/lib/icons'
+import { ArrowUp, Download, Plus, SlidersHorizontal } from '@/lib/icons'
 
 export type PlanViewMode = 'forecast' | 'sow'
 
@@ -21,44 +22,6 @@ interface PlanToolbarProps {
   onImport: (file: File) => void
   onExport: () => void
   onAdd: () => void
-}
-
-interface SelectProps<T extends string> {
-  label: string
-  value: T
-  options: { value: T; label: string }[]
-  onChange: (value: T) => void
-}
-
-/** A native select dressed as the toolbar's outline control, with a chevron. */
-function Select<T extends string>({
-  label,
-  value,
-  options,
-  onChange,
-}: SelectProps<T>): JSX.Element {
-  return (
-    <span className="relative inline-flex">
-      <select
-        aria-label={label}
-        value={value}
-        onChange={e => onChange(e.target.value as T)}
-        className={`${PLAN_OUTLINE_BUTTON} cursor-pointer appearance-none pr-8`}
-      >
-        {options.map(o => (
-          <option key={o.value} value={o.value}>
-            {o.label}
-          </option>
-        ))}
-      </select>
-      <ChevronDown
-        size={14}
-        strokeWidth={2}
-        aria-hidden
-        className="pointer-events-none absolute top-1/2 right-2.5 -translate-y-1/2 text-[var(--cat-ink-3)]"
-      />
-    </span>
-  )
 }
 
 /** The "Show statistics" switch. */
@@ -132,9 +95,14 @@ export function PlanToolbar(p: PlanToolbarProps): JSX.Element {
   return (
     <div className="flex flex-wrap items-center justify-between gap-3">
       <div className="flex flex-wrap items-center gap-2">
-        <Select label="View" value={p.view} options={VIEWS} onChange={p.onView} />
+        <ToolbarSelect label="View" value={p.view} options={VIEWS} onChange={p.onView} />
         {p.view === 'forecast' && (
-          <Select label="Filter" value={p.filter} options={FILTER_OPTIONS} onChange={p.onFilter} />
+          <ToolbarSelect
+            label="Filter"
+            value={p.filter}
+            options={FILTER_OPTIONS}
+            onChange={p.onFilter}
+          />
         )}
         <button
           type="button"
