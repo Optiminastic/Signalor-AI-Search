@@ -1,17 +1,40 @@
+'use client'
+
+import { useQuery } from '@tanstack/react-query'
+
 import { SAMPLE_ACTIONS } from '@/features/catalyst/signals/signals-sample'
 import type { SignalAction } from '@/features/catalyst/signals/signals-types'
+import { useActiveProject } from '@/hooks/useActiveProject'
+import { getSignalActions } from '@/lib/api/signals'
+import { env } from '@/lib/env'
+
+// Design previews (NEXT_PUBLIC_OVERVIEW_DEMO) show sample actions instead of the API.
+const DEMO = env.NEXT_PUBLIC_OVERVIEW_DEMO === 'true'
 
 export interface SignalActions {
   actions: SignalAction[]
-  /** True while the screens run on sample data. */
+  /** True while the screens show sample data (design previews). */
   isSample: boolean
+  isLoading: boolean
+  isError: boolean
 }
 
 /**
- * The actions the Outcomes tab shows. Sample data until the action-ledger API exists
- * (Signals epic, Feature 2); every Outcomes screen reads through here, so swapping in
- * the API later leaves the components unchanged.
+ * The actions the Outcomes tab shows: the brand's action ledger from the API, or
+ * sample actions in design previews. Every Outcomes screen reads through here.
  */
 export function useSignalActions(): SignalActions {
-  return { actions: SAMPLE_ACTIONS, isSample: true }
+  const { slug, isLoading: projectLoading } = useActiveProject()
+  const query = useQuery({
+    queryKey: ['catalyst', 'signal-actions', slug ?? ''],
+    enabled: !DEMO && Boolean(slug),
+    queryFn: () => getSignalActions(slug as string),
+  })
+  if (DEMO) return { actions: SAMPLE_ACTIONS, isSample: true, isLoading: false, isError: false }
+  return {
+    actions: query.data ?? [],
+    isSample: false,
+    isLoading: projectLoading || query.isLoading,
+    isError: query.isError,
+  }
 }

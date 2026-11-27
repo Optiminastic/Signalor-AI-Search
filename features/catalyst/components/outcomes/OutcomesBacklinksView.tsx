@@ -2,6 +2,7 @@
 
 import { useState } from 'react'
 
+import { DataState } from '@/features/catalyst/components/DataState'
 import { ActionDrawer } from '@/features/catalyst/components/outcomes/ActionDrawer'
 import { BacklinksTable } from '@/features/catalyst/components/outcomes/BacklinksTable'
 import { OutcomesHeader } from '@/features/catalyst/components/outcomes/OutcomesHeader'
@@ -18,7 +19,7 @@ const EMPTY = (
 
 /** Signals → Outcomes → Backlinks: what each backlink earned, from click to revenue. */
 export function OutcomesBacklinksView(): JSX.Element {
-  const { actions, isSample } = useSignalActions()
+  const { actions, isSample, isLoading, isError } = useSignalActions()
   const [openId, setOpenId] = useState<string | null>(null)
   const rows = backlinkRows(actions)
   const open = rows.find(a => a.id === openId)
@@ -29,10 +30,12 @@ export function OutcomesBacklinksView(): JSX.Element {
         subtitle="Every link Signalor placed carries a tag, so each click, order and pound is credited to it"
         isSample={isSample}
       />
-      <OutcomeSummaryStrip summary={summarize(rows)} countLabel="Backlinks placed" />
-      <section aria-label="Backlinks" className={PLAN_CARD}>
-        {rows.length === 0 ? EMPTY : <BacklinksTable rows={rows} onOpen={setOpenId} />}
-      </section>
+      <DataState isLoading={isLoading} isError={isError} isEmpty={false}>
+        <OutcomeSummaryStrip summary={summarize(rows)} countLabel="Backlinks placed" />
+        <section aria-label="Backlinks" className={PLAN_CARD}>
+          {rows.length === 0 ? EMPTY : <BacklinksTable rows={rows} onOpen={setOpenId} />}
+        </section>
+      </DataState>
       {open && <ActionDrawer action={open} onClose={() => setOpenId(null)} />}
     </div>
   )

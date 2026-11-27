@@ -2,6 +2,7 @@
 
 import { useState } from 'react'
 
+import { DataState } from '@/features/catalyst/components/DataState'
 import { ActionDrawer } from '@/features/catalyst/components/outcomes/ActionDrawer'
 import { ActionsTable } from '@/features/catalyst/components/outcomes/ActionsTable'
 import { OutcomeFilters } from '@/features/catalyst/components/outcomes/OutcomeFilters'
@@ -44,7 +45,7 @@ function Progress({ actions }: { actions: SignalAction[] }): JSX.Element {
 
 /** Signals → Outcomes → Actions: every action, what it caused, and how sure we are. */
 export function OutcomesActionsView(): JSX.Element {
-  const { actions, isSample } = useSignalActions()
+  const { actions, isSample, isLoading, isError } = useSignalActions()
   const [kind, setKind] = useState<KindFilter>('all')
   const [result, setResult] = useState<ResultFilter>('all')
   const [openId, setOpenId] = useState<string | null>(null)
@@ -56,15 +57,23 @@ export function OutcomesActionsView(): JSX.Element {
         subtitle="Every action Signalor or your team took, and what happened after it"
         isSample={isSample}
       />
-      <OutcomeSummaryStrip summary={summarize(actions)} />
-      <Progress actions={actions} />
-      <section aria-label="Actions" className={PLAN_CARD}>
-        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--cat-card-border)] px-4 py-3">
-          <h3 className="text-[14px] font-semibold text-[var(--cat-ink)]">Actions</h3>
-          <OutcomeFilters kind={kind} result={result} onKind={setKind} onResult={setResult} />
-        </div>
-        <ActionsTable actions={filterActions(actions, { kind, result })} onOpen={setOpenId} />
-      </section>
+      <DataState
+        isLoading={isLoading}
+        isError={isError}
+        isEmpty={actions.length === 0}
+        emptyTitle="No actions yet"
+        emptyHint="Actions appear here as Signalor's agents and your team complete work: backlinks, fixes, content and recommended tasks."
+      >
+        <OutcomeSummaryStrip summary={summarize(actions)} />
+        <Progress actions={actions} />
+        <section aria-label="Actions" className={PLAN_CARD}>
+          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--cat-card-border)] px-4 py-3">
+            <h3 className="text-[14px] font-semibold text-[var(--cat-ink)]">Actions</h3>
+            <OutcomeFilters kind={kind} result={result} onKind={setKind} onResult={setResult} />
+          </div>
+          <ActionsTable actions={filterActions(actions, { kind, result })} onOpen={setOpenId} />
+        </section>
+      </DataState>
       {open && <ActionDrawer action={open} onClose={() => setOpenId(null)} />}
     </div>
   )

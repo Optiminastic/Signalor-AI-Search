@@ -11,6 +11,8 @@ export type ActionKind =
   | 'technical_fix'
   | 'content'
   | 'outreach'
+  | 'social_post'
+  | 'listing'
   | 'plan_deliverable'
 
 /** Who carried the action out. */
@@ -80,6 +82,8 @@ export const KIND_LABEL: Record<ActionKind, string> = {
   technical_fix: 'Technical fix',
   content: 'Content',
   outreach: 'Outreach',
+  social_post: 'Social post',
+  listing: 'Listing',
   plan_deliverable: 'Plan deliverable',
 }
 
