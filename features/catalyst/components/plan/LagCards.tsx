@@ -12,6 +12,8 @@ interface LagCardsProps {
   summary: LagSummary
   /** Deliverables shared but not yet live. */
   awaiting: number
+  /** Filters the table to deliverables awaiting the client. */
+  onAwaitingClick: () => void
 }
 
 function LagCard({
@@ -44,7 +46,7 @@ function LagCard({
 }
 
 /** Median client turnaround per lag group, plus how many deliverables wait on the client. */
-export function LagCards({ summary, awaiting }: LagCardsProps): JSX.Element {
+export function LagCards({ summary, awaiting, onAwaitingClick }: LagCardsProps): JSX.Element {
   return (
     <section aria-labelledby="plan-lag-heading" className="flex flex-col gap-2.5">
       <h2
@@ -63,8 +65,10 @@ export function LagCards({ summary, awaiting }: LagCardsProps): JSX.Element {
             isEstimate={summary.isEstimate[c.group]}
           />
         ))}
-        <div
-          className={`${CARD} border-[#f5c76b] bg-[#fffbeb] dark:border-[#7a5a14] dark:bg-[#1f1a0d]`}
+        <button
+          type="button"
+          onClick={onAwaitingClick}
+          className={`${CARD} border-[#f5c76b] bg-[#fffbeb] text-left transition-colors hover:border-[#f59e0b] dark:border-[#7a5a14] dark:bg-[#1f1a0d]`}
         >
           <p className="flex items-center justify-between text-[12.5px] text-[var(--cat-ink-2)]">
             Awaiting Client
@@ -73,10 +77,10 @@ export function LagCards({ summary, awaiting }: LagCardsProps): JSX.Element {
           <p className="mt-1.5 text-[26px] leading-none font-semibold tracking-tight text-[#b45309] tabular-nums dark:text-[#fbbf24]">
             {awaiting} {awaiting === 1 ? 'item' : 'items'}
           </p>
-          <p className="mt-2 text-[11.5px] text-[var(--cat-ink-3)]">
-            Shared, waiting on the client to go live
+          <p className="mt-2 text-[11.5px] text-[#b45309] dark:text-[#fbbf24]">
+            Click to filter pending →
           </p>
-        </div>
+        </button>
       </div>
     </section>
   )

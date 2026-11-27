@@ -7,7 +7,11 @@ import { SAMPLE_DELIVERABLES } from '@/features/catalyst/plan/plan-sample'
 
 describe('LagCards', () => {
   const html = renderToStaticMarkup(
-    <LagCards summary={learnedLags(SAMPLE_DELIVERABLES)} awaiting={2} />,
+    <LagCards
+      summary={learnedLags(SAMPLE_DELIVERABLES)}
+      awaiting={2}
+      onAwaitingClick={() => undefined}
+    />,
   )
 
   it('shows the median turnaround learned from the sample deliverables', () => {
