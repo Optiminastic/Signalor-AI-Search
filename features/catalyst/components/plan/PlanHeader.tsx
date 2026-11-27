@@ -1,3 +1,7 @@
+'use client'
+
+import { useRef } from 'react'
+
 import { PrimaryButton } from '@/features/catalyst/components/PrimaryButton'
 import { ArrowUp, Download, Plus } from '@/lib/icons'
 
@@ -5,15 +9,42 @@ import { ArrowUp, Download, Plus } from '@/lib/icons'
 export const PLAN_OUTLINE_BUTTON =
   'inline-flex h-[34px] items-center gap-1.5 rounded-lg border border-[var(--cat-control-border)] bg-[var(--cat-card)] px-3 text-[13px] font-medium text-[var(--cat-ink)] transition-colors hover:bg-[var(--cat-hover)] disabled:cursor-not-allowed disabled:opacity-50'
 
-/** Shown on the buttons wired up in the next steps of the Plan build. */
-const NEXT_STEP = 'Available in the next step of the Plan build'
-
 interface PlanHeaderProps {
   onAdd: () => void
+  onExport: () => void
+  onImport: (file: File) => void
+}
+
+function ImportButton({ onImport }: { onImport: (file: File) => void }): JSX.Element {
+  const input = useRef<HTMLInputElement>(null)
+  return (
+    <>
+      <input
+        ref={input}
+        type="file"
+        accept=".csv,text/csv"
+        className="hidden"
+        onChange={e => {
+          const file = e.target.files?.[0]
+          if (file) onImport(file)
+          e.target.value = ''
+        }}
+      />
+      <button
+        type="button"
+        className={PLAN_OUTLINE_BUTTON}
+        onClick={() => input.current?.click()}
+        title="CSV columns: title, pillar, owner, shared_at (optional)"
+      >
+        <ArrowUp size={14} strokeWidth={2} />
+        Import
+      </button>
+    </>
+  )
 }
 
 /** Title, what the plan is, the sample-data tag, and the plan's actions. */
-export function PlanHeader({ onAdd }: PlanHeaderProps): JSX.Element {
+export function PlanHeader({ onAdd, onExport, onImport }: PlanHeaderProps): JSX.Element {
   return (
     <header className="flex flex-wrap items-start justify-between gap-x-6 gap-y-3 pt-1">
       <div className="min-w-0">
@@ -28,11 +59,8 @@ export function PlanHeader({ onAdd }: PlanHeaderProps): JSX.Element {
         </p>
       </div>
       <div className="flex items-center gap-2">
-        <button type="button" className={PLAN_OUTLINE_BUTTON} disabled title={NEXT_STEP}>
-          <ArrowUp size={14} strokeWidth={2} />
-          Import
-        </button>
-        <button type="button" className={PLAN_OUTLINE_BUTTON} disabled title={NEXT_STEP}>
+        <ImportButton onImport={onImport} />
+        <button type="button" className={PLAN_OUTLINE_BUTTON} onClick={onExport}>
           <Download size={14} strokeWidth={2} />
           Export
         </button>

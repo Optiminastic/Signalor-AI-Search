@@ -30,4 +30,14 @@ describe('usePlanStore', () => {
     usePlanStore.getState().verify('sample-2', '2026-12-01T00:00:00.000Z')
     expect(get('sample-2')?.liveAt).toBe(NOW)
   })
+
+  it('adds imported rows, waiting on the client when they were already shared', () => {
+    usePlanStore.getState().addMany([
+      { title: 'Imported shared', pillar: 'content', owner: 'agency', sharedAt: NOW },
+      { title: 'Imported new', pillar: 'schema', owner: 'client_dev', sharedAt: null },
+    ])
+    const [a, b] = usePlanStore.getState().deliverables.slice(-2)
+    expect(a).toMatchObject({ title: 'Imported shared', status: 'awaiting_client', sharedAt: NOW })
+    expect(b).toMatchObject({ title: 'Imported new', status: 'ready_to_share' })
+  })
 })

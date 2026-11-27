@@ -2,6 +2,7 @@
 
 import { overviewCsv, type ExportKpi } from '@/features/catalyst/overview-export'
 import type { PlayerSeries } from '@/features/catalyst/overview-metrics'
+import { downloadCsv } from '@/lib/download-csv'
 import { Download } from '@/lib/icons'
 
 interface ExportButtonProps {
@@ -12,15 +13,6 @@ interface ExportButtonProps {
   brand: string
 }
 
-function download(fileName: string, csv: string): void {
-  const url = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }))
-  const link = document.createElement('a')
-  link.href = url
-  link.download = fileName
-  link.click()
-  URL.revokeObjectURL(url)
-}
-
 /** Downloads the Overview's numbers and chart data as a CSV file. */
 export function ExportButton({ kpis, series, labels, brand }: ExportButtonProps): JSX.Element {
   const onClick = (): void => {
@@ -29,7 +21,7 @@ export function ExportButton({ kpis, series, labels, brand }: ExportButtonProps)
         .toLowerCase()
         .replace(/[^a-z0-9]+/g, '-')
         .replace(/^-|-$/g, '') || 'brand'
-    download(`${slug}-overview.csv`, overviewCsv(kpis, series, labels))
+    downloadCsv(`${slug}-overview.csv`, overviewCsv(kpis, series, labels))
   }
   return (
     <button
