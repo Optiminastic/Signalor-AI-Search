@@ -8,8 +8,12 @@ export const PLAN_OUTLINE_BUTTON =
 /** Shown on the buttons wired up in the next steps of the Plan build. */
 const NEXT_STEP = 'Available in the next step of the Plan build'
 
+interface PlanHeaderProps {
+  onAdd: () => void
+}
+
 /** Title, what the plan is, the sample-data tag, and the plan's actions. */
-export function PlanHeader(): JSX.Element {
+export function PlanHeader({ onAdd }: PlanHeaderProps): JSX.Element {
   return (
     <header className="flex flex-wrap items-start justify-between gap-x-6 gap-y-3 pt-1">
       <div className="min-w-0">
@@ -32,7 +36,7 @@ export function PlanHeader(): JSX.Element {
           <Download size={14} strokeWidth={2} />
           Export
         </button>
-        <PrimaryButton icon={Plus} disabled title={NEXT_STEP}>
+        <PrimaryButton icon={Plus} onClick={onAdd}>
           Add Deliverable
         </PrimaryButton>
       </div>
