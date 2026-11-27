@@ -2,30 +2,37 @@
 
 import { useState } from 'react'
 
+import type { TableSelection } from '@/features/catalyst/components/plan/PlanTable'
+import type { PlanViewMode } from '@/features/catalyst/components/plan/PlanToolbar'
 import { parseImport, planCsv, type ImportResult } from '@/features/catalyst/plan/plan-csv'
 import { learnedLags, type LagSummary } from '@/features/catalyst/plan/plan-forecast'
+import { toggleAll, toggleId } from '@/features/catalyst/plan/plan-table'
 import type { Deliverable, PillarLags } from '@/features/catalyst/plan/plan-types'
-import type { PlanFilter } from '@/features/catalyst/plan/plan-view-model'
+import { filterDeliverables, type PlanFilter } from '@/features/catalyst/plan/plan-view-model'
 import { downloadCsv } from '@/lib/download-csv'
 import { usePlanStore } from '@/stores/usePlanStore'
 
 export interface PlanPage {
   deliverables: Deliverable[]
-  /** Learned lags, or the simulated ones while the simulator is open. */
+  /** The rows the filter keeps. */
+  rows: Deliverable[]
   summary: LagSummary
   learned: PillarLags
   simulated: PillarLags | null
   setSimulated: (lags: PillarLags | null) => void
+  toggleSimulator: () => void
+  view: PlanViewMode
+  setView: (view: PlanViewMode) => void
+  showStats: boolean
+  setShowStats: (show: boolean) => void
   filter: PlanFilter
   setFilter: (filter: PlanFilter) => void
-  openId: string | null
-  /** The deliverable whose drawer is open. */
+  page: number
+  setPage: (page: number) => void
+  selection: TableSelection
   open: Deliverable | undefined
-  /** How many deliverables wait on the client. */
-  awaiting: number
-  /** Opens the simulator at the learned lags, or closes it. */
-  toggleSimulator: () => void
   setOpenId: (id: string | null) => void
+  awaiting: number
   adding: boolean
   setAdding: (adding: boolean) => void
   importResult: ImportResult | null
@@ -34,16 +41,33 @@ export interface PlanPage {
   importFile: (file: File) => void
 }
 
-/** The Plan tab's page state: filters, drawer, dialog, lag simulator, import and export. */
-export function usePlanPage(): PlanPage {
-  const { deliverables, addMany } = usePlanStore()
-  const [filter, setFilter] = useState<PlanFilter>('all')
-  const [openId, setOpenId] = useState<string | null>(null)
-  const [adding, setAdding] = useState(false)
-  const [simulated, setSimulated] = useState<PillarLags | null>(null)
+/** Selection plus the bulk actions on it. */
+function useSelection(): TableSelection {
+  const { share, verify } = usePlanStore()
+  const [selected, setSelected] = useState<ReadonlySet<string>>(new Set())
+  const clear = (): void => setSelected(new Set())
+  return {
+    selected,
+    onSelect: id => setSelected(s => toggleId(s, id)),
+    onSelectAll: visible => setSelected(s => toggleAll(s, visible)),
+    onClear: clear,
+    onShareSelected: () => {
+      selected.forEach(id => share(id))
+      clear()
+    },
+    onVerifySelected: () => {
+      selected.forEach(id => verify(id))
+      clear()
+    },
+  }
+}
+
+/** Import a CSV into the plan and keep its result for the banner. */
+function useImport(
+  deliverables: Deliverable[],
+): Pick<PlanPage, 'importResult' | 'clearImportResult' | 'importFile'> {
+  const addMany = usePlanStore(s => s.addMany)
   const [importResult, setImportResult] = useState<ImportResult | null>(null)
-  const learned = learnedLags(deliverables)
-  const summary = simulated ? { ...learned, lags: simulated } : learned
   const importFile = (file: File): void => {
     void file.text().then(text => {
       const result = parseImport(
@@ -54,24 +78,50 @@ export function usePlanPage(): PlanPage {
       setImportResult(result)
     })
   }
+  return { importResult, clearImportResult: () => setImportResult(null), importFile }
+}
+
+/** The Plan tab's page state: view, filter, paging, selection, drawer, dialog, simulator, CSV. */
+export function usePlanPage(): PlanPage {
+  const deliverables = usePlanStore(s => s.deliverables)
+  const [view, setView] = useState<PlanViewMode>('forecast')
+  const [showStats, setShowStats] = useState(true)
+  const [filter, setFilterState] = useState<PlanFilter>('all')
+  const [page, setPage] = useState(1)
+  const [openId, setOpenId] = useState<string | null>(null)
+  const [adding, setAdding] = useState(false)
+  const [simulated, setSimulated] = useState<PillarLags | null>(null)
+  const selection = useSelection()
+  const csvImport = useImport(deliverables)
+  const learned = learnedLags(deliverables)
+  const summary = simulated ? { ...learned, lags: simulated } : learned
+  const setFilter = (next: PlanFilter): void => {
+    setFilterState(next)
+    setPage(1)
+  }
   return {
     deliverables,
+    rows: filterDeliverables(deliverables, filter),
     summary,
     learned: learned.lags,
     simulated,
     setSimulated,
+    toggleSimulator: () => setSimulated(simulated ? null : learned.lags),
+    view,
+    setView,
+    showStats,
+    setShowStats,
     filter,
     setFilter,
-    openId,
+    page,
+    setPage,
+    selection,
     open: deliverables.find(d => d.id === openId),
-    awaiting: deliverables.filter(d => d.status === 'awaiting_client').length,
-    toggleSimulator: () => setSimulated(simulated ? null : learned.lags),
     setOpenId,
+    awaiting: deliverables.filter(d => d.status === 'awaiting_client').length,
     adding,
     setAdding,
-    importResult,
-    clearImportResult: () => setImportResult(null),
+    ...csvImport,
     exportCsv: () => downloadCsv('plan.csv', planCsv(deliverables, summary.lags)),
-    importFile,
   }
 }

@@ -2,8 +2,8 @@ import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it } from 'vitest'
 
 import { ImportResultBanner } from '@/features/catalyst/components/plan/ImportResultBanner'
-import { LagCards } from '@/features/catalyst/components/plan/LagCards'
 import { LagSimulator } from '@/features/catalyst/components/plan/LagSimulator'
+import { LagStrip } from '@/features/catalyst/components/plan/LagStrip'
 import { learnedLags } from '@/features/catalyst/plan/plan-forecast'
 import { SAMPLE_DELIVERABLES } from '@/features/catalyst/plan/plan-sample'
 
@@ -23,18 +23,16 @@ describe('lag simulator', () => {
     expect(html).toContain('Reset to learned lags')
   })
 
-  it('tags the lag cards as simulated while it is open', () => {
+  it('tags the lag strip as simulated while it is open', () => {
     const html = renderToStaticMarkup(
-      <LagCards
+      <LagStrip
         summary={learnedLags(SAMPLE_DELIVERABLES)}
         awaiting={2}
         onAwaitingClick={noop}
         simulating
-        onToggleSimulator={noop}
       />,
     )
     expect(html.match(/>simulated</g)).toHaveLength(3)
-    expect(html).toContain('Hide simulator')
   })
 })
 

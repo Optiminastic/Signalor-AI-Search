@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react'
 import type { FormEvent, ReactNode } from 'react'
 
-import { PLAN_OUTLINE_BUTTON } from '@/features/catalyst/components/plan/PlanHeader'
+import { PLAN_OUTLINE_BUTTON } from '@/features/catalyst/components/plan/plan-styles'
 import { PrimaryButton } from '@/features/catalyst/components/PrimaryButton'
 import { newDeliverableSchema, TITLE_MAX } from '@/features/catalyst/plan/plan-details'
 import {

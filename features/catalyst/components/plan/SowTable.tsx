@@ -1,9 +1,10 @@
 import { TickBar } from '@/features/catalyst/components/brands/BrandBits'
+import { PLAN_TD, PLAN_TH } from '@/features/catalyst/components/plan/plan-styles'
 import type { SowRow } from '@/features/catalyst/plan/plan-sow'
 
-const TH =
-  'px-4 py-2.5 text-left text-[11px] font-semibold tracking-[0.06em] text-[var(--cat-ink-3)] uppercase'
-const TD = 'px-4 py-3.5 align-top text-[13px]'
+const TH = PLAN_TH
+const TD = `${PLAN_TD} align-top whitespace-normal`
+
 const TICKS = 20
 
 function Progress({ row }: { row: SowRow }): JSX.Element {
