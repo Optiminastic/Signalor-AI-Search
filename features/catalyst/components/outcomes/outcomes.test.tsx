@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest'
 
 import { ActionsTable } from '@/features/catalyst/components/outcomes/ActionsTable'
 import { BacklinksTable } from '@/features/catalyst/components/outcomes/BacklinksTable'
+import { CitationList } from '@/features/catalyst/components/outcomes/CitationList'
 import { OutcomeSummaryStrip } from '@/features/catalyst/components/outcomes/OutcomeSummaryStrip'
 import { WindowsTable } from '@/features/catalyst/components/outcomes/WindowsTable'
 import { SAMPLE_ACTIONS } from '@/features/catalyst/signals/signals-sample'
@@ -47,5 +48,29 @@ describe('Outcomes', () => {
     for (const w of ['7d', '14d', '30d', '90d']) expect(html).toContain(`>${w}<`)
     expect(html).toContain('>388<')
     expect(html).toContain('>-<')
+  })
+})
+
+describe('CitationList', () => {
+  it('lists each citing prompt with its engine and date', () => {
+    const html = renderToStaticMarkup(
+      <CitationList
+        citations={[
+          {
+            prompt: 'best trail running shoes uk',
+            engine: 'ChatGPT',
+            at: '2026-11-12T00:00:00.000Z',
+          },
+        ]}
+      />,
+    )
+    expect(html).toContain('“best trail running shoes uk”')
+    expect(html).toContain('ChatGPT · 12 Nov')
+  })
+
+  it('explains an empty list instead of showing nothing', () => {
+    expect(renderToStaticMarkup(<CitationList citations={[]} />)).toContain(
+      'No tracked prompt has cited this page yet',
+    )
   })
 })

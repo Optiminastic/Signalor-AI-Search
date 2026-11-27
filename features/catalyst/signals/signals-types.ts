@@ -56,6 +56,15 @@ export interface WindowRow {
   after: Record<OutcomeWindow, number | null>
 }
 
+/** An AI answer that cited the page this action produced. */
+export interface ActionCitation {
+  prompt: string
+  /** Display name, e.g. "ChatGPT". */
+  engine: string
+  /** ISO date of the answer. */
+  at: string
+}
+
 export interface SignalAction {
   id: string
   kind: ActionKind
@@ -73,6 +82,8 @@ export interface SignalAction {
   /** Why the result has its label, in one or two sentences. */
   why: string
   windows: WindowRow[]
+  /** Tracked prompts whose AI answers cited this action's page (empty when none or not page-specific). */
+  citations: ActionCitation[]
 }
 
 export const KIND_LABEL: Record<ActionKind, string> = {

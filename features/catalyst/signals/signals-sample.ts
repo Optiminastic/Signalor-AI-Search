@@ -50,6 +50,10 @@ export const SAMPLE_ACTIONS: SignalAction[] = [
     traffic: traffic([412, 388, 41, 14, 1638]),
     result: 'direct',
     why: 'All 388 visits arrived through the tagged link in this article, and 14 of those visits ended in an order.',
+    citations: [
+      { prompt: 'best trail running shoes uk', engine: 'ChatGPT', at: day('2026-11-12') },
+      { prompt: 'waterproof trail shoes for winter', engine: 'ChatGPT', at: day('2026-11-19') },
+    ],
     windows: [
       row('Visits to /collections/trail', 120, [190, 260, 388, null]),
       row('AI citations', 0, [0, 1, 2, null]),
@@ -72,6 +76,11 @@ export const SAMPLE_ACTIONS: SignalAction[] = [
     traffic: traffic([null, 236, 22, 7, 812]),
     result: 'likely',
     why: 'AI-referred visits to these pages rose 2.4x after the expected 14-day lag, and no other action touched them in that window.',
+    citations: [
+      { prompt: 'running shoe size guide', engine: 'Perplexity', at: day('2026-11-05') },
+      { prompt: 'best cushioned running shoes', engine: 'Perplexity', at: day('2026-11-11') },
+      { prompt: 'trail vs road running shoes', engine: 'Perplexity', at: day('2026-11-20') },
+    ],
     windows: [
       row('AI-referred visits', 98, [104, 151, 236, null]),
       row('AI citations', 1, [1, 3, 4, null]),
@@ -94,6 +103,7 @@ export const SAMPLE_ACTIONS: SignalAction[] = [
     traffic: traffic([186, 171, 15, 4, 476]),
     result: 'direct',
     why: 'Visits and orders came through the tagged link in the guest post.',
+    citations: [],
     windows: [
       row('Visits to /guides/flat-feet', 40, [92, 171, null, null]),
       row('Orders', 0, [2, 4, null, null]),
@@ -114,6 +124,7 @@ export const SAMPLE_ACTIONS: SignalAction[] = [
     traffic: traffic([null, 164, 9, 3, 297]),
     result: 'mixed',
     why: 'Visits rose, but the guest post linking to /guides/flat-feet went live in the same window, so the credit is shared.',
+    citations: [{ prompt: 'how to choose running shoes', engine: 'Gemini', at: day('2026-11-14') }],
     windows: [
       row('AI-referred visits', 71, [80, 122, 164, null]),
       row('AI citations', 0, [0, 1, 1, null]),
@@ -134,6 +145,7 @@ export const SAMPLE_ACTIONS: SignalAction[] = [
     traffic: traffic([null, null, null, null, null]),
     result: 'likely',
     why: 'AI crawler visits went from 0 to 1,240 a week after the change. Traffic is not attributed to a robots.txt change on its own.',
+    citations: [],
     windows: [row('AI crawler requests / week', 0, [610, 980, 1240, null])],
   },
   {
@@ -148,6 +160,7 @@ export const SAMPLE_ACTIONS: SignalAction[] = [
     traffic: traffic([93, 88, 6, 2, 214]),
     result: 'direct',
     why: 'Visits arrived through the tagged link in the roundup.',
+    citations: [],
     windows: [row('Visits to /', 0, [61, 88, null, null]), row('Orders', 0, [1, 2, null, null])],
   },
   {
@@ -161,6 +174,7 @@ export const SAMPLE_ACTIONS: SignalAction[] = [
     traffic: traffic([null, null, null, null, null]),
     result: 'waiting',
     why: 'Shared with the client on Nov 20; not live yet, so there is nothing to measure.',
+    citations: [],
     windows: [row('AI crawler requests / week', 1240, [null, null, null, null])],
   },
   {
@@ -175,6 +189,7 @@ export const SAMPLE_ACTIONS: SignalAction[] = [
     traffic: traffic([12, 11, 1, 0, 0]),
     result: 'waiting',
     why: 'Live 4 days ago; the first 7-day window has not passed yet.',
+    citations: [],
     windows: [row('Visits to /collections/racing', 30, [null, null, null, null])],
   },
   {
@@ -188,6 +203,7 @@ export const SAMPLE_ACTIONS: SignalAction[] = [
     traffic: traffic([null, null, null, null, null]),
     result: 'unknown',
     why: 'The page has no tracker yet, so visits and orders are not measured.',
+    citations: [],
     windows: [row('Visits to /pages/size-guide', null, [null, null, null, null])],
   },
 ]

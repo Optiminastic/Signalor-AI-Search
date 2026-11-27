@@ -64,3 +64,25 @@ describe('action ledger client', () => {
     expect(actionLedgerSchema.parse(RAW).sources).toEqual({ growth_task: true, github_fix: false })
   })
 })
+
+describe('citations', () => {
+  it('passes the citing prompts through, empty when absent', () => {
+    const withCites = {
+      ...RAW,
+      actions: [
+        {
+          ...RAW.actions[0],
+          citations: [
+            { prompt: 'best trail shoes', engine: 'ChatGPT', at: '2026-11-12T00:00:00Z' },
+          ],
+        },
+      ],
+    }
+    const [raw] = actionLedgerSchema.parse(withCites).actions
+    expect(raw ? toSignalAction(raw).citations : []).toEqual([
+      { prompt: 'best trail shoes', engine: 'ChatGPT', at: '2026-11-12T00:00:00Z' },
+    ])
+    const [plain] = actionLedgerSchema.parse(RAW).actions
+    expect(plain ? toSignalAction(plain).citations : null).toEqual([])
+  })
+})

@@ -1,5 +1,6 @@
 'use client'
 
+import { CitationList } from '@/features/catalyst/components/outcomes/CitationList'
 import { ResultPill } from '@/features/catalyst/components/outcomes/ResultPill'
 import { StageTimeline } from '@/features/catalyst/components/outcomes/StageTimeline'
 import { WindowsTable } from '@/features/catalyst/components/outcomes/WindowsTable'
@@ -66,6 +67,10 @@ export function ActionDrawer({
         <section className="flex flex-col gap-2">
           <h4 className={SECTION}>Before vs after</h4>
           <WindowsTable rows={action.windows} />
+        </section>
+        <section className="flex flex-col gap-2">
+          <h4 className={SECTION}>Cited in AI answers</h4>
+          <CitationList citations={action.citations} />
         </section>
         <Why action={action} />
       </div>

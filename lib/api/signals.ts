@@ -52,6 +52,9 @@ const ledgerActionSchema = z.object({
     .default({ clicks: null, visits: null, carts: null, orders: null, revenue: null }),
   result: z.string(),
   why: z.string().default(''),
+  citations: z
+    .array(z.object({ prompt: z.string(), engine: z.string(), at: z.string() }))
+    .default([]),
 })
 
 export const actionLedgerSchema = z.object({
@@ -84,6 +87,7 @@ export function toSignalAction(a: LedgerAction): SignalAction {
     result: isResult(a.result) ? a.result : 'unknown',
     why: a.why,
     windows: [],
+    citations: a.citations,
   }
 }
 
