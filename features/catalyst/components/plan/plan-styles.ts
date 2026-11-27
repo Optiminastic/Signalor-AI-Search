@@ -15,3 +15,7 @@ export const PLAN_TD =
 /** The rounded card the table and statistics sit in. */
 export const PLAN_CARD =
   'overflow-hidden rounded-2xl border border-[var(--cat-card-border)] bg-[var(--cat-card)]'
+
+/** Inputs, selects and text areas in the Plan dialogs. */
+export const PLAN_FIELD =
+  'h-9 rounded-md border border-[var(--cat-border)] bg-[var(--cat-card)] px-3 text-[13px] text-[var(--cat-ink)] placeholder:text-[var(--cat-ink-3)] focus:border-[#e04a3d] focus:outline-none'

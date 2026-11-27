@@ -29,6 +29,7 @@ import {
   IconCreditCardFilled,
   IconEyeFilled,
   IconFileFilled,
+  IconFileSpreadsheet,
   IconFileTextFilled,
   IconFlagFilled,
   IconFolderFilled,
@@ -89,6 +90,7 @@ export const Facebook = f(IconBrandFacebookFilled)
 export const FileCheck2 = f(IconFileFilled)
 export const FileClock = f(IconFileFilled)
 export const FileText = f(IconFileTextFilled)
+export const FileSpreadsheet = f(IconFileSpreadsheet)
 export const Flag = f(IconFlagFilled)
 export const FolderKanban = f(IconFolderFilled)
 export const Gauge = f(IconGaugeFilled)

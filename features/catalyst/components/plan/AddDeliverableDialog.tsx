@@ -3,7 +3,8 @@
 import { useEffect, useState } from 'react'
 import type { FormEvent, ReactNode } from 'react'
 
-import { PLAN_OUTLINE_BUTTON } from '@/features/catalyst/components/plan/plan-styles'
+import { ImportDeliverables } from '@/features/catalyst/components/plan/ImportDeliverables'
+import { PLAN_FIELD, PLAN_OUTLINE_BUTTON } from '@/features/catalyst/components/plan/plan-styles'
 import { PrimaryButton } from '@/features/catalyst/components/PrimaryButton'
 import { newDeliverableSchema, TITLE_MAX } from '@/features/catalyst/plan/plan-details'
 import {
@@ -15,8 +16,7 @@ import {
 import { X } from '@/lib/icons'
 import type { NewDeliverable } from '@/stores/usePlanStore'
 
-const FIELD =
-  'h-9 rounded-md border border-[var(--cat-border)] bg-[var(--cat-card)] px-3 text-[13px] text-[var(--cat-ink)] placeholder:text-[var(--cat-ink-3)] focus:border-[#e04a3d] focus:outline-none'
+type Mode = 'manual' | 'import'
 
 interface AddDeliverableDialogProps {
   onAdd: (input: NewDeliverable) => void
@@ -57,7 +57,7 @@ function SelectField<T extends string>({
 }: SelectFieldProps<T>): JSX.Element {
   return (
     <Field label={label}>
-      <select value={value} onChange={e => onChange(e.target.value as T)} className={FIELD}>
+      <select value={value} onChange={e => onChange(e.target.value as T)} className={PLAN_FIELD}>
         {(Object.keys(labels) as T[]).map(key => (
           <option key={key} value={key}>
             {labels[key]}
@@ -98,9 +98,11 @@ function useAddForm({ onAdd, onClose }: AddDeliverableDialogProps): AddForm {
   return { title, setTitle, pillar, setPillar, owner, setOwner, error, submit }
 }
 
-function Fields({ form }: { form: AddForm }): JSX.Element {
+/** Add one deliverable by hand: title, pillar and owner. */
+function ManualForm(props: AddDeliverableDialogProps): JSX.Element {
+  const form = useAddForm(props)
   return (
-    <div className="mt-4 flex flex-col gap-3">
+    <form onSubmit={form.submit} className="mt-4 flex flex-col gap-3">
       <Field label="Deliverable Title">
         <input
           autoFocus
@@ -108,7 +110,7 @@ function Fields({ form }: { form: AddForm }): JSX.Element {
           maxLength={TITLE_MAX}
           onChange={e => form.setTitle(e.target.value)}
           placeholder="e.g. Product page FAQPage JSON-LD"
-          className={FIELD}
+          className={PLAN_FIELD}
         />
       </Field>
       <SelectField
@@ -123,16 +125,70 @@ function Fields({ form }: { form: AddForm }): JSX.Element {
         labels={OWNER_LABEL.agency}
         onChange={form.setOwner}
       />
+      {form.error && (
+        <p role="alert" className="text-[12px] text-[#c13b2f] dark:text-[#f87171]">
+          {form.error}
+        </p>
+      )}
+      <div className="mt-2 flex justify-end gap-2">
+        <button type="button" onClick={props.onClose} className={PLAN_OUTLINE_BUTTON}>
+          Cancel
+        </button>
+        <PrimaryButton type="submit">Add to Plan</PrimaryButton>
+      </div>
+    </form>
+  )
+}
+
+const MODES: { value: Mode; label: string }[] = [
+  { value: 'manual', label: 'Add manually' },
+  { value: 'import', label: 'Import' },
+]
+
+function ModeTabs({ mode, onMode }: { mode: Mode; onMode: (m: Mode) => void }): JSX.Element {
+  return (
+    <div
+      role="tablist"
+      aria-label="How to add"
+      className="mt-3 inline-flex rounded-lg bg-[var(--cat-hover)] p-0.5"
+    >
+      {MODES.map(m => (
+        <button
+          key={m.value}
+          type="button"
+          role="tab"
+          aria-selected={mode === m.value}
+          onClick={() => onMode(m.value)}
+          className={`rounded-md px-3 py-1 text-[12.5px] font-medium transition-colors ${
+            mode === m.value
+              ? 'bg-[var(--cat-card)] text-[var(--cat-ink)] shadow-sm'
+              : 'text-[var(--cat-ink-2)] hover:text-[var(--cat-ink)]'
+          }`}
+        >
+          {m.label}
+        </button>
+      ))}
     </div>
   )
 }
 
-function DialogHeader({ onClose }: { onClose: () => void }): JSX.Element {
+function DialogHeader({
+  mode,
+  onMode,
+  onClose,
+}: {
+  mode: Mode
+  onMode: (m: Mode) => void
+  onClose: () => void
+}): JSX.Element {
   return (
-    <div className="flex items-start justify-between">
-      <h2 id="add-deliverable-title" className="text-[16px] font-semibold text-[var(--cat-ink)]">
-        Add Deliverable
-      </h2>
+    <div className="flex items-start justify-between gap-3">
+      <div>
+        <h2 id="add-deliverable-title" className="text-[16px] font-semibold text-[var(--cat-ink)]">
+          Add Deliverable
+        </h2>
+        <ModeTabs mode={mode} onMode={onMode} />
+      </div>
       <button
         type="button"
         onClick={onClose}
@@ -145,38 +201,32 @@ function DialogHeader({ onClose }: { onClose: () => void }): JSX.Element {
   )
 }
 
-/** Add a deliverable to the plan: title, pillar and owner; it starts as Ready to Share. */
+/** Add deliverables to the plan: one by hand, or many imported from ChatGPT, Claude, Excel or Word. */
 export function AddDeliverableDialog(props: AddDeliverableDialogProps): JSX.Element {
   useEscapeKey(props.onClose)
-  const form = useAddForm(props)
+  const [mode, setMode] = useState<Mode>('manual')
   return (
     <div
       className="fixed inset-0 z-50 grid place-items-center bg-black/40 p-4"
       onClick={props.onClose}
       role="presentation"
     >
-      <form
+      <div
         role="dialog"
         aria-modal="true"
         aria-labelledby="add-deliverable-title"
         onClick={e => e.stopPropagation()}
-        onSubmit={form.submit}
-        className="w-full max-w-md rounded-2xl border border-[var(--cat-border-soft)] bg-[var(--cat-card)] p-5 shadow-xl"
+        className={`w-full rounded-2xl border border-[var(--cat-border-soft)] bg-[var(--cat-card)] p-5 shadow-xl ${
+          mode === 'import' ? 'max-w-2xl' : 'max-w-md'
+        }`}
       >
-        <DialogHeader onClose={props.onClose} />
-        <Fields form={form} />
-        {form.error && (
-          <p role="alert" className="mt-3 text-[12px] text-[#c13b2f] dark:text-[#f87171]">
-            {form.error}
-          </p>
+        <DialogHeader mode={mode} onMode={setMode} onClose={props.onClose} />
+        {mode === 'manual' ? (
+          <ManualForm {...props} />
+        ) : (
+          <ImportDeliverables onClose={props.onClose} />
         )}
-        <div className="mt-5 flex justify-end gap-2">
-          <button type="button" onClick={props.onClose} className={PLAN_OUTLINE_BUTTON}>
-            Cancel
-          </button>
-          <PrimaryButton type="submit">Add to Plan</PrimaryButton>
-        </div>
-      </form>
+      </div>
     </div>
   )
 }
