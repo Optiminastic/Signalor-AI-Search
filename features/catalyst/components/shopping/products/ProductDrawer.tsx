@@ -1,8 +1,11 @@
 'use client'
 
 import { SideSheet } from '@/features/catalyst/components/SideSheet'
+import type { ShoppingListing } from '@/lib/api/google-shopping'
 import type { ProductPage } from '@/lib/api/product-audit'
 import { ArrowUpRight } from '@/lib/icons'
+
+import { GoogleShoppingSection } from './google/GoogleShoppingSection'
 
 const SECTION = 'text-[11px] font-semibold tracking-[0.08em] text-[var(--cat-ink-3)] uppercase'
 
@@ -43,13 +46,13 @@ function Checklist({ page }: { page: ProductPage }): JSX.Element {
 }
 
 /** One product: its score, what was read, and the fixes worst first. */
-export function ProductDrawer({
-  page,
-  onClose,
-}: {
+interface ProductDrawerProps {
   page: ProductPage
+  listing?: ShoppingListing
   onClose: () => void
-}): JSX.Element {
+}
+
+export function ProductDrawer({ page, listing, onClose }: ProductDrawerProps): JSX.Element {
   return (
     <SideSheet label={`Check for ${page.name || page.url}`} header={<Header />} onClose={onClose}>
       <div className="flex w-full max-w-[760px] flex-col gap-5 p-5">
@@ -71,6 +74,7 @@ export function ProductDrawer({
             {page.ready ? 'Ready for AI shopping' : 'Needs work'}
           </p>
         </div>
+        {listing ? <GoogleShoppingSection listing={listing} /> : null}
         <section className="flex flex-col gap-2">
           <h4 className={SECTION}>Fix list</h4>
           <Checklist page={page} />

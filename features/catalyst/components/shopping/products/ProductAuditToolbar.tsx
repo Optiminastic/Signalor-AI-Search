@@ -1,5 +1,7 @@
 'use client'
 
+import type { ReactNode } from 'react'
+
 import { PrimaryButton } from '@/features/catalyst/components/PrimaryButton'
 import { relativeTime } from '@/features/catalyst/live-visitors'
 import type { ProductAudit } from '@/lib/api/product-audit'
@@ -9,6 +11,8 @@ interface ProductAuditToolbarProps {
   audit: ProductAudit | null
   running: boolean
   onStart: () => void
+  /** Extra actions shown before the audit button (e.g. Check Google Shopping). */
+  actions?: ReactNode
 }
 
 function lastRun(audit: ProductAudit | null, running: boolean): string {
@@ -23,6 +27,7 @@ export function ProductAuditToolbar({
   audit,
   running,
   onStart,
+  actions,
 }: ProductAuditToolbarProps): JSX.Element {
   return (
     <div className="flex flex-wrap items-center justify-between gap-3">
@@ -32,9 +37,12 @@ export function ProductAuditToolbar({
           {lastRun(audit, running)}
         </p>
       </div>
-      <PrimaryButton icon={RefreshCw} onClick={onStart} disabled={running}>
-        {audit ? 'Re-audit product pages' : 'Audit product pages'}
-      </PrimaryButton>
+      <div className="flex flex-wrap items-center gap-2">
+        {actions}
+        <PrimaryButton icon={RefreshCw} onClick={onStart} disabled={running}>
+          {audit ? 'Re-audit product pages' : 'Audit product pages'}
+        </PrimaryButton>
+      </div>
     </div>
   )
 }

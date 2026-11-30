@@ -1,10 +1,19 @@
 import { PLAN_CARD } from '@/features/catalyst/components/plan/plan-styles'
 import { StatCell } from '@/features/catalyst/components/StatCell'
+import {
+  googleSummaryCell,
+  type SummaryCell,
+} from '@/features/catalyst/signals/google-shopping-view-model'
+import type { ShoppingCheck } from '@/lib/api/google-shopping'
 import type { ProductAudit } from '@/lib/api/product-audit'
 
-/** One card, four cells: how many products, how many ready, the average, and missing schema. */
-export function ProductSummaryStrip({ audit }: { audit: ProductAudit }): JSX.Element {
-  const cells = [
+interface ProductSummaryStripProps {
+  audit: ProductAudit
+  google?: ShoppingCheck | null
+}
+
+function auditCells(audit: ProductAudit): SummaryCell[] {
+  return [
     {
       label: 'Products audited',
       help: 'Product pages found on your site and checked, up to 50 per audit.',
@@ -32,10 +41,15 @@ export function ProductSummaryStrip({ audit }: { audit: ProductAudit }): JSX.Ele
       footer: 'the biggest fix',
     },
   ]
+}
+
+/** Products audited, ready, the average, missing schema, and (once checked) Google Shopping coverage. */
+export function ProductSummaryStrip({ audit, google }: ProductSummaryStripProps): JSX.Element {
+  const cells = google ? [...auditCells(audit), googleSummaryCell(google)] : auditCells(audit)
   return (
     <section
       aria-label="Product audit totals"
-      className={`${PLAN_CARD} grid divide-[var(--cat-card-border)] sm:grid-cols-2 sm:divide-x xl:grid-cols-4`}
+      className={`${PLAN_CARD} grid divide-[var(--cat-card-border)] sm:grid-cols-2 sm:divide-x ${google ? 'xl:grid-cols-5' : 'xl:grid-cols-4'}`}
     >
       {cells.map(c => (
         <StatCell key={c.label} {...c} />

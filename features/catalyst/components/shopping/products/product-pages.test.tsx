@@ -6,9 +6,13 @@ import { ProductAuditToolbar } from '@/features/catalyst/components/shopping/pro
 import { SAMPLE_PRODUCT_AUDIT } from '@/features/catalyst/signals/product-audit-sample'
 import { productAuditSchema } from '@/lib/api/product-audit'
 
+const NO_GOOGLE = { configured: true, check: null }
+
 describe('Shopping > Product pages', () => {
   it('shows totals, top issues and every product worst first', () => {
-    const html = renderToStaticMarkup(<ProductAuditResults audit={SAMPLE_PRODUCT_AUDIT} />)
+    const html = renderToStaticMarkup(
+      <ProductAuditResults audit={SAMPLE_PRODUCT_AUDIT} google={NO_GOOGLE} />,
+    )
     expect(html).toContain('Ready for AI shopping')
     expect(html).toContain('21 of 38')
     expect(html).toContain('Gift card')
@@ -23,7 +27,7 @@ describe('Shopping > Product pages', () => {
       pages: [],
       note: 'No product pages found in the sitemap.',
     }
-    const html = renderToStaticMarkup(<ProductAuditResults audit={empty} />)
+    const html = renderToStaticMarkup(<ProductAuditResults audit={empty} google={NO_GOOGLE} />)
     expect(html).toContain('No product pages found in the sitemap.')
     expect(html).not.toContain('Ready for AI shopping')
   })

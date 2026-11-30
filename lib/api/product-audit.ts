@@ -1,6 +1,7 @@
 import { z } from 'zod'
 
 import { apiGet, apiPost } from './client'
+import { googleShoppingSchema } from './google-shopping'
 
 /** Shopping > Product pages: the latest audit of a store's product pages (any site). */
 
@@ -42,10 +43,17 @@ export type ProductAudit = z.infer<typeof productAuditSchema>
 export type ProductPage = z.infer<typeof productPageSchema>
 export type ProductIssue = z.infer<typeof issueSchema>
 
-/** GET runs/s/<slug>/products/ - the latest audit, or null before the first. */
-export async function getProductAudit(slug: string): Promise<ProductAudit | null> {
-  const data = await apiGet<unknown>(`/api/signals/runs/s/${slug}/products/`)
-  return z.object({ audit: productAuditSchema.nullable() }).parse(data).audit
+const productsResponseSchema = z.object({
+  audit: productAuditSchema.nullable(),
+  google_shopping: googleShoppingSchema.default({ configured: false, check: null }),
+})
+export type ProductsResponse = z.infer<typeof productsResponseSchema>
+
+/** GET runs/s/<slug>/products/ - the latest audit (null before the first) and its Google Shopping check. */
+export async function getProductAudit(slug: string): Promise<ProductsResponse> {
+  return productsResponseSchema.parse(
+    await apiGet<unknown>(`/api/signals/runs/s/${slug}/products/`),
+  )
 }
 
 /** POST runs/s/<slug>/products/audit/ - start an audit in the background. */

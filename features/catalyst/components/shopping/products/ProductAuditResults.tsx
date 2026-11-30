@@ -3,6 +3,7 @@
 import { useState } from 'react'
 
 import { PLAN_CARD } from '@/features/catalyst/components/plan/plan-styles'
+import type { GoogleShopping } from '@/lib/api/google-shopping'
 import type { ProductAudit } from '@/lib/api/product-audit'
 
 import { ProductDrawer } from './ProductDrawer'
@@ -24,19 +25,32 @@ function EmptyResult({ audit }: { audit: ProductAudit }): JSX.Element {
 }
 
 /** A finished audit: totals, the top issues across products, and every product. */
-export function ProductAuditResults({ audit }: { audit: ProductAudit }): JSX.Element {
+export function ProductAuditResults({
+  audit,
+  google,
+}: {
+  audit: ProductAudit
+  google: GoogleShopping
+}): JSX.Element {
   const [openUrl, setOpenUrl] = useState<string | null>(null)
   if (audit.product_count === 0) return <EmptyResult audit={audit} />
   const open = audit.pages.find(p => p.url === openUrl)
+  const listings = google.check?.listings
   return (
     <div className="flex flex-col gap-4">
-      <ProductSummaryStrip audit={audit} />
+      <ProductSummaryStrip audit={audit} google={google.check} />
       {audit.note ? <p className="text-[12px] text-[var(--cat-ink-3)]">{audit.note}</p> : null}
       <TopIssuesCard audit={audit} />
       <section aria-label="Products" className={PLAN_CARD}>
-        <ProductTable pages={audit.pages} onOpen={setOpenUrl} />
+        <ProductTable pages={audit.pages} listings={listings} onOpen={setOpenUrl} />
       </section>
-      {open ? <ProductDrawer page={open} onClose={() => setOpenUrl(null)} /> : null}
+      {open ? (
+        <ProductDrawer
+          page={open}
+          listing={listings?.[open.url]}
+          onClose={() => setOpenUrl(null)}
+        />
+      ) : null}
     </div>
   )
 }

@@ -1,5 +1,8 @@
 import { PLAN_TD, PLAN_TH } from '@/features/catalyst/components/plan/plan-styles'
+import type { ShoppingListing } from '@/lib/api/google-shopping'
 import type { ProductPage } from '@/lib/api/product-audit'
+
+import { GoogleCells } from './google/GoogleCells'
 
 const COLUMNS: { label: string; className: string }[] = [
   { label: 'Product', className: '' },
@@ -9,6 +12,21 @@ const COLUMNS: { label: string; className: string }[] = [
   { label: 'Issues', className: 'w-[30%]' },
   { label: 'Status', className: 'w-[112px]' },
 ]
+
+// With Google Shopping data every column but Product gets a fixed width, so the
+// product name keeps ~250px and the table fits a laptop-width content area.
+const COLUMNS_WITH_GOOGLE: { label: string; className: string }[] = [
+  { label: 'Product', className: '' },
+  { label: 'Score', className: 'w-[64px] text-right' },
+  { label: 'Price', className: 'w-[100px] text-right' },
+  { label: 'Availability', className: 'w-[104px]' },
+  { label: 'Issues', className: 'w-[180px]' },
+  { label: 'Status', className: 'w-[104px]' },
+  { label: 'Google Shopping', className: 'w-[140px]' },
+  { label: 'Cheapest other', className: 'w-[150px]' },
+]
+
+type Listings = Record<string, ShoppingListing> | undefined
 
 function path(url: string): string {
   try {
@@ -35,7 +53,13 @@ function Status({ ready }: { ready: boolean }): JSX.Element {
   )
 }
 
-function Row({ page, onOpen }: { page: ProductPage; onOpen: (url: string) => void }): JSX.Element {
+interface RowProps {
+  page: ProductPage
+  listings: Listings
+  onOpen: (url: string) => void
+}
+
+function Row({ page, listings, onOpen }: RowProps): JSX.Element {
   const [first, ...rest] = page.issues
   return (
     <tr
@@ -61,6 +85,7 @@ function Row({ page, onOpen }: { page: ProductPage; onOpen: (url: string) => voi
       <td className={PLAN_TD}>
         <Status ready={page.ready} />
       </td>
+      {listings ? <GoogleCells listing={listings[page.url]} /> : null}
     </tr>
   )
 }
@@ -68,17 +93,20 @@ function Row({ page, onOpen }: { page: ProductPage; onOpen: (url: string) => voi
 /** Every audited product, worst first; a row opens its checklist. */
 export function ProductTable({
   pages,
+  listings,
   onOpen,
 }: {
   pages: ProductPage[]
+  listings?: Record<string, ShoppingListing>
   onOpen: (url: string) => void
 }): JSX.Element {
+  const columns = listings ? COLUMNS_WITH_GOOGLE : COLUMNS
   return (
     <div className="overflow-x-auto">
-      <table className="w-full min-w-[860px] table-fixed">
+      <table className={`w-full table-fixed ${listings ? 'min-w-[1100px]' : 'min-w-[860px]'}`}>
         <thead>
           <tr>
-            {COLUMNS.map(c => (
+            {columns.map(c => (
               <th key={c.label} className={`${PLAN_TH} ${c.className}`}>
                 {c.label}
               </th>
@@ -87,7 +115,7 @@ export function ProductTable({
         </thead>
         <tbody>
           {pages.map(p => (
-            <Row key={p.url} page={p} onOpen={onOpen} />
+            <Row key={p.url} page={p} listings={listings} onOpen={onOpen} />
           ))}
         </tbody>
       </table>
