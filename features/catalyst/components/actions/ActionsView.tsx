@@ -83,7 +83,7 @@ export function ActionsView(): JSX.Element {
   const filters: ActionFilterCount[] = [
     { key: 'today', label: 'Today', count: counts.today },
     { key: 'backlog', label: 'Backlog', count: counts.backlog },
-    { key: 'done', label: 'Done', count: counts.done },
+    { key: 'done', label: 'Resolved', count: counts.done },
     { key: 'passed', label: '✓ Passed', count: counts.passed },
     { key: 'all', label: 'All', count: counts.all },
   ]
