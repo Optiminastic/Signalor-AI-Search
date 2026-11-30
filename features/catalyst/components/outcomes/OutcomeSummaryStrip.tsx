@@ -9,12 +9,6 @@ import {
   type Total,
 } from '@/features/catalyst/signals/signals-view-model'
 
-const REPORTED = (
-  <span className="rounded bg-[var(--cat-hover)] px-1.5 py-px text-[11px] font-medium text-[var(--cat-ink-2)]">
-    reported
-  </span>
-)
-
 /** A total, or "-" when no action measured it. */
 const shown = (t: Total, money = false): string => (t.measured ? formatValue(t.value, money) : '-')
 
@@ -60,18 +54,6 @@ function cells(s: OutcomeSummary, countLabel: string, ai?: AiVisits | null): Cel
       value: shown(s.visits),
       footer: 'from actions',
     },
-    {
-      label: 'Orders',
-      help: 'Orders placed during those visits, as reported by your site.',
-      value: shown(s.orders),
-      footer: 'from those visits',
-    },
-    {
-      label: 'Revenue',
-      help: 'Order value reported by the tracker on your site. Becomes verified once order webhooks are connected.',
-      value: shown(s.revenue, true),
-      footer: REPORTED,
-    },
   ]
 }
 
@@ -83,7 +65,7 @@ interface OutcomeSummaryStripProps {
   aiVisits?: AiVisits | null
 }
 
-/** One card, five cells: how many actions, then what they sent. */
+/** One card, three cells: how many actions, then the visits they sent. Sales live in Shopping. */
 export function OutcomeSummaryStrip({
   summary,
   countLabel = 'Actions taken',
@@ -92,7 +74,7 @@ export function OutcomeSummaryStrip({
   return (
     <section
       aria-label="Outcome totals"
-      className={`${PLAN_CARD} grid divide-[var(--cat-card-border)] sm:grid-cols-3 sm:divide-x xl:grid-cols-5`}
+      className={`${PLAN_CARD} grid divide-[var(--cat-card-border)] sm:grid-cols-3 sm:divide-x`}
     >
       {cells(summary, countLabel, aiVisits).map(c => (
         <StatCell key={c.label} {...c} />

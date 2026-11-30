@@ -9,8 +9,8 @@ const COLUMNS: { label: string; width: string; help?: string }[] = [
   { label: 'By', width: 'w-[88px]' },
   {
     label: 'Outcome',
-    width: 'w-[290px]',
-    help: 'Dots: live, crawled, indexed, cited. Then visits, orders and revenue it sent.',
+    width: 'w-[190px]',
+    help: 'Dots: live, crawled, indexed, cited. Then the visits it sent.',
   },
   { label: 'Result', width: 'w-[104px]' },
 ]

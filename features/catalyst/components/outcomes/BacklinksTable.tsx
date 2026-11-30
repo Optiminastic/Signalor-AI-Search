@@ -6,9 +6,6 @@ import { formatValue, shortDay } from '@/features/catalyst/signals/signals-view-
 const NUMBERS: { label: string; key: keyof Traffic; money?: boolean }[] = [
   { label: 'Clicks', key: 'clicks' },
   { label: 'Visits', key: 'visits' },
-  { label: 'Add to cart', key: 'carts' },
-  { label: 'Orders', key: 'orders' },
-  { label: 'Revenue', key: 'revenue', money: true },
 ]
 
 function Row({
@@ -33,10 +30,7 @@ function Row({
       </td>
       <td className={`${PLAN_TD} text-[var(--cat-ink-2)] tabular-nums`}>{shortDay(action.at)}</td>
       {NUMBERS.map(n => (
-        <td
-          key={n.key}
-          className={`${PLAN_TD} text-right tabular-nums ${n.key === 'revenue' ? 'font-semibold' : ''}`}
-        >
+        <td key={n.key} className={`${PLAN_TD} text-right tabular-nums`}>
           {formatValue(action.traffic[n.key], n.money)}
         </td>
       ))}
@@ -47,7 +41,7 @@ function Row({
   )
 }
 
-/** One row per backlink: where it was placed and what it earned. */
+/** One row per backlink: where it was placed and the clicks and visits it sent. */
 export function BacklinksTable({
   rows,
   onOpen,
@@ -57,7 +51,7 @@ export function BacklinksTable({
 }): JSX.Element {
   return (
     <div className="overflow-x-auto">
-      <table className="w-full min-w-[1040px] table-fixed">
+      <table className="w-full min-w-[760px] table-fixed">
         <thead>
           <tr>
             <th className={`${PLAN_TH} w-[170px]`}>Placed on</th>

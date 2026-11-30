@@ -17,14 +17,11 @@ function items(a: SignalAction): TimelineItem[] {
     done: s.at !== null,
   }))
   const t = a.traffic
-  const sent =
-    t.visits === null
-      ? 'Not measured'
-      : `${formatValue(t.visits)} visits · ${formatValue(t.orders)} orders · ${formatValue(t.revenue, true)}`
+  const sent = t.visits === null ? 'Not measured' : `${formatValue(t.visits)} visits`
   return [
     { label: 'Action taken', when: shortDay(a.at), done: true },
     ...stages,
-    { label: 'Traffic & revenue', when: sent, done: t.visits !== null && t.visits > 0 },
+    { label: 'Visits', when: sent, done: t.visits !== null && t.visits > 0 },
   ]
 }
 

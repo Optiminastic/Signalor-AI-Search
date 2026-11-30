@@ -45,15 +45,13 @@ function Metric({
   )
 }
 
-/** One line: stage dots, then visits, orders and revenue ("-" when not measured). */
+/** One line: stage dots, then the visits it sent ("-" when not measured). */
 export function OutcomeChain({ action }: { action: SignalAction }): JSX.Element {
   const t = action.traffic
   return (
     <span className="flex items-center gap-3 text-[12.5px]">
       <StageDots action={action} />
       <Metric value={t.visits} unit="visits" />
-      <Metric value={t.orders} unit="orders" />
-      <Metric value={t.revenue} unit="revenue" money />
     </span>
   )
 }

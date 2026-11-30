@@ -17,7 +17,7 @@ const EMPTY = (
   </p>
 )
 
-/** Signals → Outcomes → Backlinks: what each backlink earned, from click to revenue. */
+/** Signals → Outcomes → Backlinks: the clicks and visits each placed link sent (sales are in Shopping). */
 export function OutcomesBacklinksView(): JSX.Element {
   const { actions, isSample, isLoading, isError } = useSignalActions()
   const [openId, setOpenId] = useState<string | null>(null)
@@ -27,7 +27,7 @@ export function OutcomesBacklinksView(): JSX.Element {
     <div className="-mx-3 flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto px-3 pb-6 [&>*]:shrink-0">
       <OutcomesHeader
         title="What your backlinks earned"
-        subtitle="Every link Signalor placed carries a tag, so each click, order and pound is credited to it"
+        subtitle="Every link Signalor placed carries a tag, so each click is credited to the exact backlink"
         isSample={isSample}
       />
       <DataState isLoading={isLoading} isError={isError} isEmpty={false}>

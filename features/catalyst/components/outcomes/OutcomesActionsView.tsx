@@ -15,32 +15,20 @@ import type { SignalAction } from '@/features/catalyst/signals/signals-types'
 import {
   actionProgress,
   filterActions,
-  journeyFunnel,
   summarize,
   type KindFilter,
   type ResultFilter,
 } from '@/features/catalyst/signals/signals-view-model'
 import { useSignalActions } from '@/hooks/useSignalActions'
 
-/** Action progress and visitor journey, side by side. */
+/** How far each action has got. (Visits turning into sales are in Shopping > Insights.) */
 function Progress({ actions }: { actions: SignalAction[] }): JSX.Element {
-  const journey = journeyFunnel(actions).map(s => ({
-    ...s,
-    note: s.rate === null ? undefined : `${s.rate}%`,
-  }))
   return (
-    <div className="grid gap-4 lg:grid-cols-2">
-      <StepBars
-        title="Action progress"
-        subtitle="How far each action has got, from taken to bringing orders"
-        steps={actionProgress(actions)}
-      />
-      <StepBars
-        title="Visitor journey"
-        subtitle="People who arrived through an action, and what they did (share of the step before)"
-        steps={journey}
-      />
-    </div>
+    <StepBars
+      title="Action progress"
+      subtitle="How far each action has got, from taken to cited"
+      steps={actionProgress(actions)}
+    />
   )
 }
 

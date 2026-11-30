@@ -12,17 +12,18 @@ import { backlinkRows, summarize } from '@/features/catalyst/signals/signals-vie
 const noop = (): void => undefined
 
 describe('Outcomes', () => {
-  it('summary strip shows totals and marks revenue as reported', () => {
+  it('summary strip shows actions and visits, and no sales (those live in Shopping)', () => {
     const html = renderToStaticMarkup(<OutcomeSummaryStrip summary={summarize(SAMPLE_ACTIONS)} />)
-    expect(html).toContain('>£3,437<')
-    expect(html).toContain('>reported<')
+    expect(html).toContain('>1,058<')
+    expect(html).not.toContain('Revenue')
+    expect(html).not.toContain('Orders')
   })
 
   it('summary strip shows a dash, not zero, when nothing is measured', () => {
     const unmeasured = SAMPLE_ACTIONS.filter(a => a.traffic.visits === null)
     const html = renderToStaticMarkup(<OutcomeSummaryStrip summary={summarize(unmeasured)} />)
     expect(html).not.toContain('>0<')
-    expect(html.match(/>-</g)?.length).toBe(4)
+    expect(html.match(/>-</g)?.length).toBe(2)
   })
 
   it('actions table has a row, chain and result per action, newest first', () => {
@@ -33,12 +34,13 @@ describe('Outcomes', () => {
     expect(html).toContain('visits: not measured yet')
   })
 
-  it('backlinks table lists only backlinks with their revenue', () => {
+  it('backlinks table lists only backlinks with their clicks and visits, no sales', () => {
     const html = renderToStaticMarkup(
       <BacklinksTable rows={backlinkRows(SAMPLE_ACTIONS)} onOpen={noop} />,
     )
     expect(html).toContain('runnersdigest.co.uk')
-    expect(html).toContain('>£1,638<')
+    expect(html).toContain('>388<')
+    expect(html).not.toContain('Revenue')
     expect(html).not.toContain('robots.txt')
   })
 

@@ -1,13 +1,11 @@
 import { describe, expect, it } from 'vitest'
 
 import { SAMPLE_ACTIONS } from '@/features/catalyst/signals/signals-sample'
-import type { SignalAction } from '@/features/catalyst/signals/signals-types'
 import {
   actionProgress,
   backlinkRows,
   filterActions,
   formatValue,
-  journeyFunnel,
   shortDay,
   summarize,
 } from '@/features/catalyst/signals/signals-view-model'
@@ -19,7 +17,6 @@ describe('summarize', () => {
     const s = summarize(SAMPLE_ACTIONS)
     expect(s.actions).toBe(10)
     expect(s.visits).toEqual({ value: 388 + 236 + 171 + 164 + 88 + 11, measured: true })
-    expect(s.revenue.value).toBe(1638 + 812 + 476 + 297 + 214)
   })
 
   it('says unmeasured rather than zero when nothing is measured', () => {
@@ -28,22 +25,8 @@ describe('summarize', () => {
 })
 
 describe('actionProgress', () => {
-  it('counts actions per stage and those that brought orders', () => {
-    expect(actionProgress(SAMPLE_ACTIONS).map(s => s.value)).toEqual([10, 8, 7, 3, 5])
-  })
-})
-
-describe('journeyFunnel', () => {
-  it('gives each step its share of the previous one', () => {
-    const steps = journeyFunnel(SAMPLE_ACTIONS)
-    expect(steps.map(s => s.label)).toEqual(['Visits', 'Add to cart', 'Orders'])
-    expect(steps[0]?.rate).toBeNull()
-    expect(steps[2]?.rate).toBe(Math.round((30 / 94) * 100))
-  })
-
-  it('has no rate after a zero step', () => {
-    const none: SignalAction[] = []
-    expect(journeyFunnel(none).every(s => s.rate === null)).toBe(true)
+  it('counts actions per stage and those that sent visits', () => {
+    expect(actionProgress(SAMPLE_ACTIONS).map(s => s.value)).toEqual([10, 8, 7, 3, 6])
   })
 })
 

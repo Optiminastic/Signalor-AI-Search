@@ -26,8 +26,6 @@ export interface OutcomeSummary {
   actions: number
   clicks: Total
   visits: Total
-  orders: Total
-  revenue: Total
 }
 
 export function summarize(actions: SignalAction[]): OutcomeSummary {
@@ -35,8 +33,6 @@ export function summarize(actions: SignalAction[]): OutcomeSummary {
     actions: actions.length,
     clicks: sum(actions, 'clicks'),
     visits: sum(actions, 'visits'),
-    orders: sum(actions, 'orders'),
-    revenue: sum(actions, 'revenue'),
   }
 }
 
@@ -48,43 +44,15 @@ export interface ProgressStep {
   value: number
 }
 
-/** How many actions reached each stage, ending with those that brought orders. */
+/** How many actions reached each stage, ending with those that sent visits. */
 export function actionProgress(actions: SignalAction[]): ProgressStep[] {
   return [
     { label: 'Taken', value: actions.length },
     { label: 'Live', value: actions.filter(a => reached(a, 'live')).length },
     { label: 'Crawled', value: actions.filter(a => reached(a, 'crawled')).length },
     { label: 'Cited', value: actions.filter(a => reached(a, 'cited')).length },
-    { label: 'Brought orders', value: actions.filter(a => (a.traffic.orders ?? 0) > 0).length },
+    { label: 'Sent visits', value: actions.filter(a => (a.traffic.visits ?? 0) > 0).length },
   ]
-}
-
-export interface FunnelStep {
-  label: string
-  value: number
-  /** Share of the previous step, 0-100; null for the first step or a zero previous step. */
-  rate: number | null
-}
-
-/**
- * Visitor journey across measured actions: visits → add to cart → orders. Starts at
- * visits, not clicks: visits also include AI-referred ones that never came through a click.
- */
-export function journeyFunnel(actions: SignalAction[]): FunnelStep[] {
-  const steps: [string, keyof Traffic][] = [
-    ['Visits', 'visits'],
-    ['Add to cart', 'carts'],
-    ['Orders', 'orders'],
-  ]
-  return steps.map(([label, key], i) => {
-    const value = sum(actions, key).value
-    const previous = i === 0 ? 0 : sum(actions, steps[i - 1]?.[1] ?? key).value
-    return {
-      label,
-      value,
-      rate: i === 0 || previous === 0 ? null : Math.round((value / previous) * 100),
-    }
-  })
 }
 
 export type KindFilter = ActionKind | 'all'

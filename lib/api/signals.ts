@@ -137,3 +137,39 @@ export async function getTrackerSettings(slug: string): Promise<TrackerSettings>
 
 /** The GitHub Agent fix that installs the tracker and the AI-crawler middleware. */
 export const TRACKING_FIX_CODE = 'signals_tracking_missing'
+
+const salesSchema = z.object({
+  currency: z.string(),
+  days: z.number(),
+  totals: z.object({
+    visits: z.number(),
+    carts: z.number(),
+    checkouts: z.number(),
+    orders: z.number(),
+    revenue: z.number(),
+    conversion_rate: z.number().nullable(),
+  }),
+  funnel: z.array(
+    z.object({ step: z.string(), visits: z.number(), rate: z.number().nullable().optional() }),
+  ),
+  by_source: z.array(
+    z.object({
+      source: z.string(),
+      detail: z.string(),
+      visits: z.number(),
+      orders: z.number(),
+      revenue: z.number(),
+    }),
+  ),
+  top_actions: z.array(
+    z.object({ action_id: z.string(), title: z.string(), orders: z.number(), revenue: z.number() }),
+  ),
+  other_currency_orders: z.number().default(0),
+})
+export type Sales = z.infer<typeof salesSchema>
+
+/** GET /api/signals/runs/s/<slug>/sales/ - Shopping > Insights; null without a tracker. */
+export async function getSales(slug: string, days = 30): Promise<Sales | null> {
+  const data = await apiGet<unknown>(`/api/signals/runs/s/${slug}/sales/?days=${days}`)
+  return z.object({ sales: salesSchema.nullable() }).parse(data).sales
+}
