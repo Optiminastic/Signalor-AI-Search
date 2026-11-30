@@ -5,7 +5,7 @@ import { useSearchParams } from 'next/navigation'
 import type { ComponentType } from 'react'
 
 import { ShoppingInsightsView } from '@/features/catalyst/components/shopping/insights/ShoppingInsightsView'
-import { ShoppingReadinessView } from '@/features/catalyst/components/shopping/ShoppingReadinessView'
+import { ProductPagesView } from '@/features/catalyst/components/shopping/products/ProductPagesView'
 import { BRAND_SOFT, BRAND_STRONG } from '@/features/catalyst/constants'
 import { useBrandPath } from '@/hooks/useBrandPath'
 
@@ -15,10 +15,10 @@ interface ShoppingTab {
   View: ComponentType
 }
 
-/** Insights first: what AI answers and backlinks sold. Readiness: the Shopify catalog score. */
+/** Insights first: what AI answers and backlinks sold. Product pages: how AI shopping reads them. */
 const TABS: ShoppingTab[] = [
   { key: 'insights', label: 'Insights', View: ShoppingInsightsView },
-  { key: 'readiness', label: 'Readiness', View: ShoppingReadinessView },
+  { key: 'products', label: 'Product pages', View: ProductPagesView },
 ]
 
 function Tabs({ active }: { active: ShoppingTab }): JSX.Element {
@@ -45,7 +45,7 @@ function Tabs({ active }: { active: ShoppingTab }): JSX.Element {
   )
 }
 
-/** Shopping: Insights (sales from AI answers and backlinks) and Readiness (the catalog). Linkable via ?view=. */
+/** Shopping: Insights (sales from AI answers and backlinks) and Product pages (the audit). Linkable via ?view=. */
 export function ShoppingView(): JSX.Element {
   const params = useSearchParams()
   const active = TABS.find(t => t.key === params.get('view')) ?? TABS[0]
