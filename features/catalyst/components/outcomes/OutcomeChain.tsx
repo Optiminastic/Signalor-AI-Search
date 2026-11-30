@@ -1,5 +1,5 @@
+import { outcomeParts } from '@/features/catalyst/signals/action-outcome'
 import { STAGE_LABEL, type SignalAction } from '@/features/catalyst/signals/signals-types'
-import { formatValue } from '@/features/catalyst/signals/signals-view-model'
 
 const DONE = '#16a34a'
 
@@ -24,34 +24,30 @@ function StageDots({ action }: { action: SignalAction }): JSX.Element {
   )
 }
 
-function Metric({
-  value,
-  unit,
-  money,
-}: {
-  value: number | null
-  unit: string
-  money?: boolean
-}): JSX.Element {
-  const unknown = value === null
+function Parts({ action }: { action: SignalAction }): JSX.Element {
+  const parts = outcomeParts(action)
   return (
-    <span
-      title={unknown ? `${unit}: not measured yet` : undefined}
-      className={unknown ? 'text-[var(--cat-ink-3)]' : 'text-[var(--cat-ink)]'}
-    >
-      <span className="font-medium tabular-nums">{formatValue(value, money)}</span>
-      {!money && <span className="ml-0.5 text-[var(--cat-ink-3)]">{unit}</span>}
+    <span className="min-w-0 truncate">
+      {parts.map((p, i) => (
+        <span
+          key={p.text}
+          title={p.title}
+          className={p.kind === 'result' ? 'text-[var(--cat-ink)]' : 'text-[var(--cat-ink-3)]'}
+        >
+          {i > 0 ? <span className="mx-1.5 text-[var(--cat-ink-3)]">·</span> : null}
+          {p.text}
+        </span>
+      ))}
     </span>
   )
 }
 
-/** One line: stage dots, then the visits it sent ("-" when not measured). */
+/** One line: stage dots, then what the action achieved (visitors, AI sites, another improvement) or where it stands. */
 export function OutcomeChain({ action }: { action: SignalAction }): JSX.Element {
-  const t = action.traffic
   return (
     <span className="flex items-center gap-3 text-[12.5px]">
       <StageDots action={action} />
-      <Metric value={t.visits} unit="visits" />
+      <Parts action={action} />
     </span>
   )
 }

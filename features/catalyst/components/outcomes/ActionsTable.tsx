@@ -5,12 +5,12 @@ import type { SignalAction } from '@/features/catalyst/signals/signals-types'
 const COLUMNS: { label: string; width: string; help?: string }[] = [
   { label: 'Date', width: 'w-[76px]' },
   { label: 'Action', width: '' },
-  { label: 'Page', width: 'w-[170px]' },
+  { label: 'Page', width: 'w-[150px]' },
   { label: 'By', width: 'w-[88px]' },
   {
     label: 'Outcome',
-    width: 'w-[190px]',
-    help: 'Dots: live, crawled, indexed, cited. Then the visits it sent.',
+    width: 'w-[270px]',
+    help: 'Dots: live, crawled, indexed, cited. Then what it achieved: visitors, AI sites that cited it, more AI crawling, or where it stands.',
   },
   { label: 'Result', width: 'w-[104px]' },
 ]

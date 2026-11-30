@@ -32,7 +32,8 @@ describe('Outcomes', () => {
     expect(html.match(/<tr class="border-t/g)).toHaveLength(10)
     expect(html.indexOf('Carbon plate')).toBeLessThan(html.indexOf('Allow GPTBot'))
     expect(html).toContain('>Direct<')
-    expect(html).toContain('visits: not measured yet')
+    expect(html).not.toContain('- visits') // never a bare dash: a result or where it stands
+    expect(html).toContain('visitors')
   })
 
   it('backlinks table lists only backlinks with their clicks and visits, no sales', () => {
