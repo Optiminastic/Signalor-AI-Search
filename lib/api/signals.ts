@@ -8,6 +8,7 @@ import {
   type ResultLabel,
   type SignalAction,
   type StageKey,
+  type WindowRow,
 } from '@/features/catalyst/signals/signals-types'
 
 import { apiGet } from './client'
@@ -178,4 +179,28 @@ export type Sales = z.infer<typeof salesSchema>
 export async function getSales(slug: string, days = 30): Promise<Sales | null> {
   const data = await apiGet<unknown>(`/api/signals/runs/s/${slug}/sales/?days=${days}`)
   return z.object({ sales: salesSchema.nullable() }).parse(data).sales
+}
+
+const windowRowSchema = z.object({
+  signal: z.string(),
+  baseline: z.number().nullable(),
+  after: z.record(z.string(), z.number().nullable()),
+})
+
+/** GET .../actions/<id>/windows/ - one action's before vs after, as daily averages. */
+export async function getActionWindows(slug: string, actionId: string): Promise<WindowRow[]> {
+  const data = await apiGet<unknown>(
+    `/api/signals/runs/s/${slug}/actions/${encodeURIComponent(actionId)}/windows/`,
+  )
+  const rows = z.object({ windows: z.array(windowRowSchema) }).parse(data).windows
+  return rows.map(r => ({
+    signal: r.signal,
+    baseline: r.baseline,
+    after: {
+      7: r.after['7'] ?? null,
+      14: r.after['14'] ?? null,
+      30: r.after['30'] ?? null,
+      90: r.after['90'] ?? null,
+    },
+  }))
 }
