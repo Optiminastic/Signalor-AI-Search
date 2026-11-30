@@ -212,14 +212,39 @@ export const CURRENT_USER = {
  *  view into its bundle. */
 export const PROMPT_PARAM = 'prompt'
 
-/** Engine donut colours (theme tokens, validated per theme); engines past five fold into the last. */
+/** Engine colours (theme tokens, light and dark): one per engine, so every chart agrees. */
 export const ENGINE_PALETTE = [
   'var(--cat-engine-1)',
   'var(--cat-engine-2)',
   'var(--cat-engine-3)',
   'var(--cat-engine-4)',
   'var(--cat-engine-5)',
+  'var(--cat-engine-6)',
+  'var(--cat-engine-7)',
+  'var(--cat-engine-8)',
+  'var(--cat-engine-9)',
 ] as const
-export function engineColor(index: number): string {
-  return ENGINE_PALETTE[Math.min(index, ENGINE_PALETTE.length - 1)] ?? ENGINE_PALETTE[0]
+
+/** Each engine keeps the same colour on every brand and chart (index into ENGINE_PALETTE). */
+const ENGINE_SLOT: Record<string, number> = {
+  perplexity: 0,
+  chatgpt: 1,
+  openai: 1,
+  gemini: 2,
+  claude: 3,
+  anthropic: 3,
+  copilot: 4,
+  bing: 4,
+  google: 5,
+  google_ai_overview: 5,
+  grok: 6,
+  deepseek: 7,
+  llama: 8,
+  meta: 8,
+}
+
+/** The engine's own colour; an unlisted engine cycles the palette by its position. */
+export function engineColor(engine: string, fallbackIndex = 0): string {
+  const slot = ENGINE_SLOT[engine.toLowerCase()] ?? fallbackIndex % ENGINE_PALETTE.length
+  return ENGINE_PALETTE[slot] ?? ENGINE_PALETTE[0]
 }

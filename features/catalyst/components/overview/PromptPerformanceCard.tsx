@@ -108,10 +108,9 @@ export function PromptPerformanceCard({
   prompts,
   engineOrder,
 }: PromptPerformanceCardProps): JSX.Element {
-  const colorOf = (engine: string): string => {
-    const at = engineOrder.indexOf(engine)
-    return engineColor(at < 0 ? engineOrder.length + prompts.data.engines.indexOf(engine) : at)
-  }
+  // Fixed per engine (not per rank), so the bar matches the engine card on every brand.
+  const colorOf = (engine: string): string =>
+    engineColor(engine, prompts.data.engines.indexOf(engine))
   const { prompts: list, named, engines } = prompts.data
   return (
     <section

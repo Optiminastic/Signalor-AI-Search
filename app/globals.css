@@ -924,6 +924,10 @@
   --cat-engine-3: #8b7cf6;
   --cat-engine-4: #2fbe7e;
   --cat-engine-5: #e5604d;
+  --cat-engine-6: #14a39a; /* Google: teal */
+  --cat-engine-7: #d1489b; /* Grok: magenta */
+  --cat-engine-8: #4f6bd8; /* DeepSeek: indigo */
+  --cat-engine-9: #a1782b; /* Llama: ochre */
   /* Domain analysis source types, validated (all pairs, CVD, contrast) per theme. */
   --cat-src-brand: #2563eb;
   --cat-src-blogs: #b78af2;
@@ -972,6 +976,10 @@
   --cat-engine-3: #8b7cf6;
   --cat-engine-4: #25a46a;
   --cat-engine-5: #e5604d;
+  --cat-engine-6: #2bbfb4;
+  --cat-engine-7: #e46aae;
+  --cat-engine-8: #7489e6;
+  --cat-engine-9: #c09a52;
   --cat-src-brand: #2563eb;
   --cat-src-blogs: #a070e0;
   --cat-src-news: #c4372a;

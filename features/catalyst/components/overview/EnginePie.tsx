@@ -100,7 +100,7 @@ function PieSvg({
         <path
           key={engines[i]?.engine ?? i}
           d={wedgePath(center, wedge)}
-          fill={engineColor(i)}
+          fill={engineColor(engines[i]?.engine ?? '', i)}
           stroke="var(--cat-card)"
           strokeWidth={2}
           strokeLinejoin="round"
