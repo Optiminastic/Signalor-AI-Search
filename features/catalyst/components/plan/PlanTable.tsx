@@ -2,6 +2,7 @@ import { BulkBar } from '@/features/catalyst/components/plan/BulkBar'
 import { Pager } from '@/features/catalyst/components/plan/Pager'
 import { PLAN_TH } from '@/features/catalyst/components/plan/plan-styles'
 import { PlanRow, type RowActions } from '@/features/catalyst/components/plan/PlanRow'
+import type { PickupWindow } from '@/features/catalyst/plan/plan-forecast'
 import { bulkCounts, pageCount, pageRows } from '@/features/catalyst/plan/plan-table'
 import type { Deliverable, PillarLags } from '@/features/catalyst/plan/plan-types'
 
@@ -17,6 +18,7 @@ export interface TableSelection {
 interface PlanTableProps {
   rows: Deliverable[]
   lags: PillarLags
+  pickup: PickupWindow
   page: number
   onPage: (page: number) => void
   selection: TableSelection
@@ -96,6 +98,7 @@ const EMPTY = (
 export function PlanTable({
   rows,
   lags,
+  pickup,
   page,
   onPage,
   selection,
@@ -115,6 +118,7 @@ export function PlanTable({
                 key={d.id}
                 deliverable={d}
                 lags={lags}
+                pickup={pickup}
                 selected={selection.selected.has(d.id)}
                 onSelect={selection.onSelect}
                 actions={actions}

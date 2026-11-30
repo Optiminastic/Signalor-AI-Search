@@ -1,6 +1,6 @@
 import { PLAN_OUTLINE_BUTTON, PLAN_TD } from '@/features/catalyst/components/plan/plan-styles'
 import { StatusPill } from '@/features/catalyst/components/plan/StatusPill'
-import { forecast } from '@/features/catalyst/plan/plan-forecast'
+import { forecast, type PickupWindow } from '@/features/catalyst/plan/plan-forecast'
 import {
   OWNER_LABEL,
   PILLAR_LABEL,
@@ -19,6 +19,7 @@ export interface RowActions {
 interface PlanRowProps {
   deliverable: Deliverable
   lags: PillarLags
+  pickup: PickupWindow
   selected: boolean
   onSelect: (id: string) => void
   actions: RowActions
@@ -112,11 +113,12 @@ function TitleCell({
 export function PlanRow({
   deliverable: d,
   lags,
+  pickup,
   selected,
   onSelect,
   actions,
 }: PlanRowProps): JSX.Element {
-  const [shared, live, impact] = timelineSteps(d, forecast(d, lags))
+  const [shared, live, impact] = timelineSteps(d, forecast(d, lags, pickup))
   return (
     <tr
       className={`border-t border-[var(--cat-card-border)] ${selected ? 'bg-[#fdf0ee] shadow-[inset_3px_0_0_#e04a3d] dark:bg-[#2a1715]' : 'hover:bg-[var(--cat-hover)]/40'}`}

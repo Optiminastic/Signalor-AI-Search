@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest'
 
 import { LagStrip } from '@/features/catalyst/components/plan/LagStrip'
 import { PlanTable, type TableSelection } from '@/features/catalyst/components/plan/PlanTable'
-import { DEFAULT_LAGS, learnedLags } from '@/features/catalyst/plan/plan-forecast'
+import { DEFAULT_LAGS, DEFAULT_PICKUP, learnedLags } from '@/features/catalyst/plan/plan-forecast'
 import { SAMPLE_DELIVERABLES } from '@/features/catalyst/plan/plan-sample'
 
 const noop = (): void => undefined
@@ -21,6 +21,7 @@ const render = (ids: string[] = []): string =>
     <PlanTable
       rows={SAMPLE_DELIVERABLES}
       lags={DEFAULT_LAGS}
+      pickup={DEFAULT_PICKUP}
       page={1}
       onPage={noop}
       selection={selection(ids)}
@@ -69,6 +70,7 @@ describe('PlanTable (clean view)', () => {
       <PlanTable
         rows={[]}
         lags={DEFAULT_LAGS}
+        pickup={DEFAULT_PICKUP}
         page={1}
         onPage={noop}
         selection={selection([])}

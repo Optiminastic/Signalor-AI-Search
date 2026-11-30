@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest'
 import {
   daysBetween,
   DEFAULT_LAGS,
+  DEFAULT_PICKUP,
   forecast,
   lagGroup,
   learnedLags,
@@ -68,6 +69,7 @@ describe('learnedLags', () => {
     expect(learnedLags([])).toEqual({
       lags: DEFAULT_LAGS,
       isEstimate: { techSchema: true, content: true, offPage: true },
+      pickup: DEFAULT_PICKUP,
     })
   })
 

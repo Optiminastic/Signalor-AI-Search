@@ -15,7 +15,7 @@ describe('forecastFormula', () => {
   it('shows the actual lag, live date and verified impact once delivered', () => {
     expect(forecastFormula(byId('sample-1'), summary).map(r => r.value)).toEqual([
       '16d (actual)',
-      '14–21d',
+      '14–21d (estimate)',
       'Nov 18',
       '+8 pts vis (verified)',
     ])

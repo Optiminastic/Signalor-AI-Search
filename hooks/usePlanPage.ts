@@ -9,6 +9,8 @@ import { learnedLags, type LagSummary } from '@/features/catalyst/plan/plan-fore
 import { toggleAll, toggleId } from '@/features/catalyst/plan/plan-table'
 import type { Deliverable, PillarLags } from '@/features/catalyst/plan/plan-types'
 import { filterDeliverables, type PlanFilter } from '@/features/catalyst/plan/plan-view-model'
+import { usePickupForecast } from '@/hooks/usePickupForecast'
+import type { Pickup } from '@/lib/api/pickup'
 import { downloadCsv } from '@/lib/download-csv'
 import { usePlanStore } from '@/stores/usePlanStore'
 
@@ -18,6 +20,8 @@ export interface PlanPage {
   rows: Deliverable[]
   summary: LagSummary
   learned: PillarLags
+  /** The brand's measured AI pickup data (null while loading). */
+  pickup: Pickup | null
   simulated: PillarLags | null
   setSimulated: (lags: PillarLags | null) => void
   toggleSimulator: () => void
@@ -93,7 +97,8 @@ export function usePlanPage(): PlanPage {
   const [simulated, setSimulated] = useState<PillarLags | null>(null)
   const selection = useSelection()
   const csvImport = useImport(deliverables)
-  const learned = learnedLags(deliverables)
+  const pickup = usePickupForecast()
+  const learned = { ...learnedLags(deliverables), pickup: pickup.window }
   const summary = simulated ? { ...learned, lags: simulated } : learned
   const setFilter = (next: PlanFilter): void => {
     setFilterState(next)
@@ -104,6 +109,7 @@ export function usePlanPage(): PlanPage {
     rows: filterDeliverables(deliverables, filter),
     summary,
     learned: learned.lags,
+    pickup: pickup.data,
     simulated,
     setSimulated,
     toggleSimulator: () => setSimulated(simulated ? null : learned.lags),
@@ -122,6 +128,6 @@ export function usePlanPage(): PlanPage {
     adding,
     setAdding,
     ...csvImport,
-    exportCsv: () => downloadCsv('plan.csv', planCsv(deliverables, summary.lags)),
+    exportCsv: () => downloadCsv('plan.csv', planCsv(deliverables, summary.lags, summary.pickup)),
   }
 }

@@ -4,7 +4,7 @@
  * Import columns: title, pillar, owner, shared_at (optional, YYYY-MM-DD). Pillar and
  * owner accept the stored value ("off_page") or its label ("Off-Page").
  */
-import { forecast, type Forecast } from '@/features/catalyst/plan/plan-forecast'
+import { forecast, type Forecast, type PickupWindow } from '@/features/catalyst/plan/plan-forecast'
 import {
   OWNER_LABEL,
   PILLAR_LABEL,
@@ -41,9 +41,13 @@ function impactCell(d: Deliverable, f: Forecast): string {
 }
 
 /** One row per deliverable, with actual or estimated dates. */
-export function planCsv(deliverables: Deliverable[], lags: PillarLags): string {
+export function planCsv(
+  deliverables: Deliverable[],
+  lags: PillarLags,
+  pickup?: PickupWindow,
+): string {
   const rows = deliverables.map(d => {
-    const f = forecast(d, lags)
+    const f = forecast(d, lags, pickup)
     return [
       d.title,
       PILLAR_LABEL[d.pillar],

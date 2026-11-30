@@ -5,6 +5,7 @@ import { DeliverableDrawer } from '@/features/catalyst/components/plan/Deliverab
 import { ImportResultBanner } from '@/features/catalyst/components/plan/ImportResultBanner'
 import { LagSimulator } from '@/features/catalyst/components/plan/LagSimulator'
 import { LagStrip } from '@/features/catalyst/components/plan/LagStrip'
+import { PickupCard } from '@/features/catalyst/components/plan/PickupCard'
 import { PLAN_CARD } from '@/features/catalyst/components/plan/plan-styles'
 import { PlanTable } from '@/features/catalyst/components/plan/PlanTable'
 import { PlanToolbar } from '@/features/catalyst/components/plan/PlanToolbar'
@@ -59,6 +60,7 @@ function Content({ page }: { page: PlanPage }): JSX.Element {
         <PlanTable
           rows={page.rows}
           lags={page.summary.lags}
+          pickup={page.summary.pickup}
           page={page.page}
           onPage={page.setPage}
           selection={page.selection}
@@ -89,6 +91,9 @@ export function PlanView(): JSX.Element {
           onAwaitingClick={() => page.setFilter('awaiting_client')}
           simulating={page.simulated !== null}
         />
+      )}
+      {page.showStats && page.view === 'forecast' && (
+        <PickupCard window={page.summary.pickup} data={page.pickup} />
       )}
       {page.simulated && (
         <LagSimulator

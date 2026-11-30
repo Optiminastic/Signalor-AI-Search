@@ -7,7 +7,7 @@ import { z } from 'zod'
 import {
   forecast,
   lagGroup,
-  PICKUP_LAG,
+  type PickupWindow,
   type LagSummary,
 } from '@/features/catalyst/plan/plan-forecast'
 import type { Deliverable } from '@/features/catalyst/plan/plan-types'
@@ -33,9 +33,21 @@ export interface FormulaRow {
   value: string
 }
 
+const CONFIDENCE_LABEL: Record<PickupWindow['confidence'], string> = {
+  measured: 'measured',
+  partial: 'partly measured',
+  estimate: 'estimate',
+}
+
+/** "9–13d (measured: crawl wait 5d + citation lag 4d)" or "14–21d (estimate)". */
+export function pickupText(p: PickupWindow): string {
+  const label = CONFIDENCE_LABEL[p.confidence]
+  return `${p.min}–${p.max}d (${p.detail && p.confidence !== 'estimate' ? `${label}: ${p.detail}` : label})`
+}
+
 /** The drawer's forecast formula: the lags in force and the dates they give. */
 export function forecastFormula(d: Deliverable, summary: LagSummary): FormulaRow[] {
-  const f = forecast(d, summary.lags)
+  const f = forecast(d, summary.lags, summary.pickup)
   const group = lagGroup(d.pillar)
   const lag =
     f.liveLagDays === null
@@ -50,7 +62,7 @@ export function forecastFormula(d: Deliverable, summary: LagSummary): FormulaRow
     {
       label: 'AI / SERP Pickup Lag',
       symbol: 'L_pickup',
-      value: `${PICKUP_LAG.min}–${PICKUP_LAG.max}d`,
+      value: pickupText(summary.pickup),
     },
     {
       label: 'Expected Live Date',

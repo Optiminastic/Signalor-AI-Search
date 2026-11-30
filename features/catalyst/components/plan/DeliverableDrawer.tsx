@@ -69,7 +69,7 @@ export function DeliverableDrawer({
 }: DeliverableDrawerProps): JSX.Element {
   return (
     <SideSheet label={`Details for ${d.title}`} header={<SheetHeader />} onClose={onClose}>
-      <div className="flex flex-col gap-6">
+      <div className="flex w-full max-w-[760px] flex-col gap-6 p-5">
         <div>
           <p className="flex flex-wrap gap-1.5">
             <span className={TAG}>{PILLAR_LABEL[d.pillar]}</span>
