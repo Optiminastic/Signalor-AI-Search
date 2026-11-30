@@ -6,6 +6,7 @@ import type { ComponentType } from 'react'
 
 import { ShoppingInsightsView } from '@/features/catalyst/components/shopping/insights/ShoppingInsightsView'
 import { ProductPagesView } from '@/features/catalyst/components/shopping/products/ProductPagesView'
+import { ReviewsView } from '@/features/catalyst/components/shopping/reviews/ReviewsView'
 import { BRAND_SOFT, BRAND_STRONG } from '@/features/catalyst/constants'
 import { useBrandPath } from '@/hooks/useBrandPath'
 
@@ -15,10 +16,11 @@ interface ShoppingTab {
   View: ComponentType
 }
 
-/** Insights first: what AI answers and backlinks sold. Product pages: how AI shopping reads them. */
+/** Insights first: what AI answers and backlinks sold. Product pages: how AI shopping reads them. Reviews: ratings and replies. */
 const TABS: ShoppingTab[] = [
   { key: 'insights', label: 'Insights', View: ShoppingInsightsView },
   { key: 'products', label: 'Product pages', View: ProductPagesView },
+  { key: 'reviews', label: 'Reviews', View: ReviewsView },
 ]
 
 function Tabs({ active }: { active: ShoppingTab }): JSX.Element {
