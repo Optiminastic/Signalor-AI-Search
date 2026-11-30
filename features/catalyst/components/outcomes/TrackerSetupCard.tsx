@@ -1,6 +1,7 @@
 'use client'
 
 import { CopyButton } from '@/features/catalyst/components/CopyButton'
+import { ServerSetup } from '@/features/catalyst/components/outcomes/ServerSetup'
 import { TrackerInstall } from '@/features/catalyst/components/outcomes/TrackerInstall'
 import { PLAN_CARD } from '@/features/catalyst/components/plan/plan-styles'
 import { useTrackerSetup } from '@/hooks/useTrackerSetup'
@@ -55,6 +56,7 @@ export function TrackerSetupCard(): JSX.Element | null {
         <CopyButton text={s.script_tag} label="Copy" />
       </div>
       <TrackerInstall setup={setup} />
+      <ServerSetup settings={s} />
     </section>
   )
 }

@@ -11,6 +11,8 @@ export const SAMPLE_SALES: Sales = {
     orders: 61,
     revenue: 6942,
     conversion_rate: 2.7,
+    verified_orders: 48,
+    verified_revenue: 5480,
   },
   funnel: [
     { step: 'Visits', visits: 2298 },

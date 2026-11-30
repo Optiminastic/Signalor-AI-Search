@@ -24,6 +24,9 @@ const DEMO_SETTINGS: TrackerSettings = {
   receiving: false,
   first_event_at: null,
   last_event_at: null,
+  server_token: 'demo-server-token.abc123',
+  server_collect_url: 'https://api.signalor.ai/api/signals/server/collect/',
+  server_pageviews: false,
 }
 
 export interface TrackerSetup {

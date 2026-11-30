@@ -17,7 +17,14 @@ describe('Shopping insights', () => {
       expect(html).toContain(`>${label}<`)
     expect(html).toContain('>£6,942<')
     expect(html).toContain('2.7% of visits')
-    expect(html).toContain('>reported<')
+    expect(html).toContain('>48 of 61 verified<')
+  })
+
+  it('revenue reads verified when the store server reported every order, reported when none', () => {
+    const all = { ...SAMPLE_SALES, totals: { ...SAMPLE_SALES.totals, verified_orders: 61 } }
+    const none = { ...SAMPLE_SALES, totals: { ...SAMPLE_SALES.totals, verified_orders: 0 } }
+    expect(renderToStaticMarkup(<SalesStrip sales={all} />)).toContain('>verified<')
+    expect(renderToStaticMarkup(<SalesStrip sales={none} />)).toContain('>reported<')
   })
 
   it('sources show each AI engine and backlink site with orders, conversion and revenue', () => {

@@ -5,11 +5,20 @@ import { count, money } from '@/features/catalyst/components/shopping/insights/s
 import { StatCell } from '@/features/catalyst/components/StatCell'
 import type { Sales } from '@/lib/api/signals'
 
-const REPORTED = (
-  <span className="rounded bg-[var(--cat-hover)] px-1.5 py-px text-[11px] font-medium text-[var(--cat-ink-2)]">
-    reported
-  </span>
-)
+const CHIP = 'rounded px-1.5 py-px text-[11px] font-medium'
+
+/** Verified when the store's server reported every order; otherwise how many were. */
+function revenueLabel(t: Sales['totals']): JSX.Element {
+  if (t.orders > 0 && t.verified_orders === t.orders) {
+    return (
+      <span className={`${CHIP} bg-[#e7f6ec] text-[#15803d] dark:bg-[#15291d] dark:text-[#4ade80]`}>
+        verified
+      </span>
+    )
+  }
+  const some = t.verified_orders > 0 ? `${t.verified_orders} of ${t.orders} verified` : 'reported'
+  return <span className={`${CHIP} bg-[var(--cat-hover)] text-[var(--cat-ink-2)]`}>{some}</span>
+}
 
 interface Cell {
   label: string
@@ -47,9 +56,9 @@ function cells(s: Sales): Cell[] {
     },
     {
       label: 'Revenue',
-      help: `Order value in ${s.currency}, as reported by the tracker on your site. Orders in other currencies are counted but not added.`,
+      help: `Order value in ${s.currency}, Verified when your store's server reported the order; otherwise reported by the visitor's browser. Orders in other currencies are counted but not added.`,
       value: money(t.revenue, s.currency),
-      footer: REPORTED,
+      footer: revenueLabel(t),
     },
   ]
 }

@@ -127,6 +127,10 @@ export const trackerSettingsSchema = z.object({
   receiving: z.boolean().default(false),
   first_event_at: z.string().nullable().default(null),
   last_event_at: z.string().nullable().default(null),
+  /** Secret, for the site's server only (SIGNALOR_SERVER_TOKEN). */
+  server_token: z.string().default(''),
+  server_collect_url: z.string().default(''),
+  server_pageviews: z.boolean().default(false),
 })
 export type TrackerSettings = z.infer<typeof trackerSettingsSchema>
 
@@ -148,6 +152,8 @@ const salesSchema = z.object({
     orders: z.number(),
     revenue: z.number(),
     conversion_rate: z.number().nullable(),
+    verified_orders: z.number().default(0),
+    verified_revenue: z.number().default(0),
   }),
   funnel: z.array(
     z.object({ step: z.string(), visits: z.number(), rate: z.number().nullable().optional() }),
