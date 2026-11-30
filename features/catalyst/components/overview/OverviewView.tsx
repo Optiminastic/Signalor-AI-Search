@@ -6,6 +6,7 @@ import { AnalyticsCard } from '@/features/catalyst/components/overview/Analytics
 import { CitationChangesCard } from '@/features/catalyst/components/overview/CitationChangesCard'
 import { DomainAnalysisCard } from '@/features/catalyst/components/overview/DomainAnalysisCard'
 import { EngineVisibilityCard } from '@/features/catalyst/components/overview/EngineVisibilityCard'
+import { ErrorsCard } from '@/features/catalyst/components/overview/ErrorsCard'
 import { ExportButton } from '@/features/catalyst/components/overview/ExportButton'
 import { KpiStrip } from '@/features/catalyst/components/overview/KpiStrip'
 import { LeaderboardCard } from '@/features/catalyst/components/overview/LeaderboardCard'
@@ -18,6 +19,7 @@ import { useActiveProject } from '@/hooks/useActiveProject'
 import type { CompetitorTrend } from '@/hooks/useCompetitorTrend'
 import { useOverviewData } from '@/hooks/useOverviewData'
 import type { Kpi } from '@/hooks/useOverviewKpis'
+import { useSiteErrors } from '@/hooks/useSiteErrors'
 import { CalendarDays } from '@/lib/icons'
 
 const DATE = new Intl.DateTimeFormat(undefined, { dateStyle: 'medium' })
@@ -56,6 +58,7 @@ export function OverviewView(): JSX.Element {
   const { activeOrg } = useActiveProject()
   const { kpis, trend, prompts, changes, sentiment, domains, lastAnalysed, isDemo } =
     useOverviewData(range)
+  const siteErrorsState = useSiteErrors()
   const brand = activeOrg?.name ?? 'your brand'
   return (
     <>
@@ -85,6 +88,8 @@ export function OverviewView(): JSX.Element {
         <CitationChangesCard changes={changes} />
         <DomainAnalysisCard view={domains} />
       </div>
+      {/* Site errors last, full width: counts beside the worst findings. */}
+      <ErrorsCard state={siteErrorsState} />
     </>
   )
 }
