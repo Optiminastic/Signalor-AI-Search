@@ -101,6 +101,8 @@ export const githubRunStatusSchema = z.object({
   connected: z.boolean().optional().default(false),
   repo_full_name: z.string().optional().default(''),
   repositories: z.array(z.string()).default([]),
+  /** The connected repo's framework ('nextjs' / 'unknown'); '' with no repo. */
+  framework: z.string().optional().default(''),
   supported_findings: z.record(z.string(), z.string()).default({}),
   fixability: z
     .record(z.string(), z.object({ fixable: z.boolean(), reason: z.string() }))

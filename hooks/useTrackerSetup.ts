@@ -34,6 +34,8 @@ export interface TrackerSetup {
   isLoading: boolean
   /** Whether a GitHub repo is connected, so the install can be a pull request. */
   githubConnected: boolean
+  /** The connected repo's framework ('nextjs', 'unknown'), or '' when unknown. */
+  framework: string
   /** The latest install PR job, if one was requested. */
   installJob: GithubJob | null
   installing: boolean
@@ -64,6 +66,7 @@ export function useTrackerSetup(): TrackerSetup {
     settings: DEMO ? DEMO_SETTINGS : settings.data,
     isLoading: !DEMO && settings.isLoading,
     githubConnected: !DEMO && Boolean(github.data?.connected),
+    framework: DEMO ? '' : (github.data?.framework ?? ''),
     installJob: latestJobForFinding(github.data?.jobs ?? [], TRACKING_FIX_CODE),
     installing: install.isPending,
     installError: install.error ? 'Could not start the GitHub install. Try again.' : null,

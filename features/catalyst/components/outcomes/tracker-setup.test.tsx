@@ -10,6 +10,7 @@ const setup = (over: Partial<TrackerSetup> = {}): TrackerSetup => ({
   settings: undefined,
   isLoading: false,
   githubConnected: true,
+  framework: '',
   installJob: null,
   installing: false,
   installError: null,
@@ -64,5 +65,14 @@ describe('TrackerInstall', () => {
         }),
       ),
     ).toContain('No repository selected.')
+  })
+})
+
+describe('setup path', () => {
+  it('defaults to Next.js unless the connected repo is something else', async () => {
+    const { defaultPath } = await import('@/features/catalyst/components/outcomes/TrackerSetupCard')
+    expect(defaultPath('')).toBe('nextjs')
+    expect(defaultPath('nextjs')).toBe('nextjs')
+    expect(defaultPath('unknown')).toBe('other')
   })
 })
