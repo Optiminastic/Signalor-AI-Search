@@ -2,6 +2,7 @@ import type { ReactNode } from 'react'
 
 import { PLAN_CARD } from '@/features/catalyst/components/plan/plan-styles'
 import { StatCell } from '@/features/catalyst/components/StatCell'
+import type { AiVisits } from '@/features/catalyst/signals/signals-types'
 import {
   formatValue,
   type OutcomeSummary,
@@ -24,7 +25,20 @@ interface CellSpec {
   footer: ReactNode
 }
 
-function cells(s: OutcomeSummary, countLabel: string): CellSpec[] {
+const TOP_ENGINES = 3
+
+/** Visits from AI answers that recommended the brand, with the top engines as the footer. */
+function aiCell(ai: AiVisits | null): CellSpec {
+  const top = ai?.byEngine.slice(0, TOP_ENGINES).map(e => e.engine) ?? []
+  return {
+    label: 'Visits from AI answers',
+    help: 'People who clicked through to your site from an AI answer (ChatGPT, Perplexity, Gemini, Claude…) that recommended you. Needs the Signalor tracker on your site.',
+    value: ai ? formatValue(ai.total) : '-',
+    footer: top.length > 0 ? top.join(' · ') : 'LLMs that recommended you',
+  }
+}
+
+function cells(s: OutcomeSummary, countLabel: string, ai?: AiVisits | null): CellSpec[] {
   return [
     {
       label: countLabel,
@@ -32,12 +46,14 @@ function cells(s: OutcomeSummary, countLabel: string): CellSpec[] {
       value: formatValue(s.actions),
       footer: 'last 90 days',
     },
-    {
-      label: 'Clicks from our links',
-      help: 'Clicks on links Signalor placed for you. Every link carries a tag, so each click is credited to the exact backlink.',
-      value: shown(s.clicks),
-      footer: 'tagged backlinks',
-    },
+    ai === undefined
+      ? {
+          label: 'Clicks from our links',
+          help: 'Clicks on links Signalor placed for you. Every link carries a tag, so each click is credited to the exact backlink.',
+          value: shown(s.clicks),
+          footer: 'tagged backlinks',
+        }
+      : aiCell(ai),
     {
       label: 'Visits',
       help: 'Visits that came from an action: tagged backlink clicks plus AI-referred visits to pages an action changed.',
@@ -63,19 +79,22 @@ interface OutcomeSummaryStripProps {
   summary: OutcomeSummary
   /** First cell's label: "Actions taken" or "Backlinks placed". */
   countLabel?: string
+  /** Given (even null), the second cell shows visits from AI answers instead of backlink clicks. */
+  aiVisits?: AiVisits | null
 }
 
 /** One card, five cells: how many actions, then what they sent. */
 export function OutcomeSummaryStrip({
   summary,
   countLabel = 'Actions taken',
+  aiVisits,
 }: OutcomeSummaryStripProps): JSX.Element {
   return (
     <section
       aria-label="Outcome totals"
       className={`${PLAN_CARD} grid divide-[var(--cat-card-border)] sm:grid-cols-3 sm:divide-x xl:grid-cols-5`}
     >
-      {cells(summary, countLabel).map(c => (
+      {cells(summary, countLabel, aiVisits).map(c => (
         <StatCell key={c.label} {...c} />
       ))}
     </section>

@@ -1,6 +1,7 @@
 import { z } from 'zod'
 
 import {
+  type AiVisits,
   KIND_LABEL,
   RESULT_LABEL,
   type ActionKind,
@@ -57,9 +58,17 @@ const ledgerActionSchema = z.object({
     .default([]),
 })
 
+const aiVisitsSchema = z.object({
+  total: z.number(),
+  by_engine: z.array(z.object({ engine: z.string(), visits: z.number() })).default([]),
+})
+
 export const actionLedgerSchema = z.object({
   actions: z.array(ledgerActionSchema).default([]),
   sources: z.record(z.string(), z.boolean()).default({}),
+  summary: z
+    .object({ ai_visits: aiVisitsSchema.nullable().default(null) })
+    .default({ ai_visits: null }),
   days: z.number().default(90),
 })
 export type ActionLedger = z.infer<typeof actionLedgerSchema>
@@ -91,10 +100,40 @@ export function toSignalAction(a: LedgerAction): SignalAction {
   }
 }
 
-/** GET /api/signals/runs/s/<slug>/actions/ → the brand's actions, newest first. */
-export async function getSignalActions(slug: string, days = 90): Promise<SignalAction[]> {
+export interface SignalLedger {
+  actions: SignalAction[]
+  /** Null when the brand has no tracker sending visits. */
+  aiVisits: AiVisits | null
+}
+
+/** GET /api/signals/runs/s/<slug>/actions/ → the brand's actions, newest first, and AI visits. */
+export async function getSignalActions(slug: string, days = 90): Promise<SignalLedger> {
   const ledger = actionLedgerSchema.parse(
     await apiGet<unknown>(`/api/signals/runs/s/${slug}/actions/?days=${days}`),
   )
-  return ledger.actions.map(toSignalAction)
+  const ai = ledger.summary.ai_visits
+  return {
+    actions: ledger.actions.map(toSignalAction),
+    aiVisits: ai ? { total: ai.total, byEngine: ai.by_engine } : null,
+  }
 }
+
+/** The brand's tracker: its public site key, install snippet, and whether visits arrive. */
+export const trackerSettingsSchema = z.object({
+  site_key: z.string(),
+  script_tag: z.string(),
+  domains: z.array(z.string()).default([]),
+  active: z.boolean().default(true),
+  receiving: z.boolean().default(false),
+  first_event_at: z.string().nullable().default(null),
+  last_event_at: z.string().nullable().default(null),
+})
+export type TrackerSettings = z.infer<typeof trackerSettingsSchema>
+
+/** GET /api/signals/runs/s/<slug>/tracker/ (creates the tracker on first use). */
+export async function getTrackerSettings(slug: string): Promise<TrackerSettings> {
+  return trackerSettingsSchema.parse(await apiGet<unknown>(`/api/signals/runs/s/${slug}/tracker/`))
+}
+
+/** The GitHub Agent fix that installs the tracker and the AI-crawler middleware. */
+export const TRACKING_FIX_CODE = 'signals_tracking_missing'

@@ -6,7 +6,7 @@ import { BacklinksTable } from '@/features/catalyst/components/outcomes/Backlink
 import { CitationList } from '@/features/catalyst/components/outcomes/CitationList'
 import { OutcomeSummaryStrip } from '@/features/catalyst/components/outcomes/OutcomeSummaryStrip'
 import { WindowsTable } from '@/features/catalyst/components/outcomes/WindowsTable'
-import { SAMPLE_ACTIONS } from '@/features/catalyst/signals/signals-sample'
+import { SAMPLE_ACTIONS, SAMPLE_AI_VISITS } from '@/features/catalyst/signals/signals-sample'
 import { backlinkRows, summarize } from '@/features/catalyst/signals/signals-view-model'
 
 const noop = (): void => undefined
@@ -27,7 +27,7 @@ describe('Outcomes', () => {
 
   it('actions table has a row, chain and result per action, newest first', () => {
     const html = renderToStaticMarkup(<ActionsTable actions={SAMPLE_ACTIONS} onOpen={noop} />)
-    expect(html.match(/<tr class="border-t/g)).toHaveLength(9)
+    expect(html.match(/<tr class="border-t/g)).toHaveLength(10)
     expect(html.indexOf('Carbon plate')).toBeLessThan(html.indexOf('Allow GPTBot'))
     expect(html).toContain('>Direct<')
     expect(html).toContain('visits: not measured yet')
@@ -43,7 +43,7 @@ describe('Outcomes', () => {
   })
 
   it('windows table shows before and each window, dashes where not yet', () => {
-    const first = SAMPLE_ACTIONS[0]
+    const first = SAMPLE_ACTIONS.find(a => a.id === 'act-1')
     const html = renderToStaticMarkup(<WindowsTable rows={first ? first.windows : []} />)
     for (const w of ['7d', '14d', '30d', '90d']) expect(html).toContain(`>${w}<`)
     expect(html).toContain('>388<')
@@ -72,5 +72,29 @@ describe('CitationList', () => {
     expect(renderToStaticMarkup(<CitationList citations={[]} />)).toContain(
       'No tracked prompt has cited this page yet',
     )
+  })
+})
+
+describe('Visits from AI answers', () => {
+  it('replaces backlink clicks with AI visits and names the top engines', () => {
+    const html = renderToStaticMarkup(
+      <OutcomeSummaryStrip summary={summarize(SAMPLE_ACTIONS)} aiVisits={SAMPLE_AI_VISITS} />,
+    )
+    expect(html).toContain('>Visits from AI answers<')
+    expect(html).toContain('>1,240<')
+    expect(html).toContain('ChatGPT · Perplexity · Gemini')
+    expect(html).not.toContain('Clicks from our links')
+  })
+
+  it('shows a dash, not zero, when no tracker is sending visits', () => {
+    const html = renderToStaticMarkup(
+      <OutcomeSummaryStrip summary={summarize(SAMPLE_ACTIONS)} aiVisits={null} />,
+    )
+    expect(html).toContain('LLMs that recommended you')
+  })
+
+  it('the backlinks view keeps clicks from our links', () => {
+    const html = renderToStaticMarkup(<OutcomeSummaryStrip summary={summarize(SAMPLE_ACTIONS)} />)
+    expect(html).toContain('Clicks from our links')
   })
 })

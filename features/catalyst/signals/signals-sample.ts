@@ -3,6 +3,7 @@
  * (Signals epic, Feature 2). Dates are UTC ISO strings.
  */
 import type {
+  AiVisits,
   SignalAction,
   StageEvent,
   StageKey,
@@ -33,6 +34,20 @@ function traffic(values: (number | null)[]): Traffic {
 }
 
 export const SAMPLE_ACTIONS: SignalAction[] = [
+  {
+    id: 'tracker-1',
+    kind: 'technical_fix',
+    title: 'Install Signalor visit tracking',
+    targetUrl: '/',
+    actor: 'client',
+    at: day('2026-11-26'),
+    stages: stages({}),
+    traffic: traffic([]),
+    result: 'waiting',
+    why: 'Add the tracker to your site (the card above) to start measuring visits.',
+    citations: [],
+    windows: [],
+  },
   {
     id: 'act-1',
     kind: 'satellite_article',
@@ -207,3 +222,14 @@ export const SAMPLE_ACTIONS: SignalAction[] = [
     windows: [row('Visits to /pages/size-guide', null, [null, null, null, null])],
   },
 ]
+
+/** Visits from AI answers, for design previews. */
+export const SAMPLE_AI_VISITS: AiVisits = {
+  total: 1240,
+  byEngine: [
+    { engine: 'ChatGPT', visits: 610 },
+    { engine: 'Perplexity', visits: 380 },
+    { engine: 'Gemini', visits: 170 },
+    { engine: 'Claude', visits: 80 },
+  ],
+}

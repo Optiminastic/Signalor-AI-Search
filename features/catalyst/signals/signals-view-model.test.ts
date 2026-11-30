@@ -17,7 +17,7 @@ const unmeasured = SAMPLE_ACTIONS.filter(a => a.traffic.visits === null)
 describe('summarize', () => {
   it('adds measured values and skips unknowns', () => {
     const s = summarize(SAMPLE_ACTIONS)
-    expect(s.actions).toBe(9)
+    expect(s.actions).toBe(10)
     expect(s.visits).toEqual({ value: 388 + 236 + 171 + 164 + 88 + 11, measured: true })
     expect(s.revenue.value).toBe(1638 + 812 + 476 + 297 + 214)
   })
@@ -29,7 +29,7 @@ describe('summarize', () => {
 
 describe('actionProgress', () => {
   it('counts actions per stage and those that brought orders', () => {
-    expect(actionProgress(SAMPLE_ACTIONS).map(s => s.value)).toEqual([9, 8, 7, 3, 5])
+    expect(actionProgress(SAMPLE_ACTIONS).map(s => s.value)).toEqual([10, 8, 7, 3, 5])
   })
 })
 

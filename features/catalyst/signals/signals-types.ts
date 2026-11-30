@@ -56,6 +56,12 @@ export interface WindowRow {
   after: Record<OutcomeWindow, number | null>
 }
 
+/** Visits to the site from AI answers that recommended the brand. */
+export interface AiVisits {
+  total: number
+  byEngine: { engine: string; visits: number }[]
+}
+
 /** An AI answer that cited the page this action produced. */
 export interface ActionCitation {
   prompt: string

@@ -9,6 +9,7 @@ import { OutcomeFilters } from '@/features/catalyst/components/outcomes/OutcomeF
 import { OutcomesHeader } from '@/features/catalyst/components/outcomes/OutcomesHeader'
 import { OutcomeSummaryStrip } from '@/features/catalyst/components/outcomes/OutcomeSummaryStrip'
 import { StepBars } from '@/features/catalyst/components/outcomes/StepBars'
+import { TrackerSetupCard } from '@/features/catalyst/components/outcomes/TrackerSetupCard'
 import { PLAN_CARD } from '@/features/catalyst/components/plan/plan-styles'
 import type { SignalAction } from '@/features/catalyst/signals/signals-types'
 import {
@@ -45,7 +46,7 @@ function Progress({ actions }: { actions: SignalAction[] }): JSX.Element {
 
 /** Signals → Outcomes → Actions: every action, what it caused, and how sure we are. */
 export function OutcomesActionsView(): JSX.Element {
-  const { actions, isSample, isLoading, isError } = useSignalActions()
+  const { actions, aiVisits, isSample, isLoading, isError } = useSignalActions()
   const [kind, setKind] = useState<KindFilter>('all')
   const [result, setResult] = useState<ResultFilter>('all')
   const [openId, setOpenId] = useState<string | null>(null)
@@ -57,6 +58,7 @@ export function OutcomesActionsView(): JSX.Element {
         subtitle="Every action Signalor or your team took, and what happened after it"
         isSample={isSample}
       />
+      <TrackerSetupCard />
       <DataState
         isLoading={isLoading}
         isError={isError}
@@ -64,7 +66,7 @@ export function OutcomesActionsView(): JSX.Element {
         emptyTitle="No actions yet"
         emptyHint="Actions appear here as Signalor's agents and your team complete work: backlinks, fixes, content and recommended tasks."
       >
-        <OutcomeSummaryStrip summary={summarize(actions)} />
+        <OutcomeSummaryStrip summary={summarize(actions)} aiVisits={aiVisits} />
         <Progress actions={actions} />
         <section aria-label="Actions" className={PLAN_CARD}>
           <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--cat-card-border)] px-4 py-3">
