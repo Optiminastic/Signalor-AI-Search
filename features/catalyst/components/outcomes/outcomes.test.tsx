@@ -5,6 +5,7 @@ import { ActionsTable } from '@/features/catalyst/components/outcomes/ActionsTab
 import { BacklinksTable } from '@/features/catalyst/components/outcomes/BacklinksTable'
 import { CitationList } from '@/features/catalyst/components/outcomes/CitationList'
 import { OutcomeSummaryStrip } from '@/features/catalyst/components/outcomes/OutcomeSummaryStrip'
+import { ResultPill } from '@/features/catalyst/components/outcomes/ResultPill'
 import { WindowsTable } from '@/features/catalyst/components/outcomes/WindowsTable'
 import { SAMPLE_ACTIONS, SAMPLE_AI_VISITS } from '@/features/catalyst/signals/signals-sample'
 import { backlinkRows, summarize } from '@/features/catalyst/signals/signals-view-model'
@@ -98,5 +99,13 @@ describe('Visits from AI answers', () => {
   it('the backlinks view keeps clicks from our links', () => {
     const html = renderToStaticMarkup(<OutcomeSummaryStrip summary={summarize(SAMPLE_ACTIONS)} />)
     expect(html).toContain('Clicks from our links')
+  })
+})
+
+describe('ResultPill', () => {
+  it('names every result in words, including no change', () => {
+    const html = renderToStaticMarkup(<ResultPill result="flat" />)
+    expect(html).toContain('>No change<')
+    expect(html).toContain('Measured, and no signal moved after it went live.')
   })
 })

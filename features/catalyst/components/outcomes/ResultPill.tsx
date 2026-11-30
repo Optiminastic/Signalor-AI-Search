@@ -9,6 +9,7 @@ const LOOK: Record<ResultLabel, string> = {
   direct: 'bg-[#e7f6ec] text-[#15803d] dark:bg-[#15291d] dark:text-[#4ade80]',
   likely: 'bg-[#e0ecff] text-[#1d4ed8] dark:bg-[#18233b] dark:text-[#93c5fd]',
   mixed: 'bg-[#fef3c7] text-[#92400e] dark:bg-[#2b2210] dark:text-[#fbbf24]',
+  flat: 'border border-[var(--cat-control-border)] text-[var(--cat-ink-2)]',
   waiting: 'bg-[var(--cat-hover)] text-[var(--cat-ink-2)]',
   unknown: 'border border-dashed border-[var(--cat-control-border)] text-[var(--cat-ink-3)]',
 }

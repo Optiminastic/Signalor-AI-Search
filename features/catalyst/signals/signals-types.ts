@@ -24,7 +24,7 @@ export type Actor = 'signalor' | 'client'
  * expected lag with nothing else on the page; mixed: other actions overlap;
  * waiting: too early for the first window; unknown: the signal isn't measured.
  */
-export type ResultLabel = 'direct' | 'likely' | 'mixed' | 'waiting' | 'unknown'
+export type ResultLabel = 'direct' | 'likely' | 'mixed' | 'flat' | 'waiting' | 'unknown'
 
 export type StageKey = 'live' | 'crawled' | 'indexed' | 'cited'
 
@@ -108,6 +108,7 @@ export const RESULT_LABEL: Record<ResultLabel, string> = {
   direct: 'Direct',
   likely: 'Likely',
   mixed: 'Mixed',
+  flat: 'No change',
   waiting: 'Waiting',
   unknown: 'Unknown',
 }
@@ -116,6 +117,7 @@ export const RESULT_HELP: Record<ResultLabel, string> = {
   direct: 'A tagged click or visit links this action to the result.',
   likely: 'The signal moved after the expected lag, and nothing else changed on this page.',
   mixed: 'Other actions touched this page in the same window, so credit is shared.',
+  flat: 'Measured, and no signal moved after it went live.',
   waiting: 'Too early: the first outcome window has not passed yet.',
   unknown: 'This signal is not measured for this brand yet.',
 }
