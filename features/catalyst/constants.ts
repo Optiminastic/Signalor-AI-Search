@@ -1,5 +1,6 @@
 import {
   IconAppsFilled,
+  IconClipboardListFilled,
   IconLayoutGridFilled,
   IconLinkFilled,
   IconMessageCircleFilled,
@@ -27,6 +28,33 @@ export const POS = '#2FBE7E'
 export const POS_BG = '#E7F7EF'
 export const NEG = '#E5484D'
 export const NEG_BG = '#FDECEC'
+
+/** Competitor swatches, in order (own brand uses BRAND). Shared by avatars and charts. */
+export const COMPETITOR_PALETTE = [
+  '#111827',
+  '#0EA5A4',
+  '#6366F1',
+  '#F59E0B',
+  '#2563EB',
+  '#DB2777',
+  '#059669',
+  '#7C3AED',
+] as const
+
+/** The swatch for the n-th competitor (wraps around the palette). */
+export function competitorColor(index: number): string {
+  return COMPETITOR_PALETTE[index % COMPETITOR_PALETTE.length] ?? COMPETITOR_PALETTE[0]
+}
+
+/**
+ * The Overview's five colours, in order: the KPI accent bars, and the chart's series
+ * (your brand first, then up to four competitors). All read on light and dark cards.
+ */
+export const OVERVIEW_PALETTE = ['#4F8EF7', '#F06BAA', '#F59E42', '#8B7CF6', '#2FBE7E'] as const
+
+export function overviewColor(index: number): string {
+  return OVERVIEW_PALETTE[index % OVERVIEW_PALETTE.length] ?? OVERVIEW_PALETTE[0]
+}
 
 /* Logo sizing scale (px). Keeps brand favicons and engine/model logos visually
    consistent across the app. `base` is the default content logo (list rows,
@@ -99,6 +127,14 @@ export const SIGNALS_NAV: NavEntry = {
   label: 'Signals',
   href: 'visibility',
   alsoMatch: ['insights', 'crawlers', 'competitors', 'brand-profile', 'sitemap', 'prompt-tracker'],
+}
+
+// Plan: the 30-60-90 day roadmap of deliverables (Smart Forecast + SOW & Governance).
+// Distinct from Actions' daily task list: a deliverable groups the work, Actions do it.
+export const PLAN_NAV: NavEntry = {
+  icon: IconClipboardListFilled,
+  label: 'Plan',
+  href: 'plan',
 }
 
 // Actions (the plan + tasks board) stays a top-level entry so its open-task
@@ -175,3 +211,40 @@ export const CURRENT_USER = {
  *  tracker component so a task row can link to it without importing the whole
  *  view into its bundle. */
 export const PROMPT_PARAM = 'prompt'
+
+/** Engine colours (theme tokens, light and dark): one per engine, so every chart agrees. */
+export const ENGINE_PALETTE = [
+  'var(--cat-engine-1)',
+  'var(--cat-engine-2)',
+  'var(--cat-engine-3)',
+  'var(--cat-engine-4)',
+  'var(--cat-engine-5)',
+  'var(--cat-engine-6)',
+  'var(--cat-engine-7)',
+  'var(--cat-engine-8)',
+  'var(--cat-engine-9)',
+] as const
+
+/** Each engine keeps the same colour on every brand and chart (index into ENGINE_PALETTE). */
+const ENGINE_SLOT: Record<string, number> = {
+  perplexity: 0,
+  chatgpt: 1,
+  openai: 1,
+  gemini: 2,
+  claude: 3,
+  anthropic: 3,
+  copilot: 4,
+  bing: 4,
+  google: 5,
+  google_ai_overview: 5,
+  grok: 6,
+  deepseek: 7,
+  llama: 8,
+  meta: 8,
+}
+
+/** The engine's own colour; an unlisted engine cycles the palette by its position. */
+export function engineColor(engine: string, fallbackIndex = 0): string {
+  const slot = ENGINE_SLOT[engine.toLowerCase()] ?? fallbackIndex % ENGINE_PALETTE.length
+  return ENGINE_PALETTE[slot] ?? ENGINE_PALETTE[0]
+}

@@ -51,6 +51,16 @@ export interface ClassifiedSource extends LiveSource {
  * AI referrals lead regardless of volume: in an answer-engine product, three
  * visits from ChatGPT are more interesting than three hundred from Google.
  */
+/**
+ * The AI answer engine a referrer belongs to, or null. Google and Bing are search,
+ * not answer engines, so they never count as AI traffic.
+ */
+export function answerEngineOf(source: string): string | null {
+  const raw = source.trim().toLowerCase()
+  const engine = NO_SOURCE.has(raw) ? null : engineFromHost(source)
+  return engine && engine !== 'google' && engine !== 'bing' ? engine : null
+}
+
 export function classifySources(rows: LiveSource[]): {
   ai: ClassifiedSource[]
   other: ClassifiedSource[]
@@ -58,10 +68,8 @@ export function classifySources(rows: LiveSource[]): {
   const ai: ClassifiedSource[] = []
   const other: ClassifiedSource[] = []
   for (const row of rows) {
-    const raw = row.source.trim().toLowerCase()
-    const engine = NO_SOURCE.has(raw) ? null : engineFromHost(row.source)
-    // `google` is search, not an answer engine — it must not inflate the AI cut.
-    if (engine && engine !== 'google' && engine !== 'bing') ai.push({ ...row, engine })
+    const engine = answerEngineOf(row.source)
+    if (engine) ai.push({ ...row, engine })
     else other.push({ ...row, engine: null })
   }
   return { ai, other }

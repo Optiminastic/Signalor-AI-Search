@@ -903,22 +903,39 @@
    sidebar (background/secondary) → cards (background/primary, the elevated
    surface) → inputs (background/tertiary); text/icons at neutral 500 / 400. */
 :root {
-  /* BoardUI light ladder: the main content is WHITE, cards are a soft grey, the
-     sidebar is grey. (Dark inverts: darkest main, lighter cards.) */
-  --cat-canvas: #ffffff; /* page / main content — white */
-  --cat-content: #ffffff;
-  --cat-card: #f4f4f5; /* cards — soft grey on the white main */
+  /* Redesign light ladder: a soft grey page with WHITE cards outlined by a
+     hairline (dark keeps darkest page, lighter cards). Keep --cat-canvas in sync
+     with LIGHT_CANVAS in CatalystThemeProvider. */
+  --cat-canvas: #f5f5f6; /* page / main content — soft grey */
+  --cat-content: #f5f5f6;
+  --cat-card: #ffffff; /* cards — white on the grey page */
   --cat-track: #e5e5e5; /* meter tracks */
-  --cat-hover: #ebebeb; /* row hover on a grey card */
+  --cat-hover: #f2f2f3; /* row hover on a white card */
   --cat-border: #e5e5e5; /* neutral-200 */
   /* Slightly stronger than --cat-border: the flat (shadow-less) border that
      defines selects, dropdowns and icon tiles on the white page. */
   --cat-control-border: #e0e0e0;
   --cat-border-soft: #ededed;
-  /* Floating cards match the sidebar, whose border is white (invisible on the
-     near-white fill) so only the shadow defines the edge. Nested elements keep
-     the visible --cat-border-soft. */
-  --cat-card-border: #ffffff;
+  /* White cards on the grey page are outlined by a visible hairline. */
+  --cat-card-border: #e8e8ea;
+  /* Overview engine donut: one hue per engine, validated (CVD/contrast) per theme. */
+  --cat-engine-1: #3b9ae0;
+  --cat-engine-2: #f59e42;
+  --cat-engine-3: #8b7cf6;
+  --cat-engine-4: #2fbe7e;
+  --cat-engine-5: #e5604d;
+  --cat-engine-6: #14a39a; /* Google: teal */
+  --cat-engine-7: #d1489b; /* Grok: magenta */
+  --cat-engine-8: #4f6bd8; /* DeepSeek: indigo */
+  --cat-engine-9: #a1782b; /* Llama: ochre */
+  /* Domain analysis source types, validated (all pairs, CVD, contrast) per theme. */
+  --cat-src-brand: #2563eb;
+  --cat-src-blogs: #b78af2;
+  --cat-src-news: #c4372a;
+  --cat-src-social: #e8971a;
+  --cat-src-encyclopedia: #62cf8f;
+  --cat-src-education: #0e9fb5;
+  --cat-src-unclassified: #a1a1aa;
   --cat-grid: #e5e5e5;
   --cat-ink: #0a0a0a; /* text/primary */
   /* ink-2 / ink-3 darkened for WCAG AA (4.5:1) on every light surface: ink-3 was
@@ -954,6 +971,22 @@
   --cat-control-border: #2e2e33; /* dark: a touch stronger than --cat-border */
   --cat-border-soft: #1c1c1f;
   --cat-card-border: #1c1c1f; /* dark keeps the visible card seam */
+  --cat-engine-1: #3b9ae0;
+  --cat-engine-2: #d17a1f;
+  --cat-engine-3: #8b7cf6;
+  --cat-engine-4: #25a46a;
+  --cat-engine-5: #e5604d;
+  --cat-engine-6: #2bbfb4;
+  --cat-engine-7: #e46aae;
+  --cat-engine-8: #7489e6;
+  --cat-engine-9: #c09a52;
+  --cat-src-brand: #2563eb;
+  --cat-src-blogs: #a070e0;
+  --cat-src-news: #c4372a;
+  --cat-src-social: #d4800f;
+  --cat-src-encyclopedia: #3fb468;
+  --cat-src-education: #1394ae;
+  --cat-src-unclassified: #71717a;
   --cat-grid: #27272a;
   --cat-ink: #fafafa; /* zinc-50 */
   --cat-ink-2: #a1a1aa; /* zinc-400 */
@@ -1484,4 +1517,46 @@ html.theme-transitioning .cat-vt-panel {
   ::view-transition-new(cat-panel) {
     animation: none;
   }
+}
+
+/* ── Home redesign ─────────────────────────────────────────────────────────
+   The home page carries its own light/dark theme on a wrapper (.home-scope),
+   never on <html>: a root `.dark` would flip every `dark:` utility in shared
+   components and the dashboard keeps its own theme. The shadcn tokens below
+   cascade into every utility inside the wrapper. */
+.home-scope {
+  --home-canvas: #ffffff;
+  --home-panel: #f5f5f5;
+  --home-line: rgb(0 0 0 / 0.06);
+  background-color: var(--home-canvas);
+  color: var(--foreground);
+}
+.home-scope.dark {
+  --background: #09090b;
+  --foreground: #fafafa;
+  --card: #111113;
+  --card-foreground: #fafafa;
+  --popover: #111113;
+  --popover-foreground: #fafafa;
+  --secondary: #18181b;
+  --secondary-foreground: #fafafa;
+  --muted: #18181b;
+  --muted-foreground: #a1a1aa;
+  --accent: #18181b;
+  --accent-foreground: #fafafa;
+  --border: rgb(255 255 255 / 0.1);
+  --input: rgb(255 255 255 / 0.14);
+  --primary-ink: #ef6a5e;
+  --home-canvas: #09090b;
+  --home-panel: #111113;
+  --home-line: rgb(255 255 255 / 0.06);
+  color-scheme: dark;
+}
+/* The faint square grid behind the hero, fading out from the centre. */
+.home-grid-bg {
+  background-image:
+    linear-gradient(to right, var(--home-line) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--home-line) 1px, transparent 1px);
+  background-size: 56px 56px;
+  mask-image: radial-gradient(ellipse 75% 70% at 50% 35%, #000 35%, transparent 100%);
 }

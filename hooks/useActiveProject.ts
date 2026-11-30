@@ -33,6 +33,8 @@ export interface ActiveProject {
   hasData: boolean
   /** The orgs list fetch has resolved successfully (safe to act on emptiness). */
   orgsResolved: boolean
+  /** The active org's runs, newest first (all statuses). */
+  runs: RunSummary[]
   /** The active org's runs fetch has resolved successfully. */
   runsResolved: boolean
   select: (orgId: number) => void
@@ -91,6 +93,7 @@ export function useActiveProject(): ActiveProject {
     activeOrg,
     run,
     latestRun: runs[0],
+    runs,
     slug: run?.slug,
     orgSlug: activeOrg?.slug,
     isLoading: orgsQuery.isLoading || runsQuery.isLoading,

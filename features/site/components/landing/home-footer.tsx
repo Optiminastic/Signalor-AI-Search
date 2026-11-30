@@ -6,7 +6,7 @@ import { HomeFooterRecentPosts } from '@/features/site/components/landing/home-f
 import LogoComp from '@/features/site/components/LogoComp'
 import { MailLink } from '@/features/site/components/mail-link'
 
-type FooterLink = {
+export type FooterLink = {
   href: string
   label: string
   external?: boolean
@@ -15,13 +15,13 @@ type FooterLink = {
   mailSubject?: string
 }
 
-type FooterColumn = {
+export type FooterColumn = {
   title: string
   links: FooterLink[]
   withRecentPosts?: boolean
 }
 
-const FOOTER_COLUMNS: FooterColumn[] = [
+export const FOOTER_COLUMNS: FooterColumn[] = [
   {
     title: 'Platform',
     links: [
@@ -67,19 +67,25 @@ const FOOTER_COLUMNS: FooterColumn[] = [
   },
 ]
 
-const SOCIAL_LINKS = [
+export const SOCIAL_LINKS = [
   { href: 'https://x.com/SignalorAI', label: 'X (Twitter)', icon: Twitter },
   { href: 'https://www.linkedin.com/in/signalorai/', label: 'LinkedIn', icon: Linkedin },
   { href: 'https://github.com/signalorai', label: 'GitHub', icon: Github },
 ] as const
 
-const LEGAL_LINKS = [
+export const LEGAL_LINKS = [
   { href: '/policy', label: 'Privacy policy' },
   { href: '/terms', label: 'Terms of service' },
   { href: '/about-us', label: 'About' },
 ] as const
 
-function FooterLinkRow({ href, label, external, mailUser, mailSubject }: FooterLink): JSX.Element {
+export function FooterLinkRow({
+  href,
+  label,
+  external,
+  mailUser,
+  mailSubject,
+}: FooterLink): JSX.Element {
   const className =
     'inline-flex items-center gap-1 text-sm text-muted-foreground transition-colors hover:text-foreground'
   if (mailUser) {

@@ -2,6 +2,7 @@
 
 import {
   IconBugFilled,
+  IconCoinPoundFilled,
   IconEyeFilled,
   IconMessageFilled,
   IconRosetteDiscountCheckFilled,
@@ -11,12 +12,15 @@ import Link from 'next/link'
 import { useSearchParams } from 'next/navigation'
 import type { ComponentType } from 'react'
 
+import { AiMentionsView } from '@/features/catalyst/components/ai-mentions/AiMentionsView'
 import { AnalyticsView } from '@/features/catalyst/components/analytics/AnalyticsView'
 import { BrandProfileView } from '@/features/catalyst/components/brand-profile/BrandProfileView'
 import { CompetitorsView } from '@/features/catalyst/components/competitors/CompetitorsView'
 import { CrawlerLogsView } from '@/features/catalyst/components/crawlers/CrawlerLogsView'
 import { InsightsView } from '@/features/catalyst/components/insights/InsightsView'
 import { MarketIntelView } from '@/features/catalyst/components/monitoring/MarketIntelView'
+import { OutcomesActionsView } from '@/features/catalyst/components/outcomes/OutcomesActionsView'
+import { OutcomesBacklinksView } from '@/features/catalyst/components/outcomes/OutcomesBacklinksView'
 import { PromptTrackerView } from '@/features/catalyst/components/prompt-tracker/PromptTrackerView'
 import { SitemapView } from '@/features/catalyst/components/sitemap/SitemapView'
 import { SiteOneView } from '@/features/catalyst/components/siteone/SiteOneView'
@@ -38,7 +42,7 @@ interface MonitoringGroup {
 }
 
 /**
- * Four tabs, grouped by the question each answers, with the old nine surfaces
+ * Five tabs, grouped by the question each answers, with the old nine surfaces
  * kept as sub-views. Nine top-level tabs made the bar scroll and gave equal
  * weight to a daily surface (Prompts) and a rarely-opened one (SiteOne).
  *
@@ -81,6 +85,17 @@ const GROUPS: MonitoringGroup[] = [
     views: [
       { key: 'profile', label: 'Profile', View: BrandProfileView },
       { key: 'analytics', label: 'Analytics', View: AnalyticsView },
+    ],
+  },
+  {
+    // What each action caused: the Signals epic (ranking-be/.planning/epics/signals.md).
+    key: 'outcomes',
+    label: 'Outcomes',
+    icon: IconCoinPoundFilled,
+    views: [
+      { key: 'actions', label: 'Actions', View: OutcomesActionsView },
+      { key: 'backlinks', label: 'Backlinks', View: OutcomesBacklinksView },
+      { key: 'ai-mentions', label: 'AI mentions', View: AiMentionsView },
     ],
   },
 ]

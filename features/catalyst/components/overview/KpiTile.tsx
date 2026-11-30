@@ -1,0 +1,117 @@
+import Link from 'next/link'
+
+import { InfoTip } from '@/features/catalyst/components/overview/InfoTip'
+import { percentChange } from '@/features/catalyst/overview-metrics'
+import type { Kpi } from '@/hooks/useOverviewKpis'
+import { ArrowDown, ArrowUp } from '@/lib/icons'
+
+interface KpiTileProps {
+  kpi: Kpi
+  /** Where "Connect Google Analytics" goes, for the AI traffic tile. */
+  integrationsHref: string
+}
+
+const COUNT = new Intl.NumberFormat()
+/** Text colours that pass contrast on white and on the dark card. */
+const UP = 'text-[#15803d] dark:text-[#4ade80]'
+const DOWN = 'text-[#c13b2f] dark:text-[#f87171]'
+
+/** 38 → "38", 4.25 → "4.3", 1234 visits → "1,234". */
+export function formatKpi(value: number, unit: Kpi['unit']): string {
+  if (unit === '') return COUNT.format(Math.round(value))
+  return value < 10 ? value.toFixed(1).replace(/\.0$/, '') : String(Math.round(value))
+}
+
+/** The absolute change, e.g. "3.2 pts" or "120 visits" (no sign). */
+export function formatChange(diff: number, changeUnit: Kpi['changeUnit']): string {
+  const size = Math.abs(diff)
+  return changeUnit === 'visits'
+    ? `${COUNT.format(Math.round(size))} visits`
+    : `${Math.round(size * 10) / 10} pts`
+}
+
+function Value({ kpi, integrationsHref }: KpiTileProps): JSX.Element {
+  if (kpi.state === 'loading') {
+    return (
+      <span className="block h-7 w-20 animate-pulse rounded-md bg-[var(--cat-hover)] motion-reduce:animate-none" />
+    )
+  }
+  if (kpi.state === 'connect') {
+    return (
+      <Link
+        href={integrationsHref}
+        className="text-primary-ink text-[13px] font-medium hover:underline"
+      >
+        Connect Google Analytics
+      </Link>
+    )
+  }
+  if (kpi.value === null)
+    return <span className="text-[13px] text-[var(--cat-ink-3)]">No data yet</span>
+  return (
+    <span className="text-[24px] leading-none font-semibold tracking-tight text-[var(--cat-ink)] tabular-nums">
+      {formatKpi(kpi.value, kpi.unit)}
+      {kpi.unit}
+    </span>
+  )
+}
+
+function Relative({ kpi }: { kpi: Kpi }): JSX.Element | null {
+  const pct = percentChange(kpi.value, kpi.previous)
+  if (pct === null || pct === 0) return null
+  return (
+    <span className={`text-[13px] font-semibold tabular-nums ${pct > 0 ? UP : DOWN}`}>
+      {pct > 0 ? '+' : '-'}
+      {Math.abs(pct)}%
+    </span>
+  )
+}
+
+function Footer({ kpi }: { kpi: Kpi }): JSX.Element {
+  const muted = 'text-[12.5px] text-[var(--cat-ink-3)]'
+  if (kpi.state === 'connect') return <span className={muted}>Needs Google Analytics</span>
+  if (kpi.value === null || kpi.previous === null)
+    return <span className={muted}>No earlier data</span>
+  const diff = kpi.value - kpi.previous
+  if (Math.abs(diff) < 0.05) return <span className={muted}>No change {kpi.comparedWith}</span>
+  const Icon = diff > 0 ? ArrowUp : ArrowDown
+  return (
+    <span className="flex items-center gap-1.5 text-[12.5px]">
+      <span
+        className={`grid size-4 place-items-center rounded-[4px] bg-current/10 ${diff > 0 ? UP : DOWN}`}
+      >
+        <Icon size={11} strokeWidth={2.6} />
+      </span>
+      <span className="font-semibold text-[var(--cat-ink)] tabular-nums">
+        {formatChange(diff, kpi.changeUnit)}
+      </span>
+      <span className="text-[var(--cat-ink-3)]">{kpi.comparedWith}</span>
+    </span>
+  )
+}
+
+/** One headline number: accent bar, label and info tip; value with % change; the absolute change below. */
+export function KpiTile({ kpi, integrationsHref }: KpiTileProps): JSX.Element {
+  return (
+    <div className="flex h-full flex-col bg-[var(--cat-card)]">
+      <div className="flex flex-col gap-3 px-4 pt-4 pb-3.5">
+        <div className="flex items-center gap-2">
+          <span
+            aria-hidden
+            className="h-3.5 w-[3px] rounded-full"
+            style={{ backgroundColor: kpi.color }}
+          />
+          <span className="text-[13px] font-medium text-[var(--cat-ink-2)]">{kpi.label}</span>
+          <InfoTip text={kpi.help} />
+        </div>
+        <div className="flex min-h-7 items-baseline gap-2">
+          <Value kpi={kpi} integrationsHref={integrationsHref} />
+          <Relative kpi={kpi} />
+        </div>
+      </div>
+      <div className="mt-auto flex min-h-10 items-center border-t border-[var(--cat-border)] px-4 py-2.5">
+        <Footer kpi={kpi} />
+      </div>
+    </div>
+  )
+}

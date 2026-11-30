@@ -1,17 +1,11 @@
 'use client'
 
-import {
-  IconAffiliateFilled,
-  IconHelpCircleFilled,
-  IconMoonFilled,
-  IconSparklesFilled,
-  IconSunFilled,
-} from '@tabler/icons-react'
+import { IconHelpCircleFilled, IconMoonFilled, IconSunFilled } from '@tabler/icons-react'
 import Link from 'next/link'
 
 import { useCatalystTheme } from '@/features/catalyst/components/CatalystThemeProvider'
-import { NavGroup } from '@/features/catalyst/components/NavGroup'
 import { NavItem } from '@/features/catalyst/components/NavItem'
+import { NavSection } from '@/features/catalyst/components/NavSection'
 import { SidebarLogo } from '@/features/catalyst/components/SidebarLogo'
 import { SidebarUser } from '@/features/catalyst/components/SidebarUser'
 import { WorkspaceSwitcher } from '@/features/catalyst/components/WorkspaceSwitcher'
@@ -20,6 +14,7 @@ import {
   INTEGRATIONS_NAV,
   MAIN_NAV,
   OPTIMIZATION_NAV,
+  PLAN_NAV,
   SIGNALS_NAV,
   SOCIALS_NAV,
 } from '@/features/catalyst/constants'
@@ -27,7 +22,7 @@ import { useTaskCount } from '@/hooks/useTaskCount'
 import { X } from '@/lib/icons'
 
 const FOOTER_ROW =
-  'flex w-full items-center gap-3 rounded-lg px-2.5 py-1.5 text-[13px] font-medium text-[var(--cat-ink-2)] transition-colors hover:bg-[var(--cat-card)] hover:text-[var(--cat-ink)]'
+  'flex w-full items-center gap-2.5 rounded-lg px-2.5 py-[7px] text-[13px] font-medium text-[var(--cat-ink-2)] transition-colors hover:bg-[var(--cat-hover)] hover:text-[var(--cat-ink)]'
 
 function DarkModeToggle(): JSX.Element {
   const { dark, toggle } = useCatalystTheme()
@@ -59,40 +54,41 @@ interface SidebarContentProps {
 }
 
 /**
- * The six consolidated nav entries — Overview, Actions, then Monitor / Optimize
- * as collapsible groups, Integrations and Socials — so the rail reads at a glance
- * instead of a long flat list. Each group auto-expands on one of its pages.
+ * The nav as labelled sections (Monitor / Optimize / Connect) rather than
+ * collapsible groups, so every page is one glance away. Overview and Actions sit
+ * on top, unlabelled.
  */
 function SidebarNav({ collapsed }: { collapsed: boolean }): JSX.Element {
   const taskCount = useTaskCount()
   // Real open-task count on the Actions item (hidden when 0), not a hardcoded badge.
   const actionsNav = { ...ACTIONS_NAV, badge: taskCount || undefined }
-  // The whole sidebar scrolls (see Sidebar.tsx), so the nav is a plain column.
-  //
-  // Expanded, px-1 keeps the selected row's ring clear of that scroll clip. It
-  // must not survive the collapse: the rail's content box is exactly 36px and a
-  // collapsed row is a fixed w-9, so 4px of left padding pushed every icon 4px
-  // right of the centre line the logo, brand tile and avatar all sit on — the
-  // nav was the one thing in the rail that wasn't centred.
+  // Expanded, px-1 keeps the selected row's ring clear of the scroll clip; collapsed
+  // rows are a fixed w-9 centred on the rail, so no padding there.
   return (
-    <div className={`mt-4 flex flex-col gap-0.5 ${collapsed ? 'items-center' : 'px-1'}`}>
-      <NavItem {...MAIN_NAV[0]} collapsed={collapsed} />
-      <NavItem {...actionsNav} collapsed={collapsed} />
-      <NavItem {...SIGNALS_NAV} collapsed={collapsed} />
-      <NavGroup
-        icon={IconSparklesFilled}
-        label="Optimize"
-        items={OPTIMIZATION_NAV}
-        collapsed={collapsed}
-      />
-      <NavItem {...INTEGRATIONS_NAV} collapsed={collapsed} />
-      <NavGroup
-        icon={IconAffiliateFilled}
-        label="Socials"
-        items={SOCIALS_NAV}
-        collapsed={collapsed}
-      />
-    </div>
+    <nav
+      aria-label="Dashboard"
+      className={`mt-4 flex flex-col ${collapsed ? 'items-center' : 'px-1'}`}
+    >
+      <NavSection collapsed={collapsed}>
+        <NavItem {...MAIN_NAV[0]} collapsed={collapsed} />
+        <NavItem {...PLAN_NAV} collapsed={collapsed} />
+        <NavItem {...actionsNav} collapsed={collapsed} />
+      </NavSection>
+      <NavSection label="Monitor" collapsed={collapsed}>
+        <NavItem {...SIGNALS_NAV} collapsed={collapsed} />
+      </NavSection>
+      <NavSection label="Optimize" collapsed={collapsed}>
+        {OPTIMIZATION_NAV.map(item => (
+          <NavItem key={item.label} {...item} collapsed={collapsed} />
+        ))}
+      </NavSection>
+      <NavSection label="Connect" collapsed={collapsed}>
+        <NavItem {...INTEGRATIONS_NAV} collapsed={collapsed} />
+        {SOCIALS_NAV.map(item => (
+          <NavItem key={item.label} {...item} collapsed={collapsed} />
+        ))}
+      </NavSection>
+    </nav>
   )
 }
 

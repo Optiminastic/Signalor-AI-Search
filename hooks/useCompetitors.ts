@@ -4,21 +4,9 @@ import { useQuery } from '@tanstack/react-query'
 import { useMemo } from 'react'
 
 import { domainOf, relationFor, type Competitor } from '@/features/catalyst/competitors-data'
-import { BRAND } from '@/features/catalyst/constants'
+import { BRAND, competitorColor } from '@/features/catalyst/constants'
 import { getCompetitors, type Competitor as ApiCompetitor } from '@/lib/api/analyzer'
 import { queryKeys } from '@/lib/query-keys'
-
-/** Deterministic swatch palette for competitor avatars (own brand uses BRAND). */
-const PALETTE = [
-  '#111827',
-  '#0EA5A4',
-  '#6366F1',
-  '#F59E0B',
-  '#2563EB',
-  '#DB2777',
-  '#059669',
-  '#7C3AED',
-]
 
 /** The signed-in user's own brand, surfaced as the first ("mine") card. */
 export interface MineBrand {
@@ -49,7 +37,7 @@ function adapt(apiComps: ApiCompetitor[], mine: MineBrand | undefined): Competit
       id: competitor.id,
       name: competitor.name,
       initial: (competitor.name[0] ?? '?').toUpperCase(),
-      color: PALETTE[index % PALETTE.length],
+      color: competitorColor(index),
       domain: domainOf(competitor.url),
       score: scoreOf(competitor),
       relation: relationFor(competitor.tier),

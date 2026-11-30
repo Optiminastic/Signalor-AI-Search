@@ -63,6 +63,13 @@ function GridLines({ width, height }: Size): JSX.Element {
   )
 }
 
+/** The first and last labels align to the plot's edges so they're never clipped. */
+function anchorFor(index: number, count: number): 'start' | 'middle' | 'end' {
+  if (count <= 1) return 'middle'
+  if (index === 0) return 'start'
+  return index === count - 1 ? 'end' : 'middle'
+}
+
 /** At most ~6 labels, thinned by a fixed step so the axis never crowds. */
 function XLabels({ labels, width, height }: Size & { labels: string[] }): JSX.Element {
   const step = labels.length <= 6 ? 1 : Math.ceil(labels.length / 6)
@@ -81,7 +88,7 @@ function XLabels({ labels, width, height }: Size & { labels: string[] }): JSX.El
             x={xOf(i, labels.length, width)}
             y={height - 6}
             fontSize={9}
-            textAnchor="middle"
+            textAnchor={anchorFor(i, labels.length)}
             fill="var(--cat-ink-3)"
           >
             {label}

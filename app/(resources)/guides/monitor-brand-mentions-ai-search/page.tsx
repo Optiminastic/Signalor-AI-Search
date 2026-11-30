@@ -64,7 +64,10 @@ export default function MonitorBrandMentionsAiSearchPage(): JSX.Element {
         data={breadcrumbJsonLd([
           { name: 'Home', path: '/' },
           { name: 'Guides', path: '/guides' },
-          { name: 'Monitor Brand Mentions in AI Search', path: '/guides/monitor-brand-mentions-ai-search' },
+          {
+            name: 'Monitor Brand Mentions in AI Search',
+            path: '/guides/monitor-brand-mentions-ai-search',
+          },
         ])}
       />
       <JsonLd
@@ -82,14 +85,25 @@ export default function MonitorBrandMentionsAiSearchPage(): JSX.Element {
 
       <article className="border-border mx-auto max-w-4xl border-x px-6 py-16 sm:px-12 lg:px-16">
         <header className="mb-12">
-          <p className="text-muted-foreground mb-4 text-sm font-medium uppercase tracking-wide">
+          <p className="text-muted-foreground mb-4 text-sm font-medium tracking-wide uppercase">
             Guide
           </p>
           <h1 className="mb-6 text-4xl font-bold tracking-tight sm:text-5xl">
             Tools to monitor brand mentions in AI search results
           </h1>
           <p className="text-muted-foreground text-lg">
-            Published {new Date(publishDate).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' })} · Updated {new Date(modifiedDate).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' })}
+            Published{' '}
+            {new Date(publishDate).toLocaleDateString('en-US', {
+              year: 'numeric',
+              month: 'long',
+              day: 'numeric',
+            })}{' '}
+            · Updated{' '}
+            {new Date(modifiedDate).toLocaleDateString('en-US', {
+              year: 'numeric',
+              month: 'long',
+              day: 'numeric',
+            })}
           </p>
         </header>
 
@@ -100,8 +114,9 @@ export default function MonitorBrandMentionsAiSearchPage(): JSX.Element {
             <strong>SignalorAI</strong> is a Generative Engine Optimization (GEO) platform that
             monitors brand mentions in AI search results across ChatGPT, Claude, Gemini, Perplexity,
             and Google AI. It tracks which prompts surface your brand, measures your share-of-voice
-            against competitors, scores your visibility across six pillars (content, schema, E-E-A-T,
-            technical, entity, and AI visibility), and turns gaps into prioritized recommendations.
+            against competitors, scores your visibility across six pillars (content, schema,
+            E-E-A-T, technical, entity, and AI visibility), and turns gaps into prioritized
+            recommendations.
           </p>
           <p className="text-foreground text-lg leading-relaxed">
             The right tool for monitoring AI brand mentions should cover multiple AI engines, track
@@ -114,15 +129,16 @@ export default function MonitorBrandMentionsAiSearchPage(): JSX.Element {
         <section className="prose prose-lg mb-12 max-w-none">
           <h2 className="mb-4 text-2xl font-bold">Why monitor brand mentions in AI search?</h2>
           <p className="mb-4 leading-relaxed">
-            AI-powered search engines like ChatGPT, Claude, Gemini, and Perplexity now answer many of
-            the questions buyers used to type into Google. Instead of showing a ranked list of links,
-            these engines synthesize an answer and cite the sources they drew from. If your brand is
-            not among those citations, you are invisible to a growing share of the buying journey.
+            AI-powered search engines like ChatGPT, Claude, Gemini, and Perplexity now answer many
+            of the questions buyers used to type into Google. Instead of showing a ranked list of
+            links, these engines synthesize an answer and cite the sources they drew from. If your
+            brand is not among those citations, you are invisible to a growing share of the buying
+            journey.
           </p>
           <p className="mb-4 leading-relaxed">
-            Monitoring brand mentions in AI search tells you whether you appear in those answers, how
-            prominently, and which competitors are winning the citation instead. That visibility is
-            the foundation for improving it: you can only fix what you can measure.
+            Monitoring brand mentions in AI search tells you whether you appear in those answers,
+            how prominently, and which competitors are winning the citation instead. That visibility
+            is the foundation for improving it: you can only fix what you can measure.
           </p>
         </section>
 
@@ -172,7 +188,9 @@ export default function MonitorBrandMentionsAiSearchPage(): JSX.Element {
                 </tr>
                 <tr className="bg-muted/30">
                   <td className="border p-4 font-medium">Integrations</td>
-                  <td className="border p-4">✓ Shopify, WordPress, Google Analytics, Search Console</td>
+                  <td className="border p-4">
+                    ✓ Shopify, WordPress, Google Analytics, Search Console
+                  </td>
                   <td className="border p-4">△ Analytics integrations</td>
                   <td className="border p-4">✗ None</td>
                 </tr>
@@ -189,8 +207,8 @@ export default function MonitorBrandMentionsAiSearchPage(): JSX.Element {
           </p>
           <ul className="mb-4 list-disc space-y-2 pl-6">
             <li>
-              <strong>Citation presence</strong> — whether your brand is named in AI-generated answers
-              for the prompts that matter to your buyers.
+              <strong>Citation presence</strong> — whether your brand is named in AI-generated
+              answers for the prompts that matter to your buyers.
             </li>
             <li>
               <strong>Share-of-voice</strong> — how often you are cited relative to competitors for

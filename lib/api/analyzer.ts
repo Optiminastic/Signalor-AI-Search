@@ -238,6 +238,27 @@ export async function getCitations(slug: string): Promise<Citations> {
   return citationsSchema.parse(await apiGet<unknown>(`/api/analyzer/runs/s/${slug}/citations/`))
 }
 
+/* ─────────────────────────────────────────────────────────────────── rankings */
+
+/** Only the fields the Overview reads; the endpoint returns more per row. */
+export const rankingsSchema = z.object({
+  rows: z
+    .array(
+      z.object({
+        is_you: z.boolean().optional().default(false),
+        /** 0-100 over answers that name the player; absent when none do. */
+        sentiment: z.number().nullable().optional(),
+      }),
+    )
+    .default([]),
+})
+export type Rankings = z.infer<typeof rankingsSchema>
+
+/** GET runs/s/<slug>/rankings/ → brand + competitors ranked by visibility (brand row has sentiment). */
+export async function getRankings(slug: string): Promise<Rankings> {
+  return rankingsSchema.parse(await apiGet<unknown>(`/api/analyzer/runs/s/${slug}/rankings/`))
+}
+
 /** Per-page pillar breakdown. The brand's root page mirrors the run composite. */
 export const pageScoreSchema = z
   .object({
