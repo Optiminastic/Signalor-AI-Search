@@ -78,7 +78,11 @@ function Header({
 
 /** One review source: overall rating, the star breakdown of recent reviews, and Google's highlights. */
 export function SourceCard({ kind, source, missing }: SourceCardProps): JSX.Element {
-  const latest = source?.latest
+  // A source with no reviews and no rating says so, never "- / 5" over a row of zeros.
+  const latest =
+    source?.latest && (source.latest.fetched > 0 || source.latest.rating !== null)
+      ? source.latest
+      : undefined
   return (
     <section
       aria-label={`${sourceLabel(kind)} reviews`}

@@ -68,6 +68,21 @@ describe('reviews components', () => {
     expect(missing).toContain('No Trustpilot reviews yet.')
   })
 
+  it('a source with no reviews says so instead of zeros (real case: no Trustpilot page)', () => {
+    const google = sourceOf(SAMPLE_REVIEWS, 'google')
+    if (!google?.latest) throw new Error('sample needs a google source')
+    const empty = {
+      ...google,
+      kind: 'trustpilot' as const,
+      latest: { ...google.latest, rating: null, total_reviews: null, fetched: 0, breakdown: {} },
+    }
+    const html = renderToStaticMarkup(
+      <SourceCard kind="trustpilot" source={empty} missing="No Trustpilot reviews yet." />,
+    )
+    expect(html).toContain('No Trustpilot reviews yet.')
+    expect(html).not.toContain('/ 5')
+  })
+
   it('opens on reviews needing a reply', () => {
     const html = renderToStaticMarkup(<ReviewsCard data={SAMPLE_REVIEWS} />)
     expect(html).toContain('support never answered')
