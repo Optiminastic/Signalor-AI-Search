@@ -12,6 +12,7 @@ import Link from 'next/link'
 import { useSearchParams } from 'next/navigation'
 import type { ComponentType } from 'react'
 
+import { AiMentionsView } from '@/features/catalyst/components/ai-mentions/AiMentionsView'
 import { AnalyticsView } from '@/features/catalyst/components/analytics/AnalyticsView'
 import { BrandProfileView } from '@/features/catalyst/components/brand-profile/BrandProfileView'
 import { CompetitorsView } from '@/features/catalyst/components/competitors/CompetitorsView'
@@ -94,6 +95,7 @@ const GROUPS: MonitoringGroup[] = [
     views: [
       { key: 'actions', label: 'Actions', View: OutcomesActionsView },
       { key: 'backlinks', label: 'Backlinks', View: OutcomesBacklinksView },
+      { key: 'ai-mentions', label: 'AI mentions', View: AiMentionsView },
     ],
   },
 ]
