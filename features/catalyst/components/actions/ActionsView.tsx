@@ -9,12 +9,23 @@ import {
 } from '@/features/catalyst/components/actions/ActionFilters'
 import { PassedChecks } from '@/features/catalyst/components/actions/PassedChecks'
 import { AgentSections } from '@/features/catalyst/components/agent/AgentSections'
-import { PlanProjection } from '@/features/catalyst/components/agent/PlanProjection'
 import { RunPlanButton } from '@/features/catalyst/components/agent/RunPlanButton'
 import { TasksView } from '@/features/catalyst/components/tasks/TasksView'
 import { useActionCounts } from '@/hooks/useActionCounts'
 import { useAgentPlan } from '@/hooks/useAgentPlan'
 import { useBrandPath } from '@/hooks/useBrandPath'
+
+/** Shown while the analysis is still building its Actions (they follow the score). */
+function PreparingActions(): JSX.Element {
+  return (
+    <div
+      role="status"
+      className="rounded-2xl border border-[var(--cat-card-border)] bg-[var(--cat-card)] p-3 text-[13px] text-[var(--cat-ink-2)]"
+    >
+      Preparing your actions from the latest analysis. They appear here in a minute or two.
+    </div>
+  )
+}
 
 function NoRun(): JSX.Element {
   return (
@@ -39,7 +50,7 @@ function TodayView(): JSX.Element {
   if (noRun) return <NoRun />
   return (
     <div className="cat-stagger flex flex-col gap-3">
-      <PlanProjection plan={plan} />
+      {plan && !plan.actions_ready && <PreparingActions />}
       <AgentSections plan={plan} isLoading={isLoading} isError={isError} />
     </div>
   )

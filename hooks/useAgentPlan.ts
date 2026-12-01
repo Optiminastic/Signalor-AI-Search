@@ -9,6 +9,8 @@ import { ApiError } from '@/lib/api/client'
 import { updateActionStatus } from '@/lib/api/tasks'
 import { queryKeys } from '@/lib/query-keys'
 
+const PREPARING_POLL_MS = 10_000
+
 interface UseAgentPlanResult {
   plan: AgentPlan | undefined
   isLoading: boolean
@@ -25,6 +27,8 @@ export function useAgentPlan(): UseAgentPlanResult {
     queryKey: queryKeys.catalyst.agentPlan(slug ?? ''),
     enabled: Boolean(email && slug),
     queryFn: () => getAgentPlan(slug as string, email as string),
+    // Actions follow the score by a few minutes: check again until they are ready.
+    refetchInterval: q => (q.state.data && !q.state.data.actions_ready ? PREPARING_POLL_MS : false),
   })
 
   return {

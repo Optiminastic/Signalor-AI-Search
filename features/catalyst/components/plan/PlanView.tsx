@@ -4,7 +4,6 @@ import { AddDeliverableDialog } from '@/features/catalyst/components/plan/AddDel
 import { DeliverableDrawer } from '@/features/catalyst/components/plan/DeliverableDrawer'
 import { ImportResultBanner } from '@/features/catalyst/components/plan/ImportResultBanner'
 import { LagSimulator } from '@/features/catalyst/components/plan/LagSimulator'
-import { LagStrip } from '@/features/catalyst/components/plan/LagStrip'
 import { PickupCard } from '@/features/catalyst/components/plan/PickupCard'
 import { PLAN_CARD } from '@/features/catalyst/components/plan/plan-styles'
 import { PlanTable } from '@/features/catalyst/components/plan/PlanTable'
@@ -19,9 +18,6 @@ function Title(): JSX.Element {
     <div>
       <div className="flex items-center gap-2.5">
         <h1 className="text-[20px] font-semibold tracking-tight text-[var(--cat-ink)]">Plan</h1>
-        <span className="rounded-md bg-[var(--cat-hover)] px-1.5 py-0.5 text-[11px] font-semibold text-[var(--cat-ink-2)]">
-          Sample data
-        </span>
       </div>
       <p className="mt-0.5 text-[12.5px] text-[var(--cat-ink-3)]">
         30-60-90 Day SEO, AEO & GEO Roadmap · Forecasted by client turnaround lag
@@ -83,14 +79,6 @@ export function PlanView(): JSX.Element {
       <Toolbar page={page} />
       {page.importResult && (
         <ImportResultBanner result={page.importResult} onClose={page.clearImportResult} />
-      )}
-      {page.showStats && (
-        <LagStrip
-          summary={page.summary}
-          awaiting={page.awaiting}
-          onAwaitingClick={() => page.setFilter('awaiting_client')}
-          simulating={page.simulated !== null}
-        />
       )}
       {page.showStats && page.view === 'forecast' && (
         <PickupCard window={page.summary.pickup} data={page.pickup} />

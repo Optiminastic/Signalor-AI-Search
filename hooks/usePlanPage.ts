@@ -1,6 +1,7 @@
 'use client'
 
-import { useState } from 'react'
+import { useQuery } from '@tanstack/react-query'
+import { useEffect, useState } from 'react'
 
 import type { TableSelection } from '@/features/catalyst/components/plan/PlanTable'
 import type { PlanViewMode } from '@/features/catalyst/components/plan/PlanToolbar'
@@ -9,10 +10,14 @@ import { learnedLags, type LagSummary } from '@/features/catalyst/plan/plan-fore
 import { toggleAll, toggleId } from '@/features/catalyst/plan/plan-table'
 import type { Deliverable, PillarLags } from '@/features/catalyst/plan/plan-types'
 import { filterDeliverables, type PlanFilter } from '@/features/catalyst/plan/plan-view-model'
+import { useActiveProject } from '@/hooks/useActiveProject'
 import { usePickupForecast } from '@/hooks/usePickupForecast'
 import type { Pickup } from '@/lib/api/pickup'
+import { getPlanData } from '@/lib/api/plan'
 import { downloadCsv } from '@/lib/download-csv'
 import { usePlanStore } from '@/stores/usePlanStore'
+
+const PREPARING_POLL_MS = 10_000
 
 export interface PlanPage {
   deliverables: Deliverable[]
@@ -85,8 +90,25 @@ function useImport(
   return { importResult, clearImportResult: () => setImportResult(null), importFile }
 }
 
+/** Load the brand's real deliverables (built from its Actions) into the plan store. */
+function usePlanData(): void {
+  const { slug } = useActiveProject()
+  const load = usePlanStore(s => s.load)
+  const query = useQuery({
+    queryKey: ['catalyst', 'plan', slug ?? ''],
+    enabled: Boolean(slug),
+    queryFn: () => getPlanData(slug as string),
+    // The plan follows the Actions, which follow the score: check again until ready.
+    refetchInterval: q => (q.state.data && !q.state.data.actionsReady ? PREPARING_POLL_MS : false),
+  })
+  useEffect(() => {
+    if (slug && query.data) load(slug, query.data.deliverables)
+  }, [slug, query.data, load])
+}
+
 /** The Plan tab's page state: view, filter, paging, selection, drawer, dialog, simulator, CSV. */
 export function usePlanPage(): PlanPage {
+  usePlanData()
   const deliverables = usePlanStore(s => s.deliverables)
   const [view, setView] = useState<PlanViewMode>('forecast')
   const [showStats, setShowStats] = useState(true)

@@ -1,7 +1,14 @@
-import { beforeEach, describe, expect, it } from 'vitest'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { SAMPLE_DELIVERABLES } from '@/features/catalyst/plan/plan-sample'
+import * as api from '@/lib/api/plan'
 import { usePlanStore } from '@/stores/usePlanStore'
+
+vi.mock('@/lib/api/plan', () => ({
+  getPlan: vi.fn(),
+  sharePlanDeliverable: vi.fn().mockResolvedValue(undefined),
+  verifyPlanDeliverable: vi.fn().mockResolvedValue(undefined),
+}))
 
 const NOW = '2026-11-27T10:00:00.000Z'
 const get = (id: string) => usePlanStore.getState().deliverables.find(d => d.id === id)
@@ -22,13 +29,20 @@ describe('usePlanStore', () => {
     expect(get('sample-5')?.sharedAt).toBe(NOW)
   })
 
-  it('verifies only shared, not-yet-live items, stamping the live date once', () => {
-    usePlanStore.getState().verify('sample-5', NOW)
-    expect(get('sample-5')?.liveAt).toBeNull()
-    usePlanStore.getState().verify('sample-2', NOW)
-    expect(get('sample-2')).toMatchObject({ liveAt: NOW, status: 'live_tracking' })
-    usePlanStore.getState().verify('sample-2', '2026-12-01T00:00:00.000Z')
-    expect(get('sample-2')?.liveAt).toBe(NOW)
+  it('verify runs the real live-site check through the API, then reloads the plan', async () => {
+    const live = { ...SAMPLE_DELIVERABLES[1], liveAt: NOW, status: 'live_tracking' as const }
+    vi.mocked(api.getPlan).mockResolvedValue([live])
+    usePlanStore.getState().load('run-slug', SAMPLE_DELIVERABLES)
+    usePlanStore.getState().verify(SAMPLE_DELIVERABLES[1].id)
+    expect(get(SAMPLE_DELIVERABLES[1].id)?.liveAt).toBeNull() // never marked live before the check
+    await vi.waitFor(() => expect(get(SAMPLE_DELIVERABLES[1].id)?.liveAt).toBe(NOW))
+    expect(api.verifyPlanDeliverable).toHaveBeenCalledWith('run-slug', SAMPLE_DELIVERABLES[1].id)
+  })
+
+  it('share calls the API for the loaded brand', () => {
+    usePlanStore.getState().load('run-slug', SAMPLE_DELIVERABLES)
+    usePlanStore.getState().share('sample-5', NOW)
+    expect(api.sharePlanDeliverable).toHaveBeenCalledWith('run-slug', 'sample-5')
   })
 
   it('adds imported rows, waiting on the client when they were already shared', () => {

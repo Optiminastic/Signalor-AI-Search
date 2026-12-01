@@ -95,7 +95,7 @@ function demoData(range: number): OverviewData {
 /** Everything the Overview shows: the brand's real numbers, or sample data in a design preview. */
 export function useOverviewData(range: number): OverviewData {
   const { runs } = useCompletedRuns(2)
-  const { kpis } = useOverviewKpis()
+  const { kpis } = useOverviewKpis(range)
   const trend = useCompetitorTrend(range)
   // Same run slug as the Prompts page, so both share one cached query and agree.
   const { slug } = useActiveProject()

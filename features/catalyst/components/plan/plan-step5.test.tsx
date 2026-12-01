@@ -3,9 +3,6 @@ import { describe, expect, it } from 'vitest'
 
 import { ImportResultBanner } from '@/features/catalyst/components/plan/ImportResultBanner'
 import { LagSimulator } from '@/features/catalyst/components/plan/LagSimulator'
-import { LagStrip } from '@/features/catalyst/components/plan/LagStrip'
-import { learnedLags } from '@/features/catalyst/plan/plan-forecast'
-import { SAMPLE_DELIVERABLES } from '@/features/catalyst/plan/plan-sample'
 
 const noop = (): void => undefined
 
@@ -21,18 +18,6 @@ describe('lag simulator', () => {
     expect(html.match(/type="range"/g)).toHaveLength(3)
     expect(html).toMatch(/>20(<!-- -->)?d</)
     expect(html).toContain('Reset to learned lags')
-  })
-
-  it('tags the lag strip as simulated while it is open', () => {
-    const html = renderToStaticMarkup(
-      <LagStrip
-        summary={learnedLags(SAMPLE_DELIVERABLES)}
-        awaiting={2}
-        onAwaitingClick={noop}
-        simulating
-      />,
-    )
-    expect(html.match(/>simulated</g)).toHaveLength(3)
   })
 })
 

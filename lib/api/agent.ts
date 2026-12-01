@@ -40,7 +40,9 @@ export const agentPlanSchema = z.object({
   brief: z.object({
     website: z.string().default(''),
     brand_name: z.string().default(''),
-    score: z.number().nullable(),
+    /** Share of AI answers naming the brand (the Overview KPI). Older backends sent the retired GEO `score` instead. */
+    ai_visibility: z.number().nullable().optional().default(null),
+    score: z.number().nullable().optional(),
     last_analyzed_at: z.string().nullable(),
     next_analysis_at: z.string().nullable(),
   }),
@@ -49,6 +51,8 @@ export const agentPlanSchema = z.object({
   counts: z.object({ today: z.number(), backlog: z.number(), done: z.number() }),
   // Null ⇒ refresh allowed now; otherwise the ISO time it next becomes allowed.
   refresh_available_at: z.string().nullable().optional().default(null),
+  // False while the analysis is still building its Actions (they follow the score).
+  actions_ready: z.boolean().optional().default(true),
 })
 export type AgentPlan = z.infer<typeof agentPlanSchema>
 

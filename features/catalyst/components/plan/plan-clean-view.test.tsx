@@ -1,9 +1,8 @@
 import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it } from 'vitest'
 
-import { LagStrip } from '@/features/catalyst/components/plan/LagStrip'
 import { PlanTable, type TableSelection } from '@/features/catalyst/components/plan/PlanTable'
-import { DEFAULT_LAGS, DEFAULT_PICKUP, learnedLags } from '@/features/catalyst/plan/plan-forecast'
+import { DEFAULT_LAGS, DEFAULT_PICKUP } from '@/features/catalyst/plan/plan-forecast'
 import { SAMPLE_DELIVERABLES } from '@/features/catalyst/plan/plan-sample'
 
 const noop = (): void => undefined
@@ -78,35 +77,5 @@ describe('PlanTable (clean view)', () => {
       />,
     )
     expect(empty).toContain('No deliverables in this view.')
-  })
-})
-
-describe('LagStrip', () => {
-  it('puts the lags and the awaiting count in one card', () => {
-    const html = renderToStaticMarkup(
-      <LagStrip
-        summary={learnedLags(SAMPLE_DELIVERABLES)}
-        awaiting={2}
-        onAwaitingClick={noop}
-        simulating={false}
-      />,
-    )
-    expect(html).toContain('>16d<')
-    expect(html).toContain('default estimate')
-    expect(html).toContain('2 items')
-  })
-})
-
-describe('valid markup', () => {
-  it('never nests a button inside a button (hydration error)', () => {
-    const html = renderToStaticMarkup(
-      <LagStrip
-        summary={learnedLags(SAMPLE_DELIVERABLES)}
-        awaiting={2}
-        onAwaitingClick={noop}
-        simulating={false}
-      />,
-    )
-    expect(html).not.toMatch(/<button[^>]*>(?:(?!<\/button>)[\s\S])*<button/)
   })
 })

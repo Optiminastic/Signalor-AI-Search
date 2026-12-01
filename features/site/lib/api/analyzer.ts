@@ -22,25 +22,25 @@ const runStatusSchema = z.object({
   id: z.number(),
   status: z.string(),
   progress: z.number(),
-  composite_score: z.number().nullable(),
+  composite_score: z.number().nullable().optional(), // retired GEO score: no longer sent
 })
 
 const pageScoreSchema = z.object({
   id: z.number(),
   url: z.string(),
-  content_score: z.number(),
+  content_score: z.number().nullable().optional(), // retired GEO score: no longer sent
   content_details: z.record(z.string(), z.unknown()),
-  schema_score: z.number(),
+  schema_score: z.number().nullable().optional(), // retired GEO score: no longer sent
   schema_details: z.record(z.string(), z.unknown()),
-  eeat_score: z.number(),
+  eeat_score: z.number().nullable().optional(), // retired GEO score: no longer sent
   eeat_details: z.record(z.string(), z.unknown()),
-  technical_score: z.number(),
+  technical_score: z.number().nullable().optional(), // retired GEO score: no longer sent
   technical_details: z.record(z.string(), z.unknown()),
-  entity_score: z.number(),
+  entity_score: z.number().nullable().optional(), // retired GEO score: no longer sent
   entity_details: z.record(z.string(), z.unknown()),
-  ai_visibility_score: z.number(),
+  ai_visibility_score: z.number().nullable().optional(), // retired GEO score: no longer sent
   ai_visibility_details: z.record(z.string(), z.unknown()),
-  composite_score: z.number(),
+  composite_score: z.number().nullable().optional(), // retired GEO score: no longer sent
 })
 
 const competitorSchema = z.object({
@@ -53,7 +53,7 @@ const competitorSchema = z.object({
   geography: z.string().optional(),
   pricing_model: z.string().optional(),
   positioning: z.string().optional(),
-  composite_score: z.number().nullable(),
+  composite_score: z.number().nullable().optional(), // retired GEO score: no longer sent
   scored: z.boolean(),
   page_score: pageScoreSchema.nullable(),
 })
@@ -108,7 +108,7 @@ const analysisRunListSchema = z.object({
   run_type: z.string(),
   status: z.string(),
   progress: z.number(),
-  composite_score: z.number().nullable(),
+  composite_score: z.number().nullable().optional(), // retired GEO score: no longer sent
   created_at: z.string(),
 })
 
@@ -153,14 +153,14 @@ const analysisRunDetailSchema = z.object({
   run_type: z.string(),
   status: z.string(),
   progress: z.number(),
-  composite_score: z.number().nullable(),
+  composite_score: z.number().nullable().optional(), // retired GEO score: no longer sent
   error_message: z.string(),
   created_at: z.string(),
   updated_at: z.string(),
   page_scores: z.array(pageScoreSchema),
   competitors: z.array(competitorSchema),
   recommendations: z.array(recommendationSchema),
-  ai_probes: z.array(aiProbeSchema),
+  ai_probes: z.array(aiProbeSchema).optional().default([]), // no longer sent
   brand_visibility: brandVisibilitySchema.nullable(),
   organization_id: z.number().nullish(),
 })
@@ -468,7 +468,7 @@ const recheckAllResponseSchema = z.object({
 
 const scoreHistoryPointSchema = z.object({
   date: z.string(),
-  composite_score: z.number(),
+  composite_score: z.number().nullable().optional(), // retired GEO score: no longer sent
   slug: z.string(),
   organization_id: z.number().nullish(),
 })
