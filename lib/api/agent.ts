@@ -40,7 +40,9 @@ export const agentPlanSchema = z.object({
   brief: z.object({
     website: z.string().default(''),
     brand_name: z.string().default(''),
-    score: z.number().nullable(),
+    /** Share of AI answers naming the brand (the Overview KPI). Older backends sent the retired GEO `score` instead. */
+    ai_visibility: z.number().nullable().optional().default(null),
+    score: z.number().nullable().optional(),
     last_analyzed_at: z.string().nullable(),
     next_analysis_at: z.string().nullable(),
   }),

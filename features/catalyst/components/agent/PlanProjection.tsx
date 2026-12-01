@@ -68,23 +68,24 @@ function CountsFooter({ plan }: { plan: AgentPlan }): JSX.Element {
   )
 }
 
-/** The run's current GEO score + open/done counts. Honest — no fabricated
+/** The brand's AI visibility + open/done counts. Honest: no fabricated
  * projection; real lift shows on each task once it's verified. */
 export function PlanProjection({ plan }: { plan: AgentPlan | undefined }): JSX.Element | null {
   if (!plan) return null
-  const current = plan.brief.score ?? 0
+  const visibility = plan.brief.ai_visibility
+  const current = visibility ?? 0
 
   return (
     <div className="cat-card-edge rounded-2xl border border-[var(--cat-card-border)] bg-[var(--cat-card)] p-3">
       <div>
-        <p className="text-[13px] font-semibold text-[var(--cat-ink)]">GEO Score</p>
+        <p className="text-[13px] font-semibold text-[var(--cat-ink)]">AI visibility</p>
         <p className="mt-0.5 text-[12px] text-[var(--cat-ink-3)]">
-          Your current AI visibility score
+          Share of AI answers that name you
         </p>
       </div>
       <div className="mt-3 flex items-center gap-4">
         <p className="shrink-0 text-[30px] leading-none font-bold text-[var(--cat-ink)] tabular-nums">
-          {Math.round(current)}
+          {visibility === null ? '-' : `${current.toFixed(1)}%`}
         </p>
         <div className="min-w-0 flex-1 overflow-x-auto">
           <ScoreMeter score={current} />
