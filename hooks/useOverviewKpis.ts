@@ -1,20 +1,10 @@
 'use client'
 
-import { useQueries } from '@tanstack/react-query'
+import { useQuery } from '@tanstack/react-query'
 
 import { overviewColor } from '@/features/catalyst/constants'
-import {
-  aiSessions,
-  brandSentiment,
-  brandVisibility,
-  shareOfVoice,
-} from '@/features/catalyst/overview-metrics'
-import { useCitations } from '@/hooks/useCitations'
-import { useCompletedRuns } from '@/hooks/useCompletedRuns'
-import { useGaData } from '@/hooks/useGaData'
-import { useRunMatrices } from '@/hooks/useRunMatrices'
-import { getRankings } from '@/lib/api/analyzer'
-import { queryKeys } from '@/lib/query-keys'
+import { useActiveProject } from '@/hooks/useActiveProject'
+import { getOverviewKpis, type OverviewKpis } from '@/lib/api/kpis'
 
 /** ready: show the value · loading · empty: no data yet · connect: needs Google Analytics. */
 export type KpiState = 'ready' | 'loading' | 'empty' | 'connect'
@@ -40,7 +30,7 @@ export interface Kpi {
 
 export type KpiData = Pick<Kpi, 'value' | 'previous' | 'state'>
 
-const VS_ANALYSIS = 'vs last analysis'
+const VS_PERIOD = 'vs previous period (same prompts)'
 
 function data(value: number | null, previous: number | null, loading: boolean): KpiData {
   if (loading) return { value: null, previous: null, state: 'loading' }
@@ -51,88 +41,48 @@ function data(value: number | null, previous: number | null, loading: boolean): 
   }
 }
 
-function useMatrixKpis(slugs: string[]): [KpiData, KpiData] {
-  const { matrices, isLoading } = useRunMatrices(slugs)
-  const [now, before] = matrices
-  return [
-    data(brandVisibility(now), brandVisibility(before), isLoading),
-    data(shareOfVoice(now), shareOfVoice(before), isLoading),
-  ]
-}
-
-function useCitationKpi(current?: string, previous?: string): KpiData {
-  const now = useCitations(current)
-  const before = useCitations(previous)
-  const value = now.data && now.data.total > 0 ? now.data.brandPct : null
-  const prior = before.data && before.data.total > 0 ? before.data.brandPct : null
-  return data(value, prior, now.isLoading)
-}
-
-function useSentimentKpi(slugs: string[]): KpiData {
-  const results = useQueries({
-    queries: slugs.map(slug => ({
-      queryKey: queryKeys.catalyst.rankings(slug),
-      queryFn: () => getRankings(slug),
-    })),
-  })
-  const value = results[0]?.data ? brandSentiment(results[0].data.rows) : null
-  const prior = results[1]?.data ? brandSentiment(results[1].data.rows) : null
-  return data(value, prior, Boolean(results[0]?.isLoading))
-}
-
-/** AI visits in the last 7 days; the previous 7 days = the 14-day total minus the last 7. */
-function useTrafficKpi(): KpiData {
-  const week = useGaData(7)
-  const fortnight = useGaData(14)
-  if (!week.connected) return { value: null, previous: null, state: 'connect' }
-  const now = week.data ? aiSessions(week.data.traffic_sources) : null
-  const both = fortnight.data ? aiSessions(fortnight.data.traffic_sources) : null
-  const prior = now !== null && both !== null ? both - now : null
-  return data(now, prior, week.isLoading || week.syncing)
-}
-
 type KpiCopy = Omit<Kpi, keyof KpiData | 'color'>
 
 const COPY: KpiCopy[] = [
   {
     key: 'visibility',
     label: 'AI visibility',
-    help: 'Share of AI answers that name you, averaged across engines.',
+    help: 'Share of tracked AI answers in this period that mention you.',
     unit: '%',
     changeUnit: 'pts',
-    comparedWith: VS_ANALYSIS,
+    comparedWith: VS_PERIOD,
   },
   {
     key: 'sov',
     label: 'Share of voice',
-    help: 'Your mentions as a share of all mentions of you and your tracked competitors.',
+    help: 'Your mentions as a share of all mentions of you and your tracked competitors, in the same answers.',
     unit: '%',
     changeUnit: 'pts',
-    comparedWith: VS_ANALYSIS,
+    comparedWith: VS_PERIOD,
   },
   {
     key: 'citations',
     label: 'Citation share',
-    help: 'Share of all links cited in AI answers that point to your site.',
+    help: 'Answers citing your site, as a share of all sources cited in the tracked answers.',
     unit: '%',
     changeUnit: 'pts',
-    comparedWith: VS_ANALYSIS,
+    comparedWith: VS_PERIOD,
   },
   {
     key: 'sentiment',
     label: 'Sentiment',
-    help: 'How positively AI describes you, 0 to 100, over answers that mention you. 50 is neutral.',
+    help: 'How positively AI describes you, 0 to 100, over the answers that mention you. 50 is neutral.',
     unit: '',
     changeUnit: 'pts',
-    comparedWith: VS_ANALYSIS,
+    comparedWith: VS_PERIOD,
   },
   {
     key: 'traffic',
     label: 'AI traffic',
-    help: 'Visits from AI engines in the last 7 days (Google Analytics).',
+    help: 'Visits referred by ChatGPT, Perplexity, Gemini, Claude and Copilot (Google Analytics).',
     unit: '',
     changeUnit: 'visits',
-    comparedWith: 'vs previous 7 days',
+    comparedWith: 'Google Analytics',
   },
 ]
 
@@ -145,13 +95,33 @@ export function buildKpis(values: KpiData[]): Kpi[] {
   }))
 }
 
-/** The five Overview numbers, each with its previous value. */
-export function useOverviewKpis(): { kpis: Kpi[]; isLoading: boolean } {
-  const { runs, isLoading } = useCompletedRuns()
-  const slugs = runs.slice(0, 2).map(r => r.slug)
-  const [visibility, sov] = useMatrixKpis(slugs)
-  const citations = useCitationKpi(slugs[0], slugs[1])
-  const sentiment = useSentimentKpi(slugs)
-  const traffic = useTrafficKpi()
-  return { kpis: buildKpis([visibility, sov, citations, sentiment, traffic]), isLoading }
+function toValues(k: OverviewKpis | undefined, loading: boolean): KpiData[] {
+  const metric = (m: OverviewKpis['ai_visibility'] | undefined): KpiData =>
+    data(m?.value ?? null, m?.previous ?? null, loading)
+  const traffic: KpiData =
+    k?.ai_traffic.state === 'connect'
+      ? { value: null, previous: null, state: 'connect' }
+      : data(k?.ai_traffic.value ?? null, null, loading)
+  return [
+    metric(k?.ai_visibility),
+    metric(k?.share_of_voice),
+    metric(k?.citation_share),
+    metric(k?.sentiment),
+    traffic,
+  ]
+}
+
+/**
+ * The five Overview numbers for the active brand over the last `days`, from one
+ * backend call: the live prompt-tracking data, each compared with the same prompts
+ * over the previous period of equal length.
+ */
+export function useOverviewKpis(days = 30): { kpis: Kpi[]; isLoading: boolean } {
+  const { slug } = useActiveProject()
+  const query = useQuery({
+    queryKey: ['catalyst', 'overview-kpis', slug ?? '', days],
+    enabled: Boolean(slug),
+    queryFn: () => getOverviewKpis(slug as string, days),
+  })
+  return { kpis: buildKpis(toValues(query.data, query.isLoading)), isLoading: query.isLoading }
 }
