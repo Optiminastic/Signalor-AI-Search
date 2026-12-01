@@ -2,6 +2,7 @@ import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it } from 'vitest'
 
 import { TrackerInstall } from '@/features/catalyst/components/outcomes/TrackerInstall'
+import { defaultPath } from '@/features/catalyst/components/outcomes/TrackerSetupCard'
 import type { TrackerSetup } from '@/hooks/useTrackerSetup'
 import type { GithubJob } from '@/lib/api/github'
 
@@ -69,8 +70,7 @@ describe('TrackerInstall', () => {
 })
 
 describe('setup path', () => {
-  it('defaults to Next.js unless the connected repo is something else', async () => {
-    const { defaultPath } = await import('@/features/catalyst/components/outcomes/TrackerSetupCard')
+  it('defaults to Next.js unless the connected repo is something else', () => {
     expect(defaultPath('')).toBe('nextjs')
     expect(defaultPath('nextjs')).toBe('nextjs')
     expect(defaultPath('unknown')).toBe('other')

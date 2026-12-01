@@ -17,6 +17,7 @@ import { useActiveProject } from '@/hooks/useActiveProject'
 import { useCitationChanges, type ChangesView } from '@/hooks/useCitationChanges'
 import { useCompetitorTrend, type CompetitorTrend } from '@/hooks/useCompetitorTrend'
 import { useCompletedRuns } from '@/hooks/useCompletedRuns'
+import { useDomainAnalysis } from '@/hooks/useDomainAnalysis'
 import { useOverviewKpis, type Kpi } from '@/hooks/useOverviewKpis'
 import { usePrompts } from '@/hooks/usePrompts'
 import { env } from '@/lib/env'
@@ -100,6 +101,7 @@ export function useOverviewData(range: number): OverviewData {
   const { slug } = useActiveProject()
   const tracked = usePrompts(slug)
   const changes = useCitationChanges(slug, runs)
+  const domains = useDomainAnalysis(slug)
   if (DEMO) return demoData(range)
   const engineOrder = trend.engines.map(e => e.engine)
   return {
@@ -116,8 +118,7 @@ export function useOverviewData(range: number): OverviewData {
       sentimentBreakdown(tracked.data?.prompts ?? [], engineOrder),
       tracked.isLoading,
     ),
-    // Real categories arrive with the backend endpoint; until then the card shows its empty state.
-    domains: { data: domainAnalysis([]), isLoading: false, isError: false },
+    domains,
     lastAnalysed: runs[0]?.created_at,
     isDemo: false,
   }
