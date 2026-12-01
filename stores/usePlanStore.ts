@@ -1,9 +1,9 @@
 import { create } from 'zustand'
 
 import type { ImportRow } from '@/features/catalyst/plan/plan-csv'
-import { SAMPLE_DELIVERABLES, SAMPLE_SOW } from '@/features/catalyst/plan/plan-sample'
 import type { SowQuota } from '@/features/catalyst/plan/plan-sow'
 import type { Deliverable, Owner, Pillar } from '@/features/catalyst/plan/plan-types'
+import { getPlan, sharePlanDeliverable, verifyPlanDeliverable } from '@/lib/api/plan'
 
 export interface NewDeliverable {
   title: string
@@ -12,18 +12,22 @@ export interface NewDeliverable {
 }
 
 interface PlanState {
+  /** The run slug the deliverables were loaded for; Share and Verify go to its API. */
+  slug: string | null
   deliverables: Deliverable[]
   /** The SOW quotas per pillar (SOW & Governance tab). */
   sow: SowQuota[]
   add: (input: NewDeliverable) => void
   /** Hand it to the client: stamps the shared date once. */
   share: (id: string, now?: string) => void
-  /** Confirm it's live (the crawler check, simulated for now): stamps the live date once. */
-  verify: (id: string, now?: string) => void
+  /** Re-check it on the live site (the linked Actions); live only when they all pass. */
+  verify: (id: string) => void
   /** Add imported rows: shared ones wait on the client, the rest are ready to share. */
   addMany: (rows: ImportRow[]) => void
   /** Replace the list. */
   replaceAll: (deliverables: Deliverable[]) => void
+  /** Load the brand's real deliverables (from its Actions). */
+  load: (slug: string, deliverables: Deliverable[]) => void
 }
 
 let nextId = 0
@@ -46,27 +50,34 @@ function fresh(input: NewDeliverable, sharedAt: string | null): Deliverable {
 }
 
 /**
- * The Plan tab's deliverables. Runs on sample data in the browser until the plan API
- * exists; every screen reads and writes through here, so swapping in the API later
- * leaves the components unchanged.
+ * The Plan tab's deliverables: the brand's real Actions, loaded from the plan API
+ * (usePlanPage). Share and Verify update the row at once and call the API; a failed
+ * call reloads the real state on the next fetch.
  */
-export const usePlanStore = create<PlanState>()(set => ({
-  deliverables: SAMPLE_DELIVERABLES,
-  sow: SAMPLE_SOW,
+export const usePlanStore = create<PlanState>()((set, get) => ({
+  slug: null,
+  deliverables: [],
+  sow: [], // statement-of-work quotas: not built yet (plan v2), so none are shown
   add: input => set(s => ({ deliverables: [...s.deliverables, fresh(input, null)] })),
-  share: (id, now = new Date().toISOString()) =>
+  share: (id, now = new Date().toISOString()) => {
     set(s => ({
       deliverables: s.deliverables.map(d =>
         d.id === id && !d.sharedAt ? { ...d, sharedAt: now, status: 'awaiting_client' } : d,
       ),
-    })),
-  verify: (id, now = new Date().toISOString()) =>
-    set(s => ({
-      deliverables: s.deliverables.map(d =>
-        d.id === id && d.sharedAt && !d.liveAt ? { ...d, liveAt: now, status: 'live_tracking' } : d,
-      ),
-    })),
+    }))
+    const { slug } = get()
+    if (slug) void sharePlanDeliverable(slug, id).catch(() => undefined)
+  },
+  verify: id => {
+    const { slug } = get()
+    if (!slug) return
+    void verifyPlanDeliverable(slug, id)
+      .then(() => getPlan(slug))
+      .then(rows => set({ deliverables: rows }))
+      .catch(() => undefined)
+  },
   addMany: rows =>
     set(s => ({ deliverables: [...s.deliverables, ...rows.map(r => fresh(r, r.sharedAt))] })),
   replaceAll: deliverables => set({ deliverables }),
+  load: (slug, deliverables) => set({ slug, deliverables }),
 }))
