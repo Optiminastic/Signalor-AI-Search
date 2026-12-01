@@ -9,7 +9,6 @@ import {
 } from '@/features/catalyst/components/actions/ActionFilters'
 import { PassedChecks } from '@/features/catalyst/components/actions/PassedChecks'
 import { AgentSections } from '@/features/catalyst/components/agent/AgentSections'
-import { PlanProjection } from '@/features/catalyst/components/agent/PlanProjection'
 import { RunPlanButton } from '@/features/catalyst/components/agent/RunPlanButton'
 import { TasksView } from '@/features/catalyst/components/tasks/TasksView'
 import { useActionCounts } from '@/hooks/useActionCounts'
@@ -39,7 +38,6 @@ function TodayView(): JSX.Element {
   if (noRun) return <NoRun />
   return (
     <div className="cat-stagger flex flex-col gap-3">
-      <PlanProjection plan={plan} />
       <AgentSections plan={plan} isLoading={isLoading} isError={isError} />
     </div>
   )
