@@ -18,6 +18,7 @@ const deliverableSchema = z.object({
 })
 
 const planSchema = z.object({
+  actions_ready: z.boolean().optional().default(true),
   awaiting_client: z.number(),
   deliverables: z.array(deliverableSchema),
 })
@@ -39,10 +40,20 @@ function toDeliverable(d: ApiDeliverable): Deliverable {
   }
 }
 
+export interface PlanData {
+  /** False while the analysis is still building its Actions (the plan follows them). */
+  actionsReady: boolean
+  deliverables: Deliverable[]
+}
+
 /** GET runs/s/<slug>/plan/ - the brand's deliverables, built from its real Actions. */
-export async function getPlan(slug: string): Promise<Deliverable[]> {
+export async function getPlanData(slug: string): Promise<PlanData> {
   const data = planSchema.parse(await apiGet<unknown>(`/api/analyzer/runs/s/${slug}/plan/`))
-  return data.deliverables.map(toDeliverable)
+  return { actionsReady: data.actions_ready, deliverables: data.deliverables.map(toDeliverable) }
+}
+
+export async function getPlan(slug: string): Promise<Deliverable[]> {
+  return (await getPlanData(slug)).deliverables
 }
 
 /** POST .../plan/deliverables/<id>/share/ - mark shared with the client (idempotent). */
