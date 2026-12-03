@@ -16,7 +16,7 @@ import {
   OPTIMIZATION_NAV,
   PLAN_NAV,
   SIGNALS_NAV,
-  SOCIALS_NAV,
+  SOCIAL_NAV,
 } from '@/features/catalyst/constants'
 import { useTaskCount } from '@/hooks/useTaskCount'
 import { X } from '@/lib/icons'
@@ -84,9 +84,7 @@ function SidebarNav({ collapsed }: { collapsed: boolean }): JSX.Element {
       </NavSection>
       <NavSection label="Connect" collapsed={collapsed}>
         <NavItem {...INTEGRATIONS_NAV} collapsed={collapsed} />
-        {SOCIALS_NAV.map(item => (
-          <NavItem key={item.label} {...item} collapsed={collapsed} />
-        ))}
+        <NavItem {...SOCIAL_NAV} collapsed={collapsed} />
       </NavSection>
     </nav>
   )

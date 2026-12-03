@@ -3,7 +3,7 @@ import {
   IconClipboardListFilled,
   IconLayoutGridFilled,
   IconLinkFilled,
-  IconMessageCircleFilled,
+  IconMessagesFilled,
   IconPencilFilled,
   IconRadarFilled,
   IconShoppingCartFilled,
@@ -160,9 +160,8 @@ export const INTEGRATIONS_NAV: NavEntry = {
   href: 'integrations',
 }
 
-export const SOCIALS_NAV: NavEntry[] = [
-  { icon: IconMessageCircleFilled, label: 'Reddit', href: 'socials/reddit' },
-]
+/** Social: one sidebar entry; Reddit and Quora are tabs on that page. */
+export const SOCIAL_NAV: NavEntry = { icon: IconMessagesFilled, label: 'Social', href: 'socials' }
 
 export const SALES_LINE: number[] = [
   60, 40, 66, 30, 58, 20, 52, 44, 70, 34, 62, 26, 54, 42, 64, 28, 50, 36, 58, 44,

@@ -58,6 +58,10 @@ export const queryKeys = {
     satelliteRanks: (orgSlug: string) => ['agent-mode', orgSlug, 'satellite-ranks'] as const,
     social: (orgSlug: string) => ['agent-mode', orgSlug, 'social'] as const,
     promptPresence: (orgSlug: string) => ['agent-mode', orgSlug, 'prompt-presence'] as const,
+    communityReplies: (orgSlug: string, platform: string) =>
+      ['agent-mode', orgSlug, 'community-replies', platform] as const,
+    community: (orgSlug: string, platform: string) =>
+      ['agent-mode', orgSlug, 'community', platform] as const,
     action: (orgSlug: string, actionId: string) =>
       ['agent-mode', orgSlug, 'actions', actionId] as const,
   },

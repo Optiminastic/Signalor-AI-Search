@@ -7,6 +7,7 @@ import {
   type ActionFilter,
   type ActionFilterCount,
 } from '@/features/catalyst/components/actions/ActionFilters'
+import { CommunityRepliesCard } from '@/features/catalyst/components/actions/CommunityRepliesCard'
 import { PassedChecks } from '@/features/catalyst/components/actions/PassedChecks'
 import { AgentSections } from '@/features/catalyst/components/agent/AgentSections'
 import { RunPlanButton } from '@/features/catalyst/components/agent/RunPlanButton'
@@ -52,6 +53,8 @@ function TodayView(): JSX.Element {
     <div className="cat-stagger flex flex-col gap-3">
       {plan && !plan.actions_ready && <PreparingActions />}
       <AgentSections plan={plan} isLoading={isLoading} isError={isError} />
+      <CommunityRepliesCard platform="reddit" />
+      <CommunityRepliesCard platform="quora" />
     </div>
   )
 }
