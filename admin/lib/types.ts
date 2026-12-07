@@ -495,3 +495,100 @@ export type TeamMember = { id: number; username: string; email: string; name: st
 export type TeamInvite = { id: number; email: string; role: 'admin' | 'staff'; invited_by: string; created_at: string; expires_at: string; status: 'pending' | 'expired' }
 export type Team = { members: TeamMember[]; invites: TeamInvite[]; invite_ttl_days: number; can_manage: boolean; me: number }
 export type InviteLookup = { email: string; role: 'admin' | 'staff'; expires_at: string; returning_username: string | null }
+
+export type BacklinkVendor = {
+  slug: string
+  name: string
+  enabled: boolean
+  homepage_url: string
+  domains: number
+  currency: string
+  wholesale_min: number | null
+  wholesale_max: number | null
+  retail_min: number | null
+  retail_max: number | null
+  catalog_refreshed_at: string | null
+  orders: number
+  paid_orders: number
+  open_orders: number
+  spend_gbp: number
+  revenue_gbp: number
+  margin_gbp: number
+  margin_pct: number | null
+  unconverted: number
+}
+
+export type BacklinkOrderRow = {
+  id: number
+  email: string
+  vendor: string
+  vendor_slug: string
+  domain: string
+  link_type: string
+  status: string
+  status_label: string
+  price: number | null
+  est_cost: number | null
+  currency: string
+  created_at: string
+  ordered_at: string | null
+  delivered_at: string | null
+  proof_url: string
+  error: string
+  stuck: boolean
+}
+
+export type BacklinkOverview = {
+  days: number
+  totals: {
+    vendors: number
+    vendors_enabled: number
+    domains: number
+    orders: number
+    paid_orders: number
+    open_orders: number
+    stuck_orders: number
+    spend_gbp: number
+    revenue_gbp: number
+    margin_gbp: number
+    margin_pct: number | null
+    unconverted: number
+  }
+  vendors: BacklinkVendor[]
+  stuck: BacklinkOrderRow[]
+  recent_orders: BacklinkOrderRow[]
+  stuck_grace_days: number
+}
+
+export type BacklinkDomain = {
+  id: number
+  vendor: string
+  vendor_slug: string
+  domain: string
+  title: string
+  link_type: string
+  link_type_label: string
+  domain_authority: number | null
+  domain_rank: number | null
+  monthly_traffic: number | null
+  do_follow: boolean
+  country: string
+  language: string
+  wholesale: number | null
+  retail: number | null
+  margin: number | null
+  margin_pct: number | null
+  currency: string
+  lead_time_days: number
+  orders: number
+  last_seen_at: string | null
+}
+
+export type BacklinkDomainList = {
+  count: number
+  page: number
+  page_size: number
+  results: BacklinkDomain[]
+  vendors: { slug: string; name: string }[]
+  link_types: { value: string; label: string }[]
+}

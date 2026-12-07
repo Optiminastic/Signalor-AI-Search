@@ -1,4 +1,4 @@
-import { Activity, Ban, Bell, Bot, Cpu, Mail, UserPlus, Building2, Coins, Filter, Gift, LayoutGrid, LineChart, LogOut, PoundSterling, ScrollText, Users, Wallet } from 'lucide-react'
+import { Activity, Ban, Link2, Bell, Bot, Cpu, Mail, UserPlus, Building2, Coins, Filter, Gift, LayoutGrid, LineChart, LogOut, PoundSterling, ScrollText, Users, Wallet } from 'lucide-react'
 import type { ReactNode } from 'react'
 
 import { logoutAction } from '@/lib/actions'
@@ -47,6 +47,7 @@ export function Sidebar({ staff, alerts = 0, critical = false }: { staff: string
         <Section label="Business" />
         <NavLink href="/revenue"><PoundSterling {...ICON} />Revenue</NavLink>
         <NavLink href="/costs"><Coins {...ICON} />Costs &amp; margins</NavLink>
+        <NavLink href="/backlinks"><Link2 {...ICON} />Backlinks</NavLink>
         <NavLink href="/funnel"><Filter {...ICON} />Funnel</NavLink>
         <NavLink href="/trends"><LineChart {...ICON} />Trends</NavLink>
         <Section label="Operations" />
@@ -91,6 +92,7 @@ export function MobileNav(): ReactNode {
       <NavLink href="/brands">Brands</NavLink>
       <NavLink href="/revenue">Revenue</NavLink>
       <NavLink href="/costs">Costs</NavLink>
+      <NavLink href="/backlinks">Backlinks</NavLink>
       <NavLink href="/funnel">Funnel</NavLink>
       <NavLink href="/trends">Trends</NavLink>
       <NavLink href="/health">Health</NavLink>
