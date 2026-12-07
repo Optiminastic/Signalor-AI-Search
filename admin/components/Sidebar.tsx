@@ -1,0 +1,107 @@
+import { Activity, Ban, Bell, Bot, Cpu, Mail, UserPlus, Building2, Coins, Filter, Gift, LayoutGrid, LineChart, LogOut, PoundSterling, ScrollText, Users, Wallet } from 'lucide-react'
+import type { ReactNode } from 'react'
+
+import { logoutAction } from '@/lib/actions'
+
+import { NavLink } from './NavLink'
+import { SignalorMark } from './SignalorMark'
+
+const ICON = { size: 16, strokeWidth: 1.6 } as const
+
+/** The SignalorAI identity, drawn exactly as the customer dashboard's sidebar draws it. */
+export function BrandLogo({ sub }: { sub?: string }): ReactNode {
+  return (
+    <div className="flex items-center gap-2 px-2">
+      <SignalorMark className="h-[26px] w-[26px] shrink-0 text-[var(--brand-mark)]" />
+      <div className="leading-tight">
+        <div className="font-brand text-[15px] font-semibold tracking-tight text-ink">SignalorAI</div>
+        {sub ? <div className="text-[12px] text-ink-3">{sub}</div> : null}
+      </div>
+    </div>
+  )
+}
+
+function Section({ label }: { label: string }): ReactNode {
+  return <div className="eyebrow px-3 pt-4 pb-1.5">{label}</div>
+}
+
+export function Sidebar({ staff, alerts = 0, critical = false }: { staff: string; alerts?: number; critical?: boolean }): ReactNode {
+  return (
+    <aside className="well hidden w-[236px] flex-none flex-col overflow-hidden rounded-[32px] bg-card px-3 py-4 lg:flex">
+      <BrandLogo sub="Admin console" />
+      {/* Only the menu scrolls (bar hidden); the account block stays pinned below it. */}
+      <nav className="no-scrollbar mt-1 flex min-h-0 flex-1 flex-col gap-1 overflow-y-auto" aria-label="Console">
+        <Section label="Monitor" />
+        <NavLink href="/"><LayoutGrid {...ICON} />Overview</NavLink>
+        <NavLink href="/alerts">
+          <Bell {...ICON} />Alerts
+          {alerts ? (
+            <span className={`ml-auto rounded-sm px-1.5 py-px text-[11px] font-semibold tabular-nums text-white ${critical ? 'bg-danger' : 'bg-warning'}`}>
+              {alerts}
+              <span className="sr-only"> open</span>
+            </span>
+          ) : null}
+        </NavLink>
+        <NavLink href="/users"><Users {...ICON} />Users</NavLink>
+        <NavLink href="/brands"><Building2 {...ICON} />Brands</NavLink>
+        <Section label="Business" />
+        <NavLink href="/revenue"><PoundSterling {...ICON} />Revenue</NavLink>
+        <NavLink href="/costs"><Coins {...ICON} />Costs &amp; margins</NavLink>
+        <NavLink href="/funnel"><Filter {...ICON} />Funnel</NavLink>
+        <NavLink href="/trends"><LineChart {...ICON} />Trends</NavLink>
+        <Section label="Operations" />
+        <NavLink href="/health"><Activity {...ICON} />System health</NavLink>
+        <NavLink href="/ai-usage"><Cpu {...ICON} />AI usage</NavLink>
+        <NavLink href="/providers"><Wallet {...ICON} />Provider credits</NavLink>
+        <NavLink href="/growth"><Bot {...ICON} />Growth Agent</NavLink>
+        <NavLink href="/referrals"><Gift {...ICON} />Referrals &amp; partners</NavLink>
+        <NavLink href="/blocks"><Ban {...ICON} />Blocked actions</NavLink>
+        <NavLink href="/drip"><Mail {...ICON} />Email drip</NavLink>
+        <Section label="Records" />
+        <NavLink href="/audit-log"><ScrollText {...ICON} />Audit log</NavLink>
+        <NavLink href="/team"><UserPlus {...ICON} />Team &amp; access</NavLink>
+      </nav>
+      <div className="mx-1 mt-3 border-t border-line-soft pt-3">
+        <div className="flex items-center gap-2.5 px-2">
+          <span aria-hidden="true" className="grid size-8 flex-none place-items-center rounded-full bg-mist text-[13px] font-semibold text-ink uppercase">
+            {(staff || '?').charAt(0)}
+          </span>
+          <div className="min-w-0 leading-tight">
+            <div className="text-[11px] text-ink-3">Signed in as</div>
+            <div className="truncate text-[13px] font-normal text-ink" title={staff}>{staff}</div>
+          </div>
+        </div>
+        <form action={logoutAction} className="mt-2.5">
+          <button type="submit" className="btn btn-sm w-full justify-center hover:border-danger hover:text-danger">
+            <LogOut size={14} strokeWidth={1.8} aria-hidden="true" />Sign out
+          </button>
+        </form>
+      </div>
+    </aside>
+  )
+}
+
+/** Compact top nav for < lg, where the sidebar is hidden. */
+export function MobileNav(): ReactNode {
+  return (
+    <nav className="-mx-1 mb-4 flex gap-1 overflow-x-auto px-1 pb-2 lg:hidden" aria-label="Console">
+      <NavLink href="/">Overview</NavLink>
+      <NavLink href="/alerts">Alerts</NavLink>
+      <NavLink href="/users">Users</NavLink>
+      <NavLink href="/brands">Brands</NavLink>
+      <NavLink href="/revenue">Revenue</NavLink>
+      <NavLink href="/costs">Costs</NavLink>
+      <NavLink href="/funnel">Funnel</NavLink>
+      <NavLink href="/trends">Trends</NavLink>
+      <NavLink href="/health">Health</NavLink>
+      <NavLink href="/ai-usage">AI usage</NavLink>
+      <NavLink href="/providers">Credits</NavLink>
+      <NavLink href="/growth">Growth</NavLink>
+      <NavLink href="/referrals">Referrals</NavLink>
+      <NavLink href="/blocks">Blocks</NavLink>
+      <NavLink href="/drip">Drip</NavLink>
+      <NavLink href="/audit-log">Audit log</NavLink>
+      <NavLink href="/team">Team</NavLink>
+    </nav>
+  )
+}

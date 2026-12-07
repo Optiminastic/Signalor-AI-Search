@@ -1,0 +1,453 @@
+@import 'tailwindcss';
+
+/* Admin console tokens. Two references blended:
+   - MindMarket: cream paper canvas, white cards floating on it, soft large radii,
+     pill buttons, green as the one structural accent, no shadows.
+   - Webflow: hairline structure inside tables, small uppercase labels, tight
+     Inter headings, a 1200px reading width.
+   The bright green (#8ed462) is too light for marks or text on white, so it only
+   fills surfaces under dark text; a deeper green from the same hue draws chart
+   marks and accent text. Status colours stay for an ops tool, muted, and always
+   ship with a word or icon. Light only: internal tool.
+   Form after Copilot Money (colours unchanged): a condensed display grotesk for
+   headings and figures, light body weight, inset "pressed-in" lighting on
+   surfaces instead of drop shadows, 24px cards, 16px buttons, 0.04em caps labels. */
+:root {
+  --grass: #8ed462;
+  --grass-soft: #e9f5df;
+  --primary: #3f8a1f;
+  --primary-ink: #2f6b15;
+  --primary-strong: #2c2e2a;
+  --primary-soft: #e9f5df;
+
+  --success: #2f6b15;
+  --success-soft: #e9f5df;
+  --warning: #8f5300;
+  --warning-soft: #fbeedb;
+  --danger: #b93222;
+  --danger-soft: #fde8e4;
+  --info: #2c2e2a;
+
+  --cat-canvas: #f5f1e4;
+  --cat-fog: #faf8f1;
+  --cat-card: #ffffff;
+  --cat-mist: #efeadb;
+  --cat-track: #e0dbce;
+  --cat-hover: #faf8f1;
+  --cat-border: #e6e1d3;
+  --cat-border-soft: #efebe0;
+  --cat-control-border: #d5d5d4;
+  --cat-grid: #e6e1d3;
+  --cat-ink: #2c2e2a;
+  --cat-ink-2: #55574f;
+  /* Stone #80827f is 3.6:1 on cream; this step passes AA at small sizes. */
+  --cat-ink-3: #686a64;
+
+  /* SignalorAI brand red, as the customer dashboard draws its mark. */
+  --brand-mark: #c13b2f;
+
+  /* Inset lighting: a highlight on the top-left inner edge, a soft shade on the
+     bottom-right, and a hairline. Surfaces read as pressed into the paper. */
+  --shadow-well: inset 1px 1px 0 rgba(255, 255, 255, 0.9), inset 4px 4px 12px -6px rgba(255, 255, 255, 0.8),
+    inset -4px -4px 16px -6px rgba(44, 46, 42, 0.08), 0 0 0 1px rgba(44, 46, 42, 0.05);
+  --shadow-pressed: inset -2px -2px 8px -4px rgba(44, 46, 42, 0.18), inset 2px 2px 6px -3px rgba(44, 46, 42, 0.14);
+}
+
+@theme inline {
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-brand: var(--font-mona), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-grotesk), var(--font-inter), ui-sans-serif, sans-serif;
+  /* Tags and chips: 10px. Controls: soft. Cards and panels: large. */
+  --radius-sm: 10px;
+  --radius-md: 14px;
+  --radius-lg: 24px;
+  --color-grass: var(--grass);
+  --color-grass-soft: var(--grass-soft);
+  --color-primary: var(--primary);
+  --color-primary-ink: var(--primary-ink);
+  --color-primary-strong: var(--primary-strong);
+  --color-primary-soft: var(--primary-soft);
+  --color-success: var(--success);
+  --color-success-soft: var(--success-soft);
+  --color-warning: var(--warning);
+  --color-warning-soft: var(--warning-soft);
+  --color-danger: var(--danger);
+  --color-danger-soft: var(--danger-soft);
+  --color-info: var(--info);
+  --color-canvas: var(--cat-canvas);
+  --color-fog: var(--cat-fog);
+  --color-card: var(--cat-card);
+  --color-mist: var(--cat-mist);
+  --color-track: var(--cat-track);
+  --color-hover: var(--cat-hover);
+  --color-line: var(--cat-border);
+  --color-line-soft: var(--cat-border-soft);
+  --color-control: var(--cat-control-border);
+  --color-ink: var(--cat-ink);
+  --color-ink-2: var(--cat-ink-2);
+  --color-ink-3: var(--cat-ink-3);
+}
+
+html,
+body {
+  background: var(--cat-canvas);
+  color: var(--cat-ink);
+}
+
+body {
+  -webkit-font-smoothing: antialiased;
+  /* Light body voice; labels, data and controls set their own heavier weights. */
+  font-weight: 300;
+  letter-spacing: -0.005em;
+}
+
+@layer base {
+  :focus-visible {
+    outline: 2px solid var(--cat-ink);
+    outline-offset: 2px;
+  }
+}
+
+@layer components {
+  /* Headings and key figures: the display grotesk, semibold, tracked tight. */
+  .display {
+    font-family: var(--font-display);
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    line-height: 1;
+  }
+
+  /* Pressed-in surface (cards, tables, panels). */
+  .well {
+    box-shadow: var(--shadow-well);
+  }
+
+  /* Small uppercase section marker: wide enough tracking to read as signage. */
+  .eyebrow {
+    font-size: 11px;
+    font-weight: 650;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--cat-ink-2);
+  }
+
+  /* Scrolls, but never shows a bar (the sidebar). */
+  .no-scrollbar {
+    scrollbar-width: none;
+  }
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+
+  /* Outlined button: the default action. */
+  .btn {
+    display: inline-flex;
+    height: 36px;
+    align-items: center;
+    gap: 8px;
+    white-space: nowrap;
+    border-radius: 16px;
+    border: 1px solid var(--cat-control-border);
+    background: var(--cat-card);
+    padding: 0 16px;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--cat-ink);
+    transition:
+      border-color 0.15s ease,
+      background-color 0.15s ease;
+  }
+  .btn:hover {
+    border-color: var(--cat-ink);
+  }
+  .btn:active {
+    box-shadow: var(--shadow-pressed);
+  }
+  .btn:disabled {
+    cursor: not-allowed;
+    opacity: 0.55;
+  }
+  .btn-sm {
+    height: 30px;
+    padding: 0 12px;
+    font-size: 12px;
+    border-radius: 12px;
+  }
+
+  /* Filled ink button with a green dot: the one primary action in a row. */
+  .btn-solid {
+    border-color: var(--cat-ink);
+    background: var(--cat-ink);
+    color: #ffffff;
+  }
+  .btn-solid::after {
+    content: '';
+    width: 7px;
+    height: 7px;
+    flex: none;
+    border-radius: 9999px;
+    background: var(--grass);
+  }
+  .btn-solid:hover {
+    border-color: #41443e;
+    background: #41443e;
+  }
+
+  .field {
+    height: 38px;
+    width: 100%;
+    border-radius: 14px;
+    font-weight: 400;
+    border: 1px solid var(--cat-control-border);
+    background: var(--cat-card);
+    padding: 0 14px;
+    font-size: 13px;
+    color: var(--cat-ink);
+    transition: border-color 0.15s ease;
+  }
+  .field::placeholder {
+    color: #8a8c86;
+  }
+  .field:hover {
+    border-color: #a9aba5;
+  }
+  .field:focus {
+    outline: none;
+    border-color: var(--cat-ink);
+    box-shadow:
+      0 0 0 3px var(--grass-soft),
+      inset 1px 1px 3px rgba(44, 46, 42, 0.06);
+  }
+  textarea.field {
+    height: auto;
+    padding: 10px 14px;
+  }
+
+  /* Segmented pills (time ranges, filters): active is a green fill under ink. */
+  .seg {
+    display: inline-flex;
+    flex-wrap: wrap;
+    gap: 2px;
+    border-radius: 9999px;
+    background: var(--cat-card);
+    padding: 3px;
+    box-shadow: var(--shadow-well);
+  }
+  .seg-item {
+    border-radius: 9999px;
+    padding: 5px 14px;
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--cat-ink-2);
+    font-variant-numeric: tabular-nums;
+    transition:
+      background-color 0.15s ease,
+      color 0.15s ease;
+  }
+  .seg-item:hover {
+    background: var(--cat-mist);
+    color: var(--cat-ink);
+  }
+  .seg-item[aria-current='page'] {
+    background: var(--grass);
+    color: var(--cat-ink);
+    box-shadow: var(--shadow-pressed);
+  }
+}
+
+/* The one sanctioned motion: rise + fade on mount, never ambient. */
+@keyframes cat-rise {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+.cat-rise {
+  animation: cat-rise 0.42s ease-out both;
+}
+@media (prefers-reduced-motion: reduce) {
+  .cat-rise {
+    animation: none;
+  }
+  .btn,
+  .field,
+  .seg-item {
+    transition: none;
+  }
+}
+
+/* Selects draw their own chevron, inset from the rounded edge. */
+@layer components {
+  select.field {
+    appearance: none;
+    padding-right: 36px;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%2355574f' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 14px center;
+    background-size: 16px;
+    cursor: pointer;
+  }
+}
+
+/* Button hover: a small lift that settles back on press. Transform and shadow only. */
+@layer components {
+  .btn {
+    transition:
+      border-color 0.18s ease,
+      background-color 0.18s ease,
+      transform 0.18s cubic-bezier(0.22, 1, 0.36, 1),
+      box-shadow 0.18s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .btn:not(:disabled):hover {
+    transform: translateY(-1px);
+    box-shadow: 0 4px 12px -6px rgba(44, 46, 42, 0.35);
+  }
+  .btn:not(:disabled):active {
+    transform: translateY(0) scale(0.98);
+    box-shadow: var(--shadow-pressed);
+    transition-duration: 0.06s;
+  }
+  /* The primary button's green dot slides forward on hover. */
+  .btn-solid::after {
+    transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .btn-solid:not(:disabled):hover::after {
+    transform: translateX(3px) scale(1.15);
+  }
+  .btn svg {
+    transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .btn:not(:disabled):hover .btn-arrow {
+    transform: translateX(2px);
+  }
+}
+
+/* Dropdowns: where the browser supports a styleable select, the open menu is
+   drawn in the console's own look. Elsewhere the native menu stays. */
+@supports (appearance: base-select) {
+  select.field,
+  select.field::picker(select) {
+    appearance: base-select;
+  }
+  select.field {
+    display: inline-flex;
+    align-items: center;
+  }
+  select.field::picker-icon {
+    display: none; /* the chevron comes from the field's own background */
+  }
+  select.field::picker(select) {
+    margin-top: 6px;
+    min-width: anchor-size(width);
+    border: 0;
+    border-radius: 18px;
+    background: var(--cat-card);
+    padding: 6px;
+    box-shadow:
+      var(--shadow-well),
+      0 16px 32px -12px rgba(44, 46, 42, 0.28);
+    opacity: 0;
+    translate: 0 -4px;
+    transition:
+      opacity 0.16s ease,
+      translate 0.16s cubic-bezier(0.22, 1, 0.36, 1),
+      overlay 0.16s allow-discrete,
+      display 0.16s allow-discrete;
+  }
+  select.field:open::picker(select) {
+    opacity: 1;
+    translate: 0 0;
+  }
+  @starting-style {
+    select.field:open::picker(select) {
+      opacity: 0;
+      translate: 0 -4px;
+    }
+  }
+  select.field option {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    border-radius: 12px;
+    padding: 8px 12px;
+    font-size: 13px;
+    font-weight: 400;
+    color: var(--cat-ink);
+    cursor: pointer;
+  }
+  select.field option:hover,
+  select.field option:focus-visible {
+    background: var(--grass-soft);
+    outline: none;
+  }
+  select.field option:checked {
+    font-weight: 500;
+  }
+  select.field option::checkmark {
+    order: 1;
+    margin-left: auto;
+    color: var(--primary);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .btn,
+  .btn svg,
+  .btn-solid::after {
+    transition: none;
+  }
+  .btn:not(:disabled):hover,
+  .btn:not(:disabled):active,
+  .btn-solid:not(:disabled):hover::after,
+  .btn:not(:disabled):hover .btn-arrow {
+    transform: none;
+  }
+  select.field::picker(select) {
+    transition: none;
+  }
+}
+
+/* Scrollbars: a slim, light pill that floats inside a clear track and firms up
+   on hover. WebKit/Blink get the shaped version; Firefox gets the standard
+   thin bar in the same colours. Hidden bars (.no-scrollbar) are unaffected. */
+:root {
+  --scroll-thumb: rgba(44, 46, 42, 0.14);
+  --scroll-thumb-hover: rgba(44, 46, 42, 0.3);
+}
+@supports not selector(::-webkit-scrollbar) {
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: var(--scroll-thumb) transparent;
+  }
+  .no-scrollbar {
+    scrollbar-width: none;
+  }
+}
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+::-webkit-scrollbar-track,
+::-webkit-scrollbar-corner {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  border: 3px solid transparent;
+  border-radius: 999px;
+  background-color: var(--scroll-thumb);
+  background-clip: padding-box;
+  transition: background-color 0.2s ease;
+}
+::-webkit-scrollbar-thumb:hover {
+  background-color: var(--scroll-thumb-hover);
+}
+::-webkit-scrollbar-thumb:active {
+  background-color: rgba(63, 138, 31, 0.55);
+}
+::-webkit-scrollbar-button {
+  display: none;
+}

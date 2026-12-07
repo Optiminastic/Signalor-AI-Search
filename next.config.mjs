@@ -66,6 +66,20 @@ const nextConfig = {
       },
     ]
   },
+  // signalor.ai/admin is the staff admin console, a separate Next app deployed
+  // on its own (it runs with basePath '/admin'). This forwards /admin there.
+  // Off unless ADMIN_CONSOLE_ORIGIN is set, e.g. https://signalor-admin.vercel.app
+  async rewrites() {
+    const admin = (process.env.ADMIN_CONSOLE_ORIGIN ?? '').replace(/\/$/, '')
+    if (!admin) return []
+    return {
+      // beforeFiles: checked before this app's own pages, so no route here can shadow /admin.
+      beforeFiles: [
+        { source: '/admin', destination: `${admin}/admin` },
+        { source: '/admin/:path*', destination: `${admin}/admin/:path*` },
+      ],
+    }
+  },
   // Canonical domain: send all www traffic to the apex so Better Auth (which
   // only trusts https://signalor.ai) sees a matching Origin. Runs before
   // middleware, so auth gating still works on the apex host.
