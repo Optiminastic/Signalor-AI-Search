@@ -2,8 +2,6 @@ import 'server-only'
 
 import { cookies } from 'next/headers'
 
-import { BASE_PATH } from './basePath'
-
 const COOKIE = 'signalor_admin_session'
 
 export async function getSessionToken(): Promise<string | null> {
@@ -17,13 +15,13 @@ export async function setSessionToken(token: string, maxAgeSeconds: number): Pro
     httpOnly: true,
     secure: process.env.NODE_ENV === 'production',
     sameSite: 'strict',
-    // Scoped to /admin so the cookie is never sent to the customer site.
-    path: BASE_PATH,
+    // Host-only (no Domain), so it is sent to admin.signalor.ai and never to signalor.ai.
+    path: '/',
     maxAge: maxAgeSeconds,
   })
 }
 
 export async function clearSessionToken(): Promise<void> {
   const store = await cookies()
-  store.delete({ name: COOKIE, path: BASE_PATH })
+  store.delete(COOKIE)
 }

@@ -18,27 +18,21 @@ overrides), billing and an audit log. Separate from the customer app on purpose.
 ```bash
 pnpm install
 cp .env.example .env.local      # ADMIN_API_URL=http://localhost:8000
-pnpm dev                        # http://localhost:3001/admin
+pnpm dev                        # http://localhost:3001
 ```
-
-Open http://localhost:3002/admin if you run it with `--port 3002` (the app always
-lives under `/admin`; the bare root redirects there).
 
 Give someone access: an admin invites them from **Team & access** (single-use link,
 7 days). The very first admin is created on the backend with
 `python manage.py createsuperuser`. Removing access there signs them out at once.
 
-## Deploy (signalor.ai/admin)
+## Deploy (admin.signalor.ai)
 
-The console is its own Next app with `basePath: '/admin'`. signalor.ai forwards
-`/admin` to it (see `next.config.mjs` at the repo root, `rewrites`).
-
-1. Deploy this folder as its own project (e.g. a second Vercel project with root
-   directory `admin`). Env: `ADMIN_API_URL` (backend URL); optionally
-   `ADMIN_ALLOWED_ORIGINS` (default `signalor.ai`).
-2. On the signalor.ai project set `ADMIN_CONSOLE_ORIGIN` to that deployment's URL.
-3. On the backend set `ADMIN_CONSOLE_URL=https://signalor.ai/admin` (invite links)
-   and run migrations.
+1. Deploy this folder as its own project (e.g. a Vercel project with root
+   directory `admin`). Env: `ADMIN_API_URL` (backend URL).
+2. Add the domain `admin.signalor.ai` to that project and point DNS at it
+   (a CNAME record for `admin`).
+3. On the backend set `ADMIN_CONSOLE_URL=https://admin.signalor.ai` (invite
+   links) and run migrations.
 
 ## Checks
 

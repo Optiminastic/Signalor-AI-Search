@@ -1,15 +1,14 @@
 import { NextResponse, type NextRequest } from 'next/server'
 
-import { BASE_PATH } from '@/lib/basePath'
 import { getSessionToken } from '@/lib/session'
 
 const BASE = (process.env.ADMIN_API_URL ?? 'http://localhost:8000').replace(/\/$/, '')
 const DATASETS = new Set(['users', 'brands', 'payments', 'costs', 'blocks', 'ai-usage'])
 const PARAMS = new Set(['q', 'plan', 'status', 'account_type', 'flag', 'sort', 'order', 'days', 'months', 'limit_key'])
 
-/** Relative, so it stays on signalor.ai rather than the console's own host. */
+/** Relative, so it stays on whatever host the console is served from. */
 function toLogin(query: string): Response {
-  return new NextResponse(null, { status: 307, headers: { Location: `${BASE_PATH}/login${query}` } })
+  return new NextResponse(null, { status: 307, headers: { Location: `/login${query}` } })
 }
 
 /** CSV download. Runs on the server so the session token never reaches the browser. */
