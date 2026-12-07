@@ -500,6 +500,8 @@ export type BacklinkVendor = {
   slug: string
   name: string
   enabled: boolean
+  /** Customer orders go through a vendor integration; without one the vendor stays off. */
+  integrated: boolean
   homepage_url: string
   domains: number
   currency: string
@@ -581,7 +583,44 @@ export type BacklinkDomain = {
   currency: string
   lead_time_days: number
   orders: number
+  niche_tags: string[]
+  /** Our cost per point of DA, in the domain's currency. */
+  cost_per_da: number | null
+  /** Times AI answers cited this domain, across every tracked prompt. */
+  ai_citations: number
+  /** DataForSEO's independent backlink numbers; null until looked up. */
+  strength: BacklinkStrength | null
   last_seen_at: string | null
+}
+
+export type BacklinkStrength = {
+  referring_domains: number
+  backlinks: number
+  rank: number
+  fetched_at: string
+  stale: boolean
+}
+
+export type BacklinkMetricsRun = {
+  vendor: string
+  by: string
+  finished_at: string
+  domains: number
+  checked: number
+  remaining: number
+  already_fresh: number
+  api_calls: number
+  error: string | null
+}
+
+export type BacklinkMetricsStatus = {
+  domains: number
+  fresh: number
+  stale: number
+  configured: boolean
+  running: boolean
+  last_run: BacklinkMetricsRun | null
+  per_run: number
 }
 
 export type BacklinkDomainList = {
@@ -591,4 +630,7 @@ export type BacklinkDomainList = {
   results: BacklinkDomain[]
   vendors: { slug: string; name: string }[]
   link_types: { value: string; label: string }[]
+  countries: { value: string; label: string }[]
+  niches: { value: string; label: string }[]
+  metrics: BacklinkMetricsStatus
 }

@@ -162,3 +162,75 @@ export async function acceptInviteAction(token: string, _prev: AcceptState, form
   }
   redirect('/')
 }
+
+export type RefreshState = FormState & { message?: string }
+
+export async function refreshBacklinkMetricsAction(vendor: string): Promise<RefreshState> {
+  try {
+    const res = await api<{ pending: number; will_check: number }>('/backlinks/metrics/refresh/', { method: 'POST', body: { vendor } })
+    revalidatePath(`/backlinks/${encodeURIComponent(vendor)}`)
+    return {
+      error: null,
+      ok: true,
+      message: res.will_check
+        ? `Checking ${res.will_check.toLocaleString('en-US')} domains with DataForSEO. Reload in a minute to see the numbers.`
+        : 'Every domain already has data from the last 7 days.',
+    }
+  } catch (err) {
+    return { error: err instanceof ApiError ? err.message : 'Could not start the DataForSEO check.' }
+  }
+}
+
+export type DomainFormState = FormState & { added?: string }
+
+const OPTIONAL_INTS = ['domain_authority', 'domain_rank', 'monthly_traffic'] as const
+
+/** One domain's fields from a form; ``prefix`` picks a row in the vendor form. */
+function domainPayload(form: FormData, prefix = ''): Record<string, unknown> {
+  const get = (k: string): string => String(form.get(`${prefix}${k}`) ?? '').trim()
+  const body: Record<string, unknown> = {
+    domain: get('domain'),
+    link_type: get('link_type') || 'guest_post',
+    wholesale: get('wholesale'),
+    retail: get('retail'),
+    currency: get('currency') || 'USD',
+    lead_time_days: get('lead_time_days') || '7',
+    do_follow: form.get(`${prefix}do_follow`) === 'on',
+    niche_tags: get('niche_tags').split(',').map((t) => t.trim().toLowerCase()).filter(Boolean),
+  }
+  for (const k of OPTIONAL_INTS) if (get(k)) body[k] = get(k)
+  for (const k of ['sku', 'country', 'title']) if (get(k)) body[k] = get(k)
+  return body
+}
+
+export async function createBacklinkVendorAction(_prev: FormState, form: FormData): Promise<FormState> {
+  const rows = String(form.get('rows') ?? '').split(',').filter(Boolean)
+  const domains = rows.map((r) => domainPayload(form, `d${r}_`)).filter((d) => d.domain)
+  let slug = ''
+  try {
+    const res = await api<{ slug: string }>('/backlinks/vendors/', {
+      method: 'POST',
+      body: {
+        display_name: String(form.get('display_name') ?? '').trim(),
+        homepage_url: String(form.get('homepage_url') ?? '').trim(),
+        notes: String(form.get('notes') ?? '').trim(),
+        domains,
+      },
+    })
+    slug = res.slug
+  } catch (err) {
+    return { error: err instanceof ApiError ? err.message : 'Could not add the vendor.' }
+  }
+  revalidatePath('/backlinks')
+  redirect(`/backlinks/${encodeURIComponent(slug)}`)
+}
+
+export async function addBacklinkDomainAction(vendor: string, _prev: DomainFormState, form: FormData): Promise<DomainFormState> {
+  try {
+    const res = await api<{ domain: string }>(`/backlinks/vendors/${encodeURIComponent(vendor)}/domains/`, { method: 'POST', body: domainPayload(form) })
+    revalidatePath(`/backlinks/${encodeURIComponent(vendor)}`)
+    return { error: null, ok: true, added: res.domain }
+  } catch (err) {
+    return { error: err instanceof ApiError ? err.message : 'Could not add the domain.' }
+  }
+}
