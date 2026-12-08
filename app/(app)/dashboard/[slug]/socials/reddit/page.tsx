@@ -1,10 +1,11 @@
-import { CatalystShell } from '@/features/catalyst/components/CatalystShell'
-import { RedditRoadmapView } from '@/features/catalyst/components/socials/RedditRoadmapView'
+import { redirect } from 'next/navigation'
 
-export default function RedditPage(): JSX.Element {
-  return (
-    <CatalystShell>
-      <RedditRoadmapView />
-    </CatalystShell>
-  )
+interface RedditRedirectProps {
+  params: Promise<{ slug: string }>
+}
+
+/** Old link: Reddit now lives under Social. */
+export default async function RedditRedirect({ params }: RedditRedirectProps): Promise<never> {
+  const { slug } = await params
+  redirect(`/dashboard/${encodeURIComponent(slug)}/socials?view=reddit`)
 }
