@@ -6,19 +6,9 @@ import { ArrowRight, Globe, Loader2, Users } from '@/features/site/components/ic
 import { Button } from '@/features/site/components/ui/button'
 import { ToolGateCard } from '@/features/site/components/tools/tool-gate-card'
 
-interface Rival {
-  name: string
-  mentions: number
-  sharePct: number
-}
+import type { CompetitorSummary } from '@/features/site/lib/competitor-suggestions'
 
-interface CompetitorsResult {
-  brand: string
-  you: Rival
-  rivals: Rival[]
-  totalSuggestions: number
-  note?: string
-}
+type CompetitorsResult = CompetitorSummary & { note?: string }
 
 type State =
   | { kind: 'idle' }
@@ -111,8 +101,7 @@ export function CompetitorsInline() {
 }
 
 function ResultView({ data, onReset }: { data: CompetitorsResult; onReset: () => void }) {
-  const allRows = [data.you, ...data.rivals]
-  const max = Math.max(1, ...allRows.map(r => r.mentions))
+  const max = Math.max(1, ...data.rivals.map(r => r.mentions))
 
   return (
     <div className="mt-6 space-y-4">
@@ -124,7 +113,9 @@ function ResultView({ data, onReset }: { data: CompetitorsResult; onReset: () =>
             </p>
             <p className="text-foreground mt-1 truncate text-sm font-semibold">{data.brand}</p>
             <p className="text-muted-foreground mt-1 text-xs">
-              {data.totalSuggestions} real search-autocomplete queries scanned
+              {data.comparisonQueries} comparison{' '}
+              {data.comparisonQueries === 1 ? 'search' : 'searches'} found in{' '}
+              {data.totalSuggestions} real search-autocomplete queries
             </p>
           </div>
           <button
@@ -143,23 +134,21 @@ function ResultView({ data, onReset }: { data: CompetitorsResult; onReset: () =>
             <Users className="text-success h-4 w-4" />
             <p className="text-foreground text-sm font-semibold">Ranked by co-mention</p>
           </div>
+          <p className="text-muted-foreground -mt-2 mb-4 text-xs">
+            % of {data.you.name}&rsquo;s comparison searches that name each brand.
+          </p>
           <div className="space-y-3">
-            {allRows.slice(0, 6).map((r, i) => {
-              const isYou = r.name.toLowerCase() === data.you.name.toLowerCase() && i === 0
+            {data.rivals.slice(0, 6).map((r, i) => {
               const widthPct = Math.max(6, Math.round((r.mentions / max) * 100))
               return (
                 <div key={r.name + i}>
                   <div className="text-foreground flex justify-between text-xs font-semibold">
-                    <span>{isYou ? `${r.name} (you)` : r.name}</span>
-                    <span
-                      className={`tabular-nums ${isYou ? 'text-success' : 'text-muted-foreground'}`}
-                    >
-                      {r.sharePct}%
-                    </span>
+                    <span>{r.name}</span>
+                    <span className="text-muted-foreground tabular-nums">{r.sharePct}%</span>
                   </div>
                   <div className="bg-muted mt-1.5 h-2 overflow-hidden rounded-full">
                     <div
-                      className={`h-full rounded-full ${isYou ? 'bg-success' : 'bg-muted'}`}
+                      className="bg-success h-full rounded-full"
                       style={{ width: `${widthPct}%` }}
                     />
                   </div>
@@ -170,7 +159,9 @@ function ResultView({ data, onReset }: { data: CompetitorsResult; onReset: () =>
         </div>
       ) : (
         <div className="bg-card ring-border rounded-xl border border-transparent p-5 shadow-sm ring-1 shadow-black/6.5">
-          <p className="text-foreground text-sm font-semibold">No comparison queries detected</p>
+          <p className="text-foreground text-sm font-semibold">
+            No rivals found in comparison searches
+          </p>
           <p className="text-muted-foreground mt-1 text-[13px]">
             {data.note ??
               'Usually means the brand is early-stage or in a niche category. Run the full AI-citation benchmark below to find true competitors from live AI responses.'}

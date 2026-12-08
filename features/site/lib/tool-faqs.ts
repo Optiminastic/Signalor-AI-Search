@@ -109,7 +109,7 @@ export const DOMAIN_RATING_FAQ: ToolFaqItem[] = [
   {
     question: 'How is the Domain Rating calculated?',
     answer:
-      'The checker sources open backlink data (built on Common Crawl, the same basis as popular DR-style metrics) and normalizes it to a familiar 0-100 Domain Rating. It reflects how many authoritative sites link to the domain.',
+      "The checker uses DataForSEO's backlink index: the domain's rank there, scaled to a familiar 0-100 Domain Rating, plus how many unique domains link to it. Each domain's data is refreshed weekly. It's comparable to, but not the same number as, other providers' DR scores.",
   },
   {
     question: 'What is the global rank?',

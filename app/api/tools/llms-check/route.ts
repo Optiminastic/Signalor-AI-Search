@@ -2,6 +2,8 @@ import type { NextRequest } from 'next/server'
 import { NextResponse } from 'next/server'
 import { z } from 'zod'
 
+import { aiBotAccess } from '@/features/site/lib/robots-ai-bots'
+
 export const runtime = 'nodejs'
 
 const requestSchema = z.object({
@@ -26,18 +28,6 @@ interface LlmsCheckResult {
   }
   score: number
 }
-
-const AI_BOTS = [
-  'GPTBot',
-  'ChatGPT-User',
-  'ClaudeBot',
-  'anthropic-ai',
-  'PerplexityBot',
-  'Google-Extended',
-  'Applebot-Extended',
-  'CCBot',
-  'Bytespider',
-]
 
 function rootUrl(raw: string): URL | null {
   try {
@@ -70,40 +60,6 @@ async function fetchText(
   } finally {
     clearTimeout(t)
   }
-}
-
-function parseAiBotsFromRobots(robots: string): Array<{ bot: string; allowed: boolean | null }> {
-  const lines = robots.split(/\r?\n/)
-  const result: Array<{ bot: string; allowed: boolean | null }> = []
-
-  for (const bot of AI_BOTS) {
-    let current: string | null = null
-    let matchedGroup = false
-    let disallowedRoot = false
-
-    for (const raw of lines) {
-      const line = raw.trim()
-      if (!line || line.startsWith('#')) continue
-      const ua = /^user-agent:\s*(.+)$/i.exec(line)
-      if (ua) {
-        current = ua[1].trim()
-        matchedGroup = current.toLowerCase() === bot.toLowerCase()
-        continue
-      }
-      if (!matchedGroup) continue
-      const dis = /^disallow:\s*(.*)$/i.exec(line)
-      if (dis && (dis[1].trim() === '/' || dis[1].trim() === '')) {
-        if (dis[1].trim() === '/') disallowedRoot = true
-      }
-    }
-
-    if (!lines.some(l => new RegExp(`user-agent:\\s*${bot}`, 'i').test(l))) {
-      result.push({ bot, allowed: null })
-    } else {
-      result.push({ bot, allowed: !disallowedRoot })
-    }
-  }
-  return result
 }
 
 function extractMeta(html: string, name: string): string | null {
@@ -190,7 +146,7 @@ export async function POST(req: NextRequest) {
       sections: llmsTxtRes.ok ? countLlmsSections(llmsTxtRes.text) : 0,
     }
 
-    const aiBots = robotsRes.ok ? parseAiBotsFromRobots(robotsRes.text) : []
+    const aiBots = robotsRes.ok ? aiBotAccess(robotsRes.text) : []
     const page = homeRes.ok
       ? {
           ok: true,
