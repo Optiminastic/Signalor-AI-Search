@@ -13,6 +13,7 @@ import { LeaderboardCard } from '@/features/catalyst/components/overview/Leaderb
 import { OverviewHeader } from '@/features/catalyst/components/overview/OverviewHeader'
 import { PillarRingsCard } from '@/features/catalyst/components/overview/PillarRingsCard'
 import { PromptPerformanceCard } from '@/features/catalyst/components/overview/PromptPerformanceCard'
+import { ReanalyzeButton } from '@/features/catalyst/components/overview/ReanalyzeButton'
 import { Segmented } from '@/features/catalyst/components/overview/Segmented'
 import { SentimentCard } from '@/features/catalyst/components/overview/SentimentCard'
 import { DEFAULT_RANGE_DAYS, RANGE_OPTIONS } from '@/features/catalyst/overview-range'
@@ -51,6 +52,7 @@ function Toolbar({ range, onRange, kpis, trend, brand }: ToolbarProps): JSX.Elem
           Compared with the previous analysis
         </span>
         <ExportButton kpis={kpis} series={trend.series} labels={trend.labels} brand={brand} />
+        <ReanalyzeButton />
       </div>
     </div>
   )
