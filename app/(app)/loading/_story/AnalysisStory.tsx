@@ -24,7 +24,10 @@ export function AnalysisStory({ stage }: { stage: Stage }): JSX.Element {
       <div key={stage} className="story-scene grid h-[170px] w-full place-items-center">
         <Scene />
       </div>
-      <figcaption className="text-foreground mt-2 text-[13px] font-semibold">{caption}</figcaption>
+      {/* No visible text on this screen: the caption is for screen readers only. */}
+      <figcaption className="sr-only" aria-live="polite">
+        {caption}
+      </figcaption>
     </figure>
   )
 }
