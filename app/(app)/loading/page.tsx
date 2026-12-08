@@ -1,56 +1,47 @@
 'use client'
 
-import { AlertTriangle, Check } from '@/lib/icons'
-import Link from 'next/link'
-import { useEffect, useState, type ReactNode } from 'react'
+import { useRouter } from 'next/navigation'
+import { useState, type ReactNode } from 'react'
 
 import { TickBar } from '@/features/catalyst/components/brands/BrandBits'
+import { PrimaryButton } from '@/features/catalyst/components/PrimaryButton'
 import { useAnalysisProgress } from '@/hooks/useAnalysisProgress'
+import { AlertTriangle, Check } from '@/lib/icons'
 import { routes } from '@/lib/routes'
 
-/** The real pipeline phases, in order. Ticker lines are actual checks the
- * analyzer runs, so the wait narrates real work instead of vamping. */
-const STEPS = [
-  {
-    label: 'Crawling your pages',
-    ticker: ['Fetching robots.txt and llms.txt', 'Walking your sitemap', 'Reading page content'],
+import { AnalysisStory } from './_story/AnalysisStory'
+import { furthest, stageFor, STAGES, type Stage } from './_story/stages'
+
+/** The four stages of the story, in order, with what each one is doing. The live
+ * backend phase replaces the fallback line as soon as the first poll lands. */
+const STEPS: Record<Stage, { label: string; fallback: string }> = {
+  crawling: {
+    label: 'Crawling your site',
+    fallback: 'Fetching robots.txt, your sitemap and pages',
   },
-  {
-    label: 'Scoring the six GEO pillars',
-    ticker: [
-      'Checking FAQ and Product schema',
-      'Measuring content depth',
-      'Verifying author and trust signals',
-    ],
+  preparing: {
+    label: 'Preparing prompts for AI engines',
+    fallback: 'Asking ChatGPT, Claude, Gemini and Perplexity',
   },
-  {
-    label: 'Asking AI engines about your brand',
-    ticker: [
-      'Querying ChatGPT, Claude and Gemini',
-      'Checking Perplexity citations',
-      'Comparing you to competitors',
-    ],
+  scoring: {
+    label: 'Scoring your six pillars',
+    fallback: 'Measuring speed, schema, content and trust',
   },
-  {
-    label: 'Building your action plan',
-    ticker: ['Ranking fixes by score impact', 'Estimating effort per action'],
-  },
-]
+  planning: { label: 'Planning your actions', fallback: 'Ranking fixes by impact' },
+}
 
 type StepState = 'done' | 'active' | 'next'
 
-/** Map the run's progress onto the visible step list.
- *
- * Thresholds mirror the backend's checkpoints, which are spaced by *time*: the
- * crawl and on-page scoring finish by ~14, prompt firing owns 25-80 (about
- * two-thirds of the run), and competitors plus indexing own the rest.
+/**
+ * The stage to show: the furthest one reached, so the story never steps back when
+ * tools finish out of order (React's "adjust state while rendering" pattern).
  */
-function activeStepFor(status: string, progress: number, done: boolean): number {
-  if (done) return STEPS.length
-  if (status === 'scoring' || progress >= 80) return 3
-  if (progress >= 25) return 2
-  if (progress >= 8) return 1
-  return 0
+function useStage(status: string, progress: number, phase: string): Stage {
+  const now = stageFor({ status, progress, phase })
+  const [stage, setStage] = useState<Stage>(now)
+  const next = furthest(stage, now)
+  if (next !== stage) setStage(next)
+  return next
 }
 
 function StepDot({ state }: { state: StepState }): JSX.Element {
@@ -64,7 +55,7 @@ function StepDot({ state }: { state: StepState }): JSX.Element {
   if (state === 'active') {
     return (
       <span className="border-primary grid h-[18px] w-[18px] shrink-0 place-items-center rounded-full border-2 bg-white">
-        <span className="bg-primary h-1.5 w-1.5 animate-pulse rounded-full" />
+        <span className="bg-primary h-1.5 w-1.5 rounded-full" />
       </span>
     )
   }
@@ -105,18 +96,10 @@ function StepRow({ label, state, last, children }: StepRowProps): JSX.Element {
   )
 }
 
-/** The work actually in flight, reported by the backend.
- *
- * This used to rotate invented lines on a 2.8s timer — "Querying ChatGPT,
- * Claude and Gemini" appeared whether or not anything was querying anything.
- * The pipeline now names its own stage and counts items as they finish
- * ("Asking AI engines your tracked prompts (3/10)"), so a long stage visibly
- * moves instead of looking hung. Falls back to the step's static label only
- * before the first poll lands.
- */
-function Ticker({ step, phase }: { step: number; phase: string }): JSX.Element | null {
-  const fallback = STEPS[Math.min(step, STEPS.length - 1)]?.ticker?.[0] ?? ''
-  const line = phase || fallback
+/** The work actually in flight, reported by the backend (the stage's own line until
+ *  the first poll lands). */
+function Ticker({ stage, phase }: { stage: Stage; phase: string }): JSX.Element | null {
+  const line = phase || STEPS[stage].fallback
   if (!line) return null
   return (
     <p className="mt-1 text-[12px] text-neutral-400" aria-live="polite">
@@ -126,23 +109,26 @@ function Ticker({ step, phase }: { step: number; phase: string }): JSX.Element |
 }
 
 function DoneCard(): JSX.Element {
+  const router = useRouter()
   return (
     <div className="mt-7 flex flex-col items-center border-t border-neutral-200/70 pt-6">
       <span className="bg-primary/10 text-primary-ink grid h-12 w-12 place-items-center rounded-full">
         <Check className="h-6 w-6" />
       </span>
       <p className="text-foreground mt-4 text-[15px] font-semibold">Your GEO report is ready</p>
-      <Link
-        href={routes.dashboard}
-        className="auth-cta-btn mt-4 flex h-10 w-full items-center justify-center rounded-md text-[15px] font-medium text-white"
+      <PrimaryButton
+        wrapperClassName="mt-4 w-full"
+        className="w-full"
+        onClick={() => router.push(routes.dashboard)}
       >
         Open the dashboard
-      </Link>
+      </PrimaryButton>
     </div>
   )
 }
 
 function FailedCard(): JSX.Element {
+  const router = useRouter()
   return (
     <div className="mt-7 flex flex-col items-center border-t border-neutral-200/70 pt-6 text-center">
       <span className="grid h-12 w-12 place-items-center rounded-full bg-amber-100 text-amber-600">
@@ -153,12 +139,13 @@ function FailedCard(): JSX.Element {
         It stalled before completing — usually a hiccup on our side. Your brand is saved; just start
         it again from the dashboard.
       </p>
-      <Link
-        href={routes.dashboard}
-        className="auth-cta-btn mt-4 flex h-10 w-full items-center justify-center rounded-md text-[15px] font-medium text-white"
+      <PrimaryButton
+        wrapperClassName="mt-4 w-full"
+        className="w-full"
+        onClick={() => router.push(routes.dashboard)}
       >
         Back to dashboard
-      </Link>
+      </PrimaryButton>
     </div>
   )
 }
@@ -167,7 +154,7 @@ function ProgressHeader({ progress, caption }: { progress: number; caption: stri
   return (
     <>
       <div className="flex items-center gap-2">
-        <span className="bg-primary h-2 w-2 animate-pulse rounded-full" />
+        <span className="bg-primary h-2 w-2 rounded-full" />
         <p className="text-[11px] font-semibold tracking-[0.18em] text-neutral-400 uppercase">
           SignalorAI · GEO analysis
         </p>
@@ -186,36 +173,47 @@ function ProgressHeader({ progress, caption }: { progress: number; caption: stri
   )
 }
 
+function StepList({
+  stage,
+  phase,
+  done,
+}: {
+  stage: Stage
+  phase: string
+  done: boolean
+}): JSX.Element {
+  const at = done ? STAGES.length : STAGES.indexOf(stage)
+  return (
+    <ol className="mt-7 flex flex-col border-t border-neutral-200/70 pt-5">
+      {STAGES.map((key, i) => {
+        const state: StepState = i < at ? 'done' : i === at ? 'active' : 'next'
+        return (
+          <StepRow key={key} label={STEPS[key].label} state={state} last={i === STAGES.length - 1}>
+            {state === 'active' && !done && <Ticker stage={key} phase={phase} />}
+          </StepRow>
+        )
+      })}
+    </ol>
+  )
+}
+
 export default function LoadingPage(): JSX.Element {
   const { progress, phase, done, failed, status } = useAnalysisProgress()
-  const step = activeStepFor(status, progress, done)
+  const stage = useStage(status, progress, phase)
   const caption = failed ? 'stalled' : done ? 'complete' : 'usually done in a minute or two'
 
   return (
     <main className="flex min-h-svh flex-col items-center justify-center bg-[#fbfaf8] px-6 py-10 font-sans">
-      <div className="w-full max-w-[440px] rounded-2xl border border-black/[0.07] bg-white p-8 shadow-[0_1px_2px_rgba(16,24,40,0.04),0_10px_30px_rgba(16,24,40,0.06)]">
-        <ProgressHeader progress={progress} caption={caption} />
-
+      <div className="w-full max-w-[560px] rounded-2xl border border-black/[0.07] bg-white p-8 shadow-[0_1px_2px_rgba(16,24,40,0.04),0_10px_30px_rgba(16,24,40,0.06)]">
+        {!failed && <AnalysisStory stage={done ? 'planning' : stage} />}
+        <div className={failed ? '' : 'mt-6 border-t border-neutral-200/70 pt-6'}>
+          <ProgressHeader progress={progress} caption={caption} />
+        </div>
         {failed ? (
           <FailedCard />
         ) : (
           <>
-            <ol className="mt-7 flex flex-col border-t border-neutral-200/70 pt-5">
-              {STEPS.map((s, i) => {
-                const state: StepState = i < step ? 'done' : i === step ? 'active' : 'next'
-                return (
-                  <StepRow
-                    key={s.label}
-                    label={s.label}
-                    state={state}
-                    last={i === STEPS.length - 1}
-                  >
-                    {state === 'active' && !done && <Ticker step={step} phase={phase} />}
-                  </StepRow>
-                )
-              })}
-            </ol>
-
+            <StepList stage={stage} phase={phase} done={done} />
             {done ? (
               <DoneCard />
             ) : (
