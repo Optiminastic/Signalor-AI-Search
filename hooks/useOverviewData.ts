@@ -11,8 +11,20 @@ import {
   DEMO_PROMPTS,
   DEMO_SENTIMENT,
 } from '@/features/catalyst/overview-demo-sections'
+import { analysisLabels } from '@/features/catalyst/overview-metrics'
 import { promptPerformance, type PromptPerformance } from '@/features/catalyst/overview-prompts'
 import { sentimentBreakdown, type SentimentBreakdown } from '@/features/catalyst/overview-sentiment'
+import {
+  siteAuditChanges,
+  siteAuditEngines,
+  siteAuditKpis,
+  siteAuditPillars,
+  siteAuditLeaders,
+  siteAuditPrompts,
+  siteAuditSeries,
+  siteAuditYMax,
+  type PillarScore,
+} from '@/features/catalyst/overview-site-audit'
 import { useActiveProject } from '@/hooks/useActiveProject'
 import { useCitationChanges, type ChangesView } from '@/hooks/useCitationChanges'
 import { useCompetitorTrend, type CompetitorTrend } from '@/hooks/useCompetitorTrend'
@@ -20,6 +32,9 @@ import { useCompletedRuns } from '@/hooks/useCompletedRuns'
 import { useDomainAnalysis } from '@/hooks/useDomainAnalysis'
 import { useOverviewKpis, type Kpi } from '@/hooks/useOverviewKpis'
 import { usePrompts } from '@/hooks/usePrompts'
+import { useSiteAudit } from '@/hooks/useSiteAudit'
+import { useSiteAuditHistory, type SiteAuditPoint } from '@/hooks/useSiteAuditHistory'
+import type { SiteAuditOverview } from '@/lib/api/siteAudit'
 import { env } from '@/lib/env'
 
 export type { ChangesView } from '@/hooks/useCitationChanges'
@@ -50,6 +65,8 @@ interface OverviewData {
   changes: ChangesView
   sentiment: SentimentView
   domains: DomainAnalysisView
+  /** The GEO pillars, 0-100 each, from the Site Audit; empty for other runs. */
+  pillars: PillarScore[]
   /** ISO date of the latest analysis, if any. */
   lastAnalysed?: string
   /** True when the numbers are sample data. */
@@ -87,14 +104,45 @@ function demoData(range: number): OverviewData {
     },
     sentiment: sentimentView(kpis, DEMO_SENTIMENT, false),
     domains: { data: domainAnalysis(DEMO_DOMAINS), ...ready },
+    pillars: [],
     lastAnalysed: demoDates().at(-1),
     isDemo: true,
+  }
+}
+
+/** The Site Audit's numbers under the same cards (runs made by the Site Audit engine). */
+function siteAuditData(
+  base: OverviewData,
+  ov: SiteAuditOverview,
+  history: SiteAuditPoint[],
+): OverviewData {
+  const ready = { isLoading: false, isError: false }
+  // One bar per Site Audit analysis; the latest alone while the history loads.
+  const points = history.length > 0 ? history : [{ date: base.lastAnalysed ?? '', overview: ov }]
+  const series = siteAuditSeries(points)
+  return {
+    ...base,
+    kpis: siteAuditKpis(base.kpis, ov),
+    trend: {
+      series,
+      labels: analysisLabels(points.map(p => p.date).filter(Boolean)),
+      yMax: siteAuditYMax(series),
+      leaders: siteAuditLeaders(ov, series),
+      engines: siteAuditEngines(ov),
+      analyses: points.length,
+      totalAnalyses: points.length,
+      ...ready,
+    },
+    prompts: { data: siteAuditPrompts(ov), ...ready },
+    pillars: siteAuditPillars(ov),
+    changes: { ...siteAuditChanges(ov), ...ready },
   }
 }
 
 /** Everything the Overview shows: the brand's real numbers, or sample data in a design preview. */
 export function useOverviewData(range: number): OverviewData {
   const { runs } = useCompletedRuns(2)
+  const { runs: chartRuns } = useCompletedRuns()
   const { kpis } = useOverviewKpis(range)
   const trend = useCompetitorTrend(range)
   // Same run slug as the Prompts page, so both share one cached query and agree.
@@ -102,7 +150,38 @@ export function useOverviewData(range: number): OverviewData {
   const tracked = usePrompts(slug)
   const changes = useCitationChanges(slug, runs)
   const domains = useDomainAnalysis(slug)
+  const siteAudit = useSiteAudit(slug)
+  const history = useSiteAuditHistory(DEMO ? [] : chartRuns)
   if (DEMO) return demoData(range)
+  const base = trackedData({
+    kpis,
+    trend,
+    tracked,
+    changes,
+    domains,
+    lastAnalysed: runs[0]?.created_at,
+  })
+  return siteAudit.overview ? siteAuditData(base, siteAudit.overview, history.points) : base
+}
+
+interface TrackedSources {
+  kpis: Kpi[]
+  trend: CompetitorTrend
+  tracked: ReturnType<typeof usePrompts>
+  changes: ChangesView
+  domains: DomainAnalysisView
+  lastAnalysed?: string
+}
+
+/** The Overview from daily prompt tracking (runs made by the legacy pipeline). */
+function trackedData({
+  kpis,
+  trend,
+  tracked,
+  changes,
+  domains,
+  lastAnalysed,
+}: TrackedSources): OverviewData {
   const engineOrder = trend.engines.map(e => e.engine)
   return {
     kpis,
@@ -119,7 +198,8 @@ export function useOverviewData(range: number): OverviewData {
       tracked.isLoading,
     ),
     domains,
-    lastAnalysed: runs[0]?.created_at,
+    pillars: [],
+    lastAnalysed,
     isDemo: false,
   }
 }

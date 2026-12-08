@@ -122,11 +122,20 @@ export function trendSeries(
 
 /** Top-of-axis values whose quarters are whole numbers (0, 1, 2, 3, 4 / 0, 5, 10, 15, 20 …). */
 const NICE_MAX = [4, 8, 20, 40, 60, 80, 100]
+/**
+ * Axis tops past 100. Only a stack goes there: the stacked chart adds every player's
+ * visibility, so five brands that each appear in many answers can total 190%, and an
+ * axis capped at 100 cut the upper segments off entirely.
+ */
+const NICE_MAX_STACKED = [120, 160, 200, 300, 400, 500]
 
 /** The smallest "nice" axis top that leaves a little headroom over the highest point. */
 export function niceMax(series: { points: number[] }[]): number {
   const highest = Math.max(0, ...series.flatMap(s => s.points))
-  return NICE_MAX.find(n => n >= highest * 1.1) ?? 100
+  // A percentage that fits in 100 keeps the 0-100 axis, headroom or not.
+  if (highest <= 100) return NICE_MAX.find(n => n >= highest * 1.1) ?? 100
+  // Beyond the list: the next hundred (its quarters are still whole numbers).
+  return NICE_MAX_STACKED.find(n => n >= highest * 1.1) ?? Math.ceil((highest * 1.1) / 100) * 100
 }
 
 const DAY = new Intl.DateTimeFormat(undefined, { month: 'short', day: 'numeric' })

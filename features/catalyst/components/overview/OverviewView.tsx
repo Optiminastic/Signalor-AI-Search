@@ -11,19 +11,23 @@ import { ExportButton } from '@/features/catalyst/components/overview/ExportButt
 import { KpiStrip } from '@/features/catalyst/components/overview/KpiStrip'
 import { LeaderboardCard } from '@/features/catalyst/components/overview/LeaderboardCard'
 import { OverviewHeader } from '@/features/catalyst/components/overview/OverviewHeader'
+import { PillarRingsCard } from '@/features/catalyst/components/overview/PillarRingsCard'
 import { PromptPerformanceCard } from '@/features/catalyst/components/overview/PromptPerformanceCard'
 import { ReanalyzeButton } from '@/features/catalyst/components/overview/ReanalyzeButton'
 import { Segmented } from '@/features/catalyst/components/overview/Segmented'
 import { SentimentCard } from '@/features/catalyst/components/overview/SentimentCard'
 import { DEFAULT_RANGE_DAYS, RANGE_OPTIONS } from '@/features/catalyst/overview-range'
+import type { PillarScore } from '@/features/catalyst/overview-site-audit'
 import { useActiveProject } from '@/hooks/useActiveProject'
 import type { CompetitorTrend } from '@/hooks/useCompetitorTrend'
 import { useOverviewData } from '@/hooks/useOverviewData'
 import type { Kpi } from '@/hooks/useOverviewKpis'
-import { useSiteErrors } from '@/hooks/useSiteErrors'
+import { useSiteErrors, type SiteErrorsState } from '@/hooks/useSiteErrors'
 import { CalendarDays } from '@/lib/icons'
 
 const DATE = new Intl.DateTimeFormat(undefined, { dateStyle: 'medium' })
+/** Analyses the competitor bar chart needs before it shows; the pillar rings stand in until then. */
+const MIN_CHART_ANALYSES = 7
 
 interface ToolbarProps {
   range: number
@@ -54,11 +58,42 @@ function Toolbar({ range, onRange, kpis, trend, brand }: ToolbarProps): JSX.Elem
   )
 }
 
+interface ChartRowProps {
+  trend: CompetitorTrend
+  errors: SiteErrorsState
+  pillars: PillarScore[]
+}
+
+/**
+ * The competitor row. With MIN_CHART_ANALYSES analyses or more: the per-analysis chart
+ * beside the leaderboard. Before that (too few bars for a trend), three cards: the GEO
+ * pillars as rings, the leaderboard, and the site's issues. Runs without pillar scores
+ * (made before the Site Audit) keep the chart.
+ */
+function ChartRow({ trend, errors, pillars }: ChartRowProps): JSX.Element {
+  const analyses = trend.labels.length
+  if (analyses >= MIN_CHART_ANALYSES || pillars.length === 0) {
+    return (
+      <div className="grid gap-4 xl:grid-cols-[minmax(0,65fr)_minmax(0,35fr)]">
+        <AnalyticsCard trend={trend} />
+        <LeaderboardCard trend={trend} />
+      </div>
+    )
+  }
+  return (
+    <div className="grid gap-4 lg:grid-cols-2 xl:grid-cols-3">
+      <PillarRingsCard pillars={pillars} analysesToChart={MIN_CHART_ANALYSES - analyses} />
+      <LeaderboardCard trend={trend} />
+      <ErrorsCard state={errors} />
+    </div>
+  )
+}
+
 /** The Overview: header and toolbar, the five numbers, and the competitor chart. */
 export function OverviewView(): JSX.Element {
   const [range, setRange] = useState<number>(DEFAULT_RANGE_DAYS)
   const { activeOrg } = useActiveProject()
-  const { kpis, trend, prompts, changes, sentiment, domains, lastAnalysed, isDemo } =
+  const { kpis, trend, prompts, changes, sentiment, domains, pillars, lastAnalysed, isDemo } =
     useOverviewData(range)
   const siteErrorsState = useSiteErrors()
   const brand = activeOrg?.name ?? 'your brand'
@@ -73,10 +108,7 @@ export function OverviewView(): JSX.Element {
         }
       />
       <KpiStrip kpis={kpis} />
-      <div className="grid gap-4 xl:grid-cols-[minmax(0,65fr)_minmax(0,35fr)]">
-        <AnalyticsCard trend={trend} />
-        <LeaderboardCard trend={trend} />
-      </div>
+      <ChartRow trend={trend} errors={siteErrorsState} pillars={pillars} />
       {/* Engine 30% / sentiment 20% / prompts 50% on the widest screens; below that prompts goes full width. */}
       <div className="grid gap-4 xl:grid-cols-2 2xl:grid-cols-[minmax(0,3fr)_minmax(0,2fr)_minmax(0,5fr)]">
         <EngineVisibilityCard trend={trend} />
@@ -90,8 +122,10 @@ export function OverviewView(): JSX.Element {
         <CitationChangesCard changes={changes} />
         <DomainAnalysisCard view={domains} />
       </div>
-      {/* Site errors last, full width: counts beside the worst findings. */}
-      <ErrorsCard state={siteErrorsState} />
+      {/* Site errors last, full width, once the chart row no longer holds them. */}
+      {(trend.labels.length >= MIN_CHART_ANALYSES || pillars.length === 0) && (
+        <ErrorsCard state={siteErrorsState} />
+      )}
     </>
   )
 }
