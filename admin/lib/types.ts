@@ -574,9 +574,16 @@ export type BacklinkDomain = {
   domain_rank: number | null
   monthly_traffic: number | null
   do_follow: boolean
+  /** Follow, NoFollow, Sponsored or UGC. */
+  link_rel: string
+  link_rel_label: string
+  domain_type: string | null
+  domain_type_label: string | null
+  spam_score: number | null
   country: string
   language: string
   wholesale: number | null
+  /** null = not priced yet, so not shown to customers. */
   retail: number | null
   margin: number | null
   margin_pct: number | null
@@ -584,6 +591,8 @@ export type BacklinkDomain = {
   lead_time_days: number
   orders: number
   niche_tags: string[]
+  /** The vendor's listing ID; needed for vendors whose orders go through an integration. */
+  sku: string
   /** Our cost per point of DA, in the domain's currency. */
   cost_per_da: number | null
   /** Times AI answers cited this domain, across every tracked prompt. */
@@ -630,6 +639,8 @@ export type BacklinkDomainList = {
   results: BacklinkDomain[]
   vendors: { slug: string; name: string }[]
   link_types: { value: string; label: string }[]
+  link_rels: { value: string; label: string }[]
+  domain_types: { value: string; label: string }[]
   countries: { value: string; label: string }[]
   niches: { value: string; label: string }[]
   metrics: BacklinkMetricsStatus

@@ -5,6 +5,8 @@ const nextConfig: NextConfig = {
   poweredByHeader: false,
   // The floating dev badge sits on top of the sidebar footer (sign-out).
   devIndicators: false,
+  // Domain price lists are uploaded through a server action; the backend caps the file at 1 MB.
+  experimental: { serverActions: { bodySizeLimit: '2mb' } },
   async headers() {
     return [
       {

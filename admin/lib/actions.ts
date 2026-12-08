@@ -3,7 +3,7 @@
 import { revalidatePath } from 'next/cache'
 import { redirect } from 'next/navigation'
 
-import { api, ApiError, publicPost } from './api'
+import { api, ApiError, apiUpload, publicPost } from './api'
 import { clearSessionToken, setSessionToken } from './session'
 import { userHref } from './format'
 
@@ -183,29 +183,37 @@ export async function refreshBacklinkMetricsAction(vendor: string): Promise<Refr
 
 export type DomainFormState = FormState & { added?: string }
 
-const OPTIONAL_INTS = ['domain_authority', 'domain_rank', 'monthly_traffic'] as const
+const OPTIONAL_FIELDS = ['retail', 'lead_time_days', 'sku', 'country', 'title'] as const
 
 /** One domain's fields from a form; ``prefix`` picks a row in the vendor form. */
 function domainPayload(form: FormData, prefix = ''): Record<string, unknown> {
   const get = (k: string): string => String(form.get(`${prefix}${k}`) ?? '').trim()
   const body: Record<string, unknown> = {
     domain: get('domain'),
-    link_type: get('link_type') || 'guest_post',
+    link_rel: get('link_rel'),
+    domain_type: get('domain_type'),
+    domain_authority: get('domain_authority'),
+    domain_rank: get('domain_rank'),
+    spam_score: get('spam_score'),
+    monthly_traffic: get('monthly_traffic'),
     wholesale: get('wholesale'),
-    retail: get('retail'),
     currency: get('currency') || 'USD',
-    lead_time_days: get('lead_time_days') || '7',
-    do_follow: form.get(`${prefix}do_follow`) === 'on',
     niche_tags: get('niche_tags').split(',').map((t) => t.trim().toLowerCase()).filter(Boolean),
   }
-  for (const k of OPTIONAL_INTS) if (get(k)) body[k] = get(k)
-  for (const k of ['sku', 'country', 'title']) if (get(k)) body[k] = get(k)
+  // Blank optional fields are left out: the server applies its defaults (7 delivery days, unpriced).
+  for (const k of OPTIONAL_FIELDS) if (get(k)) body[k] = get(k)
   return body
 }
 
 export async function createBacklinkVendorAction(_prev: FormState, form: FormData): Promise<FormState> {
   const rows = String(form.get('rows') ?? '').split(',').filter(Boolean)
-  const domains = rows.map((r) => domainPayload(form, `d${r}_`)).filter((d) => d.domain)
+  const domains: unknown[] = rows.map((r) => domainPayload(form, `d${r}_`)).filter((d) => d.domain)
+  try {
+    const imported: unknown = JSON.parse(String(form.get('imported') || '[]'))
+    if (Array.isArray(imported)) domains.push(...imported)
+  } catch {
+    return { error: 'The imported domains could not be read. Import the file again.' }
+  }
   let slug = ''
   try {
     const res = await api<{ slug: string }>('/backlinks/vendors/', {
@@ -232,5 +240,61 @@ export async function addBacklinkDomainAction(vendor: string, _prev: DomainFormS
     return { error: null, ok: true, added: res.domain }
   } catch (err) {
     return { error: err instanceof ApiError ? err.message : 'Could not add the domain.' }
+  }
+}
+
+export async function updateBacklinkDomainAction(vendor: string, id: number, _prev: DomainFormState, form: FormData): Promise<DomainFormState> {
+  try {
+    const res = await api<{ domain: string }>(`/backlinks/vendors/${encodeURIComponent(vendor)}/domains/${id}/`, { method: 'PUT', body: domainPayload(form, `e${id}_`) })
+    revalidatePath(`/backlinks/${encodeURIComponent(vendor)}`)
+    return { error: null, ok: true, added: res.domain }
+  } catch (err) {
+    return { error: err instanceof ApiError ? err.message : 'Could not save the domain.' }
+  }
+}
+
+export type ImportRow = {
+  domain: string
+  link_type: string
+  link_rel: string
+  domain_type: string
+  domain_authority: number
+  domain_rank: number
+  spam_score?: number | null
+  monthly_traffic?: number | null
+  do_follow: boolean
+  wholesale: string
+  retail: string | null
+  currency: string
+  lead_time_days: number
+  sku?: string
+  title?: string
+}
+export type ImportPreview = { rows: ImportRow[]; errors: { row: number; domain: string; message: string }[]; error_count: number; skipped: number }
+export type ImportPreviewState = { error: string | null; preview?: ImportPreview }
+
+/** Reads a vendor price list on the backend and returns the checked rows. Saves nothing. */
+export async function previewBacklinkImportAction(form: FormData): Promise<ImportPreviewState> {
+  const file = form.get('file')
+  if (!(file instanceof File) || file.size === 0) return { error: 'Choose an .xlsx or .csv file.' }
+  try {
+    return { error: null, preview: await apiUpload<ImportPreview>('/backlinks/domains/import-preview/', form) }
+  } catch (err) {
+    return { error: err instanceof ApiError ? err.message : 'Could not read the file.' }
+  }
+}
+
+export type BulkAddState = { error: string | null; added?: number; skipped?: string[]; skippedCount?: number }
+
+export async function bulkAddBacklinkDomainsAction(vendor: string, rows: ImportRow[]): Promise<BulkAddState> {
+  try {
+    const res = await api<{ added: number; skipped: string[]; skipped_count: number }>(
+      `/backlinks/vendors/${encodeURIComponent(vendor)}/domains/bulk/`,
+      { method: 'POST', body: { domains: rows } },
+    )
+    revalidatePath(`/backlinks/${encodeURIComponent(vendor)}`)
+    return { error: null, added: res.added, skipped: res.skipped, skippedCount: res.skipped_count }
+  } catch (err) {
+    return { error: err instanceof ApiError ? err.message : 'Could not import the domains.' }
   }
 }

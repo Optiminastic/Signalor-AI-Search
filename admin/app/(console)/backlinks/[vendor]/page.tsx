@@ -1,4 +1,4 @@
-import { ArrowLeft } from 'lucide-react'
+import { ArrowLeft, Pencil } from 'lucide-react'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import { Suspense, type ReactNode } from 'react'
@@ -6,6 +6,7 @@ import { Suspense, type ReactNode } from 'react'
 import { MarginCell, money, range, rangeShort, windowLabel } from '@/components/backlinks'
 import { AddBacklinkDomain } from '@/components/AddBacklinkDomain'
 import { BacklinkMetricsButton } from '@/components/BacklinkMetricsButton'
+import { EditBacklinkDomain } from '@/components/EditBacklinkDomain'
 import { ExportLink } from '@/components/ExportLink'
 import { FilterBar, type FilterSelect } from '@/components/FilterBar'
 import { Pagination } from '@/components/Pagination'
@@ -32,20 +33,29 @@ const SORTS = [
   { value: 'dr', label: 'Highest DR' },
   { value: 'wholesale', label: 'Highest cost' },
   { value: 'retail', label: 'Highest price' },
-  { value: 'traffic', label: 'Most traffic' },
+  { value: 'traffic', label: 'Most organic traffic' },
   { value: 'orders', label: 'Most ordered' },
   { value: 'lead_time', label: 'Longest delivery' },
   { value: 'domain', label: 'Domain' },
 ]
 
-const FILTER_KEYS = ['q', 'link_type', 'niche', 'country', 'follow', 'sort', 'order'] as const
+const FILTER_KEYS = ['q', 'rel', 'domain_type', 'niche', 'country', 'sort', 'order'] as const
 
 function filterQuery(query: Search): Search {
   return Object.fromEntries(FILTER_KEYS.map((k) => [k, query[k]]))
 }
 
-function DomainRow({ d }: { d: BacklinkDomain }): ReactNode {
-  const meta = [d.link_type_label, d.country, ...d.niche_tags.slice(0, 3)].filter(Boolean).join(' · ')
+/** This page's URL with ``edit`` set (or removed), keeping filters and paging. */
+function withEdit(base: string, query: Search, edit?: number): string {
+  const qs = new URLSearchParams()
+  for (const [k, v] of Object.entries(query)) if (v && k !== 'edit') qs.set(k, v)
+  if (edit !== undefined) qs.set('edit', String(edit))
+  const s = qs.toString()
+  return s ? `${base}?${s}` : base
+}
+
+function DomainRow({ d, editHref, editing }: { d: BacklinkDomain; editHref: string; editing: boolean }): ReactNode {
+  const meta = [d.domain_type_label, d.country, d.spam_score !== null ? `Spam ${d.spam_score}` : null, ...d.niche_tags.slice(0, 3)].filter(Boolean).join(' · ')
   const st = d.strength
   return (
     <tr className={tr}>
@@ -53,7 +63,7 @@ function DomainRow({ d }: { d: BacklinkDomain }): ReactNode {
         <div className="truncate font-medium text-ink" title={d.title || d.domain}>{d.domain}</div>
         <div className="flex items-center gap-1.5 truncate text-[12px] text-ink-3">
           <span className="truncate" title={meta}>{meta}</span>
-          {!d.do_follow ? <Pill tone="neutral">Nofollow</Pill> : null}
+          {d.link_rel !== 'follow' ? <Pill tone="neutral">{d.link_rel_label}</Pill> : null}
         </div>
       </td>
       <td className={tdNum}>
@@ -80,10 +90,22 @@ function DomainRow({ d }: { d: BacklinkDomain }): ReactNode {
           {d.cost_per_da !== null ? <span className="text-[11px] text-ink-3">{money(d.cost_per_da, d.currency)}/DA</span> : null}
         </span>
       </td>
-      <td className={`${tdNum} hidden md:table-cell`}>{money(d.retail, d.currency)}</td>
+      <td className={`${tdNum} hidden md:table-cell`}>{d.retail === null ? <span className="text-[12px] text-ink-3">Not priced</span> : money(d.retail, d.currency)}</td>
       <td className={tdNum}><MarginCell amount={d.margin} pct={d.margin_pct} currency={d.currency} /></td>
       <td className={`${tdNum} hidden xl:table-cell`}>{d.lead_time_days}d</td>
       <td className={`${tdNum} hidden lg:table-cell`}>{d.orders || <span className="text-ink-3">0</span>}</td>
+      <td className={`${td} w-px pl-0 text-right`}>
+        <Link
+          href={editHref}
+          scroll={false}
+          aria-current={editing ? 'true' : undefined}
+          aria-label={`Edit ${d.domain}`}
+          title="Edit"
+          className={`inline-flex size-8 items-center justify-center rounded-full hover:bg-mist hover:text-ink ${editing ? 'bg-mist text-ink' : 'text-ink-2'}`}
+        >
+          <Pencil size={14} strokeWidth={1.8} aria-hidden="true" />
+        </Link>
+      </td>
     </tr>
   )
 }
@@ -135,13 +157,14 @@ export default async function BacklinkVendorPage({ params, searchParams }: Props
 
   const base = `/backlinks/${encodeURIComponent(slug)}`
   const filters: FilterSelect[] = [
-    { name: 'link_type', label: 'All link types', options: domains.link_types },
+    { name: 'rel', label: 'All link types', options: domains.link_rels },
+    { name: 'domain_type', label: 'All domain types', options: domains.domain_types },
     { name: 'niche', label: 'All niches', options: domains.niches },
     { name: 'country', label: 'All countries', options: domains.countries },
-    { name: 'follow', label: 'Dofollow and nofollow', options: [{ value: 'dofollow', label: 'Dofollow only' }, { value: 'nofollow', label: 'Nofollow only' }] },
     { name: 'sort', label: 'Highest margin', options: SORTS },
   ]
-  const filtered = Boolean(query.q || query.link_type || query.niche || query.country || query.follow)
+  const editing = domains.results.find((d) => String(d.id) === query.edit)
+  const filtered = Boolean(query.q || query.rel || query.domain_type || query.niche || query.country)
 
   return (
     <div className="cat-rise space-y-5">
@@ -172,7 +195,7 @@ export default async function BacklinkVendorPage({ params, searchParams }: Props
 
       {!v.integrated ? (
         <Notice tone="info">
-          {v.name} has no ordering integration, so it stays off and customers don&apos;t see its domains. Orders are sent to vendors through their integration; a vendor without one can&apos;t be sold yet.
+          <span>{v.name} has no ordering integration, so it stays off and customers don&apos;t see its domains. Orders are sent to vendors through their integration; a vendor without one can&apos;t be sold yet.</span>
         </Notice>
       ) : null}
 
@@ -194,6 +217,9 @@ export default async function BacklinkVendorPage({ params, searchParams }: Props
         <Suspense>
           <FilterBar selects={filters} placeholder="Search domain" />
         </Suspense>
+        {editing ? (
+          <EditBacklinkDomain key={editing.id} vendor={slug} vendorName={v.name} skuRequired={v.integrated} domain={editing} closeHref={withEdit(base, query)} />
+        ) : null}
         {domains.results.length === 0 ? (
           <Empty>{filtered ? 'No domains match these filters.' : 'No domains loaded for this vendor yet.'}</Empty>
         ) : (
@@ -201,20 +227,21 @@ export default async function BacklinkVendorPage({ params, searchParams }: Props
             <thead>
               <tr>
                 <th className={th}>Domain</th>
-                <th className={thNum} title="Vendor's Domain Authority (0–100), with Domain Rating (0–1000) under it">DA / DR</th>
+                <th className={thNum} title="Vendor's Domain Authority (0–100), with Domain Rating (0–100) under it">DA / DR</th>
                 <th className={thNum} title="DataForSEO: other sites linking to this domain">Referring domains</th>
                 <th className={thNum} title="Times AI answers cited this domain across every tracked prompt">Cited by AI</th>
-                <th className={`${thNum} hidden xl:table-cell`}>Traffic/mo</th>
+                <th className={`${thNum} hidden xl:table-cell`}>Organic traffic</th>
                 <th className={thNum}>Our cost</th>
                 <th className={`${thNum} hidden md:table-cell`}>Customer price</th>
                 <th className={thNum}>Margin</th>
                 <th className={`${thNum} hidden xl:table-cell`}>Delivery</th>
                 <th className={`${thNum} hidden lg:table-cell`}>Orders</th>
+                <th className={th}><span className="sr-only">Edit</span></th>
               </tr>
             </thead>
             <tbody>
               {domains.results.map((d) => (
-                <DomainRow key={d.id} d={d} />
+                <DomainRow key={d.id} d={d} editing={d.id === editing?.id} editHref={d.id === editing?.id ? withEdit(base, query) : withEdit(base, query, d.id)} />
               ))}
             </tbody>
           </TableCard>

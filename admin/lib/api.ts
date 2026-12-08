@@ -59,6 +59,21 @@ export async function api<T>(path: string, init?: { method?: string; body?: unkn
   return (await res.json()) as T
 }
 
+/** Authenticated multipart upload (a file plus fields). Server only, like ``api``. */
+export async function apiUpload<T>(path: string, form: FormData): Promise<T> {
+  const token = await getSessionToken()
+  if (!token) redirect('/login')
+  const res = await fetch(buildUrl(path), {
+    method: 'POST',
+    headers: { Authorization: `AdminToken ${token}` },
+    body: form,
+    cache: 'no-store',
+  })
+  if (res.status === 401) redirect('/login?expired=1')
+  if (!res.ok) throw await parseError(res)
+  return (await res.json()) as T
+}
+
 /** Unauthenticated calls: sign-in and accepting an invite. */
 export async function publicPost<T>(path: string, body: unknown): Promise<T> {
   const res = await fetch(buildUrl(path), {

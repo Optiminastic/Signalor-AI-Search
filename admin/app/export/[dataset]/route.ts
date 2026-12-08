@@ -4,7 +4,7 @@ import { getSessionToken } from '@/lib/session'
 
 const BASE = (process.env.ADMIN_API_URL ?? 'http://localhost:8000').replace(/\/$/, '')
 const DATASETS = new Set(['users', 'brands', 'payments', 'costs', 'blocks', 'ai-usage', 'backlinks'])
-const PARAMS = new Set(['q', 'plan', 'status', 'account_type', 'flag', 'sort', 'order', 'days', 'months', 'limit_key', 'vendor', 'link_type', 'country', 'niche', 'follow'])
+const PARAMS = new Set(['q', 'plan', 'status', 'account_type', 'flag', 'sort', 'order', 'days', 'months', 'limit_key', 'vendor', 'link_type', 'country', 'niche', 'follow', 'rel', 'domain_type'])
 
 /** Relative, so it stays on whatever host the console is served from. */
 function toLogin(query: string): Response {
