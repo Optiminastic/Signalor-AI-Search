@@ -158,6 +158,13 @@ describe('niceMax', () => {
     expect(niceMax([{ points: [95] }])).toBe(100)
     expect(niceMax([])).toBe(4)
   })
+
+  it('raises the axis above 100 for stacks, so no segment is cut off', () => {
+    // Vercel 83 + Netlify 42 + Fly.io 25 + Render 21 + Cloudflare Workers 21 = 192
+    expect(niceMax([{ points: [192] }])).toBe(300)
+    expect(niceMax([{ points: [101] }])).toBe(120)
+    expect(niceMax([{ points: [700] }])).toBe(800)
+  })
 })
 
 describe('analysisLabels', () => {

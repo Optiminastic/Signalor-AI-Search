@@ -22,9 +22,7 @@ import { MarketIntelView } from '@/features/catalyst/components/monitoring/Marke
 import { OutcomesActionsView } from '@/features/catalyst/components/outcomes/OutcomesActionsView'
 import { OutcomesBacklinksView } from '@/features/catalyst/components/outcomes/OutcomesBacklinksView'
 import { PromptTrackerView } from '@/features/catalyst/components/prompt-tracker/PromptTrackerView'
-import { SitemapView } from '@/features/catalyst/components/sitemap/SitemapView'
-import { SiteOneView } from '@/features/catalyst/components/siteone/SiteOneView'
-import { VisibilityView } from '@/features/catalyst/components/visibility/VisibilityView'
+import { SiteAuditView } from '@/features/catalyst/components/site-audit/SiteAuditView'
 import { BRAND_SOFT, BRAND_STRONG } from '@/features/catalyst/constants'
 import { useBrandPath } from '@/hooks/useBrandPath'
 
@@ -61,7 +59,6 @@ const GROUPS: MonitoringGroup[] = [
     label: 'Visibility',
     icon: IconEyeFilled,
     views: [
-      { key: 'overview', label: 'Overview', View: VisibilityView },
       { key: 'insights', label: 'Trends', View: InsightsView },
       { key: 'competitors', label: 'Competitors', View: CompetitorsView },
       // Moved off Actions: it is evidence to read, not work to start.
@@ -73,8 +70,9 @@ const GROUPS: MonitoringGroup[] = [
     label: 'Website',
     icon: IconBugFilled,
     views: [
-      { key: 'sitemap', label: 'Sitemap', View: SitemapView },
-      { key: 'siteone', label: 'Health', View: SiteOneView },
+      // Health is the Site Audit's crawl (CodoSEO). Key kept as 'siteone' so existing
+      // links (the Overview's Site errors card) still open it.
+      { key: 'siteone', label: 'Health', View: SiteAuditView },
       { key: 'crawlers', label: 'Crawlers', View: CrawlerLogsView },
     ],
   },
