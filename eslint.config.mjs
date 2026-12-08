@@ -15,6 +15,8 @@ const config = [
   {
     ignores: [
       '.next/**',
+      // Staff admin console: its own Next app with its own config (admin/).
+      'admin/**',
       'node_modules/**',
       'out/**',
       'dist/**',

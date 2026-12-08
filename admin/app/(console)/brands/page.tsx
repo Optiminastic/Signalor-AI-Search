@@ -1,0 +1,95 @@
+import Link from 'next/link'
+import { Suspense, type ReactNode } from 'react'
+
+import { ExportLink } from '@/components/ExportLink'
+import { FilterBar, type FilterSelect } from '@/components/FilterBar'
+import { Pagination } from '@/components/Pagination'
+import { Empty, PageHeader, Pill, TableCard, td, tdNum, th, thNum, tr } from '@/components/ui'
+import { api } from '@/lib/api'
+import { IntegrationsCell, RunCell } from '@/components/RunCell'
+import { fmtDate, fmtUsd, titleCase, userHref } from '@/lib/format'
+import type { BrandRow, Paged } from '@/lib/types'
+
+export const metadata = { title: 'Brands' }
+
+type Search = Record<string, string | undefined>
+
+const FILTERS: FilterSelect[] = [
+  {
+    name: 'sort',
+    label: 'Newest first',
+    options: [
+      { value: 'spend', label: 'Highest AI spend' },
+      { value: 'runs', label: 'Most analyses' },
+      { value: 'score', label: 'Highest score' },
+      { value: 'name', label: 'Name A–Z' },
+    ],
+  },
+]
+
+function Agent({ b }: { b: BrandRow }): ReactNode {
+  if (!b.growth_program) return <span className="text-ink-3">–</span>
+  if (b.growth_program.kill_switch) return <Pill tone="bad">Kill switch on</Pill>
+  return <Pill tone={b.growth_program.status === 'active' ? 'good' : 'neutral'}>{titleCase(b.growth_program.status)}</Pill>
+}
+
+function Row({ b }: { b: BrandRow }): ReactNode {
+  return (
+    <tr className={tr}>
+      <td className={`${td} max-w-[260px]`}>
+        <div className="truncate font-medium">{b.name || b.slug}</div>
+        <div className="truncate text-[12px] text-ink-3">{b.url}</div>
+      </td>
+      <td className={`${td} max-w-[240px]`}>
+        <Link href={userHref(b.owner_email)} className="block truncate hover:underline">{b.owner_email}</Link>
+      </td>
+      <td className={td}>
+        <RunCell run={b.latest_run} />
+      </td>
+      <td className={tdNum}>{b.latest_run?.score != null ? Math.round(b.latest_run.score) : '–'}</td>
+      <td className={tdNum}>{b.runs_30d}</td>
+      <td className={tdNum}>{fmtUsd(b.spend_30d)}</td>
+      <td className={td}><IntegrationsCell providers={b.integrations} /></td>
+      <td className={td}><Agent b={b} /></td>
+      <td className={`${td} whitespace-nowrap text-ink-2`}>{fmtDate(b.created_at)}</td>
+    </tr>
+  )
+}
+
+export default async function BrandsPage({ searchParams }: { searchParams: Promise<Search> }): Promise<ReactNode> {
+  const params = await searchParams
+  const data = await api<Paged<BrandRow>>('/brands/', { query: { q: params.q, sort: params.sort, page: params.page, page_size: 50 } })
+  return (
+    <div className="cat-rise space-y-5">
+      <PageHeader title="Brands" sub={`${data.count.toLocaleString('en-US')} brands across all customers`} actions={<ExportLink dataset="brands" params={params} />} />
+      <Suspense>
+        <FilterBar selects={FILTERS} placeholder="Search brand, domain or owner" />
+      </Suspense>
+      {data.results.length === 0 ? (
+        <Empty>No brands match.</Empty>
+      ) : (
+        <TableCard minWidth="min-w-[1080px]">
+          <thead>
+            <tr>
+              <th className={th}>Brand</th>
+              <th className={th}>Owner</th>
+              <th className={th}>Latest analysis</th>
+              <th className={thNum}>Score</th>
+              <th className={thNum}>Runs 30d</th>
+              <th className={thNum}>AI spend 30d</th>
+              <th className={th}>Integrations</th>
+              <th className={th}>Growth agent</th>
+              <th className={th}>Created</th>
+            </tr>
+          </thead>
+          <tbody>
+            {data.results.map((b) => (
+              <Row key={b.slug} b={b} />
+            ))}
+          </tbody>
+        </TableCard>
+      )}
+      <Pagination basePath="/brands" params={params} page={data.page} pageSize={data.page_size} count={data.count} />
+    </div>
+  )
+}
