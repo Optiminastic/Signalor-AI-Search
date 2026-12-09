@@ -8,6 +8,15 @@ const kpiSchema = z.object({
   change: z.number().nullable(),
 })
 
+/** One brand on the visibility leaderboard: the brand itself or a tracked competitor. */
+const leaderSchema = z.object({
+  name: z.string(),
+  url: z.string(),
+  is_you: z.boolean(),
+  visibility: z.number().nullable(),
+})
+export type VisibilityLeader = z.infer<typeof leaderSchema>
+
 export const overviewKpisSchema = z.object({
   ai_visibility: kpiSchema,
   share_of_voice: kpiSchema,
@@ -17,6 +26,9 @@ export const overviewKpisSchema = z.object({
     state: z.enum(['connect', 'empty', 'ready']),
     value: z.number().nullable(),
   }),
+  // The brand and each competitor by visibility over the same answers as the KPIs,
+  // so the Overview leaderboard, Competitors and Trends all show one number.
+  leaderboard: z.array(leaderSchema).default([]),
 })
 export type OverviewKpis = z.infer<typeof overviewKpisSchema>
 

@@ -34,6 +34,7 @@ import { useOverviewKpis, type Kpi } from '@/hooks/useOverviewKpis'
 import { usePrompts } from '@/hooks/usePrompts'
 import { useSiteAudit } from '@/hooks/useSiteAudit'
 import { useSiteAuditHistory, type SiteAuditPoint } from '@/hooks/useSiteAuditHistory'
+import type { VisibilityLeader } from '@/lib/api/kpis'
 import type { SiteAuditOverview } from '@/lib/api/siteAudit'
 import { env } from '@/lib/env'
 
@@ -110,31 +111,43 @@ function demoData(range: number): OverviewData {
   }
 }
 
-/** The Site Audit's numbers under the same cards (runs made by the Site Audit engine). */
+interface SiteAuditSources {
+  ov: SiteAuditOverview
+  history: SiteAuditPoint[]
+  /** The live leaderboard: the same prompt answers as the KPI tiles. */
+  leaderboard: VisibilityLeader[]
+}
+
+/**
+ * The Site Audit's numbers under the same cards (runs made by the Site Audit engine).
+ * Visibility, the leaderboard and the AI visibility pillar come from the live prompt
+ * answers when there are any, so every card shows one number.
+ */
 function siteAuditData(
   base: OverviewData,
-  ov: SiteAuditOverview,
-  history: SiteAuditPoint[],
+  { ov, history, leaderboard }: SiteAuditSources,
 ): OverviewData {
   const ready = { isLoading: false, isError: false }
   // One bar per Site Audit analysis; the latest alone while the history loads.
   const points = history.length > 0 ? history : [{ date: base.lastAnalysed ?? '', overview: ov }]
   const series = siteAuditSeries(points)
+  const kpis = siteAuditKpis(base.kpis, ov)
+  const visibility = kpis.find(k => k.key === 'visibility')
   return {
     ...base,
-    kpis: siteAuditKpis(base.kpis, ov),
+    kpis,
     trend: {
       series,
       labels: analysisLabels(points.map(p => p.date).filter(Boolean)),
       yMax: siteAuditYMax(series),
-      leaders: siteAuditLeaders(ov, series),
+      leaders: siteAuditLeaders(ov, series, leaderboard),
       engines: siteAuditEngines(ov),
       analyses: points.length,
       totalAnalyses: points.length,
       ...ready,
     },
     prompts: { data: siteAuditPrompts(ov), ...ready },
-    pillars: siteAuditPillars(ov),
+    pillars: siteAuditPillars(ov, visibility?.state === 'ready' ? visibility.value : null),
     changes: { ...siteAuditChanges(ov), ...ready },
   }
 }
@@ -143,7 +156,7 @@ function siteAuditData(
 export function useOverviewData(range: number): OverviewData {
   const { runs } = useCompletedRuns(2)
   const { runs: chartRuns } = useCompletedRuns()
-  const { kpis } = useOverviewKpis(range)
+  const { kpis, leaderboard } = useOverviewKpis(range)
   const trend = useCompetitorTrend(range)
   // Same run slug as the Prompts page, so both share one cached query and agree.
   const { slug } = useActiveProject()
@@ -161,7 +174,9 @@ export function useOverviewData(range: number): OverviewData {
     domains,
     lastAnalysed: runs[0]?.created_at,
   })
-  return siteAudit.overview ? siteAuditData(base, siteAudit.overview, history.points) : base
+  return siteAudit.overview
+    ? siteAuditData(base, { ov: siteAudit.overview, history: history.points, leaderboard })
+    : base
 }
 
 interface TrackedSources {

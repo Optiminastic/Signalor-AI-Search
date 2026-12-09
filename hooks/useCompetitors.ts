@@ -6,20 +6,38 @@ import { useMemo } from 'react'
 import { domainOf, relationFor, type Competitor } from '@/features/catalyst/competitors-data'
 import { BRAND, competitorColor } from '@/features/catalyst/constants'
 import { getCompetitors, type Competitor as ApiCompetitor } from '@/lib/api/analyzer'
+import type { VisibilityLeader } from '@/lib/api/kpis'
 import { queryKeys } from '@/lib/query-keys'
 
 /** The signed-in user's own brand, surfaced as the first ("mine") card. */
 export interface MineBrand {
   name: string
   url: string
-  score: number
 }
 
-function scoreOf(competitor: ApiCompetitor): number {
-  return Math.round(competitor.composite_score ?? competitor.relevance_score ?? 0)
+interface AdaptOptions {
+  mine: MineBrand | undefined
+  /** AI visibility of the brand and each rival over the live prompt answers. */
+  leaderboard: VisibilityLeader[]
 }
 
-function adapt(apiComps: ApiCompetitor[], mine: MineBrand | undefined): Competitor[] {
+const nameKey = (name: string): string => name.trim().toLowerCase()
+
+/**
+ * A rival's AI visibility: the live leaderboard's (the Overview's formula), else the
+ * visibility the analysis stored on it.
+ */
+export function rivalScore(competitor: ApiCompetitor, leaderboard: VisibilityLeader[]): number {
+  const live = leaderboard.find(l => !l.is_you && nameKey(l.name) === nameKey(competitor.name))
+  return Math.round(live?.visibility ?? competitor.relevance_score ?? 0)
+}
+
+/** The brand's own AI visibility: the same number as the Overview tile. */
+export function brandScore(leaderboard: VisibilityLeader[]): number {
+  return Math.round(leaderboard.find(l => l.is_you)?.visibility ?? 0)
+}
+
+function adapt(apiComps: ApiCompetitor[], { mine, leaderboard }: AdaptOptions): Competitor[] {
   const out: Competitor[] = []
   if (mine) {
     out.push({
@@ -27,7 +45,7 @@ function adapt(apiComps: ApiCompetitor[], mine: MineBrand | undefined): Competit
       initial: (mine.name[0] ?? '?').toUpperCase(),
       color: BRAND,
       domain: domainOf(mine.url),
-      score: Math.round(mine.score),
+      score: brandScore(leaderboard),
       relation: 'mine',
       positioning: '',
     })
@@ -39,7 +57,7 @@ function adapt(apiComps: ApiCompetitor[], mine: MineBrand | undefined): Competit
       initial: (competitor.name[0] ?? '?').toUpperCase(),
       color: competitorColor(index),
       domain: domainOf(competitor.url),
-      score: scoreOf(competitor),
+      score: rivalScore(competitor, leaderboard),
       relation: relationFor(competitor.tier),
       positioning: competitor.positioning,
     })
@@ -50,6 +68,7 @@ function adapt(apiComps: ApiCompetitor[], mine: MineBrand | undefined): Competit
 interface UseCompetitorsOptions {
   slug: string | undefined
   mine: MineBrand | undefined
+  leaderboard: VisibilityLeader[]
 }
 
 interface UseCompetitorsResult {
@@ -59,14 +78,21 @@ interface UseCompetitorsResult {
 }
 
 /** Fetches discovered competitors for a run slug and prepends the user's brand. */
-export function useCompetitors({ slug, mine }: UseCompetitorsOptions): UseCompetitorsResult {
+export function useCompetitors({
+  slug,
+  mine,
+  leaderboard,
+}: UseCompetitorsOptions): UseCompetitorsResult {
   const query = useQuery({
     queryKey: queryKeys.catalyst.competitors(slug ?? ''),
     enabled: Boolean(slug),
     queryFn: () => getCompetitors(slug as string),
   })
 
-  const data = useMemo(() => (query.data ? adapt(query.data, mine) : undefined), [query.data, mine])
+  const data = useMemo(
+    () => (query.data ? adapt(query.data, { mine, leaderboard }) : undefined),
+    [query.data, mine, leaderboard],
+  )
 
   return { data, isLoading: query.isLoading, isError: query.isError }
 }

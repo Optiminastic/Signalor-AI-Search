@@ -75,9 +75,23 @@ const kpi = (key: Kpi['key']): Kpi =>
   }) as Kpi
 
 describe('overview-site-audit', () => {
-  it('replaces visibility, share of voice and citation share, and keeps sentiment and traffic', () => {
+  it('keeps the live visibility, share of voice and citation share when there are answers', () => {
     const out = siteAuditKpis(
       [kpi('visibility'), kpi('sov'), kpi('citations'), kpi('sentiment'), kpi('traffic')],
+      OV,
+    )
+    expect(out.map(k => k.value)).toEqual([99, 99, 99, 99, 99])
+  })
+
+  it('stands the analysis snapshot in only while there are no live answers', () => {
+    const empty = (key: Kpi['key']): Kpi => ({
+      ...kpi(key),
+      value: null,
+      previous: null,
+      state: 'empty',
+    })
+    const out = siteAuditKpis(
+      [empty('visibility'), empty('sov'), empty('citations'), kpi('sentiment'), kpi('traffic')],
       OV,
     )
     expect(out.map(k => [k.value, k.previous])).toEqual([
@@ -87,6 +101,34 @@ describe('overview-site-audit', () => {
       [99, 98],
       [99, 98],
     ])
+  })
+
+  it('ranks the leaderboard from the live answers when there are any', () => {
+    const live = [
+      { name: 'Rival', url: 'https://rival.com', is_you: false, visibility: 50 },
+      { name: 'Acme', url: 'https://www.acme.com/', is_you: true, visibility: 25 },
+    ]
+    const leaders = siteAuditLeaders(OV, [], live)
+    expect(leaders.map(l => [l.name, l.value, l.domain, l.isBrand])).toEqual([
+      ['Rival', 50, 'rival.com', false],
+      ['Acme', 25, 'acme.com', true],
+    ])
+    // No live answers yet (every visibility null): the snapshot's leaderboard.
+    const none = live.map(l => ({ ...l, visibility: null }))
+    expect(siteAuditLeaders(OV, [], none)[0]).toMatchObject({ name: 'Rival', value: 40 })
+  })
+
+  it('shows the live visibility on the AI visibility pillar so ring and tile agree', () => {
+    const ov = siteAuditOverviewSchema.parse({
+      signalor: {
+        pillars: [
+          { key: 'content', label: 'Content', score: 87, weight: 0.25 },
+          { key: 'ai_visibility', label: 'AI visibility', score: 8, weight: 0.1 },
+        ],
+      },
+    })
+    expect(siteAuditPillars(ov, 13.3).map(p => p.value)).toEqual([87, 13.3])
+    expect(siteAuditPillars(ov).map(p => p.value)).toEqual([87, 8])
   })
 
   it('draws the brand first and colours leaders like their chart series', () => {
