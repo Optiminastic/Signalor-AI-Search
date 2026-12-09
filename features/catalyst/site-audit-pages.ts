@@ -18,6 +18,18 @@ export interface Facet {
 
 export const SEVERITY_ORDER: CodoseoSeverity[] = ['critical', 'warning', 'notice']
 
+/** "links_to_redirect" -> "Links to redirect": an id in words, for anything unlabelled. */
+export function humanize(id: string): string {
+  const words = id.replace(/[_-]+/g, ' ').trim()
+  return words.charAt(0).toUpperCase() + words.slice(1)
+}
+
+/** A check as people read it: its label, else CodoSEO's title, else its id in words. */
+export function checkLabel(id: string, checks: CodoseoCrawl['checks']): string {
+  const check = checks[id]
+  return check?.label || check?.title || humanize(id)
+}
+
 const STATUS_CLASSES: { value: string; label: string; test: (s: number | null) => boolean }[] = [
   { value: '2xx', label: '2xx Success', test: s => s !== null && s >= 200 && s < 300 },
   { value: '3xx', label: '3xx Redirect', test: s => s !== null && s >= 300 && s < 400 },
@@ -52,7 +64,12 @@ export function indexabilityFacets(pages: CodoseoPage[]): Facet[] {
   }
   return [...counts]
     .sort((a, b) => b[1] - a[1])
-    .map(([value, count]) => ({ group: 'indexability' as const, value, label: value, count }))
+    .map(([value, count]) => ({
+      group: 'indexability' as const,
+      value,
+      label: humanize(value),
+      count,
+    }))
 }
 
 /** One facet per check that fired, worst severity first, then most pages. */
@@ -65,7 +82,7 @@ export function issueFacets(crawl: CodoseoCrawl): Facet[] {
       return {
         group: 'issue' as const,
         value,
-        label: check?.title ?? value,
+        label: checkLabel(value, crawl.checks),
         count,
         severity: check?.severity ?? 'notice',
       }
