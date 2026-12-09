@@ -2,14 +2,17 @@
 
 import { Fragment, useState } from 'react'
 
+import { TransitionLink } from '@/components/TransitionLink'
 import { SEARCH_FIELD } from '@/features/catalyst/components/control-styles'
 import {
   severityColor,
   statusColor,
 } from '@/features/catalyst/components/site-audit/site-audit-styles'
 import { SiteAuditPageDetail } from '@/features/catalyst/components/site-audit/SiteAuditPageDetail'
+import { checkLabel } from '@/features/catalyst/site-audit-pages'
+import { useBrandPath } from '@/hooks/useBrandPath'
 import type { CodoseoCrawl, CodoseoPage } from '@/lib/api/siteAuditCodoseo'
-import { Search } from '@/lib/icons'
+import { ArrowUpRight, Search } from '@/lib/icons'
 
 const HEADERS = ['Status', 'URL', 'Title', 'Words', 'Response', 'Issues']
 const COLUMNS = HEADERS.length
@@ -28,6 +31,41 @@ interface PageRowProps {
   onToggle: () => void
 }
 
+const TAG =
+  'inline-flex items-center gap-0.5 rounded bg-[var(--cat-hover)] px-1.5 py-px text-[11px]'
+
+interface IssueTagProps {
+  id: string
+  checks: CodoseoCrawl['checks']
+}
+
+/** One issue on a page; opens its action when there is one (the row itself expands). */
+function IssueTag({ id, checks }: IssueTagProps): JSX.Element {
+  const brandPath = useBrandPath()
+  const label = checkLabel(id, checks)
+  const color = severityColor(checks[id]?.severity ?? 'notice')
+  const actionId = checks[id]?.action_id
+  if (!actionId) {
+    return (
+      <span className={TAG} style={{ color }}>
+        {label}
+      </span>
+    )
+  }
+  return (
+    <TransitionLink
+      href={brandPath(`tasks/${actionId}`)}
+      onClick={e => e.stopPropagation()}
+      title={`Open the action for "${label}"`}
+      className={`${TAG} underline-offset-2 hover:underline`}
+      style={{ color }}
+    >
+      {label}
+      <ArrowUpRight size={11} />
+    </TransitionLink>
+  )
+}
+
 function IssueTags({
   ids,
   checks,
@@ -38,14 +76,7 @@ function IssueTags({
   return (
     <span className="flex flex-wrap gap-1">
       {ids.map(id => (
-        <span
-          key={id}
-          title={checks[id]?.title ?? id}
-          className="rounded bg-[var(--cat-hover)] px-1.5 py-px text-[11px]"
-          style={{ color: severityColor(checks[id]?.severity ?? 'notice') }}
-        >
-          {id}
-        </span>
+        <IssueTag key={id} id={id} checks={checks} />
       ))}
     </span>
   )

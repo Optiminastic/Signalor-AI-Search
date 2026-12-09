@@ -15,6 +15,12 @@ const checkSchema = z.object({
   title: z.string().nullable().optional().default(null),
   severity: severitySchema.catch('notice'),
   category: z.string().nullable().optional().default(null),
+  /** Readable name of the check (ranking-be adds it; never the raw id). */
+  label: z.string().optional().default(''),
+  /** The finding code of the action raised for this check; null when it is not one. */
+  finding_code: z.string().nullable().optional().default(null),
+  /** The brand's action for this check, to open it from the Website tab. */
+  action_id: z.number().nullable().optional().default(null),
 })
 export type CodoseoCheck = z.infer<typeof checkSchema>
 

@@ -33,11 +33,14 @@ function FacetButton({ facet, on, onSelect }: FacetButtonProps): JSX.Element {
     >
       {facet.severity && (
         <span
-          className="size-1.5 shrink-0 rounded-full"
+          className="mt-[5px] size-1.5 shrink-0 self-start rounded-full"
           style={{ background: severityColor(facet.severity) }}
         />
       )}
-      <span className="min-w-0 flex-1 truncate text-[var(--cat-ink)]">{facet.label}</span>
+      {/* Wraps instead of truncating: "Redirect chain has 2 or more h..." hid the issue. */}
+      <span className="min-w-0 flex-1 leading-snug break-words text-[var(--cat-ink)]">
+        {facet.label}
+      </span>
       <span className="text-[var(--cat-ink-3)] tabular-nums">{facet.count}</span>
     </button>
   )

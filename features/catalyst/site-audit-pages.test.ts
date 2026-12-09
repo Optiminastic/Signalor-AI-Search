@@ -1,7 +1,9 @@
 import { describe, expect, it } from 'vitest'
 
 import {
+  checkLabel,
   filterPages,
+  humanize,
   indexabilityFacets,
   issueFacets,
   severityCounts,
@@ -66,6 +68,23 @@ describe('site-audit-pages', () => {
       ['title_too_long', 'Title too long', 1],
     ])
     expect(severityCounts(CRAWL)).toEqual({ critical: 1, warning: 1, notice: 1 })
+  })
+
+  it('names every check in words, never its raw snake_case id', () => {
+    const checks = codoseoCrawlSchema.parse({
+      report: {},
+      checks: {
+        h1_multiple: { label: 'Pages have more than one H1', title: null, severity: 'warning' },
+        og_missing: { title: 'Open Graph title or image is missing', severity: 'notice' },
+        links_to_redirect: { title: null, severity: 'notice' },
+      },
+      pages: [],
+    }).checks
+    expect(checkLabel('h1_multiple', checks)).toBe('Pages have more than one H1')
+    expect(checkLabel('og_missing', checks)).toBe('Open Graph title or image is missing')
+    expect(checkLabel('links_to_redirect', checks)).toBe('Links to redirect')
+    expect(checkLabel('not_in_sitemap', checks)).toBe('Not in sitemap')
+    expect(humanize('non-indexable')).toBe('Non indexable')
   })
 
   it('filters by facet and by URL or title search', () => {
