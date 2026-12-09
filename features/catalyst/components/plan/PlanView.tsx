@@ -74,7 +74,7 @@ export function PlanView(): JSX.Element {
   const page = usePlanPage()
   const add = usePlanStore(s => s.add)
   return (
-    <div className="-mx-3 flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto px-3 pb-6 [&>*]:shrink-0">
+    <div className="flex flex-col gap-4 pb-6">
       <Title />
       <Toolbar page={page} />
       {page.importResult && (
