@@ -26,6 +26,19 @@ export interface TaskSource {
  * them. Takes raw strings so the tasks table rows, which have no TaskDetail,
  * resolve through the same map as the detail page.
  */
+/** Prefix of Site Audit finding codes: internal ids that name the engine behind a finding. */
+const INTERNAL_CODE_PREFIX = 'sa:'
+
+/**
+ * The finding code a customer may see, or '' when it is an internal id.
+ * Site Audit codes ("sa:librecrawl:missing-h-tag") name the crawler behind the
+ * finding, which is ours to know, not the customer's; those actions show their
+ * ACTION number instead.
+ */
+export function publicFindingCode(findingCode: string): string {
+  return findingCode.startsWith(INTERNAL_CODE_PREFIX) ? '' : findingCode
+}
+
 export function sourceOf(source: string, findingCode = ''): TaskSource | null {
   const siteAnalysis: TaskSource = {
     label: 'Site analysis',
