@@ -40,7 +40,7 @@ export function OutcomesActionsView(): JSX.Element {
   const [openId, setOpenId] = useState<string | null>(null)
   const open = actions.find(a => a.id === openId)
   return (
-    <div className="-mx-3 flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto px-3 pb-6 [&>*]:shrink-0">
+    <div className="flex flex-col gap-4 pb-6">
       <OutcomesHeader
         title="What your actions caused"
         subtitle="Every action Signalor or your team took, and what happened after it"

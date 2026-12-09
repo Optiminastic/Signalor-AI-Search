@@ -20,9 +20,20 @@ export function StatusPill({ status }: { status: BrandStatus }): JSX.Element {
 
 /** Segmented meter — a row of ticks filled up to `value` (like the GEO gauge). */
 /** Filled ticks are brand red unless a colour is given (then set inline); empty ticks are muted. */
-function tickClass(isFilled: boolean, color: string | undefined): string {
+function tickClass(isFilled: boolean, inline: boolean): string {
   if (!isFilled) return 'bg-[var(--cat-hover)]'
-  return color ? '' : 'bg-[#e04a3d]'
+  return inline ? '' : 'bg-[#e04a3d]'
+}
+
+/**
+ * Spectrum colour for tick ``i`` of ``ticks``: red through amber, green and blue
+ * to violet, in OKLCH so every tick reads at a similar strength on a white card.
+ * Yellows only look clean when lighter, so the amber-to-lime stretch is lifted.
+ */
+function spectrumColor(i: number, ticks: number): string {
+  const hue = 25 + (ticks > 1 ? i / (ticks - 1) : 0) * 275
+  const lightness = 0.64 + 0.1 * Math.exp(-(((hue - 100) / 35) ** 2))
+  return `oklch(${lightness.toFixed(3)} 0.17 ${hue.toFixed(1)})`
 }
 
 export function TickBar({
@@ -30,24 +41,31 @@ export function TickBar({
   ticks = 22,
   showValue = true,
   color,
+  multicolor = false,
 }: {
   value: number
   ticks?: number
   showValue?: boolean
   /** Filled-tick colour; brand red when omitted. */
   color?: string
+  /** Colour each filled tick along a red-to-violet spectrum instead of one colour. */
+  multicolor?: boolean
 }): JSX.Element {
   const filled = Math.round((Math.min(100, Math.max(0, value)) / 100) * ticks)
+  const fillFor = (i: number): string | undefined => (multicolor ? spectrumColor(i, ticks) : color)
   return (
     <div className="flex items-center gap-2.5">
       <div className="flex items-center gap-[2px]">
-        {Array.from({ length: ticks }, (_, i) => (
-          <span
-            key={i}
-            className={`h-3.5 w-[3px] rounded-[1px] ${tickClass(i < filled, color)}`}
-            style={i < filled && color ? { backgroundColor: color } : undefined}
-          />
-        ))}
+        {Array.from({ length: ticks }, (_, i) => {
+          const fill = i < filled ? fillFor(i) : undefined
+          return (
+            <span
+              key={i}
+              className={`h-3.5 w-[3px] rounded-[1px] ${tickClass(i < filled, fill !== undefined)}`}
+              style={fill ? { backgroundColor: fill } : undefined}
+            />
+          )
+        })}
       </div>
       {showValue && (
         <span className="text-[12px] font-medium text-[var(--cat-ink-2)] tabular-nums">

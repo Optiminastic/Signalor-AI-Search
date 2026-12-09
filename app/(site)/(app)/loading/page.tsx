@@ -180,7 +180,7 @@ function ProgressHeader({ progress, caption }: { progress: number; caption: stri
         <span className="pb-1 text-[13px] text-neutral-400">{caption}</span>
       </div>
       <div className="mt-5">
-        <TickBar value={progress} ticks={44} showValue={false} />
+        <TickBar value={progress} ticks={44} showValue={false} multicolor />
       </div>
     </>
   )
