@@ -1,6 +1,6 @@
 import { z } from 'zod'
 
-import type { Deliverable } from '@/features/catalyst/plan/plan-types'
+import type { Deliverable, Owner, Pillar } from '@/features/catalyst/plan/plan-types'
 
 import { apiGet, apiPost } from './client'
 
@@ -54,6 +54,44 @@ export async function getPlanData(slug: string): Promise<PlanData> {
 
 export async function getPlan(slug: string): Promise<Deliverable[]> {
   return (await getPlanData(slug)).deliverables
+}
+
+export interface NewPlanDeliverable {
+  title: string
+  pillar: Pillar
+  owner: Owner
+  /** Set when it was already handed to the client (an imported row). */
+  sharedAt: string | null
+}
+
+const createdSchema = z.object({
+  created: z.array(deliverableSchema),
+  skipped: z.array(z.string()),
+})
+
+export interface CreatedDeliverables {
+  created: Deliverable[]
+  /** Titles already in the plan, so not added again. */
+  skipped: string[]
+}
+
+/** POST .../plan/deliverables/ - save deliverables planned by hand (Add, Import, Master SOW). */
+export async function createPlanDeliverables(
+  slug: string,
+  items: NewPlanDeliverable[],
+): Promise<CreatedDeliverables> {
+  const body = {
+    deliverables: items.map(i => ({
+      title: i.title,
+      pillar: i.pillar,
+      owner: i.owner,
+      shared_at: i.sharedAt,
+    })),
+  }
+  const data = createdSchema.parse(
+    await apiPost<unknown>(`/api/analyzer/runs/s/${slug}/plan/deliverables/`, body),
+  )
+  return { created: data.created.map(toDeliverable), skipped: data.skipped }
 }
 
 /** POST .../plan/deliverables/<id>/share/ - mark shared with the client (idempotent). */

@@ -3,7 +3,13 @@ import { create } from 'zustand'
 import type { ImportRow } from '@/features/catalyst/plan/plan-csv'
 import type { SowQuota } from '@/features/catalyst/plan/plan-sow'
 import type { Deliverable, Owner, Pillar } from '@/features/catalyst/plan/plan-types'
-import { getPlan, sharePlanDeliverable, verifyPlanDeliverable } from '@/lib/api/plan'
+import {
+  createPlanDeliverables,
+  getPlan,
+  sharePlanDeliverable,
+  verifyPlanDeliverable,
+  type NewPlanDeliverable,
+} from '@/lib/api/plan'
 
 export interface NewDeliverable {
   title: string
@@ -49,6 +55,44 @@ function fresh(input: NewDeliverable, sharedAt: string | null): Deliverable {
   }
 }
 
+const titleKey = (title: string): string => title.trim().toLowerCase()
+
+/**
+ * Swap the rows shown at once (local ids) for the saved ones the API returned; rows the
+ * plan already had (skipped) are dropped, since their saved copy is already listed. A
+ * saved row whose local copy is gone (the plan reloaded meanwhile) is appended.
+ */
+function settle(list: Deliverable[], localIds: Set<string>, saved: Deliverable[]): Deliverable[] {
+  const byTitle = new Map(saved.map(d => [titleKey(d.title), d]))
+  const kept = list.flatMap(d => {
+    if (!localIds.has(d.id)) return [d]
+    const real = byTitle.get(titleKey(d.title))
+    return real ? [real] : []
+  })
+  const shown = new Set(kept.map(d => d.id))
+  return [...kept, ...saved.filter(d => !shown.has(d.id))]
+}
+
+type SetPlan = (fn: (s: PlanState) => Partial<PlanState>) => void
+
+/** Show new rows at once, then save them; a failed save drops them on the next plan fetch. */
+function saveNew(rows: ImportRow[], set: SetPlan, get: () => PlanState): void {
+  const local = rows.map(r => fresh(r, r.sharedAt))
+  set(s => ({ deliverables: [...s.deliverables, ...local] }))
+  const { slug } = get()
+  if (!slug) return
+  const items: NewPlanDeliverable[] = local.map(d => ({
+    title: d.title,
+    pillar: d.pillar,
+    owner: d.owner,
+    sharedAt: d.sharedAt,
+  }))
+  const ids = new Set(local.map(d => d.id))
+  void createPlanDeliverables(slug, items)
+    .then(({ created }) => set(s => ({ deliverables: settle(s.deliverables, ids, created) })))
+    .catch(() => undefined)
+}
+
 /**
  * The Plan tab's deliverables: the brand's real Actions, loaded from the plan API
  * (usePlanPage). Share and Verify update the row at once and call the API; a failed
@@ -58,7 +102,7 @@ export const usePlanStore = create<PlanState>()((set, get) => ({
   slug: null,
   deliverables: [],
   sow: [], // statement-of-work quotas: not built yet (plan v2), so none are shown
-  add: input => set(s => ({ deliverables: [...s.deliverables, fresh(input, null)] })),
+  add: input => get().addMany([{ ...input, sharedAt: null }]),
   share: (id, now = new Date().toISOString()) => {
     set(s => ({
       deliverables: s.deliverables.map(d =>
@@ -76,8 +120,7 @@ export const usePlanStore = create<PlanState>()((set, get) => ({
       .then(rows => set({ deliverables: rows }))
       .catch(() => undefined)
   },
-  addMany: rows =>
-    set(s => ({ deliverables: [...s.deliverables, ...rows.map(r => fresh(r, r.sharedAt))] })),
+  addMany: rows => saveNew(rows, set, get),
   replaceAll: deliverables => set({ deliverables }),
   load: (slug, deliverables) => set({ slug, deliverables }),
 }))
