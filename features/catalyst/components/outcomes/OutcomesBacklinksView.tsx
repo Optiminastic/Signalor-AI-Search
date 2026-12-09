@@ -24,7 +24,7 @@ export function OutcomesBacklinksView(): JSX.Element {
   const rows = backlinkRows(actions)
   const open = rows.find(a => a.id === openId)
   return (
-    <div className="-mx-3 flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto px-3 pb-6 [&>*]:shrink-0">
+    <div className="flex flex-col gap-4 pb-6">
       <OutcomesHeader
         title="What your backlinks earned"
         subtitle="Every link Signalor placed carries a tag, so each click is credited to the exact backlink"
