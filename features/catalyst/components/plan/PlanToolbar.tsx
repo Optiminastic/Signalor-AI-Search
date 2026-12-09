@@ -3,12 +3,13 @@
 import { useRef } from 'react'
 
 import { PLAN_OUTLINE_BUTTON } from '@/features/catalyst/components/plan/plan-styles'
+import { PlanSwitch } from '@/features/catalyst/components/plan/PlanSwitch'
 import { PrimaryButton } from '@/features/catalyst/components/PrimaryButton'
 import { ToolbarSelect } from '@/features/catalyst/components/ToolbarSelect'
 import { PLAN_FILTERS, type PlanFilter } from '@/features/catalyst/plan/plan-view-model'
 import { ArrowUp, Download, Plus, SlidersHorizontal } from '@/lib/icons'
 
-export type PlanViewMode = 'forecast' | 'sow'
+export type PlanViewMode = 'forecast' | 'sow' | 'master'
 
 interface PlanToolbarProps {
   view: PlanViewMode
@@ -22,33 +23,6 @@ interface PlanToolbarProps {
   onImport: (file: File) => void
   onExport: () => void
   onAdd: () => void
-}
-
-/** The "Show statistics" switch. */
-function StatsSwitch({
-  on,
-  onChange,
-}: {
-  on: boolean
-  onChange: (on: boolean) => void
-}): JSX.Element {
-  return (
-    <span className="inline-flex items-center gap-2 text-[13px] font-medium text-[var(--cat-ink)]">
-      Show statistics
-      <button
-        type="button"
-        role="switch"
-        aria-checked={on}
-        aria-label="Show statistics"
-        onClick={() => onChange(!on)}
-        className={`relative h-5 w-9 rounded-full transition-colors ${on ? 'bg-[#e04a3d]' : 'bg-[var(--cat-control-border)]'}`}
-      >
-        <span
-          className={`absolute top-0.5 size-4 rounded-full bg-white shadow transition-all ${on ? 'left-[18px]' : 'left-0.5'}`}
-        />
-      </button>
-    </span>
-  )
 }
 
 function ImportButton({ onImport }: { onImport: (file: File) => void }): JSX.Element {
@@ -84,6 +58,7 @@ function ImportButton({ onImport }: { onImport: (file: File) => void }): JSX.Ele
 const VIEWS: { value: PlanViewMode; label: string }[] = [
   { value: 'forecast', label: 'Smart Forecast' },
   { value: 'sow', label: 'SOW & Governance' },
+  { value: 'master', label: 'Master SOW Sheet (30)' },
 ]
 const FILTER_OPTIONS = PLAN_FILTERS.map(f => ({
   value: f.value,
@@ -114,7 +89,7 @@ export function PlanToolbar(p: PlanToolbarProps): JSX.Element {
           Simulate lag
         </button>
         <span className="mx-1 hidden h-5 w-px bg-[var(--cat-card-border)] sm:block" aria-hidden />
-        <StatsSwitch on={p.showStats} onChange={p.onShowStats} />
+        <PlanSwitch label="Show statistics" on={p.showStats} onChange={p.onShowStats} />
       </div>
       <div className="flex items-center gap-2">
         <ImportButton onImport={p.onImport} />

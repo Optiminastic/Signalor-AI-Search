@@ -3,7 +3,9 @@
 import { AddDeliverableDialog } from '@/features/catalyst/components/plan/AddDeliverableDialog'
 import { DeliverableDrawer } from '@/features/catalyst/components/plan/DeliverableDrawer'
 import { ImportResultBanner } from '@/features/catalyst/components/plan/ImportResultBanner'
+import { LagCards } from '@/features/catalyst/components/plan/LagCards'
 import { LagSimulator } from '@/features/catalyst/components/plan/LagSimulator'
+import { MasterSowSheet } from '@/features/catalyst/components/plan/MasterSowSheet'
 import { PickupCard } from '@/features/catalyst/components/plan/PickupCard'
 import { PLAN_CARD } from '@/features/catalyst/components/plan/plan-styles'
 import { PlanTable } from '@/features/catalyst/components/plan/PlanTable'
@@ -44,14 +46,39 @@ function Toolbar({ page }: { page: PlanPage }): JSX.Element {
   )
 }
 
-/** The table card: the deliverables, or the SOW lines. */
+/** The lag cards; "Awaiting Client" opens the forecast filtered to pending items. */
+function PlanLagCards({ page }: { page: PlanPage }): JSX.Element {
+  return (
+    <LagCards
+      summary={page.summary}
+      simulated={page.simulated !== null}
+      awaiting={page.awaiting}
+      onShowAwaiting={() => {
+        page.setView('forecast')
+        page.setFilter('awaiting_client')
+      }}
+    />
+  )
+}
+
+const VIEW_LABEL: Record<PlanPage['view'], string> = {
+  forecast: 'Deliverables',
+  sow: 'SOW & Governance',
+  master: 'Master SOW Sheet',
+}
+
+/** The table card: the deliverables, the SOW lines, or the Master SOW template. */
 function Content({ page }: { page: PlanPage }): JSX.Element {
   const { sow, share, verify } = usePlanStore()
+  if (page.view === 'master') {
+    return (
+      <section aria-label={VIEW_LABEL.master} className={PLAN_CARD}>
+        <MasterSowSheet />
+      </section>
+    )
+  }
   return (
-    <section
-      aria-label={page.view === 'forecast' ? 'Deliverables' : 'SOW & Governance'}
-      className={PLAN_CARD}
-    >
+    <section aria-label={VIEW_LABEL[page.view]} className={PLAN_CARD}>
       {page.view === 'forecast' ? (
         <PlanTable
           rows={page.rows}
@@ -76,6 +103,7 @@ export function PlanView(): JSX.Element {
   return (
     <div className="flex flex-col gap-4 pb-6">
       <Title />
+      <PlanLagCards page={page} />
       <Toolbar page={page} />
       {page.importResult && (
         <ImportResultBanner result={page.importResult} onClose={page.clearImportResult} />
