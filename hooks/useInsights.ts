@@ -1,10 +1,12 @@
 'use client'
 
 import { useQuery } from '@tanstack/react-query'
+import { useMemo } from 'react'
 
 import { BLUE, BRAND, GREEN, PURPLE, YELLOW } from '@/features/catalyst/constants'
 import { engineLabel } from '@/features/catalyst/engine-logos'
 import type { StatCard } from '@/features/catalyst/tasks-data'
+import { useOverviewKpis, type Kpi } from '@/hooks/useOverviewKpis'
 import { getCitations, getTopSources, type Citations, type TopSources } from '@/lib/api/analyzer'
 import { getCitationTrend, type CitationTrendPoint } from '@/lib/api/insights'
 import { Bot, Globe2, Link2, Quote, TrendingUp } from '@/lib/icons'
@@ -73,9 +75,7 @@ function buildSeries(points: CitationTrendPoint[]): { weeks: string[]; series: T
   return { weeks: weeks.map(shortWeek), series: top }
 }
 
-function buildStats(citations: Citations, sources: TopSources, series: TrendSeries[]): StatCard[] {
-  const latest = series.map(s => s.points[s.points.length - 1] ?? 0)
-  const avgRate = latest.length ? Math.round(latest.reduce((a, v) => a + v, 0) / latest.length) : 0
+function buildStats(citations: Citations, sources: TopSources): StatCard[] {
   return [
     { icon: Quote, color: BRAND, label: 'AI Citations', value: String(citations.total_citations) },
     {
@@ -86,8 +86,16 @@ function buildStats(citations: Citations, sources: TopSources, series: TrendSeri
     },
     { icon: Link2, color: BLUE, label: 'Cited Domains', value: String(citations.domains.length) },
     { icon: Bot, color: YELLOW, label: 'Engines Tracked', value: String(sources.sources.length) },
-    { icon: Globe2, color: GREEN, label: 'Avg Mention Rate', value: `${avgRate}%` },
   ]
+}
+
+/**
+ * The brand's AI visibility: the same number as the Overview tile (one formula over
+ * the live prompt answers), not a mean of per-engine weekly rates.
+ */
+export function visibilityStat(kpi: Kpi | undefined): StatCard {
+  const value = kpi?.state === 'ready' && kpi.value !== null ? `${kpi.value}%` : '-'
+  return { icon: Globe2, color: GREEN, label: 'AI Visibility', value }
 }
 
 interface UseInsightsResult {
@@ -109,7 +117,7 @@ export function useInsights(slug: string | undefined): UseInsightsResult {
       ])
       const { weeks, series } = buildSeries(trend)
       return {
-        stats: buildStats(citations, sources, series),
+        stats: buildStats(citations, sources),
         weeks,
         series,
         engines: sources.sources,
@@ -117,5 +125,14 @@ export function useInsights(slug: string | undefined): UseInsightsResult {
       }
     },
   })
-  return { data: query.data, isLoading: query.isLoading, isError: query.isError }
+  const { kpis } = useOverviewKpis()
+  const visibility = kpis.find(k => k.key === 'visibility')
+  const data = useMemo(
+    () =>
+      query.data
+        ? { ...query.data, stats: [...query.data.stats, visibilityStat(visibility)] }
+        : undefined,
+    [query.data, visibility],
+  )
+  return { data, isLoading: query.isLoading, isError: query.isError }
 }

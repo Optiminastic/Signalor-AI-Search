@@ -4,7 +4,7 @@ import { useQuery } from '@tanstack/react-query'
 
 import { overviewColor } from '@/features/catalyst/constants'
 import { useActiveProject } from '@/hooks/useActiveProject'
-import { getOverviewKpis, type OverviewKpis } from '@/lib/api/kpis'
+import { getOverviewKpis, type OverviewKpis, type VisibilityLeader } from '@/lib/api/kpis'
 
 /** ready: show the value · loading · empty: no data yet · connect: needs Google Analytics. */
 export type KpiState = 'ready' | 'loading' | 'empty' | 'connect'
@@ -63,7 +63,7 @@ const COPY: KpiCopy[] = [
   {
     key: 'citations',
     label: 'Citation share',
-    help: 'Answers citing your site, as a share of all sources cited in the tracked answers.',
+    help: 'Sources on your site, as a share of all sources cited in the tracked answers.',
     unit: '%',
     changeUnit: 'pts',
     comparedWith: VS_PERIOD,
@@ -111,17 +111,32 @@ function toValues(k: OverviewKpis | undefined, loading: boolean): KpiData[] {
   ]
 }
 
+/** The default window every tab shares, so they all read one cached answer set. */
+export const KPI_DAYS = 30
+
+interface OverviewKpisResult {
+  kpis: Kpi[]
+  /** The brand and its competitors by AI visibility over the same answers. */
+  leaderboard: VisibilityLeader[]
+  isLoading: boolean
+}
+
 /**
  * The five Overview numbers for the active brand over the last `days`, from one
  * backend call: the live prompt-tracking data, each compared with the same prompts
- * over the previous period of equal length.
+ * over the previous period of equal length. The single source of the brand's AI
+ * visibility: the Overview, Competitors and Trends all read it from here.
  */
-export function useOverviewKpis(days = 30): { kpis: Kpi[]; isLoading: boolean } {
+export function useOverviewKpis(days = KPI_DAYS): OverviewKpisResult {
   const { slug } = useActiveProject()
   const query = useQuery({
     queryKey: ['catalyst', 'overview-kpis', slug ?? '', days],
     enabled: Boolean(slug),
     queryFn: () => getOverviewKpis(slug as string, days),
   })
-  return { kpis: buildKpis(toValues(query.data, query.isLoading)), isLoading: query.isLoading }
+  return {
+    kpis: buildKpis(toValues(query.data, query.isLoading)),
+    leaderboard: query.data?.leaderboard ?? [],
+    isLoading: query.isLoading,
+  }
 }

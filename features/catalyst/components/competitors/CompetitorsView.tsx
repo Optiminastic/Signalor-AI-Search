@@ -7,16 +7,20 @@ import { CompetitorsToolbar } from '@/features/catalyst/components/competitors/C
 import { DataState } from '@/features/catalyst/components/DataState'
 import { useActiveProject } from '@/hooks/useActiveProject'
 import { useCompetitors, type MineBrand } from '@/hooks/useCompetitors'
+import { useOverviewKpis } from '@/hooks/useOverviewKpis'
 
 export function CompetitorsView(): JSX.Element {
-  const { slug, activeOrg, run, isLoading: projectLoading } = useActiveProject()
+  const { slug, activeOrg, isLoading: projectLoading } = useActiveProject()
+  // Scores are AI visibility over the same answers as the Overview, so the brand and
+  // its rivals are measured alike (the retired composite score always read 0).
+  const { leaderboard, isLoading: kpisLoading } = useOverviewKpis()
 
   const mine = useMemo<MineBrand | undefined>(() => {
     if (!activeOrg) return undefined
-    return { name: activeOrg.name, url: activeOrg.url, score: run?.composite_score ?? 0 }
-  }, [activeOrg, run?.composite_score])
+    return { name: activeOrg.name, url: activeOrg.url }
+  }, [activeOrg])
 
-  const { data, isLoading, isError } = useCompetitors({ slug, mine })
+  const { data, isLoading, isError } = useCompetitors({ slug, mine, leaderboard })
 
   return (
     <>
@@ -33,7 +37,7 @@ export function CompetitorsView(): JSX.Element {
       </div>
       <div className="-mx-3 mt-3 flex min-h-0 flex-1 flex-col overflow-y-auto px-3">
         <DataState
-          isLoading={projectLoading || isLoading}
+          isLoading={projectLoading || isLoading || kpisLoading}
           isError={isError}
           isEmpty={!slug || !data || data.length === 0}
           emptyTitle="No competitors yet"

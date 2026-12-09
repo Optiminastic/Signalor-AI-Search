@@ -3,11 +3,11 @@ import { CardHead } from '@/features/catalyst/components/CardHead'
 import { Delta } from '@/features/catalyst/components/Delta'
 import { GaugeRing } from '@/features/catalyst/components/visibility/GaugeRing'
 import { scoreColor, scoreStatus } from '@/features/catalyst/visibility-data'
-import type { Competitor } from '@/lib/api/analyzer'
 
 interface CompetitorScoreCardProps {
-  competitor: Competitor
-  /** The signed-in brand's composite, for the gap readout. */
+  /** The rival's AI visibility (0-100), over the same answers as `myScore`. */
+  score: number
+  /** The signed-in brand's AI visibility, for the gap readout. */
   myScore: number
 }
 
@@ -22,17 +22,17 @@ function GapRow({ diff }: { diff: number }): JSX.Element {
   )
 }
 
-/** The competitor's AI score gauge, band and gap vs the user's own brand. */
-export function CompetitorScoreCard({
-  competitor,
-  myScore,
-}: CompetitorScoreCardProps): JSX.Element {
-  const score = Math.round(competitor.composite_score ?? competitor.relevance_score ?? 0)
+/**
+ * The competitor's AI visibility gauge, band and gap vs the user's own brand, both
+ * over the same tracked answers. (The old "Relevance" row showed the analysis-time
+ * copy of this same number under another name, so it was removed.)
+ */
+export function CompetitorScoreCard({ score, myScore }: CompetitorScoreCardProps): JSX.Element {
   const mine = Math.round(myScore)
   const color = scoreColor(score)
   return (
     <Card>
-      <CardHead title="AI Score" />
+      <CardHead title="AI visibility" />
       <div className="mt-1 flex items-center gap-4">
         <GaugeRing value={score} size={92} stroke={8} color={color}>
           <span className="text-[22px] font-bold text-[var(--cat-ink)]">{score}</span>
@@ -46,14 +46,6 @@ export function CompetitorScoreCard({
           </span>
           <GapRow diff={score - mine} />
         </div>
-      </div>
-      <div className="mt-4 flex items-center justify-between border-t border-[var(--cat-border-soft)] pt-3 text-[12px]">
-        <span className="text-[var(--cat-ink-3)]">Relevance to your market</span>
-        <span className="font-semibold text-[var(--cat-ink)] tabular-nums">
-          {competitor.relevance_score !== null && competitor.relevance_score !== undefined
-            ? `${Math.round(competitor.relevance_score)}/100`
-            : '—'}
-        </span>
       </div>
     </Card>
   )

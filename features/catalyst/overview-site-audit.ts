@@ -3,6 +3,7 @@
  * Pure: no React, no fetching. The cards stay exactly as they are; only their data
  * source changes (docs/site-audit/PLAN.md in ranking-be).
  */
+import { domainOf } from '@/features/catalyst/competitors-data'
 import { overviewColor } from '@/features/catalyst/constants'
 import type { ChangeRow } from '@/features/catalyst/overview-citation-changes'
 import type { EngineEntry } from '@/features/catalyst/overview-engines'
@@ -15,6 +16,7 @@ import type {
 } from '@/features/catalyst/overview-prompts'
 import type { Kpi } from '@/hooks/useOverviewKpis'
 import type { SiteAuditPoint } from '@/hooks/useSiteAuditHistory'
+import type { VisibilityLeader } from '@/lib/api/kpis'
 import type { SiteAuditOverview } from '@/lib/api/siteAudit'
 
 /** Players drawn on the chart next to the brand (the Overview shows the brand + four). */
@@ -38,7 +40,14 @@ function playerDomain(l: Leader, ov: SiteAuditOverview): string {
   return l.domain || (l.is_you ? (ov.domain ?? '') : '')
 }
 
-/** The Site Audit's visibility, share of voice and citation share in place of the tracked ones. */
+/** KPIs the live prompt answers are the source of; the analysis snapshot only stands in. */
+const LIVE_FIRST: ReadonlySet<Kpi['key']> = new Set(['visibility', 'sov', 'citations'])
+
+/**
+ * The live prompt-tracking visibility, share of voice and citation share, with the
+ * Site Audit's snapshot standing in only while there are no live answers yet. The live
+ * numbers follow prompts added or re-run in Signals, and match Competitors and Trends.
+ */
 export function siteAuditKpis(kpis: Kpi[], ov: SiteAuditOverview): Kpi[] {
   const now = ov.kpis
   if (!now) return kpis
@@ -51,6 +60,7 @@ export function siteAuditKpis(kpis: Kpi[], ov: SiteAuditOverview): Kpi[] {
   return kpis.map(kpi => {
     const pair = values[kpi.key]
     if (!pair) return kpi // sentiment and AI traffic keep their own sources
+    if (LIVE_FIRST.has(kpi.key) && kpi.state !== 'empty') return kpi
     const [value, previous] = pair
     return {
       ...kpi,
@@ -97,8 +107,27 @@ export function siteAuditSeries(points: SiteAuditPoint[]): PlayerSeries[] {
     }))
 }
 
-export function siteAuditLeaders(ov: SiteAuditOverview, series: PlayerSeries[]): LeaderEntry[] {
+/** The live leaderboard (the same answers as the KPIs) in the card's shape. */
+function liveLeaders(live: VisibilityLeader[], colors: Map<string, string>): LeaderEntry[] {
+  return live.map(l => ({
+    key: playerKey(l.name),
+    name: l.name,
+    domain: domainOf(l.url),
+    isBrand: l.is_you,
+    value: l.visibility ?? 0,
+    previous: null,
+    color: colors.get(playerKey(l.name)) ?? NEUTRAL,
+  }))
+}
+
+/** The leaderboard: live when there are answers, else the analysis snapshot. */
+export function siteAuditLeaders(
+  ov: SiteAuditOverview,
+  series: PlayerSeries[],
+  live: VisibilityLeader[] = [],
+): LeaderEntry[] {
   const colors = new Map(series.map(s => [s.key, s.color]))
+  if (live.some(l => l.visibility !== null)) return liveLeaders(live, colors)
   return ov.leaderboard.map(l => ({
     key: playerKey(l.name),
     name: l.name,
@@ -196,9 +225,22 @@ export interface PillarScore {
   value: number
 }
 
-/** The GEO pillars the Site Audit scored (pillars it could not measure are left out). */
-export function siteAuditPillars(ov: SiteAuditOverview): PillarScore[] {
+const AI_VISIBILITY_PILLAR = 'ai_visibility'
+
+/**
+ * The GEO pillars the Site Audit scored (pillars it could not measure are left out).
+ * The AI visibility pillar shows the live visibility when there is one, so the ring
+ * and the KPI tile never disagree.
+ */
+export function siteAuditPillars(
+  ov: SiteAuditOverview,
+  liveVisibility: number | null = null,
+): PillarScore[] {
   return ov.signalor.pillars
     .filter((p): p is typeof p & { score: number } => p.score !== null)
-    .map(p => ({ key: p.key, label: p.label, value: p.score }))
+    .map(p => ({
+      key: p.key,
+      label: p.label,
+      value: p.key === AI_VISIBILITY_PILLAR && liveVisibility !== null ? liveVisibility : p.score,
+    }))
 }
