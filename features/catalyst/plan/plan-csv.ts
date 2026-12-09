@@ -33,6 +33,9 @@ function cell(value: string): string {
   return /[",\n]/.test(value) ? `"${value.replace(/"/g, '""')}"` : value
 }
 
+/** The same quoting for any CSV the dashboard writes. */
+export const csvCell = cell
+
 const day = (iso: string | null): string => (iso ? iso.slice(0, 10) : '')
 
 function impactCell(d: Deliverable, f: Forecast): string {
