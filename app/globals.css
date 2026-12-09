@@ -1,4 +1,7 @@
 @import 'tailwindcss';
+/* The staff console (admin.signalor.ai) has its own stylesheet. */
+@source not './admin-console';
+@source not '../features/admin';
 @import 'tw-animate-css';
 /* BoardUI (ui.boardui.com) design tokens — copy-in components under
  * components/base. Tokens are namespaced (--color-background-primary-default …)

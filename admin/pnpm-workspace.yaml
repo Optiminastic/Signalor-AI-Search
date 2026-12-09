@@ -1,5 +1,0 @@
-# Single project, not a monorepo; pnpm needs packages to exist.
-packages: []
-
-allowBuilds:
-  sharp: false

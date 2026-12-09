@@ -101,16 +101,43 @@ const protectedRoutes = [
 // a matching Origin, which fails better-auth's CSRF check (see lib/auth.ts),
 // so every genuine fresh login came back as "expired".
 
+// Staff console. admin.signalor.ai (admin.localhost in development) serves the pages
+// under app/admin-console at its root; nothing else of this app is reachable there,
+// API routes included. The customer site answers those internal paths as unknown.
+const ADMIN_CONSOLE_PREFIX = '/admin-console'
+
+function isAdminConsoleHost(request: NextRequest): boolean {
+  return (request.headers.get('host') ?? '').toLowerCase().startsWith('admin.')
+}
+
+function adminConsoleRewrite(request: NextRequest): NextResponse {
+  const url = request.nextUrl.clone()
+  const { pathname } = request.nextUrl
+  url.pathname = pathname === '/' ? ADMIN_CONSOLE_PREFIX : `${ADMIN_CONSOLE_PREFIX}${pathname}`
+  return NextResponse.rewrite(url)
+}
+
+function isAdminConsolePath(pathname: string): boolean {
+  return pathname === ADMIN_CONSOLE_PREFIX || pathname.startsWith(`${ADMIN_CONSOLE_PREFIX}/`)
+}
+
 export async function middleware(
   request: NextRequest,
   event: NextFetchEvent,
 ): Promise<NextResponse> {
+  if (isAdminConsoleHost(request)) return adminConsoleRewrite(request)
+
+  const { pathname } = request.nextUrl
+  if (isAdminConsolePath(pathname)) {
+    const url = request.nextUrl.clone()
+    url.pathname = '/not-found'
+    return NextResponse.rewrite(url)
+  }
   // Before any redirect: a bot that gets bounced from /dashboard still visited
   // the site, and that visit is exactly what Crawler Logs is measuring.
   reportCrawlerHit(request, event)
 
   const sessionCookie = getSessionCookie(request)
-  const { pathname } = request.nextUrl
 
   const isProtected = protectedRoutes.some(route => pathname.startsWith(route))
 
@@ -126,5 +153,7 @@ export async function middleware(
 export const config = {
   matcher: [
     '/((?!api|_next/static|_next/image|favicon.ico|.*\\.(?:svg|png|jpg|jpeg|gif|webp)$).*)',
+    // On the staff console's host only, so it can refuse the site's API routes.
+    { source: '/api/:path*', has: [{ type: 'header', key: 'host', value: 'admin\\..*' }] },
   ],
 }
