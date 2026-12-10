@@ -1,5 +1,6 @@
 'use client'
 
+import { useQueryClient } from '@tanstack/react-query'
 import { useRouter } from 'next/navigation'
 import { useState } from 'react'
 
@@ -14,17 +15,23 @@ interface DeleteProjectButtonProps {
 /** Trash action on a project/brand row — inline confirm, deletes the org, refreshes. */
 export function DeleteProjectButton({ id, name }: DeleteProjectButtonProps): JSX.Element {
   const router = useRouter()
+  const queryClient = useQueryClient()
   const [confirming, setConfirming] = useState(false)
   const [busy, setBusy] = useState(false)
+  const [failed, setFailed] = useState(false)
 
   const handleDelete = async (): Promise<void> => {
     setBusy(true)
+    setFailed(false)
     try {
       await deleteOrganization(id)
+      // The server-rendered list refreshes; client caches (brand switcher, runs) too.
+      await queryClient.invalidateQueries()
       router.refresh()
     } catch {
       setBusy(false)
       setConfirming(false)
+      setFailed(true)
     }
   }
 
@@ -60,13 +67,20 @@ export function DeleteProjectButton({ id, name }: DeleteProjectButtonProps): JSX
   }
 
   return (
-    <button
-      type="button"
-      onClick={() => setConfirming(true)}
-      aria-label={`Delete ${name}`}
-      className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md text-[var(--cat-ink-3)] transition hover:bg-[rgba(229,72,77,0.1)] hover:text-[#E5484D]"
-    >
-      <Trash2 className="h-4 w-4" />
-    </button>
+    <span className="flex shrink-0 items-center gap-2">
+      {failed && (
+        <span role="alert" className="text-xs text-[#E5484D]">
+          Couldn&apos;t delete
+        </span>
+      )}
+      <button
+        type="button"
+        onClick={() => setConfirming(true)}
+        aria-label={`Delete ${name}`}
+        className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md text-[var(--cat-ink-3)] transition hover:bg-[rgba(229,72,77,0.1)] hover:text-[#E5484D]"
+      >
+        <Trash2 className="h-4 w-4" />
+      </button>
+    </span>
   )
 }

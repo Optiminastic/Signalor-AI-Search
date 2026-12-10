@@ -2,6 +2,7 @@ import Link from 'next/link'
 import type { ReactNode } from 'react'
 
 import type { Brand } from '@/features/catalyst/brands-data'
+import { DeleteBrandAction } from '@/features/catalyst/components/brands/DeleteBrandAction'
 import { MembersTable } from '@/features/catalyst/components/brands/MembersTable'
 import { ArrowLeft } from '@/lib/icons'
 
@@ -107,13 +108,8 @@ function DangerZone({ brand }: { brand: Brand }): JSX.Element {
           >
             {brand.status === 'active' ? 'Pause brand' : 'Resume brand'}
           </button>
-          <button
-            type="button"
-            className="h-9 rounded-md border border-[rgba(229,72,77,0.5)] px-3.5 text-[13px] font-medium text-[#E5484D] transition-colors hover:bg-[rgba(229,72,77,0.08)]"
-          >
-            Delete brand
-          </button>
         </div>
+        <DeleteBrandAction brand={brand} />
       </div>
     </section>
   )
