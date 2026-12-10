@@ -16,7 +16,7 @@ export interface DomainAnalysisView {
 }
 
 /** A small live status while some cited sites are still being read and classified. */
-function ClassifyingChip({ count }: { count: number }): JSX.Element {
+export function ClassifyingChip({ count }: { count: number }): JSX.Element {
   return (
     <span
       role="status"

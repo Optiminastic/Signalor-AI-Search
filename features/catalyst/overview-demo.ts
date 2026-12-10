@@ -2,6 +2,7 @@
  * Sample data for the Overview, used only when NEXT_PUBLIC_OVERVIEW_DEMO is 'true'
  * (design previews). The page labels it "Sample data"; production never sets the flag.
  */
+import { readinessKpi } from '@/features/catalyst/ai-readiness'
 import { overviewColor } from '@/features/catalyst/constants'
 import { DEMO_ENGINES } from '@/features/catalyst/overview-demo-sections'
 import {
@@ -100,13 +101,15 @@ export function demoTrend(days: number, now = new Date()): CompetitorTrend {
   }
 }
 
-/** The five sample KPIs, each with a previous value so both changes show. */
+/** The six sample KPIs: the five measured ones with a previous value, then AI readiness. */
 export function demoKpis(): Kpi[] {
-  return buildKpis([
+  const measured = buildKpis([
     { value: 21.2, previous: 19.4, state: 'ready' },
     { value: 28.4, previous: 26.1, state: 'ready' },
     { value: 9.6, previous: 10.3, state: 'ready' },
     { value: 74, previous: 69, state: 'ready' },
     { value: 1284, previous: 1093, state: 'ready' },
   ])
+  const readiness = readinessKpi(null, false)
+  return [...measured, { ...readiness, value: 68, state: 'ready' }]
 }

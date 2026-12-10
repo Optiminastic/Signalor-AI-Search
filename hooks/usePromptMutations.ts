@@ -29,8 +29,10 @@ export function usePromptMutations(slug: string | undefined): UsePromptMutations
 
   const invalidate = (): void => {
     void queryClient.invalidateQueries({ queryKey: queryKeys.catalyst.prompts(slug ?? '') })
-    // The Overview's KPIs and leaderboard are computed from the same tracked prompts.
-    void queryClient.invalidateQueries({ queryKey: ['catalyst', 'overview-kpis', slug ?? ''] })
+    // The KPIs, leaderboard and cited sites are computed from the same tracked prompts.
+    for (const key of ['overview-kpis', 'domains', 'cited-domains']) {
+      void queryClient.invalidateQueries({ queryKey: ['catalyst', key, slug ?? ''] })
+    }
   }
 
   const addMutation = useMutation({

@@ -10,7 +10,7 @@ import { getOverviewKpis, type OverviewKpis, type VisibilityLeader } from '@/lib
 export type KpiState = 'ready' | 'loading' | 'empty' | 'connect'
 
 export interface Kpi {
-  key: 'visibility' | 'sov' | 'citations' | 'sentiment' | 'traffic'
+  key: 'visibility' | 'sov' | 'citations' | 'sentiment' | 'traffic' | 'readiness'
   label: string
   /** What the number means (the info tooltip). */
   help: string

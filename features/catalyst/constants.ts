@@ -45,10 +45,17 @@ export function competitorColor(index: number): string {
 }
 
 /**
- * The Overview's five colours, in order: the KPI accent bars, and the chart's series
- * (your brand first, then up to four competitors). All read on light and dark cards.
+ * The Overview's six colours, in order: the KPI accent bars, the chart's series (your
+ * brand first, then competitors) and the six pillar rings. All read on light and dark cards.
  */
-export const OVERVIEW_PALETTE = ['#4F8EF7', '#F06BAA', '#F59E42', '#8B7CF6', '#2FBE7E'] as const
+export const OVERVIEW_PALETTE = [
+  '#4F8EF7',
+  '#F06BAA',
+  '#F59E42',
+  '#8B7CF6',
+  '#2FBE7E',
+  '#14A39A',
+] as const
 
 export function overviewColor(index: number): string {
   return OVERVIEW_PALETTE[index % OVERVIEW_PALETTE.length] ?? OVERVIEW_PALETTE[0]

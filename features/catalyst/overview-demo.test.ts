@@ -5,12 +5,18 @@ import { demoDates, demoKpis, demoTrend } from '@/features/catalyst/overview-dem
 const NOW = new Date('2026-11-26T12:00:00Z')
 
 describe('overview sample data', () => {
-  it('gives five ready KPIs, each with a previous value', () => {
+  it('gives six ready KPIs, the five measured ones with a previous value', () => {
     const kpis = demoKpis()
-    expect(kpis.map(k => k.key)).toEqual(['visibility', 'sov', 'citations', 'sentiment', 'traffic'])
-    expect(kpis.every(k => k.state === 'ready' && k.value !== null && k.previous !== null)).toBe(
-      true,
-    )
+    expect(kpis.map(k => k.key)).toEqual([
+      'visibility',
+      'sov',
+      'citations',
+      'sentiment',
+      'traffic',
+      'readiness',
+    ])
+    expect(kpis.every(k => k.state === 'ready' && k.value !== null)).toBe(true)
+    expect(kpis.slice(0, 5).every(k => k.previous !== null)).toBe(true)
   })
 
   it('has weekly analyses ending today', () => {

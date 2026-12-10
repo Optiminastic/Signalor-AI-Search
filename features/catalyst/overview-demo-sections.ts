@@ -142,6 +142,6 @@ export const DEMO_DOMAINS: CitedDomain[] = [
   { domain: 'neilpatel.com', citations: 7, category: 'blogs' },
   { domain: 'coursera.org', citations: 7, category: 'education' },
   { domain: 'mit.edu', citations: 5, category: 'education' },
-  { domain: 'agfundernews.com', citations: 3, category: 'unclassified' },
+  { domain: 'agfundernews.com', citations: 3, category: 'vendors' },
   { domain: 'newtool.io', citations: 4, category: null },
 ]
