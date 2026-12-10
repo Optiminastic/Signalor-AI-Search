@@ -20,6 +20,7 @@ import {
   siteAuditKpis,
   siteAuditPillars,
   siteAuditLeaders,
+  livePromptsFirst,
   siteAuditPrompts,
   siteAuditSeries,
   siteAuditYMax,
@@ -146,7 +147,7 @@ function siteAuditData(
       totalAnalyses: points.length,
       ...ready,
     },
-    prompts: { data: siteAuditPrompts(ov), ...ready },
+    prompts: livePromptsFirst(base.prompts, siteAuditPrompts(ov)),
     pillars: siteAuditPillars(ov, visibility?.state === 'ready' ? visibility.value : null),
     changes: { ...siteAuditChanges(ov), ...ready },
   }
