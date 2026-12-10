@@ -30,7 +30,7 @@ describe('DomainAnalysisCard', () => {
     expect(html).toContain('favicons?domain=g2.com')
     expect(html).toContain('15 sites')
     expect(html).toContain('across 7 categories')
-    expect(html).toContain('also Education, Unclassified')
+    expect(html).toContain('also Education, Competitors &amp; vendors')
   })
 
   it('notes sites still being classified in the header', () => {

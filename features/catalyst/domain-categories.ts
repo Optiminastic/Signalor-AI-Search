@@ -3,7 +3,18 @@
  * that name your brand. Categories come from the backend, which reads each site's
  * homepage and asks the AI to classify it into one of DOMAIN_CATEGORIES. Pure.
  */
-import { Building2, FileText, Globe2, HelpCircle, Lightbulb, PenLine, Users } from '@/lib/icons'
+import {
+  Building2,
+  Code2,
+  FileText,
+  Globe2,
+  Lightbulb,
+  MessageSquare,
+  PenLine,
+  Store,
+  Swords,
+  Users,
+} from '@/lib/icons'
 
 /**
  * The source types the backend classifies cited sites into; keep in sync with
@@ -33,11 +44,29 @@ export const DOMAIN_CATEGORIES = {
     color: 'var(--cat-src-education)',
     ink: '#ffffff',
   },
-  unclassified: {
-    label: 'Unclassified',
-    icon: HelpCircle,
-    color: 'var(--cat-src-unclassified)',
-    ink: '#18181b',
+  forums: {
+    label: 'Forums & Q&A',
+    icon: MessageSquare,
+    color: 'var(--cat-src-forums)',
+    ink: '#ffffff',
+  },
+  vendors: {
+    label: 'Competitors & vendors',
+    icon: Swords,
+    color: 'var(--cat-src-vendors)',
+    ink: '#ffffff',
+  },
+  marketplaces: {
+    label: 'Marketplaces & reviews',
+    icon: Store,
+    color: 'var(--cat-src-marketplaces)',
+    ink: '#ffffff',
+  },
+  docs: {
+    label: 'Documentation & tools',
+    icon: Code2,
+    color: 'var(--cat-src-docs)',
+    ink: '#ffffff',
   },
 } as const
 
@@ -73,7 +102,7 @@ export interface DomainAnalysis {
   domainCount: number
 }
 
-/** Group cited domains by category, biggest first; unclassified ones are counted as pending. */
+/** Group cited domains by category, biggest first; ones still classifying are counted as pending. */
 export function domainAnalysis(domains: CitedDomain[]): DomainAnalysis {
   const groups = new Map<DomainCategory, CitedDomain[]>()
   let pending = 0

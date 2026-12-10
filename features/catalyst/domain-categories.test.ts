@@ -7,7 +7,7 @@ describe('domainAnalysis', () => {
     { domain: 'g2.com', citations: 10, category: 'brand' },
     { domain: 'capterra.com', citations: 20, category: 'brand' },
     { domain: 'mit.edu', citations: 10, category: 'education' },
-    { domain: 'odd.site', citations: 0, category: 'unclassified' },
+    { domain: 'reddit.com', citations: 0, category: 'forums' },
     { domain: 'unknown.io', citations: 15, category: null },
   ])
 
@@ -15,7 +15,7 @@ describe('domainAnalysis', () => {
     expect(analysis.categories.map(c => [c.category, c.citations, c.share])).toEqual([
       ['brand', 30, 75],
       ['education', 10, 25],
-      ['unclassified', 0, 0],
+      ['forums', 0, 0],
     ])
   })
 
@@ -23,7 +23,7 @@ describe('domainAnalysis', () => {
     expect(analysis.categories[0]?.domains.map(d => d.domain)).toEqual(['capterra.com', 'g2.com'])
   })
 
-  it('keeps sites still being classified apart from unclassified ones', () => {
+  it('keeps sites still being classified apart from classified ones', () => {
     expect(analysis.pending).toBe(1)
     expect(analysis.domainCount).toBe(4)
   })
@@ -34,7 +34,7 @@ describe('domainAnalysis', () => {
 })
 
 describe('isDomainCategory', () => {
-  it('accepts only the seven source types', () => {
+  it('accepts only the ten source types (Unclassified is gone)', () => {
     for (const key of [
       'brand',
       'blogs',
@@ -42,10 +42,14 @@ describe('isDomainCategory', () => {
       'social',
       'encyclopedia',
       'education',
-      'unclassified',
+      'forums',
+      'vendors',
+      'marketplaces',
+      'docs',
     ]) {
       expect(isDomainCategory(key)).toBe(true)
     }
+    expect(isDomainCategory('unclassified')).toBe(false)
     expect(isDomainCategory('technology')).toBe(false)
     expect(isDomainCategory('toString')).toBe(false)
   })

@@ -1,8 +1,12 @@
 /**
  * AI readiness (GEO Optimizer, via the Site Audit) for Website > Crawlers. Pure: no React.
  */
-import { GREEN, NEG, YELLOW } from '@/features/catalyst/constants'
-import type { AiBot } from '@/lib/api/siteAuditGeo'
+import { GREEN, NEG, overviewColor, YELLOW } from '@/features/catalyst/constants'
+import type { Kpi } from '@/hooks/useOverviewKpis'
+import type { AiBot, AiReadiness } from '@/lib/api/siteAuditGeo'
+
+/** The AI readiness tile's place in the Overview's KPI strip (its accent colour). */
+const READINESS_INDEX = 5
 
 /** GEO Optimizer's score parts, in plain words. */
 export const PART_LABELS: Record<string, string> = {
@@ -48,4 +52,25 @@ export function partPercent(points: number, max: number): number {
 /** "Add more sameAs links … — https://…": the fix without its trailing doc link. */
 export function fixText(recommendation: string): string {
   return recommendation.replace(/\s+[—–-]\s+https?:\/\/\S+$/u, '').trim()
+}
+
+/**
+ * The Overview's AI readiness tile: the latest Site Audit's 0-100 score (the same one
+ * Website > Crawlers shows). Empty until a Site Audit has scored the site.
+ */
+export function readinessKpi(geo: AiReadiness | null, loading: boolean): Kpi {
+  const score = loading ? null : (geo?.score ?? null)
+  const state: Kpi['state'] = score === null ? 'empty' : 'ready'
+  return {
+    key: 'readiness',
+    label: 'AI readiness',
+    help: 'How ready your site is for AI crawlers and answer engines, 0 to 100: bot access, llms.txt, structured data, content and trust signals (latest Site Audit).',
+    color: overviewColor(READINESS_INDEX),
+    value: score,
+    previous: null,
+    unit: '',
+    changeUnit: 'pts',
+    comparedWith: 'latest Site Audit',
+    state: loading ? 'loading' : state,
+  }
 }

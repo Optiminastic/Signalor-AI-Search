@@ -14,10 +14,10 @@ export function KpiStrip({ kpis }: { kpis: Kpi[] }): JSX.Element {
   return (
     <section
       aria-label="Key numbers"
-      className="grid gap-px overflow-hidden rounded-2xl border border-[var(--cat-card-border)] bg-[var(--cat-border)] sm:grid-cols-2 lg:grid-cols-5"
+      className="grid gap-px overflow-hidden rounded-2xl border border-[var(--cat-card-border)] bg-[var(--cat-border)] sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-6"
     >
       {kpis.map(kpi => (
-        <div key={kpi.key} className="sm:last:col-span-2 lg:last:col-span-1">
+        <div key={kpi.key}>
           <KpiTile kpi={kpi} integrationsHref={brandPath('integrations')} />
         </div>
       ))}

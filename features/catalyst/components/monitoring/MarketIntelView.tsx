@@ -2,6 +2,7 @@
 
 import { CompetitorIntel } from '@/features/catalyst/components/agent/CompetitorIntel'
 import { AnswerEngineInsights } from '@/features/catalyst/components/agent/insights/AnswerEngineInsights'
+import { CitedDomainsCard } from '@/features/catalyst/components/monitoring/CitedDomainsCard'
 
 /**
  * Answer-engine and competitor evidence.
@@ -15,6 +16,7 @@ export function MarketIntelView(): JSX.Element {
   return (
     <div className="cat-stagger flex flex-col gap-4">
       <AnswerEngineInsights />
+      <CitedDomainsCard />
       <CompetitorIntel />
     </div>
   )
