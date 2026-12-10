@@ -3,6 +3,7 @@
 import { useId, useState } from 'react'
 
 import { Chip, type ChipColor } from '@/components/base/badges/chip'
+import { AuthorCard } from '@/features/catalyst/components/brand-profile/AuthorCard'
 import { DataState } from '@/features/catalyst/components/DataState'
 import { PrimaryButton } from '@/features/catalyst/components/PrimaryButton'
 import { useActiveProject } from '@/hooks/useActiveProject'
@@ -112,6 +113,32 @@ export function BrandProfileView(): JSX.Element {
   )
 }
 
+/** The review bar and the author byline, above the editable sections. */
+function ProfileTop({
+  profile,
+  mutations,
+}: {
+  profile: BrandProfile
+  mutations: Mutations
+}): JSX.Element {
+  return (
+    <>
+      <ReviewBar
+        profile={profile}
+        busy={mutations.reviewing}
+        onApprove={() => mutations.review('approve')}
+        onReject={() => mutations.review('reject')}
+      />
+      <AuthorCard
+        key={`${profile.author.name ?? ''}|${profile.author.bio ?? ''}`}
+        profile={profile}
+        saving={mutations.saving}
+        onSave={mutations.save}
+      />
+    </>
+  )
+}
+
 function BrandProfileBody({
   profile,
   mutations,
@@ -121,7 +148,6 @@ function BrandProfileBody({
 }): JSX.Element {
   const [drafts, setDrafts] = useState<Record<EditableKey, string>>(() => initDrafts(profile))
   const [error, setError] = useState<string | null>(null)
-
   const handleSave = (): void => {
     const { patch, badKey } = parseDrafts(drafts)
     if (badKey) {
@@ -134,12 +160,7 @@ function BrandProfileBody({
 
   return (
     <div className="flex flex-col gap-4 pb-8">
-      <ReviewBar
-        profile={profile}
-        busy={mutations.reviewing}
-        onApprove={() => mutations.review('approve')}
-        onReject={() => mutations.review('reject')}
-      />
+      <ProfileTop profile={profile} mutations={mutations} />
       {EDITABLE.map(key => (
         <SectionEditor
           key={key}
