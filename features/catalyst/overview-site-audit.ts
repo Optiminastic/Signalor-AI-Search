@@ -244,3 +244,18 @@ export function siteAuditPillars(
       value: p.key === AI_VISIBILITY_PILLAR && liveVisibility !== null ? liveVisibility : p.score,
     }))
 }
+
+interface PromptsSource {
+  data: PromptPerformance
+  isLoading: boolean
+  isError: boolean
+}
+
+/**
+ * The tracked prompts as they are now (the Prompts page's list, so a deleted prompt
+ * goes and a new one shows at once); the analysis snapshot only while none are tracked.
+ */
+export function livePromptsFirst(live: PromptsSource, snapshot: PromptPerformance): PromptsSource {
+  if (live.isLoading || live.data.prompts.length > 0) return live
+  return { data: snapshot, isLoading: false, isError: false }
+}
