@@ -11,6 +11,7 @@ import {
   Coins,
   Filter,
   Gift,
+  Inbox,
   LayoutGrid,
   LineChart,
   LogOut,
@@ -51,10 +52,13 @@ export function Sidebar({
   staff,
   alerts = 0,
   critical = false,
+  newLeads = 0,
 }: {
   staff: string
   alerts?: number
   critical?: boolean
+  /** Lead-gen submissions nobody has handled yet. */
+  newLeads?: number
 }): ReactNode {
   return (
     <aside className="well bg-card hidden w-[236px] flex-none flex-col overflow-hidden rounded-[32px] px-3 py-4 lg:flex">
@@ -88,6 +92,16 @@ export function Sidebar({
         <NavLink href="/brands">
           <Building2 {...ICON} />
           Brands
+        </NavLink>
+        <NavLink href="/leads">
+          <Inbox {...ICON} />
+          Leads
+          {newLeads ? (
+            <span className="bg-primary ml-auto rounded-sm px-1.5 py-px text-[11px] font-semibold text-white tabular-nums">
+              {newLeads}
+              <span className="sr-only"> new</span>
+            </span>
+          ) : null}
         </NavLink>
         <Section label="Business" />
         <NavLink href="/revenue">
@@ -186,6 +200,7 @@ export function MobileNav(): ReactNode {
       <NavLink href="/alerts">Alerts</NavLink>
       <NavLink href="/users">Users</NavLink>
       <NavLink href="/brands">Brands</NavLink>
+      <NavLink href="/leads">Leads</NavLink>
       <NavLink href="/revenue">Revenue</NavLink>
       <NavLink href="/costs">Costs</NavLink>
       <NavLink href="/backlinks">Backlinks</NavLink>

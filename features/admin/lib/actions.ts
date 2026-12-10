@@ -115,6 +115,15 @@ export async function acknowledgeAlertAction(id: number): Promise<void> {
   revalidateConsole('/alerts')
 }
 
+export async function setLeadStatusAction(
+  kind: 'growth' | 'enterprise',
+  id: number,
+  status: string,
+): Promise<void> {
+  await api(`/leads/${kind}/${id}/status/`, { method: 'POST', body: { status } })
+  revalidateConsole('/leads', 'layout')
+}
+
 export async function runAlertChecksAction(): Promise<void> {
   await api('/alerts/check/', { method: 'POST', body: {} })
   revalidateConsole('/alerts', 'layout')
