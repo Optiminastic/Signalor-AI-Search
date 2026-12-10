@@ -444,10 +444,10 @@ export const userActionSchema = z.object({
 export type UserAction = z.infer<typeof userActionSchema>
 
 /** GET /api/analyzer/actions/?email= → role-scoped GEO tasks (admin: all agency; member: assigned). */
-export async function getActions(email: string): Promise<UserAction[]> {
+/** The caller's tasks; with ``orgId`` only that brand's (the dashboard's active brand). */
+export async function getActions(email: string, orgId?: number): Promise<UserAction[]> {
+  const params = { email: normalizeEmail(email), ...(orgId ? { org_id: String(orgId) } : {}) }
   return z
     .array(userActionSchema)
-    .parse(
-      await apiGet<unknown>('/api/analyzer/actions/', { params: { email: normalizeEmail(email) } }),
-    )
+    .parse(await apiGet<unknown>('/api/analyzer/actions/', { params }))
 }
