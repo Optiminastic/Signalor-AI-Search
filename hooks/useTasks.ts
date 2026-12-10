@@ -136,7 +136,8 @@ export function useTasks(
       if (orgId) {
         await syncActions(email as string, orgId).catch(() => undefined)
       }
-      const actions = await getActions(email as string)
+      // The active brand's tasks only, as the sidebar badge and filter chips count them.
+      const actions = await getActions(email as string, orgId)
       const rows = actions.map(a => toTask(a, project))
       return { rows, stats: buildStats(rows), tabs: buildTabs(actions) }
     },
