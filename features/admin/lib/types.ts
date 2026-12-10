@@ -516,6 +516,48 @@ export type Me = {
   username: string
   email: string
   open_alerts: Partial<Record<AlertSeverity, number>>
+  /** Lead-gen submissions nobody has handled yet (both forms). */
+  new_leads?: number
+}
+
+// ── Leads (lead-gen forms) ──
+export type LeadKind = 'growth' | 'enterprise'
+export type Choice = { value: string; label: string }
+
+export type GrowthLeadRow = {
+  id: number
+  created_at: string
+  status: string
+  full_name: string
+  email: string
+  company_name: string
+  website: string
+  service: string
+  services: string[]
+  goals: string
+}
+
+export type EnterpriseLeadRow = {
+  id: number
+  created_at: string
+  status: string
+  brand_name: string
+  email: string
+  website: string
+  prompts_required: number | null
+  brands_count: number | null
+  team_size: string
+  support_level: string
+  current_investment: string
+  preferred_currency: string
+  ai_engines: string[]
+}
+
+export type LeadsPage<T> = Paged<T> & {
+  kind: LeadKind
+  statuses: Choice[]
+  services: Choice[]
+  new: Record<LeadKind, number>
 }
 
 // ── Phase 5 ──

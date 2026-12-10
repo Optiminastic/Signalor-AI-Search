@@ -11,6 +11,8 @@ const DATASETS = new Set([
   'blocks',
   'ai-usage',
   'backlinks',
+  'growth-leads',
+  'enterprise-leads',
 ])
 const PARAMS = new Set([
   'q',
@@ -30,6 +32,7 @@ const PARAMS = new Set([
   'follow',
   'rel',
   'domain_type',
+  'service',
 ])
 
 /** Relative, so it stays on whatever host the console is served from. */
