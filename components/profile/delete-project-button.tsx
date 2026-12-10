@@ -16,15 +16,19 @@ export function DeleteProjectButton({ id, name }: DeleteProjectButtonProps): JSX
   const router = useRouter()
   const [confirming, setConfirming] = useState(false)
   const [busy, setBusy] = useState(false)
+  const [failed, setFailed] = useState(false)
 
   const handleDelete = async (): Promise<void> => {
     setBusy(true)
+    setFailed(false)
     try {
       await deleteOrganization(id)
       router.refresh()
     } catch {
+      // Say so: resetting silently looked like the button did nothing.
       setBusy(false)
       setConfirming(false)
+      setFailed(true)
     }
   }
 
@@ -60,9 +64,27 @@ export function DeleteProjectButton({ id, name }: DeleteProjectButtonProps): JSX
   }
 
   return (
+    <span className="flex shrink-0 items-center gap-2">
+      {failed && (
+        <span role="alert" className="text-xs text-[#E5484D]">
+          Couldn&apos;t delete. Try again.
+        </span>
+      )}
+      <TrashButton name={name} onClick={() => setConfirming(true)} />
+    </span>
+  )
+}
+
+interface TrashButtonProps {
+  name: string
+  onClick: () => void
+}
+
+function TrashButton({ name, onClick }: TrashButtonProps): JSX.Element {
+  return (
     <button
       type="button"
-      onClick={() => setConfirming(true)}
+      onClick={onClick}
       aria-label={`Delete ${name}`}
       className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md text-[var(--cat-ink-3)] transition hover:bg-[rgba(229,72,77,0.1)] hover:text-[#E5484D]"
     >
