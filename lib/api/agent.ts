@@ -31,6 +31,8 @@ export const agentActionSchema = z.object({
   }),
   status: z.string(),
   kind: z.enum(['auto', 'draft', 'open']).default('open'),
+  /** Linked to a deliverable on the brand's Plan (its scope of work). */
+  in_sow: z.boolean().default(false),
 })
 export type AgentAction = z.infer<typeof agentActionSchema>
 
