@@ -1,10 +1,14 @@
 'use client'
 
 import { useMutation, useQueryClient } from '@tanstack/react-query'
+import { useRouter } from 'next/navigation'
 
 import { ApiError } from '@/lib/api/client'
 import { createOrganization } from '@/lib/api/organizations'
 import { useSession } from '@/lib/auth-client'
+import { routes } from '@/lib/routes'
+import { launchAnalysis } from '@/services/onboarding.service'
+import { useProjectStore } from '@/stores/useProjectStore'
 
 export interface NewBrandInput {
   name: string
@@ -42,25 +46,63 @@ function createBrandError(err: unknown): string {
   return fallback
 }
 
-/** Create a brand (organization) and refresh the brands list + capacity counter. */
+/** The brand was saved but its first analysis did not start (it can be re-run from its dashboard). */
+class AnalysisNotStarted extends Error {}
+
+interface Created {
+  orgId: number
+}
+
+/** Create the brand, then start its first analysis (as onboarding's launch step does). */
+export async function createAndLaunch(input: NewBrandInput, email: string): Promise<Created> {
+  const url = withProtocol(input.url)
+  const name = input.name.trim()
+  const org = await createOrganization({ name, url, email })
+  const launched = await launchAnalysis({ url, email, orgId: org.id, brandName: name })
+  if (!launched.ok) {
+    throw new AnalysisNotStarted(
+      `The brand was created, but its analysis did not start: ${launched.error ?? 'try Re-analyze on its dashboard.'}`,
+    )
+  }
+  return { orgId: org.id }
+}
+
+/**
+ * Create a brand, start its first analysis and open the analysing screen (which lands on
+ * the brand's dashboard when the analysis finishes). Refreshes the brands list + capacity.
+ */
 export function useCreateBrand(onCreated: () => void): UseCreateBrandResult {
   const { data: session } = useSession()
   const email = session?.user?.email ?? ''
   const queryClient = useQueryClient()
+  const router = useRouter()
+  const setActiveOrgId = useProjectStore(s => s.setActiveOrgId)
+  const refresh = async (): Promise<void> => {
+    await queryClient.invalidateQueries({ queryKey: ['catalyst', 'brands'] })
+    await queryClient.invalidateQueries({ queryKey: ['catalyst', 'brand-capacity'] })
+  }
 
   const mutation = useMutation({
-    mutationFn: (input: NewBrandInput) =>
-      createOrganization({ name: input.name.trim(), url: withProtocol(input.url), email }),
-    onSuccess: async () => {
-      await queryClient.invalidateQueries({ queryKey: ['catalyst', 'brands'] })
-      await queryClient.invalidateQueries({ queryKey: ['catalyst', 'brand-capacity'] })
+    mutationFn: (input: NewBrandInput) => createAndLaunch(input, email),
+    onSuccess: async ({ orgId }) => {
+      await refresh()
+      // The new brand owns the fresh run, so the dashboard opens it when the analysis ends.
+      setActiveOrgId(orgId)
       onCreated()
+      router.push(routes.loading)
+    },
+    onError: async err => {
+      if (err instanceof AnalysisNotStarted) await refresh()
     },
   })
 
   return {
     submit: (input: NewBrandInput) => mutation.mutate(input),
     isPending: mutation.isPending,
-    error: mutation.isError ? createBrandError(mutation.error) : '',
+    error: mutation.isError ? brandError(mutation.error) : '',
   }
+}
+
+function brandError(err: unknown): string {
+  return err instanceof AnalysisNotStarted ? err.message : createBrandError(err)
 }
