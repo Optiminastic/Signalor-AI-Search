@@ -43,8 +43,7 @@ function ModalHeader({ onClose }: { onClose: () => void }): JSX.Element {
           New brand
         </h2>
         <p className="mt-0.5 text-[12px] text-[var(--cat-ink-3)]">
-          Add a domain to this workspace. Its first analysis starts from the brand&rsquo;s
-          dashboard.
+          Add a domain to this workspace. Its first analysis starts as soon as it is created.
         </p>
       </div>
       <button
