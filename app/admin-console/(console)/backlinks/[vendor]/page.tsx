@@ -31,6 +31,7 @@ import {
   thNum,
   tr,
 } from '@/features/admin/components/ui'
+import { RequestsPanel } from '@/features/admin/components/vendor-requests/RequestsPanel'
 import { pickWindow, WindowTabs } from '@/features/admin/components/WindowTabs'
 import { api } from '@/features/admin/lib/api'
 import { fmtCompact, fmtGbp, fmtRelative } from '@/features/admin/lib/format'
@@ -332,6 +333,8 @@ export default async function BacklinkVendorPage({
       ) : null}
 
       <StrengthPanel slug={slug} m={domains.metrics} />
+
+      <RequestsPanel slug={slug} />
 
       <section className="space-y-3">
         <div className="flex flex-wrap items-end justify-between gap-3">

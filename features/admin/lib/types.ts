@@ -880,3 +880,86 @@ export type BacklinkDomainList = {
   niches: { value: string; label: string }[]
   metrics: BacklinkMetricsStatus
 }
+
+// ── Vendor work requests ──
+
+export type VendorOrderRow = {
+  id: number
+  domain: string
+  link_type: 'follow' | 'nofollow'
+  target_url: string
+  anchor_text: string
+  status: string
+  customer_email: string
+  created_at: string
+}
+
+export type VendorRequestState = 'open' | 'closed' | 'cancelled' | 'expired'
+
+export type VendorRequestSummary = {
+  id: number
+  state: VendorRequestState
+  message: string
+  due_on: string | null
+  overdue: boolean
+  contact_email: string
+  created_by: string
+  created_at: string
+  expires_at: string
+  first_opened_at: string | null
+  last_opened_at: string | null
+  closed_at: string | null
+  counts: {
+    total: number
+    submitted: number
+    verified: number
+    approved: number
+    needs_review: number
+  }
+}
+
+export type VendorRequestList = {
+  vendor: { slug: string; name: string }
+  contact_email: string
+  email_configured: boolean
+  requests: VendorRequestSummary[]
+  open_orders: VendorOrderRow[]
+}
+
+export type VendorWorkItemRow = {
+  id: number
+  order: VendorOrderRow
+  vendor_status: '' | 'in_progress' | 'published' | 'cannot_do'
+  live_url: string
+  published_on: string | null
+  vendor_note: string
+  vendor_updated_at: string | null
+  check_status: 'not_checked' | 'checking' | 'found' | 'wrong_rel' | 'not_found' | 'error'
+  check_detail: string
+  checked_at: string | null
+  review: 'pending' | 'approved' | 'sent_back'
+  review_note: string
+  reviewed_by: string
+  reviewed_at: string | null
+}
+
+export type VendorRequestDetail = VendorRequestSummary & { items: VendorWorkItemRow[] }
+
+export type VendorActivityRow = {
+  id: number
+  at: string
+  actor: 'vendor' | 'staff' | 'system'
+  actor_email: string
+  action: string
+  label: string
+  request_id: number | null
+  item_id: number | null
+  detail: Record<string, unknown>
+}
+
+export type VendorActivityPage = {
+  count: number
+  page: number
+  page_size: number
+  results: VendorActivityRow[]
+}
