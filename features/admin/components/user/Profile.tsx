@@ -4,6 +4,8 @@ import { Card, CardHead, Empty, Pill, statusTone } from '@/features/admin/compon
 import { fmtDate, fmtGbp, fmtRelative, fmtUsd, titleCase } from '@/features/admin/lib/format'
 import type { UserDetail } from '@/features/admin/lib/types'
 
+import { PhoneReveal } from './PhoneReveal'
+
 function Field({ label, children }: { label: string; children: ReactNode }): ReactNode {
   return (
     <div className="border-line-soft flex items-baseline justify-between gap-3 border-t py-1.5 text-[13px] first:border-t-0">
@@ -30,7 +32,11 @@ export function Profile({ d }: { d: UserDetail }): ReactNode {
         <Field label="Email verified">
           {p.email_verified === null ? 'Unknown' : p.email_verified ? 'Yes' : 'No'}
         </Field>
-        {p.phone_number ? <Field label="Phone">{p.phone_number}</Field> : null}
+        {p.phone_masked ? (
+          <Field label="Phone">
+            <PhoneReveal email={p.email} masked={p.phone_masked} />
+          </Field>
+        ) : null}
         <Field label="Lifetime AI spend">{fmtUsd(d.lifetime_llm_spend_usd)}</Field>
       </dl>
     </Card>

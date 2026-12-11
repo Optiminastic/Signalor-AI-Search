@@ -123,7 +123,52 @@ export type BrandSummary = {
   integrations: string[]
 }
 
+export type CustomerHealth = 'healthy' | 'new' | 'at_risk' | 'churned'
+
+export type BrandInsight = {
+  name: string
+  slug: string
+  url: string
+  setup: { steps: Array<{ id: string; label: string; done: boolean }>; done: number; total: number }
+  integrations: Array<{ provider: string; label: string; active: boolean; connected_at: string }>
+  usage: {
+    runs_30d: number
+    runs_prev_30d: number
+    actions_done: number
+    actions_verified: number
+    actions_open: number
+    growth_agent: string | null
+  }
+  results: {
+    score: number | null
+    score_30d_ago: number | null
+    first_score: number | null
+    mention_rate: number | null
+    mention_rate_first: number | null
+    prompts_tracked: number
+  }
+}
+
+export type UserInsights = {
+  health: { status: CustomerHealth; reasons: string[] }
+  setup_summary: { done: number; total: number } | null
+  brands: BrandInsight[]
+  problems: Array<{ at: string; kind: string; brand: string; text: string; detail: string }>
+  billing: {
+    renews_at: string | null
+    failed_payments_30d: number
+    failed_payments_total: number
+    refunds: number
+    last_payment_at: string | null
+  }
+  source: {
+    referral: { referrer_email: string; code: string; status: string } | null
+    leads: Array<{ kind: 'growth' | 'enterprise'; created_at: string; status: string }>
+  }
+}
+
 export type UserDetail = {
+  insights: UserInsights
   profile: {
     email: string
     name: string
@@ -133,7 +178,7 @@ export type UserDetail = {
     account_type: string
     agency_name: string
     job_role: string
-    phone_number: string
+    phone_masked: string
     is_internal: boolean
     is_free_email: boolean
     in_sign_in_directory: boolean
