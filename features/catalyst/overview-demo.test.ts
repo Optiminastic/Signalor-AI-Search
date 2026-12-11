@@ -12,11 +12,11 @@ describe('overview sample data', () => {
       'sov',
       'citations',
       'sentiment',
-      'traffic',
       'readiness',
+      'traffic',
     ])
     expect(kpis.every(k => k.state === 'ready' && k.value !== null)).toBe(true)
-    expect(kpis.slice(0, 5).every(k => k.previous !== null)).toBe(true)
+    expect(kpis.filter(k => k.key !== 'readiness').every(k => k.previous !== null)).toBe(true)
   })
 
   it('has weekly analyses ending today', () => {
