@@ -57,10 +57,14 @@ function Notch(): JSX.Element {
     <div className="flex h-14">
       <div className="flex-1 rounded-br-2xl bg-[var(--home-canvas)]" />
       <div className="relative flex items-center overflow-hidden px-3">
-        {/* The tab gets its own window on the clip's brightest part (the sunlit book). */}
-        <LoopVideo
-          media={HOME_MEDIA.panel}
-          className="scale-[1.4] object-[42%_62%] blur-[3px] brightness-[1.1] dark:brightness-90"
+        {/* The tab shows a still of the clip's brightest part (the sunlit book): a second
+            copy of the video here would double the decoding for a strip this small. */}
+        <Image
+          src={HOME_MEDIA.panel.poster}
+          alt=""
+          fill
+          sizes="480px"
+          className="scale-[1.4] object-cover object-[42%_62%] blur-[3px] brightness-[1.1] dark:brightness-90"
         />
         <span className={`${CORNER} top-0 left-0 [--at:100%_100%]`} />
         <span className={`${CORNER} top-0 right-0 [--at:0_100%]`} />
@@ -76,13 +80,13 @@ function Notch(): JSX.Element {
 function Screenshot({ step, first }: { step: ShowcaseStep; first: boolean }): JSX.Element {
   return (
     <TabsContent value={step.value} className="mx-auto w-full max-w-5xl">
-      <div className="ring-foreground/10 relative aspect-[16/7] overflow-hidden rounded-t-xl bg-white shadow-md ring-1 shadow-black/5">
+      <div className="ring-foreground/10 relative aspect-[4/3] overflow-hidden rounded-t-xl bg-white shadow-md ring-1 shadow-black/5 sm:aspect-[16/9] lg:aspect-[16/7]">
         <Image
           src={step.image}
           alt={step.alt}
           fill
           sizes="(min-width: 1024px) 1024px, 92vw"
-          className="-translate-y-[3px] scale-[1.006] object-cover object-top"
+          className="-translate-y-[3px] scale-[1.006] object-cover object-[0%_0%] sm:object-top"
           priority={first}
         />
       </div>
