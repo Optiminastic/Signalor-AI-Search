@@ -1,16 +1,17 @@
 import type { Metadata } from 'next'
 
-import { CompareSection } from '@/features/site/components/home/CompareSection'
+import { CitedBand } from '@/features/site/components/home/CitedBand'
 import { CtaPanel } from '@/features/site/components/home/CtaPanel'
-import { EngineStrip } from '@/features/site/components/home/EngineStrip'
+import { AnswerBand } from '@/features/site/components/home/AnswerBand'
+import { BentoGrid } from '@/features/site/components/home/bento/BentoGrid'
 import { FaqSection } from '@/features/site/components/home/FaqSection'
-import { FeatureColumns } from '@/features/site/components/home/FeatureColumns'
 import { HeroSection } from '@/features/site/components/home/HeroSection'
 import { HomeHeader } from '@/features/site/components/home/HomeHeader'
 import { HomeMotionScope } from '@/features/site/components/home/home-motion'
 import { HomeThemeScope } from '@/features/site/components/home/home-theme'
-import { HowItWorksSteps } from '@/features/site/components/home/HowItWorksSteps'
-import { IntegrationsRow } from '@/features/site/components/home/IntegrationsRow'
+import { HowItWorksDark } from '@/features/site/components/home/HowItWorksDark'
+import { OverviewSection } from '@/features/site/components/home/OverviewSection'
+import { PricingTeaser } from '@/features/site/components/home/PricingTeaser'
 import { ProductShowcase } from '@/features/site/components/home/ProductShowcase'
 import { SiteFooter } from '@/features/site/components/home/SiteFooter'
 import { JsonLd } from '@/features/site/components/seo/json-ld'
@@ -103,11 +104,12 @@ export default function HomePage(): JSX.Element {
         <main className="relative">
           <HeroSection />
           <ProductShowcase />
-          <EngineStrip />
-          <FeatureColumns />
-          <HowItWorksSteps />
-          <CompareSection />
-          <IntegrationsRow />
+          <OverviewSection />
+          <BentoGrid />
+          <AnswerBand />
+          <HowItWorksDark />
+          <CitedBand />
+          <PricingTeaser />
           <FaqSection items={HOMEPAGE_FAQ} />
           <CtaPanel />
         </main>

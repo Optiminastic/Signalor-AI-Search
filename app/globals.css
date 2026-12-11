@@ -1556,10 +1556,28 @@ html.theme-transitioning .cat-vt-panel {
   --border: rgb(255 255 255 / 0.1);
   --input: rgb(255 255 255 / 0.14);
   --primary-ink: #ef6a5e;
+  /* Status colours stay readable as small text on the dark cards (light-mode values are ~3:1 here). */
+  --success: #34d399;
+  --info: #60a5fa;
   --home-canvas: #09090b;
   --home-panel: #111113;
   --home-line: rgb(255 255 255 / 0.06);
   color-scheme: dark;
+}
+/* The "Get cited" word band: two identical runs slide left by one run's width, so the
+   loop has no seam. Paused by the home pause button; never moves under reduced motion. */
+@keyframes home-marquee {
+  to {
+    translate: -50% 0;
+  }
+}
+.home-marquee {
+  animation: home-marquee 40s linear infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .home-marquee {
+    animation: none;
+  }
 }
 /* The faint square grid behind the hero, fading out from the centre. */
 .home-grid-bg {

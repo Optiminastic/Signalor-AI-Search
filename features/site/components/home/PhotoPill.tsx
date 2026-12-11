@@ -16,7 +16,7 @@ export function PhotoPill({ children, crop }: PhotoPillProps): JSX.Element {
   return (
     <span className="relative mx-1 inline-block -rotate-1 overflow-hidden rounded-lg bg-neutral-900 px-2.5 pb-1 align-baseline shadow-sm ring-1 shadow-black/10 ring-black/10 dark:ring-white/15">
       <LoopVideo media={HOME_MEDIA.text} className={PILL_CROPS[crop]} />
-      <span aria-hidden className="absolute inset-0 bg-black/25" />
+      <span aria-hidden className="absolute inset-0 bg-black/45" />
       <span className="relative text-white [text-shadow:0_1px_3px_rgb(0_0_0/0.5)]">{children}</span>
     </span>
   )
