@@ -68,7 +68,19 @@ export function PromptsStep(): JSX.Element {
         </div>
       ) : (
         <>
-          <div className="shadow-input overflow-hidden rounded-xl border border-neutral-200 bg-white">
+          {prompts.length === 0 && (
+            <p className="rounded-xl border border-neutral-200 bg-white px-4 py-5 text-center text-[13px] text-neutral-500">
+              We couldn&apos;t suggest prompts for this site. Add the questions a buyer would ask an
+              AI assistant when looking for what you offer.
+            </p>
+          )}
+          <div
+            className={
+              prompts.length === 0
+                ? 'hidden'
+                : 'shadow-input overflow-hidden rounded-xl border border-neutral-200 bg-white'
+            }
+          >
             {prompts.map((prompt, idx) => (
               <div key={idx} className={idx > 0 ? 'border-t border-neutral-200' : ''}>
                 {editingIdx === idx ? (
