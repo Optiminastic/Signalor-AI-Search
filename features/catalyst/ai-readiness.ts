@@ -74,3 +74,10 @@ export function readinessKpi(geo: AiReadiness | null, loading: boolean): Kpi {
     state: loading ? 'loading' : state,
   }
 }
+
+/** The KPI strip with AI readiness placed just before AI traffic (at the end when there is none). */
+export function withReadiness<K extends { key: string }>(kpis: K[], readiness: K): K[] {
+  const at = kpis.findIndex(k => k.key === 'traffic')
+  if (at === -1) return [...kpis, readiness]
+  return [...kpis.slice(0, at), readiness, ...kpis.slice(at)]
+}

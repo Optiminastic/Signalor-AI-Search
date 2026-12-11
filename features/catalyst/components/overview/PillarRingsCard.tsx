@@ -1,13 +1,19 @@
 'use client'
 
+import Link from 'next/link'
+
+import { AiReadinessSection } from '@/features/catalyst/components/overview/AiReadinessSection'
 import { rings, type Ring } from '@/features/catalyst/components/overview/visibility-rings'
 import { overviewColor } from '@/features/catalyst/constants'
 import type { PillarScore } from '@/features/catalyst/overview-site-audit'
+import { useBrandPath } from '@/hooks/useBrandPath'
 
 interface PillarRingsCardProps {
   pillars: PillarScore[]
   /** Analyses still needed before the per-analysis competitor chart takes this place. */
   analysesToChart: number
+  /** For AI readiness under the rings. */
+  slug?: string
 }
 
 const SIZE = 320
@@ -47,21 +53,38 @@ function RingArc({ ring }: { ring: Ring }): JSX.Element {
 }
 
 function Heading({ analysesToChart }: { analysesToChart: number }): JSX.Element {
+  const brandPath = useBrandPath()
   return (
-    <div>
-      <h2 id="overview-pillars-heading" className="text-[15px] font-semibold text-[var(--cat-ink)]">
-        GEO pillars
-      </h2>
-      <p className="mt-0.5 text-[12.5px] text-[var(--cat-ink-3)]">
-        How your site scores on each pillar, 0 to 100, in your latest analysis. The competitor trend
-        appears after {analysesToChart} more {analysesToChart === 1 ? 'analysis' : 'analyses'}.
-      </p>
+    <div className="flex items-start justify-between gap-3">
+      <div>
+        <h2
+          id="overview-pillars-heading"
+          className="text-[15px] font-semibold text-[var(--cat-ink)]"
+        >
+          GEO pillars
+        </h2>
+        <p className="mt-0.5 text-[12.5px] text-[var(--cat-ink-3)]">
+          How your site scores on each pillar, 0 to 100, in your latest analysis. The competitor
+          trend appears after {analysesToChart} more{' '}
+          {analysesToChart === 1 ? 'analysis' : 'analyses'}.
+        </p>
+      </div>
+      <Link
+        href={`${brandPath('visibility')}?tab=website&view=crawlers`}
+        className="shrink-0 text-[12px] font-medium text-[var(--cat-ink)] hover:underline"
+      >
+        View all
+      </Link>
     </div>
   )
 }
 
 /** The GEO pillars from the latest analysis, each a ring filled to its 0-100 score. */
-export function PillarRingsCard({ pillars, analysesToChart }: PillarRingsCardProps): JSX.Element {
+export function PillarRingsCard({
+  pillars,
+  analysesToChart,
+  slug,
+}: PillarRingsCardProps): JSX.Element {
   const drawn = rings(
     pillars.map((p, i) => ({
       key: p.key,
@@ -87,6 +110,7 @@ export function PillarRingsCard({ pillars, analysesToChart }: PillarRingsCardPro
           <RingArc key={r.key} ring={r} />
         ))}
       </svg>
+      <AiReadinessSection slug={slug} />
     </section>
   )
 }

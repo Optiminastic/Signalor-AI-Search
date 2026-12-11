@@ -1,9 +1,8 @@
-import { BrandFavicon } from '@/features/catalyst/components/competitors/BrandFavicon'
 import { DataState } from '@/features/catalyst/components/DataState'
 import { CategoryBubbles } from '@/features/catalyst/components/overview/CategoryBubbles'
-import { CategoryList, LISTED } from '@/features/catalyst/components/overview/CategoryList'
 import { InfoTip } from '@/features/catalyst/components/overview/InfoTip'
-import { DOMAIN_CATEGORIES, type DomainAnalysis } from '@/features/catalyst/domain-categories'
+import { SiteList } from '@/features/catalyst/components/overview/SiteList'
+import { type DomainAnalysis } from '@/features/catalyst/domain-categories'
 import { Loader2 } from '@/lib/icons'
 
 const HELP =
@@ -56,43 +55,7 @@ function Header({ data }: { data: DomainAnalysis }): JSX.Element {
   )
 }
 
-const STRIP_LOGOS = 5
-const LOGO = 22
-
-/** The most-cited sites' logos, how many more, and the totals; plus categories not listed. */
-function Footer({ data }: { data: DomainAnalysis }): JSX.Element {
-  const sites = data.categories.flatMap(c => c.domains).sort((a, b) => b.citations - a.citations)
-  const rest = data.categories.slice(LISTED)
-  return (
-    <div className="flex flex-wrap items-center gap-x-3 gap-y-2 rounded-xl border border-[var(--cat-card-border)] px-3 py-2.5 text-[12.5px] text-[var(--cat-ink-3)]">
-      <span className="flex -space-x-2">
-        {sites.slice(0, STRIP_LOGOS).map(d => (
-          <span
-            key={d.domain}
-            title={d.domain}
-            className="rounded-full bg-[var(--cat-card)] p-0.5 ring-2 ring-[var(--cat-card)]"
-          >
-            <BrandFavicon domain={d.domain} name={d.domain} color="#a1a1aa" size={LOGO} />
-          </span>
-        ))}
-      </span>
-      {sites.length > STRIP_LOGOS && (
-        <span className="rounded-full bg-[var(--cat-hover)] px-2 py-0.5 text-[11.5px] font-semibold text-[var(--cat-ink)] tabular-nums">
-          +{sites.length - STRIP_LOGOS}
-        </span>
-      )}
-      <span>
-        <span className="font-semibold text-[var(--cat-ink)]">{data.domainCount} sites</span> cite
-        you across {data.categories.length} categories
-        {rest.length > 0 && (
-          <> · also {rest.map(r => DOMAIN_CATEGORIES[r.category].label).join(', ')}</>
-        )}
-      </span>
-    </div>
-  )
-}
-
-/** What kind of sites cite you: overlapping category bubbles, their numbers, and the sites behind them. */
+/** What kind of sites cite you: overlapping category bubbles, and each cited site beside them. */
 export function DomainAnalysisCard({ view }: { view: DomainAnalysisView }): JSX.Element {
   const { data } = view
   return (
@@ -110,9 +73,8 @@ export function DomainAnalysisCard({ view }: { view: DomainAnalysisView }): JSX.
       >
         <div className="flex flex-col items-stretch gap-5 @[600px]:flex-row @[600px]:items-center">
           <CategoryBubbles rows={data.categories} />
-          <CategoryList rows={data.categories} />
+          <SiteList data={data} />
         </div>
-        <Footer data={data} />
       </DataState>
     </section>
   )
