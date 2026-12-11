@@ -13,9 +13,10 @@ import { SignalorLoader } from '@/features/site/components/ui/signalor-loader'
 interface SubmitRowProps {
   submitting: boolean
   formError: string
+  onSubmitClick: () => void
 }
 
-function SubmitRow({ submitting, formError }: SubmitRowProps): JSX.Element {
+function SubmitRow({ submitting, formError, onSubmitClick }: SubmitRowProps): JSX.Element {
   return (
     <>
       {formError ? (
@@ -30,6 +31,7 @@ function SubmitRow({ submitting, formError }: SubmitRowProps): JSX.Element {
         <Button
           type="submit"
           disabled={submitting}
+          onClick={onSubmitClick}
           className="h-11 w-full rounded-none text-[14px]"
         >
           {submitting ? <SignalorLoader size="sm" /> : 'Submit Enquiry'}
@@ -47,12 +49,19 @@ interface GrowthLeadFormProps {
 }
 
 export function GrowthLeadForm({ onSuccess }: GrowthLeadFormProps): JSX.Element {
-  const { form, formError, onSubmit } = useGrowthLeadForm(onSuccess)
+  const { form, formError, onSubmit, onFirstInteraction, onSubmitClick } =
+    useGrowthLeadForm(onSuccess)
   const { register, formState } = form
   const { errors, isSubmitting } = formState
 
   return (
-    <form onSubmit={onSubmit} noValidate className="space-y-5" aria-busy={isSubmitting}>
+    <form
+      onSubmit={onSubmit}
+      onFocus={onFirstInteraction}
+      noValidate
+      className="space-y-5"
+      aria-busy={isSubmitting}
+    >
       <fieldset disabled={isSubmitting} className="grid grid-cols-1 gap-5 sm:grid-cols-2">
         {TEXT_FIELDS.map(config => (
           <TextInput
@@ -69,7 +78,7 @@ export function GrowthLeadForm({ onSuccess }: GrowthLeadFormProps): JSX.Element 
           <GoalsTextarea registration={register('goals')} error={errors.goals?.message} />
         </div>
       </fieldset>
-      <SubmitRow submitting={isSubmitting} formError={formError} />
+      <SubmitRow submitting={isSubmitting} formError={formError} onSubmitClick={onSubmitClick} />
     </form>
   )
 }
