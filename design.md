@@ -311,7 +311,7 @@ Files: `LandingNav.tsx` (bar), `LandingNavMenu.tsx` (triggers + morphing viewpor
 ## A8. Motion rules (site-wide)
 
 - Hover: `motion-safe:hover:-translate-y-px` on buttons, `hover:-translate-y-0.5` on link cards. Nothing else moves on hover.
-- Ambient: only the existing `--animate-float` (hero logo bubbles), `--animate-blink` (chat caret), and on the home page the decorative clips (`LoopVideo`) and the `.home-marquee` word band (`CitedBand`). Home loops load only near the screen, follow the shared pause button (`MotionToggle`) and are still under reduced motion. No new ambient loops.
+- Ambient: only the existing `--animate-float` (hero logo bubbles), `--animate-blink` (chat caret), and on the home page the decorative clips (`LoopVideo`) and the `.home-marquee` word band (`CitedBand`). Home loops load only near the screen, follow the shared pause button (`MotionToggle`) and start paused under reduced motion; pressing play starts them. No new ambient loops.
 - Entrances: none on marketing pages (the dashboard's `cat-rise` stays in the dashboard).
 - Everything respects `prefers-reduced-motion`.
 
