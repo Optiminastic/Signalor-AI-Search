@@ -10,8 +10,19 @@ import { cn } from '@/lib/utils'
 /** How many of a plan's features the home card lists; the pricing page shows them all. */
 const FEATURES_SHOWN = 4
 
-/** The featured ("Most popular") card sits on this photo; a 45% scrim keeps small white text at 5.3:1. */
-const FEATURED_PHOTO = '/home/agency-roses.jpg'
+/**
+ * Cards that sit on a photo (white text, white button): the "Most popular" plan and the
+ * custom-priced Enterprise plan. Photos supplied by the signalor.ai team; a 45% scrim keeps
+ * small white text above 4.5:1 on both.
+ */
+const POPULAR_PHOTO = '/home/agency-roses.jpg'
+const CUSTOM_PHOTO = '/home/enterprise-doves.jpg'
+
+function photoFor(plan: PlanConfig): string | null {
+  if (plan.popular) return POPULAR_PHOTO
+  if (plan.price === null) return CUSTOM_PHOTO
+  return null
+}
 
 const WHITE_BUTTON =
   'inline-flex h-10 items-center justify-center gap-1.5 rounded-lg bg-white px-4 text-[14px] font-semibold text-neutral-900 transition-[translate,background-color] hover:bg-white/90 motion-safe:hover:-translate-y-px focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white'
@@ -38,7 +49,7 @@ const TONE = {
 
 type Tone = (typeof TONE)[keyof typeof TONE]
 
-function PlanButton({ plan }: { plan: PlanConfig }): JSX.Element {
+function PlanButton({ plan, onPhoto }: { plan: PlanConfig; onPhoto: boolean }): JSX.Element {
   const action = planAction(plan)
   if (!action.href) {
     return (
@@ -51,10 +62,7 @@ function PlanButton({ plan }: { plan: PlanConfig }): JSX.Element {
     )
   }
   return (
-    <Link
-      href={action.href}
-      className={cn(plan.popular ? WHITE_BUTTON : HOME_OUTLINE_BUTTON, 'w-full')}
-    >
+    <Link href={action.href} className={cn(onPhoto ? WHITE_BUTTON : HOME_OUTLINE_BUTTON, 'w-full')}>
       {action.label}
     </Link>
   )
@@ -78,7 +86,8 @@ function PlanPrice({ plan, tone }: { plan: PlanConfig; tone: Tone }): JSX.Elemen
 
 /** One plan: name, price, who it's for, the first few features and its button. The featured plan sits on a photo. */
 export function HomePlanCard({ plan }: { plan: PlanConfig }): JSX.Element {
-  const tone = plan.popular ? TONE.featured : TONE.plain
+  const photo = photoFor(plan)
+  const tone = photo ? TONE.featured : TONE.plain
   return (
     <li
       className={cn(
@@ -86,11 +95,10 @@ export function HomePlanCard({ plan }: { plan: PlanConfig }): JSX.Element {
         tone.card,
       )}
     >
-      {plan.popular && (
+      {photo && (
         <>
-          {/* Photo supplied by the signalor.ai team. */}
           <Image
-            src={FEATURED_PHOTO}
+            src={photo}
             alt=""
             fill
             sizes="(min-width: 1024px) 380px, 100vw"
@@ -120,7 +128,7 @@ export function HomePlanCard({ plan }: { plan: PlanConfig }): JSX.Element {
         ))}
       </ul>
       <div className="mt-6">
-        <PlanButton plan={plan} />
+        <PlanButton plan={plan} onPhoto={photo !== null} />
       </div>
     </li>
   )
