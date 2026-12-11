@@ -1,6 +1,6 @@
 import type { Metadata } from 'next'
 
-import { CompareSection } from '@/features/site/components/home/CompareSection'
+import { CitedBand } from '@/features/site/components/home/CitedBand'
 import { CtaPanel } from '@/features/site/components/home/CtaPanel'
 import { AnswerBand } from '@/features/site/components/home/AnswerBand'
 import { BentoGrid } from '@/features/site/components/home/bento/BentoGrid'
@@ -11,7 +11,7 @@ import { HomeMotionScope } from '@/features/site/components/home/home-motion'
 import { HomeThemeScope } from '@/features/site/components/home/home-theme'
 import { HowItWorksDark } from '@/features/site/components/home/HowItWorksDark'
 import { OverviewSection } from '@/features/site/components/home/OverviewSection'
-import { IntegrationsRow } from '@/features/site/components/home/IntegrationsRow'
+import { PricingTeaser } from '@/features/site/components/home/PricingTeaser'
 import { ProductShowcase } from '@/features/site/components/home/ProductShowcase'
 import { SiteFooter } from '@/features/site/components/home/SiteFooter'
 import { JsonLd } from '@/features/site/components/seo/json-ld'
@@ -108,8 +108,8 @@ export default function HomePage(): JSX.Element {
           <BentoGrid />
           <AnswerBand />
           <HowItWorksDark />
-          <CompareSection />
-          <IntegrationsRow />
+          <CitedBand />
+          <PricingTeaser />
           <FaqSection items={HOMEPAGE_FAQ} />
           <CtaPanel />
         </main>

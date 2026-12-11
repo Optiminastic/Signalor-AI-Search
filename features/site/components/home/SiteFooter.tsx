@@ -79,6 +79,12 @@ export function SiteFooter(): JSX.Element {
           </ul>
         </div>
       </div>
+      <p
+        aria-hidden
+        className="text-foreground/[0.06] -mb-[0.18em] overflow-hidden text-center text-[clamp(4.5rem,19vw,17rem)] leading-none font-semibold tracking-tighter select-none"
+      >
+        signalor.ai
+      </p>
     </footer>
   )
 }
