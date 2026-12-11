@@ -17,8 +17,6 @@ export const HOME_MEDIA = {
   cta: { video: '/home/cta-loop.mp4', poster: '/home/cta-loop-poster.jpg' },
   /** Behind the footer wordmark: a clear turquoise lake under autumn branches. */
   footer: { video: '/home/footer-lake.mp4', poster: '/home/footer-lake-poster.jpg' },
-  /** Inside the sliding "Get cited" words: daisies against a blue sky (only the lower, flower strip shows). */
-  band: { video: '/home/band-daisies.mp4', poster: '/home/band-daisies-poster.jpg' },
 } as const satisfies Record<string, LoopMedia>
 
 /**
