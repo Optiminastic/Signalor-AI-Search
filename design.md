@@ -49,7 +49,7 @@ These hold for the marketing site and the dashboard alike. The Parts below add s
 ### 0.5 Motion baseline
 
 - Everything respects `prefers-reduced-motion: reduce` and disables its animation there.
-- Marketing pages have **no entrance animations**. The dashboard uses a single **rise + fade** on mount (`cat-rise`) and nothing else. No ambient loops beyond the two sanctioned marketing ones (`--animate-float` hero bubbles, `--animate-blink` chat caret), no per-number count-ups, no scroll-triggered motion.
+- Marketing pages have **no entrance animations**. The dashboard uses a single **rise + fade** on mount (`cat-rise`) and nothing else. No ambient loops beyond the sanctioned marketing ones (`--animate-float` hero bubbles, `--animate-blink` chat caret, the home page's decorative clips and its "Get cited" word band, which both stop with the home pause button and never move under reduced motion), no per-number count-ups, no scroll-triggered motion.
 
 ### 0.6 Icons
 
@@ -285,8 +285,9 @@ MarketingShell
 
 ### 6e. Home page
 
-Reference: `app/page.tsx`. Rail system throughout; section order is fixed:
-Hero -> LogoCloud -> Features -> FeatureShowcase -> HowItWorks -> Stats -> Testimonials -> Integrations -> Pricing -> Faq -> Cta -> Footer.
+Reference: `app/(site)/(marketing)/page.tsx`, components in `features/site/components/home/`. Section order:
+Hero (website box) -> ProductShowcase -> Overview (statement, product facts, engines) -> BentoGrid (mock product UI, every card tagged "Example") -> AnswerBand -> HowItWorksDark -> CitedBand -> PricingTeaser (plans from `features/site/components/pricing/plans.ts`, never a copy) -> Faq -> Cta -> Footer (wordmark).
+Photos: only free-licence photos (Unsplash License), credited in a comment next to their use; product claims stay real, no testimonials until real approved quotes exist.
 New home sections must use `HomeSectionHeader` + `HOME_CARD`/`HOME_WELL` and sit inside the rail.
 
 ## A7. Header + mega menu (the nav system)
@@ -309,7 +310,7 @@ Files: `LandingNav.tsx` (bar), `LandingNavMenu.tsx` (triggers + morphing viewpor
 ## A8. Motion rules (site-wide)
 
 - Hover: `motion-safe:hover:-translate-y-px` on buttons, `hover:-translate-y-0.5` on link cards. Nothing else moves on hover.
-- Ambient: only the existing `--animate-float` (hero logo bubbles) and `--animate-blink` (chat caret). No new ambient loops.
+- Ambient: only the existing `--animate-float` (hero logo bubbles), `--animate-blink` (chat caret), and on the home page the decorative clips (`LoopVideo`) and the `.home-marquee` word band (`CitedBand`). Home loops load only near the screen, follow the shared pause button (`MotionToggle`) and are still under reduced motion. No new ambient loops.
 - Entrances: none on marketing pages (the dashboard's `cat-rise` stays in the dashboard).
 - Everything respects `prefers-reduced-motion`.
 
