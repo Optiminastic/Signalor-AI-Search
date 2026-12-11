@@ -286,7 +286,8 @@ MarketingShell
 ### 6e. Home page
 
 Reference: `app/(site)/(marketing)/page.tsx`, components in `features/site/components/home/`. Section order:
-Hero (website box) -> ProductShowcase -> Overview (statement, product facts, engines) -> BentoGrid (mock product UI, every card tagged "Example") -> AnswerBand -> HowItWorksDark -> CitedBand -> PricingTeaser (plans from `features/site/components/pricing/plans.ts`, never a copy) -> Faq -> Cta -> Footer (wordmark).
+Hero (website box) -> ProductShowcase -> Overview (statement, product facts, engines) -> BentoGrid (mock product UI, every card tagged "Example") -> AnswerBand -> HowItWorksDark -> CitedBand (solid words sliding right like a news ticker, small photo pills between) -> PricingTeaser (plans from `features/site/components/pricing/plans.ts`, never a copy) -> Faq -> Cta -> Footer ("signalor.ai" wordmark filled with its own clip, same blend).
+Every clip plays in one place only; never reuse a clip in a second section.
 Photos: only free-licence photos (Unsplash License), credited in a comment next to their use; product claims stay real, no testimonials until real approved quotes exist.
 New home sections must use `HomeSectionHeader` + `HOME_CARD`/`HOME_WELL` and sit inside the rail.
 
@@ -310,7 +311,7 @@ Files: `LandingNav.tsx` (bar), `LandingNavMenu.tsx` (triggers + morphing viewpor
 ## A8. Motion rules (site-wide)
 
 - Hover: `motion-safe:hover:-translate-y-px` on buttons, `hover:-translate-y-0.5` on link cards. Nothing else moves on hover.
-- Ambient: only the existing `--animate-float` (hero logo bubbles), `--animate-blink` (chat caret), and on the home page the decorative clips (`LoopVideo`) and the `.home-marquee` word band (`CitedBand`). Home loops load only near the screen, follow the shared pause button (`MotionToggle`) and are still under reduced motion. No new ambient loops.
+- Ambient: only the existing `--animate-float` (hero logo bubbles), `--animate-blink` (chat caret), and on the home page the decorative clips (`LoopVideo`) and the `.home-marquee` word band (`CitedBand`). Home loops load only near the screen, follow the shared pause button (`MotionToggle`) and start paused under reduced motion; pressing play starts them. No new ambient loops.
 - Entrances: none on marketing pages (the dashboard's `cat-rise` stays in the dashboard).
 - Everything respects `prefers-reduced-motion`.
 

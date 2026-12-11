@@ -1,7 +1,10 @@
 import Link from 'next/link'
 
 import { SignalorMark } from '@/components/SignalorMark'
+import { HOME_MEDIA } from '@/features/site/components/home/home-media'
 import { HOME_CONTAINER } from '@/features/site/components/home/home-styles'
+import { LoopVideo } from '@/features/site/components/home/LoopVideo'
+import { MotionToggle } from '@/features/site/components/home/MotionToggle'
 import {
   FOOTER_COLUMNS,
   FooterLinkRow,
@@ -57,7 +60,31 @@ function LinkColumns(): JSX.Element {
   )
 }
 
-/** Brand and socials, four link columns, then copyright and legal links. */
+/**
+ * "signalor.ai" with the lake clip playing inside the letters only. The clip sits
+ * under a layer of page colour with the word cut out by a blend: on white, black
+ * letters + `lighten` let the video through only where the letters are; in dark
+ * mode, white letters + `darken` do the same, and the canvas colour stays exact.
+ * Decorative.
+ */
+function VideoWordmark(): JSX.Element {
+  return (
+    <div className={`${HOME_CONTAINER} pb-6`}>
+      <div className="relative isolate overflow-hidden">
+        <LoopVideo media={HOME_MEDIA.footer} className="object-[50%_55%] dark:contrast-[0.9]" />
+        <p
+          aria-hidden
+          className="relative bg-[var(--home-canvas)] text-center text-[clamp(4rem,17vw,15rem)] leading-[0.95] font-black tracking-tighter text-black mix-blend-lighten select-none dark:text-white dark:mix-blend-darken"
+        >
+          signalor.ai
+        </p>
+        <MotionToggle />
+      </div>
+    </div>
+  )
+}
+
+/** Brand and socials, four link columns, copyright and legal links, then the video wordmark. */
 export function SiteFooter(): JSX.Element {
   return (
     <footer className="border-border border-t">
@@ -79,12 +106,7 @@ export function SiteFooter(): JSX.Element {
           </ul>
         </div>
       </div>
-      <p
-        aria-hidden
-        className="text-foreground/[0.06] -mb-[0.18em] overflow-hidden text-center text-[clamp(4.5rem,19vw,17rem)] leading-none font-semibold tracking-tighter select-none"
-      >
-        signalor.ai
-      </p>
+      <VideoWordmark />
     </footer>
   )
 }

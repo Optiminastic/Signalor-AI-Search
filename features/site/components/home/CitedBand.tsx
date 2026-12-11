@@ -4,7 +4,6 @@ import Image from 'next/image'
 
 import { useHomeMotion } from '@/features/site/components/home/home-motion'
 import { MotionToggle } from '@/features/site/components/home/MotionToggle'
-import { cn } from '@/lib/utils'
 
 const WORDS: readonly string[] = ['Get cited', 'Get named', 'Get recommended', 'Get chosen']
 
@@ -31,9 +30,9 @@ function Run(): JSX.Element {
 }
 
 /**
- * One line of big words drifting sideways, with small photo pills between them.
- * The only marketing loop besides the hero clip (DESIGN.md 0.5): it stops with
- * the pause button and never moves under prefers-reduced-motion.
+ * One line of big words sliding to the right on repeat, like a news ticker, with
+ * small photo pills between them. It follows the shared pause button, which starts
+ * paused for visitors who ask for reduced motion until they press play (DESIGN.md 0.5).
  */
 export function CitedBand(): JSX.Element {
   const { paused } = useHomeMotion()
@@ -45,10 +44,8 @@ export function CitedBand(): JSX.Element {
       <p className="sr-only">Get cited, get named, get recommended and get chosen in AI answers.</p>
       <div
         aria-hidden
-        className={cn(
-          'home-marquee text-foreground flex w-max text-[clamp(3rem,9vw,7.5rem)] leading-none font-semibold tracking-tight whitespace-nowrap',
-          paused && '[animation-play-state:paused]',
-        )}
+        data-paused={paused}
+        className="home-marquee text-foreground flex w-max text-[clamp(3rem,9vw,7.5rem)] leading-none font-semibold tracking-tight whitespace-nowrap"
       >
         <Run />
         <Run />

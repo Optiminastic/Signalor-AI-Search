@@ -1564,20 +1564,23 @@ html.theme-transitioning .cat-vt-panel {
   --home-line: rgb(255 255 255 / 0.06);
   color-scheme: dark;
 }
-/* The "Get cited" word band: two identical runs slide left by one run's width, so the
-   loop has no seam. Paused by the home pause button; never moves under reduced motion. */
+/* The "Get cited" word band: two identical runs slide right by one run's width, so the
+   loop has no seam. Play/pause comes from the shared home motion state (CitedBand), which
+   starts paused under reduced motion; pressing play is the visitor's explicit choice. */
 @keyframes home-marquee {
-  to {
+  from {
     translate: -50% 0;
+  }
+  to {
+    translate: 0 0;
   }
 }
 .home-marquee {
   animation: home-marquee 40s linear infinite;
 }
-@media (prefers-reduced-motion: reduce) {
-  .home-marquee {
-    animation: none;
-  }
+/* Here, not as a utility: the `animation` shorthand above would reset a utility's play state. */
+.home-marquee[data-paused='true'] {
+  animation-play-state: paused;
 }
 /* The faint square grid behind the hero, fading out from the centre. */
 .home-grid-bg {

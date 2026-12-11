@@ -15,8 +15,12 @@ export function HeroSection(): JSX.Element {
           className="text-foreground text-[2.4rem] leading-[1.15] font-medium tracking-tight text-balance sm:text-5xl sm:leading-[1.12] lg:text-[3.15rem]"
         >
           Get your brand cited in
-          <br className="hidden sm:block" /> <PhotoPill crop="first">AI answers.</PhotoPill>
-          <PhotoPill crop="second">Automatically.</PhotoPill>
+          <br className="hidden sm:block" />{' '}
+          <PhotoPill background={{ kind: 'clip', crop: 'first' }}>AI answers.</PhotoPill>
+          {/* Photo: Victoria Medvedeva on Unsplash (Unsplash License). */}
+          <PhotoPill background={{ kind: 'photo', src: '/home/pill-rays.jpg' }}>
+            Automatically.
+          </PhotoPill>
         </h1>
         <p className="text-muted-foreground mx-auto mt-6 max-w-xl text-[15px] leading-relaxed text-pretty sm:text-base">
           Stop guessing why ChatGPT, Claude, Gemini and Perplexity recommend your competitors. See
