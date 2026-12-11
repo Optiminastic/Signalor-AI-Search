@@ -113,8 +113,8 @@ export default function HomePage(): JSX.Element {
           <FaqSection items={HOMEPAGE_FAQ} />
           <CtaPanel />
         </main>
+        <SiteFooter />
       </HomeMotionScope>
-      <SiteFooter />
     </HomeThemeScope>
   )
 }

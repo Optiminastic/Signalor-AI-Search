@@ -286,7 +286,8 @@ MarketingShell
 ### 6e. Home page
 
 Reference: `app/(site)/(marketing)/page.tsx`, components in `features/site/components/home/`. Section order:
-Hero (website box) -> ProductShowcase -> Overview (statement, product facts, engines) -> BentoGrid (mock product UI, every card tagged "Example") -> AnswerBand -> HowItWorksDark -> CitedBand -> PricingTeaser (plans from `features/site/components/pricing/plans.ts`, never a copy) -> Faq -> Cta -> Footer (wordmark).
+Hero (website box) -> ProductShowcase -> Overview (statement, product facts, engines) -> BentoGrid (mock product UI, every card tagged "Example") -> AnswerBand -> HowItWorksDark -> CitedBand (words and pills cut out of a clip with `mix-blend-lighten`/`darken`) -> PricingTeaser (plans from `features/site/components/pricing/plans.ts`, never a copy) -> Faq -> Cta -> Footer ("signalor.ai" wordmark filled with its own clip, same blend).
+Every clip plays in one place only; never reuse a clip in a second section.
 Photos: only free-licence photos (Unsplash License), credited in a comment next to their use; product claims stay real, no testimonials until real approved quotes exist.
 New home sections must use `HomeSectionHeader` + `HOME_CARD`/`HOME_WELL` and sit inside the rail.
 
