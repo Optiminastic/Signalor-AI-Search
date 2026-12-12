@@ -18,6 +18,7 @@ import { useBrandSite } from '../marketplace/useBrandSite'
 import { BandsTable } from './BandsTable'
 import { seriesColor } from './compare-format'
 import { CompareTable } from './CompareTable'
+import { CompetitorPicker } from './CompetitorPicker'
 import { GapTable } from './GapTable'
 import { LinkMix } from './LinkMix'
 import { TrendChart } from './TrendChart'
@@ -104,15 +105,50 @@ function Body({
   )
 }
 
-/** Backlinks > Overview: your site against your tracked competitors. */
-export function CompareOverview(): JSX.Element {
-  const nav = useBacklinkNav()
-  const { slug, brandUrl, brandHost } = useBrandSite()
-  const { data, isLoading, isError, error } = useBacklinkCompare(slug)
+/** The order pop-up for a gap site, and the function that opens it. */
+function useOrdering(slug: string | undefined): {
+  open: (l: Listing) => void
+  sheet: ReactNode
+} {
+  const { brandUrl, brandHost } = useBrandSite()
   const orders = useMarketplaceOrders(slug)
   const [ordering, setOrdering] = useState<Listing | null>(null)
+  const sheet = ordering ? (
+    <OrderSheet
+      listing={ordering}
+      slug={slug}
+      brandUrl={brandUrl}
+      brandHost={brandHost}
+      balance={orders.data?.balance ?? 0}
+      onClose={() => setOrdering(null)}
+      onPlaced={() => setOrdering(null)}
+    />
+  ) : null
+  return { open: setOrdering, sheet }
+}
+
+// `vs` in the address holds the chosen competitors; "none" means just your own site.
+const NONE = 'none'
+
+function chosen(vs: string | undefined): string[] {
+  if (!vs) return []
+  return vs === NONE ? [NONE] : vs.split(',').filter(Boolean)
+}
+
+/** Backlinks > Overview: your site against the competitors you pick. */
+export function CompareOverview(): JSX.Element {
+  const nav = useBacklinkNav()
+  const { slug } = useBrandSite()
+  const asked = chosen(nav.filters.vs)
+  const { data, isLoading, isError, error } = useBacklinkCompare(slug, asked)
+  const picked = data?.rows.filter(r => !r.is_brand).map(r => r.domain) ?? []
+  const onPick = (list: string[]): void => nav.setFilters({ vs: list.join(',') || NONE })
+  const order = useOrdering(slug)
   return (
-    <>
+    <div className="flex flex-col gap-4">
+      {data && (
+        <CompetitorPicker slug={slug} domains={data.domains} picked={picked} onPick={onPick} />
+      )}
       {isError && (
         <p role="alert" className="mb-3 text-[13px]" style={{ color: NEG }}>
           {explorerErrorMessage(error)}
@@ -122,21 +158,11 @@ export function CompareOverview(): JSX.Element {
         isLoading={isLoading}
         isEmpty={!isError && !data?.rows.length}
         emptyTitle="No backlink data yet"
-        emptyHint="Add your competitors to compare against them."
+        emptyHint="Add a competitor above to compare against it."
       >
-        {data && <Body data={data} nav={nav} onOrder={setOrdering} />}
+        {data && <Body data={data} nav={nav} onOrder={order.open} />}
       </DataState>
-      {ordering && (
-        <OrderSheet
-          listing={ordering}
-          slug={slug}
-          brandUrl={brandUrl}
-          brandHost={brandHost}
-          balance={orders.data?.balance ?? 0}
-          onClose={() => setOrdering(null)}
-          onPlaced={() => setOrdering(null)}
-        />
-      )}
-    </>
+      {order.sheet}
+    </div>
   )
 }

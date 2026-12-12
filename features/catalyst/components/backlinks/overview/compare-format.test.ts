@@ -9,6 +9,7 @@ function row(over: Partial<CompareRow['summary']>, months: string[] = []): Compa
     domain: 'a.com',
     name: 'A',
     is_brand: true,
+    source: 'brand',
     summary: {
       referring_domains: 0,
       backlinks: 100,

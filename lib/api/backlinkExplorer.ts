@@ -1,6 +1,6 @@
 import { z } from 'zod'
 
-import { apiGet } from './client'
+import { apiDelete, apiGet, apiPost } from './client'
 import { listingSchema } from './marketplace'
 
 /**
@@ -12,7 +12,13 @@ import { listingSchema } from './marketplace'
 
 export type ExplorerSection = 'backlinks' | 'anchors' | 'domains' | 'pages'
 
-const domainSchema = z.object({ domain: z.string(), name: z.string(), is_brand: z.boolean() })
+const domainSchema = z.object({
+  domain: z.string(),
+  name: z.string(),
+  is_brand: z.boolean(),
+  /** brand | tracked (the brand's competitors) | added (added on the Backlinks page). */
+  source: z.enum(['brand', 'tracked', 'added']).catch('tracked'),
+})
 
 const backlinkRow = z.object({
   url_from: z.string(),
@@ -154,4 +160,20 @@ export async function getBacklinkCompare(
       params: { domains: domains.join(',') || undefined },
     }),
   )
+}
+
+const domainListSchema = z.object({ domains: z.array(domainSchema) })
+const domainsPath = (slug: string): string =>
+  `/api/analyzer/runs/s/${slug}/backlinks/compare/domains/`
+
+/** Add a domain to compare against; returns it as the server saved it (bare domain). */
+export async function addCompareDomain(slug: string, domain: string): Promise<string> {
+  const body = await apiPost<unknown>(domainsPath(slug), { domain })
+  return domainListSchema.extend({ domain: z.string() }).parse(body).domain
+}
+
+/** Remove a domain this brand added (tracked competitors stay). */
+export async function removeCompareDomain(slug: string, domain: string): Promise<ExplorerDomain[]> {
+  const body = await apiDelete<unknown>(domainsPath(slug), undefined, { params: { domain } })
+  return domainListSchema.parse(body).domains
 }

@@ -1,9 +1,19 @@
 'use client'
 
-import { keepPreviousData, useQuery, type UseQueryResult } from '@tanstack/react-query'
+import {
+  keepPreviousData,
+  useMutation,
+  useQuery,
+  useQueryClient,
+  type UseMutationResult,
+  type UseQueryResult,
+} from '@tanstack/react-query'
 
 import {
+  addCompareDomain,
   getBacklinkCompare,
+  removeCompareDomain,
+  type ExplorerDomain,
   getExplorerPage,
   type BacklinkCompare,
   type ExplorerPage,
@@ -35,15 +45,49 @@ export function useExplorerPage<S extends ExplorerSection>(
   })
 }
 
-/** The brand against its tracked competitors, plus the link gap. */
-export function useBacklinkCompare(slug: string | undefined): UseQueryResult<BacklinkCompare> {
+/** The brand against the chosen competitors (the first four when none is chosen). */
+export function useBacklinkCompare(
+  slug: string | undefined,
+  domains: string[],
+): UseQueryResult<BacklinkCompare> {
   return useQuery<BacklinkCompare>({
-    queryKey: ['catalyst', 'backlink-compare', slug ?? ''],
+    queryKey: ['catalyst', 'backlink-compare', slug ?? '', domains],
     enabled: Boolean(slug),
     staleTime: STALE_MS,
     retry: noRetry,
-    queryFn: () => getBacklinkCompare(slug as string, []),
+    placeholderData: keepPreviousData,
+    queryFn: () => getBacklinkCompare(slug as string, domains),
   })
+}
+
+/** Add or remove the brand's own comparison domains; refreshes every backlink view. */
+export function useCompareDomains(slug: string | undefined): {
+  add: UseMutationResult<string, unknown, string>
+  remove: UseMutationResult<ExplorerDomain[], unknown, string>
+} {
+  const qc = useQueryClient()
+  const refresh = (): void => {
+    void qc.invalidateQueries({ queryKey: ['catalyst', 'backlink-compare', slug ?? ''] })
+    void qc.invalidateQueries({ queryKey: ['catalyst', 'backlink-explore', slug ?? ''] })
+  }
+  const add = useMutation<string, unknown, string>({
+    mutationFn: domain => addCompareDomain(slug as string, domain),
+    onSuccess: refresh,
+  })
+  const remove = useMutation<ExplorerDomain[], unknown, string>({
+    mutationFn: domain => removeCompareDomain(slug as string, domain),
+    onSuccess: refresh,
+  })
+  return { add, remove }
+}
+
+/** The server's reason a domain could not be added, in plain words. */
+export function compareDomainError(error: unknown): string {
+  if (error instanceof ApiError) {
+    const detail = (error.data as { detail?: string } | undefined)?.detail
+    if (detail) return detail
+  }
+  return 'Couldn’t save that domain. Try again.'
 }
 
 /** Plain-language message for a failed backlink request. */
