@@ -544,3 +544,12 @@ export async function setVendorContactAction(
   revalidateVendor(slug)
   return { error: null, ok: true }
 }
+
+/** The full phone number. The backend audit-logs every reveal. */
+export async function revealPhoneAction(email: string): Promise<string> {
+  const res = await api<{ phone_number: string }>(`/users/${encodeURIComponent(email)}/phone/`, {
+    method: 'POST',
+    body: {},
+  })
+  return res.phone_number
+}

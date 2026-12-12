@@ -7,6 +7,15 @@ import { OverrideForm } from '@/features/admin/components/OverrideForm'
 import { Card, CardHead, PageHeader, Pill, statusTone } from '@/features/admin/components/ui'
 import { CreditHistory } from '@/features/admin/components/user/CreditHistory'
 import { Credits } from '@/features/admin/components/user/Credits'
+import { HealthReasons, SummaryStrip } from '@/features/admin/components/user/Health'
+import {
+  BillingRisk,
+  Problems,
+  QuickActions,
+  Setup,
+  Source,
+  UsageResults,
+} from '@/features/admin/components/user/Insights'
 import { Profile, Subscription } from '@/features/admin/components/user/Profile'
 import { StaffNotes } from '@/features/admin/components/user/Notes'
 import {
@@ -93,14 +102,23 @@ export default async function UserPage({ params, searchParams }: Props): Promise
           </>
         }
         actions={
-          <Link href={usageHref(email)} className="btn btn-sm">
-            AI usage
-          </Link>
+          <>
+            <QuickActions email={email} />
+            <Link href={usageHref(email)} className="btn btn-sm">
+              AI usage
+            </Link>
+          </>
         }
       />
 
+      <SummaryStrip d={detail} />
+      <HealthReasons d={detail} />
+
       <div className="grid grid-cols-1 gap-3 xl:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
         <div className="min-w-0 space-y-2">
+          <Setup d={detail} />
+          <UsageResults d={detail} />
+          <Problems d={detail} />
           <Credits usage={usage} basePath={userHref(email)} />
           {!detail.profile.is_internal ? (
             <Card id="change-limit">
@@ -123,9 +141,11 @@ export default async function UserPage({ params, searchParams }: Props): Promise
         <div className="min-w-0 space-y-2">
           <Profile d={detail} />
           <Subscription d={detail} />
+          <BillingRisk d={detail} />
           <Invoices d={detail} />
+          <Source d={detail} />
           <Team d={detail} />
-          <Card>
+          <Card id="staff-notes">
             <CardHead title="Staff notes" action="Visible to staff only" />
             <StaffNotes email={email} notes={detail.notes} />
           </Card>
