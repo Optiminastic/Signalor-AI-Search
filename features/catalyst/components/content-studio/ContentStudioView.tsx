@@ -2,9 +2,9 @@
 
 import { CalendarView } from '@/features/catalyst/components/content-studio/CalendarView'
 import { DraftsWorkspace } from '@/features/catalyst/components/content-studio/DraftsWorkspace'
+import { PageEnhancerView } from '@/features/catalyst/components/content-studio/enhancer/PageEnhancerView'
 import { useStudioParams } from '@/features/catalyst/components/content-studio/studio-params'
 import { StudioTabs } from '@/features/catalyst/components/content-studio/StudioTabs'
-import { ContentOptimisationView } from '@/features/catalyst/components/optimisation/ContentOptimisationView'
 
 /** Optimize → Content: the page editor for live pages, and the agent's new-page drafts. */
 export function ContentStudioView(): JSX.Element {
@@ -23,7 +23,7 @@ export function ContentStudioView(): JSX.Element {
         </p>
       </div>
       <StudioTabs active={studio.tab} onSelect={tab => studio.go({ tab })} />
-      {studio.tab === 'enhance' && <ContentOptimisationView />}
+      {studio.tab === 'enhance' && <PageEnhancerView />}
       {studio.tab === 'drafts' && <DraftsWorkspace studio={studio} />}
       {studio.tab === 'calendar' && (
         <CalendarView onOpenDraft={id => studio.go({ tab: 'drafts', draft: id })} />
