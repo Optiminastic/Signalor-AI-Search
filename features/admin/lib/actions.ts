@@ -450,3 +450,97 @@ export async function bulkAddBacklinkDomainsAction(
     return { error: err instanceof ApiError ? err.message : 'Could not import the domains.' }
   }
 }
+
+// ── Vendor work requests ──
+
+export type ShareState = FormState & { link?: string; emailed?: boolean | null; id?: number }
+type ShareResponse = { id: number; link: string; emailed: boolean | null }
+
+function vendorPath(slug: string): string {
+  return `/backlinks/vendors/${encodeURIComponent(slug)}`
+}
+
+function revalidateVendor(slug: string): void {
+  revalidateConsole(`/backlinks/${encodeURIComponent(slug)}`, 'layout')
+}
+
+export async function createVendorRequestAction(
+  slug: string,
+  _prev: ShareState,
+  form: FormData,
+): Promise<ShareState> {
+  const orderIds = form.getAll('order').map(Number).filter(Boolean)
+  if (!orderIds.length) return { error: 'Pick at least one order.' }
+  try {
+    const res = await api<ShareResponse>(`${vendorPath(slug)}/requests/`, {
+      method: 'POST',
+      body: {
+        order_ids: orderIds,
+        message: String(form.get('message') ?? '').trim(),
+        due_on: String(form.get('due_on') ?? '') || null,
+        contact_email: String(form.get('contact_email') ?? '').trim(),
+        send_email: form.get('send_email') === 'on',
+      },
+    })
+    revalidateVendor(slug)
+    return { error: null, ok: true, ...res }
+  } catch (err) {
+    return { error: err instanceof ApiError ? err.message : 'Could not create the request.' }
+  }
+}
+
+export async function newVendorLinkAction(
+  slug: string,
+  id: number,
+  sendEmail: boolean,
+): Promise<ShareState> {
+  try {
+    const res = await api<ShareResponse>(`${vendorPath(slug)}/requests/${id}/new-link/`, {
+      method: 'POST',
+      body: { send_email: sendEmail },
+    })
+    revalidateVendor(slug)
+    return { error: null, ok: true, ...res }
+  } catch (err) {
+    return { error: err instanceof ApiError ? err.message : 'Could not make a new link.' }
+  }
+}
+
+export async function cancelVendorRequestAction(slug: string, id: number): Promise<FormState> {
+  const result = await post(`${vendorPath(slug)}/requests/${id}/cancel/`, {}, 'Could not cancel.')
+  if (result.ok) revalidateVendor(slug)
+  return result
+}
+
+export async function reviewVendorItemAction(
+  slug: string,
+  id: number,
+  itemId: number,
+  decision: 'approve' | 'send_back',
+  note: string,
+): Promise<FormState> {
+  const result = await post(
+    `${vendorPath(slug)}/requests/${id}/items/${itemId}/review/`,
+    { decision, note },
+    'Could not save the review.',
+  )
+  if (result.ok) revalidateVendor(slug)
+  return result
+}
+
+export async function setVendorContactAction(
+  slug: string,
+  _prev: FormState,
+  form: FormData,
+): Promise<FormState> {
+  try {
+    await api(`${vendorPath(slug)}/contact/`, {
+      method: 'PUT',
+      body: { email: String(form.get('email') ?? '').trim() },
+    })
+  } catch (err) {
+    return { error: err instanceof ApiError ? err.message : 'Could not save the email.' }
+  }
+  revalidateVendor(slug)
+  return { error: null, ok: true }
+}
