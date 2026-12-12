@@ -25,7 +25,7 @@ export function DomainLabel({ row, index }: { row: CompareRow; index: number }):
 }
 
 const HEAD = ['Domain', 'Authority', 'Referring domains', 'Backlinks', 'Follow links']
-const CELL = 'px-4 py-2.5 text-right tabular-nums'
+const CELL = 'px-4 py-3 text-right tabular-nums'
 
 interface LineProps {
   row: CompareRow
@@ -40,12 +40,12 @@ function Line({ row, index, nav }: LineProps): JSX.Element {
   const share = row.summary.backlinks ? Math.round((follow / row.summary.backlinks) * 100) : 0
   return (
     <tr
-      className={`border-b border-[var(--cat-border)] last:border-0 ${row.is_brand ? 'bg-[var(--cat-hover)]' : ''}`}
+      className={`border-b border-[var(--cat-border)] last:border-0 ${row.is_brand ? 'bg-[#2563EB]/[0.05]' : ''}`}
     >
-      <td className="px-4 py-2.5">
+      <td className="px-4 py-3">
         <DomainLabel row={row} index={index} />
       </td>
-      <td className={CELL}>{row.summary.authority}</td>
+      <td className={`${CELL} font-semibold text-[var(--cat-ink)]`}>{row.summary.authority}</td>
       <td className={CELL}>
         <NavLink href={open('domains')}>{formatCount(row.summary.referring_domains)}</NavLink>
       </td>
@@ -66,7 +66,7 @@ export function CompareTable({ rows, nav }: { rows: CompareRow[]; nav: BacklinkN
     <div className="overflow-x-auto">
       <table className="w-full border-collapse text-[13px]">
         <thead>
-          <tr className="border-b border-[var(--cat-border)] text-[12px] text-[var(--cat-ink-3)]">
+          <tr className="border-y border-[var(--cat-border)] bg-[var(--cat-hover)] text-[12px] text-[var(--cat-ink-3)]">
             {HEAD.map((h, i) => (
               <th
                 key={h}

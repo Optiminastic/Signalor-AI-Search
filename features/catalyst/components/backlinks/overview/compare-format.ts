@@ -28,3 +28,9 @@ export function niceTicks(max: number, count = 4): number[] {
   const nice = [1, 2, 2.5, 5, 10].map(m => m * step).find(s => s >= raw) ?? raw
   return Array.from({ length: count + 1 }, (_, i) => Math.round(i * nice * 100) / 100)
 }
+
+/** A domain shortened for a narrow column header: no "www." or extension, at most 12 letters. */
+export function shortDomain(domain: string): string {
+  const name = domain.replace(/^www\./, '').split('.')[0] ?? domain
+  return name.length > 12 ? `${name.slice(0, 11)}…` : name
+}

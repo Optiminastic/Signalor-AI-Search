@@ -9,10 +9,17 @@ import { formatCount, monthLabel, monthYear } from '../profile/profile-format'
 import { allMonths, niceTicks, seriesColor } from './compare-format'
 
 const W = 560
-const H = 200
+const H = 220
 const PAD = { left: 40, right: 12, top: 12, bottom: 24 }
 
-type Metric = 'authority' | 'referring_domains'
+export type Metric = 'authority' | 'referring_domains'
+
+interface ChartProps {
+  rows: CompareRow[]
+  metric: Metric
+  /** Domains switched off in the legend; they keep their colour slot. */
+  hidden: Set<string>
+}
 
 interface Geometry {
   months: string[]
@@ -21,9 +28,10 @@ interface Geometry {
   y: (v: number) => number
 }
 
-function geometry(rows: CompareRow[], metric: Metric): Geometry {
+function geometry(rows: CompareRow[], metric: Metric, hidden: Set<string>): Geometry {
   const months = allMonths(rows)
-  const max = Math.max(1, ...rows.flatMap(r => r.history.map(h => h[metric])))
+  const shown = rows.filter(r => !hidden.has(r.domain))
+  const max = Math.max(1, ...shown.flatMap(r => r.history.map(h => h[metric])))
   const ticks = metric === 'authority' ? [0, 25, 50, 75, 100] : niceTicks(max)
   const top = ticks[ticks.length - 1] || 1
   const span = Math.max(months.length - 1, 1)
@@ -62,7 +70,7 @@ function Axes({ g }: { g: Geometry }): JSX.Element {
         </g>
       ))}
       {g.months.map((m, i) =>
-        i % 2 === 0 ? (
+        i % 2 === 1 ? (
           <text key={m} x={g.x(i)} y={H - 6} textAnchor="middle">
             {monthLabel(m)}
           </text>
@@ -72,19 +80,12 @@ function Axes({ g }: { g: Geometry }): JSX.Element {
   )
 }
 
-function Tooltip({
-  rows,
-  metric,
-  month,
-}: {
-  rows: CompareRow[]
-  metric: Metric
-  month: string
-}): JSX.Element {
+function Tooltip({ rows, metric, hidden, month }: ChartProps & { month: string }): JSX.Element {
   return (
     <div className="pointer-events-none absolute top-2 right-2 rounded-lg border border-[var(--cat-card-border)] bg-[var(--cat-card)] px-3 py-2 text-[12px] shadow-md">
       <div className="mb-1 font-semibold text-[var(--cat-ink)]">{monthYear(month)}</div>
       {rows.map((r, i) => {
+        if (hidden.has(r.domain)) return null
         const v = r.history.find(h => h.month === month)?.[metric]
         return (
           <div key={r.domain} className="flex items-center gap-2 text-[var(--cat-ink-2)]">
@@ -117,34 +118,29 @@ function useHover(g: Geometry): {
   return { hover, onMove, clear: () => setHover(null) }
 }
 
-function Lines({
-  rows,
-  metric,
-  g,
-}: {
-  rows: CompareRow[]
-  metric: Metric
-  g: Geometry
-}): JSX.Element {
+function Lines({ rows, metric, g, hidden }: ChartProps & { g: Geometry }): JSX.Element {
   return (
     <>
-      {rows.map((r, i) => (
-        <path
-          key={r.domain}
-          d={linePath(r, metric, g)}
-          fill="none"
-          stroke={seriesColor(i)}
-          strokeWidth={2}
-          strokeLinejoin="round"
-        />
-      ))}
+      {rows.map((r, i) =>
+        hidden.has(r.domain) ? null : (
+          <path
+            key={r.domain}
+            d={linePath(r, metric, g)}
+            fill="none"
+            stroke={seriesColor(i)}
+            strokeWidth={2}
+            strokeLinejoin="round"
+            strokeLinecap="round"
+          />
+        ),
+      )}
     </>
   )
 }
 
 /** Last 12 months of one metric, one line per domain, with a hover readout. */
-export function TrendChart({ rows, metric }: { rows: CompareRow[]; metric: Metric }): JSX.Element {
-  const g = geometry(rows, metric)
+export function TrendChart({ rows, metric, hidden }: ChartProps): JSX.Element {
+  const g = geometry(rows, metric, hidden)
   const { hover, onMove, clear } = useHover(g)
   const name = metric === 'authority' ? 'Authority' : 'Referring domains'
   return (
@@ -168,10 +164,10 @@ export function TrendChart({ rows, metric }: { rows: CompareRow[]; metric: Metri
             strokeDasharray="3 3"
           />
         )}
-        <Lines rows={rows} metric={metric} g={g} />
+        <Lines rows={rows} metric={metric} hidden={hidden} g={g} />
       </svg>
       {hover !== null && g.months[hover] && (
-        <Tooltip rows={rows} metric={metric} month={g.months[hover]} />
+        <Tooltip rows={rows} metric={metric} hidden={hidden} month={g.months[hover]} />
       )}
     </div>
   )

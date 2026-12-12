@@ -2,7 +2,7 @@
 
 import { PrimaryButton } from '@/features/catalyst/components/PrimaryButton'
 import { SiteFavicon } from '@/features/catalyst/components/SiteFavicon'
-import type { GapRow } from '@/lib/api/backlinkExplorer'
+import type { CompareRow, GapRow } from '@/lib/api/backlinkExplorer'
 import type { Listing } from '@/lib/api/marketplace'
 import { ShoppingBag } from '@/lib/icons'
 
@@ -11,9 +11,13 @@ import type { BacklinkNav } from '../explorer/useBacklinkNav'
 import { formatCredits } from '../marketplace/marketplace-format'
 import { formatCount } from '../profile/profile-format'
 
+import { DomainHead } from './DomainHead'
+
 interface GapTableProps {
   gap: GapRow[]
   targets: string[]
+  /** The compared domains, for each column's colour. */
+  rows: CompareRow[]
   nav: BacklinkNav
   onOrder: (listing: Listing) => void
 }
@@ -24,7 +28,7 @@ function SiteCell({ domain }: { domain: string }): JSX.Element {
       <span className="flex items-center gap-2">
         <SiteFavicon domain={domain} size={16} />
         <span className="flex flex-col">
-          <span className="font-medium text-[var(--cat-ink)]">{domain}</span>
+          <span className="font-medium break-all text-[var(--cat-ink)]">{domain}</span>
           <ExternalUrl url={`https://${domain}`}>Open site</ExternalUrl>
         </span>
       </span>
@@ -37,13 +41,13 @@ function GapLine({
   targets,
   nav,
   onOrder,
-}: Omit<GapTableProps, 'gap'> & { row: GapRow }): JSX.Element {
+}: Omit<GapTableProps, 'gap' | 'rows'> & { row: GapRow }): JSX.Element {
   return (
     <tr className="border-b border-[var(--cat-border)] last:border-0">
       <SiteCell domain={row.domain} />
       <td className="px-4 py-2.5 text-right tabular-nums">{row.authority}</td>
       {targets.map((t, i) => (
-        <td key={t} className="px-4 py-2.5 text-right tabular-nums">
+        <td key={t} className="px-3 py-2.5 text-right tabular-nums">
           {row.backlinks[i] ? (
             <NavLink
               href={nav.href({ tab: 'backlinks', domain: t, filters: { from: row.domain } })}
@@ -57,8 +61,12 @@ function GapLine({
       ))}
       <td className="px-4 py-2.5 text-right">
         {row.offer && (
-          <PrimaryButton icon={ShoppingBag} onClick={() => onOrder(row.offer as Listing)}>
-            {`Get placed · ${formatCredits(row.offer.credits)}`}
+          <PrimaryButton
+            icon={ShoppingBag}
+            title={`Get placed on ${row.domain} for ${formatCredits(row.offer.credits)}`}
+            onClick={() => onOrder(row.offer as Listing)}
+          >
+            Get placed
           </PrimaryButton>
         )}
       </td>
@@ -67,7 +75,7 @@ function GapLine({
 }
 
 /** Sites linking to your competitors but not to you, with an order button when we sell them. */
-export function GapTable({ gap, targets, nav, onOrder }: GapTableProps): JSX.Element {
+export function GapTable({ gap, targets, rows, nav, onOrder }: GapTableProps): JSX.Element {
   if (gap.length === 0)
     return <p className="px-4 py-6 text-[13px] text-[var(--cat-ink-3)]">No link gaps found yet.</p>
   return (
@@ -82,9 +90,7 @@ export function GapTable({ gap, targets, nav, onOrder }: GapTableProps): JSX.Ele
               Authority
             </th>
             {targets.map(t => (
-              <th key={t} scope="col" className="px-4 py-2.5 text-right font-medium">
-                {t}
-              </th>
+              <DomainHead key={t} domain={t} rows={rows} />
             ))}
             <th scope="col" className="px-4 py-2.5" />
           </tr>
