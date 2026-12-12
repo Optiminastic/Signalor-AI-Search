@@ -8,7 +8,7 @@ import type { PageSection } from '@/lib/api/content-sections'
 import { Check, Copy } from '@/lib/icons'
 
 import { addedSummary } from './section-math'
-import { SegmentText } from './SegmentText'
+import { SectionContent } from './SectionContent'
 
 export interface SectionApply {
   canApply: boolean
@@ -21,8 +21,6 @@ export interface SectionApply {
 interface SectionCardProps {
   section: PageSection
   applied: boolean
-  selected: boolean
-  onSelect: () => void
   onApplied: () => void
   applier: SectionApply
 }
@@ -67,34 +65,11 @@ function CardActions({ section, applied, onApplied, applier }: CardActionsProps)
   )
 }
 
-function CardBody({ section }: { section: PageSection }): JSX.Element {
-  return (
-    <div className="flex flex-col gap-2 px-4 py-3 text-[13px] leading-relaxed text-[var(--cat-ink)]">
-      {section.edits.length === 0 ? (
-        <p className="text-[var(--cat-ink-3)]">
-          This section already covers what buyers ask. No change needed.
-        </p>
-      ) : (
-        section.edits.map(e => (
-          <p key={e.block}>
-            <SegmentText segments={e.segments} />
-          </p>
-        ))
-      )}
-    </div>
-  )
-}
-
 /** Right column: one section's guardrail and its rewrite with the added phrases highlighted. */
 export function SectionCard(props: SectionCardProps): JSX.Element {
-  const { section, selected, onSelect } = props
+  const { section } = props
   return (
-    <article
-      onClick={onSelect}
-      className={`overflow-hidden rounded-xl border bg-[var(--cat-card)] ${
-        selected ? 'border-[#e04a3d] shadow-[0_0_0_1px_#e04a3d]' : 'border-[var(--cat-card-border)]'
-      }`}
-    >
+    <article className="overflow-hidden rounded-xl border border-[#e04a3d] bg-[var(--cat-card)] shadow-[0_0_0_1px_#e04a3d]">
       <header className="flex items-center justify-between gap-2 border-b border-[var(--cat-border-soft)] px-4 py-2.5">
         <h3 className="text-[13px] font-semibold text-[var(--cat-ink)]">
           {section.code} · {section.heading}
@@ -106,7 +81,7 @@ export function SectionCard(props: SectionCardProps): JSX.Element {
       <p className="border-b border-[var(--cat-border-soft)] bg-[var(--cat-hover)] px-4 py-2 text-[12px] text-[var(--cat-ink-2)]">
         <span className="font-semibold text-[var(--cat-ink)]">Guardrail:</span> {section.guardrail}
       </p>
-      <CardBody section={section} />
+      <SectionContent section={section} />
       {section.edits.length > 0 && (
         <footer className="flex items-center justify-between gap-2 border-t border-[var(--cat-border-soft)] px-4 py-2.5">
           <span className="text-[12px] text-[var(--cat-ink-3)]">{addedSummary(section)}</span>

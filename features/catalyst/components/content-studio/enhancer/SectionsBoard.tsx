@@ -32,6 +32,7 @@ export function SectionsBoard({
   applier,
 }: SectionsBoardProps): JSX.Element {
   const [selected, setSelected] = useState(0)
+  const current = audit.sections.find(s => s.index === selected) ?? audit.sections[0]
   return (
     <div className="grid grid-cols-1 items-start gap-4 xl:grid-cols-12">
       <div className="xl:col-span-5">
@@ -45,19 +46,15 @@ export function SectionsBoard({
       </div>
       <div className="flex flex-col gap-3 xl:col-span-7">
         <BoardHeader />
-        <div className="flex max-h-[620px] flex-col gap-3 overflow-y-auto pr-0.5">
-          {audit.sections.map(s => (
-            <SectionCard
-              key={s.index}
-              section={s}
-              applied={applied.has(s.index)}
-              selected={s.index === selected}
-              onSelect={() => setSelected(s.index)}
-              onApplied={() => markApplied(s.index)}
-              applier={applier}
-            />
-          ))}
-        </div>
+        {current && (
+          <SectionCard
+            key={current.index}
+            section={current}
+            applied={applied.has(current.index)}
+            onApplied={() => markApplied(current.index)}
+            applier={applier}
+          />
+        )}
       </div>
     </div>
   )
