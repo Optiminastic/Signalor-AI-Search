@@ -1,31 +1,37 @@
 'use client'
 
-import { useState } from 'react'
-
-import { AutoBacklinksPanel } from '@/features/catalyst/components/backlinks/AutoBacklinksPanel'
-import {
-  BacklinksTabs,
-  type BacklinkTab,
-} from '@/features/catalyst/components/backlinks/BacklinksTabs'
+import { BacklinksTabs } from '@/features/catalyst/components/backlinks/BacklinksTabs'
 import { CitationGapsPanel } from '@/features/catalyst/components/backlinks/CitationGapsPanel'
-import { FreeBacklinksPanel } from '@/features/catalyst/components/backlinks/FreeBacklinksPanel'
-import { PaidBacklinksPanel } from '@/features/catalyst/components/backlinks/PaidBacklinksPanel'
+import { AnchorsExplorer } from '@/features/catalyst/components/backlinks/explorer/AnchorsExplorer'
+import { BacklinksExplorer } from '@/features/catalyst/components/backlinks/explorer/BacklinksExplorer'
+import { DomainsExplorer } from '@/features/catalyst/components/backlinks/explorer/DomainsExplorer'
+import { PagesExplorer } from '@/features/catalyst/components/backlinks/explorer/PagesExplorer'
+import { useBacklinkNav } from '@/features/catalyst/components/backlinks/explorer/useBacklinkNav'
+import { MarketplacePanel } from '@/features/catalyst/components/backlinks/marketplace/MarketplacePanel'
+import { CompareOverview } from '@/features/catalyst/components/backlinks/overview/CompareOverview'
 import { DashHeader } from '@/features/catalyst/components/dash/DashStat'
 
-export function BacklinksView(): JSX.Element {
-  const [tab, setTab] = useState<BacklinkTab>('auto')
+const PANELS = {
+  overview: CompareOverview,
+  backlinks: BacklinksExplorer,
+  anchors: AnchorsExplorer,
+  domains: DomainsExplorer,
+  pages: PagesExplorer,
+  gaps: CitationGapsPanel,
+  marketplace: MarketplacePanel,
+}
 
+export function BacklinksView(): JSX.Element {
+  const nav = useBacklinkNav()
+  const Panel = PANELS[nav.tab]
   return (
     <div className="w-full">
       <DashHeader
         title="Backlinks"
-        subtitle="Earn citations on high-authority sites — LLMs index and weight these heavily."
+        subtitle="Who links to you and your competitors, and how to get onto the sites AI cites."
       />
-      <BacklinksTabs active={tab} onChange={setTab} />
-      {tab === 'auto' && <AutoBacklinksPanel />}
-      {tab === 'gaps' && <CitationGapsPanel />}
-      {tab === 'free' && <FreeBacklinksPanel />}
-      {tab === 'paid' && <PaidBacklinksPanel />}
+      <BacklinksTabs nav={nav} />
+      <Panel />
     </div>
   )
 }

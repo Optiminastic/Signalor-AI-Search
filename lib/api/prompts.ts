@@ -1,6 +1,7 @@
 import { z } from 'zod'
 
 import { apiDelete, apiGet, apiPatch, apiPost } from './client'
+import { listingSchema } from './marketplace'
 
 /**
  * Prompt Tracker API — tracked prompts and their per-engine answers.
@@ -248,6 +249,8 @@ export const citationGapSchema = z.object({
   status: z.enum(CITATION_GAP_STATUSES).default('identified'),
   brand_present: z.boolean().nullable().default(null),
   note: z.string().default(''),
+  competitors_named: z.array(z.string()).default([]),
+  offer: listingSchema.nullable().default(null),
 })
 export type CitationGap = z.infer<typeof citationGapSchema>
 
@@ -261,6 +264,9 @@ export const citationGapsSchema = z.object({
       pitched: z.number().default(0),
     })
     .default({ total: 0, prompts_lost: 0, live: 0, pitched: 0 }),
+  similar_offers: z.array(listingSchema).default([]),
+  similar_basis: z.enum(['niche', 'popular']).default('popular'),
+  balance: z.number().nullable().default(null),
 })
 export type CitationGaps = z.infer<typeof citationGapsSchema>
 

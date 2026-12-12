@@ -1,41 +1,42 @@
 'use client'
 
+import Link from 'next/link'
+
 import { BRAND } from '@/features/catalyst/constants'
-import { Gift, Link2, ShoppingBag, Sparkles } from '@/lib/icons'
+import { BarChart3, FileText, Globe, Link2, Quote, Store } from '@/lib/icons'
 import type { LucideIcon } from '@/lib/icons'
 
-export type BacklinkTab = 'auto' | 'gaps' | 'free' | 'paid'
+import type { BacklinkTab } from './explorer/backlink-nav'
+import type { BacklinkNav } from './explorer/useBacklinkNav'
 
-interface TabDef {
-  value: BacklinkTab
-  label: string
-  icon: LucideIcon
-}
-
-const TABS: TabDef[] = [
-  { value: 'auto', label: 'Auto Backlinks', icon: Sparkles },
-  // Observed gaps rank above generated suggestions: these are measured, not guessed.
+// 'auto' (Auto Backlinks) is hidden by product decision; its panel and the daily
+// schedules behind it still exist.
+const TABS: { value: BacklinkTab; label: string; icon: LucideIcon }[] = [
+  { value: 'overview', label: 'Overview', icon: BarChart3 },
+  { value: 'backlinks', label: 'Backlinks', icon: Link2 },
+  { value: 'anchors', label: 'Anchors', icon: Quote },
+  { value: 'domains', label: 'Referring domains', icon: Globe },
+  { value: 'pages', label: 'Indexed pages', icon: FileText },
   { value: 'gaps', label: 'Citation Gaps', icon: Link2 },
-  { value: 'free', label: 'Free Backlinks', icon: Gift },
-  { value: 'paid', label: 'Paid Backlinks', icon: ShoppingBag },
+  { value: 'marketplace', label: 'Marketplace', icon: Store },
 ]
 
-interface BacklinksTabsProps {
-  active: BacklinkTab
-  onChange: (tab: BacklinkTab) => void
-}
-
-export function BacklinksTabs({ active, onChange }: BacklinksTabsProps): JSX.Element {
+/** The Backlinks tabs, as links: switching tab keeps the chosen domain, drops filters. */
+export function BacklinksTabs({ nav }: { nav: BacklinkNav }): JSX.Element {
   return (
-    <div className="cat-rise mb-6 flex shrink-0 items-center gap-6 border-b border-[var(--cat-border)]">
+    <nav
+      aria-label="Backlinks sections"
+      className="cat-rise mb-6 flex shrink-0 items-center gap-6 overflow-x-auto border-b border-[var(--cat-border)]"
+    >
       {TABS.map(({ value, label, icon: Icon }) => {
-        const selected = value === active
+        const selected = value === nav.tab
         return (
-          <button
+          <Link
             key={value}
-            type="button"
-            onClick={() => onChange(value)}
-            className={`flex items-center gap-2 border-b-2 pb-3 text-[14px] transition-colors ${
+            href={nav.href({ tab: value, filters: {} })}
+            scroll={false}
+            aria-current={selected ? 'page' : undefined}
+            className={`flex shrink-0 items-center gap-2 border-b-2 pb-3 text-[14px] whitespace-nowrap transition-colors ${
               selected
                 ? 'font-semibold text-[var(--cat-ink)]'
                 : 'border-transparent font-medium text-[var(--cat-ink-3)] hover:text-[var(--cat-ink)]'
@@ -44,9 +45,9 @@ export function BacklinksTabs({ active, onChange }: BacklinksTabsProps): JSX.Ele
           >
             <Icon size={16} style={selected ? { color: BRAND } : undefined} />
             {label}
-          </button>
+          </Link>
         )
       })}
-    </div>
+    </nav>
   )
 }
