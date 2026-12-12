@@ -1,29 +1,37 @@
 'use client'
 
-import { useState } from 'react'
-
-import {
-  BacklinksTabs,
-  type BacklinkTab,
-} from '@/features/catalyst/components/backlinks/BacklinksTabs'
+import { BacklinksTabs } from '@/features/catalyst/components/backlinks/BacklinksTabs'
 import { CitationGapsPanel } from '@/features/catalyst/components/backlinks/CitationGapsPanel'
+import { AnchorsExplorer } from '@/features/catalyst/components/backlinks/explorer/AnchorsExplorer'
+import { BacklinksExplorer } from '@/features/catalyst/components/backlinks/explorer/BacklinksExplorer'
+import { DomainsExplorer } from '@/features/catalyst/components/backlinks/explorer/DomainsExplorer'
+import { PagesExplorer } from '@/features/catalyst/components/backlinks/explorer/PagesExplorer'
+import { useBacklinkNav } from '@/features/catalyst/components/backlinks/explorer/useBacklinkNav'
 import { MarketplacePanel } from '@/features/catalyst/components/backlinks/marketplace/MarketplacePanel'
-import { ProfilePanel } from '@/features/catalyst/components/backlinks/profile/ProfilePanel'
+import { CompareOverview } from '@/features/catalyst/components/backlinks/overview/CompareOverview'
 import { DashHeader } from '@/features/catalyst/components/dash/DashStat'
 
-export function BacklinksView(): JSX.Element {
-  const [tab, setTab] = useState<BacklinkTab>('profile')
+const PANELS = {
+  overview: CompareOverview,
+  backlinks: BacklinksExplorer,
+  anchors: AnchorsExplorer,
+  domains: DomainsExplorer,
+  pages: PagesExplorer,
+  gaps: CitationGapsPanel,
+  marketplace: MarketplacePanel,
+}
 
+export function BacklinksView(): JSX.Element {
+  const nav = useBacklinkNav()
+  const Panel = PANELS[nav.tab]
   return (
     <div className="w-full">
       <DashHeader
         title="Backlinks"
-        subtitle="See who links to you and your competitors, and get onto the sites AI cites."
+        subtitle="Who links to you and your competitors, and how to get onto the sites AI cites."
       />
-      <BacklinksTabs active={tab} onChange={setTab} />
-      {tab === 'profile' && <ProfilePanel />}
-      {tab === 'gaps' && <CitationGapsPanel />}
-      {tab === 'marketplace' && <MarketplacePanel />}
+      <BacklinksTabs nav={nav} />
+      <Panel />
     </div>
   )
 }
