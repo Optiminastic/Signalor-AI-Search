@@ -10,10 +10,11 @@ import {
 import { CitationGapsPanel } from '@/features/catalyst/components/backlinks/CitationGapsPanel'
 import { FreeBacklinksPanel } from '@/features/catalyst/components/backlinks/FreeBacklinksPanel'
 import { PaidBacklinksPanel } from '@/features/catalyst/components/backlinks/PaidBacklinksPanel'
+import { ProfilePanel } from '@/features/catalyst/components/backlinks/profile/ProfilePanel'
 import { DashHeader } from '@/features/catalyst/components/dash/DashStat'
 
 export function BacklinksView(): JSX.Element {
-  const [tab, setTab] = useState<BacklinkTab>('auto')
+  const [tab, setTab] = useState<BacklinkTab>('profile')
 
   return (
     <div className="w-full">
@@ -22,6 +23,7 @@ export function BacklinksView(): JSX.Element {
         subtitle="Earn citations on high-authority sites — LLMs index and weight these heavily."
       />
       <BacklinksTabs active={tab} onChange={setTab} />
+      {tab === 'profile' && <ProfilePanel />}
       {tab === 'auto' && <AutoBacklinksPanel />}
       {tab === 'gaps' && <CitationGapsPanel />}
       {tab === 'free' && <FreeBacklinksPanel />}

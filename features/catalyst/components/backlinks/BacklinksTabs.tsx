@@ -1,10 +1,10 @@
 'use client'
 
 import { BRAND } from '@/features/catalyst/constants'
-import { Gift, Link2, ShoppingBag, Sparkles } from '@/lib/icons'
+import { BarChart3, Gift, Link2, ShoppingBag, Sparkles } from '@/lib/icons'
 import type { LucideIcon } from '@/lib/icons'
 
-export type BacklinkTab = 'auto' | 'gaps' | 'free' | 'paid'
+export type BacklinkTab = 'profile' | 'auto' | 'gaps' | 'free' | 'paid'
 
 interface TabDef {
   value: BacklinkTab
@@ -13,6 +13,8 @@ interface TabDef {
 }
 
 const TABS: TabDef[] = [
+  // Who links to you today comes first: it is free to look at and frames the rest.
+  { value: 'profile', label: 'Profile', icon: BarChart3 },
   { value: 'auto', label: 'Auto Backlinks', icon: Sparkles },
   // Observed gaps rank above generated suggestions: these are measured, not guessed.
   { value: 'gaps', label: 'Citation Gaps', icon: Link2 },
@@ -27,7 +29,7 @@ interface BacklinksTabsProps {
 
 export function BacklinksTabs({ active, onChange }: BacklinksTabsProps): JSX.Element {
   return (
-    <div className="cat-rise mb-6 flex shrink-0 items-center gap-6 border-b border-[var(--cat-border)]">
+    <div className="cat-rise mb-6 flex shrink-0 items-center gap-6 overflow-x-auto border-b border-[var(--cat-border)]">
       {TABS.map(({ value, label, icon: Icon }) => {
         const selected = value === active
         return (
