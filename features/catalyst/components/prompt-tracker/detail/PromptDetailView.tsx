@@ -13,9 +13,9 @@ import {
 } from '@/features/catalyst/components/prompt-tracker/detail/PromptDetailTabs'
 import { PromptOverviewTab } from '@/features/catalyst/components/prompt-tracker/detail/PromptOverviewTab'
 import { PromptPerformanceTab } from '@/features/catalyst/components/prompt-tracker/detail/PromptPerformanceTab'
+import { DEFAULT_RANGE } from '@/features/catalyst/components/prompt-tracker/detail/RangeTabs'
 import { CitedChip, PromptTag } from '@/features/catalyst/components/prompt-tracker/PromptChips'
 import {
-  ALL_DATES,
   matchesDateFilter,
   PromptDateFilter,
   type DateFilter,
@@ -108,13 +108,22 @@ function useDetailAnalytics(item: TrackedPrompt, filter: DateFilter): DetailAnal
 
 interface HeaderProps {
   item: TrackedPrompt
+  /** The Overview tab has its own range tabs, so the header filter hides there. */
+  showFilter: boolean
   filter: DateFilter
   onFilterChange: (filter: DateFilter) => void
   busy: boolean
   onRun: () => void
 }
 
-function DetailHeader({ item, filter, onFilterChange, busy, onRun }: HeaderProps): JSX.Element {
+function DetailHeader({
+  item,
+  showFilter,
+  filter,
+  onFilterChange,
+  busy,
+  onRun,
+}: HeaderProps): JSX.Element {
   return (
     // relative z-40 keeps the date filter's popover above the content below.
     <div className="cat-rise relative z-40 mb-4 flex flex-wrap items-center gap-3">
@@ -125,7 +134,7 @@ function DetailHeader({ item, filter, onFilterChange, busy, onRun }: HeaderProps
         </div>
       </div>
       <div className="ml-auto flex items-center gap-2">
-        <PromptDateFilter filter={filter} onChange={onFilterChange} />
+        {showFilter && <PromptDateFilter filter={filter} onChange={onFilterChange} />}
         <PrimaryButton icon={Play} onClick={onRun} disabled={busy}>
           {busy ? 'Running…' : 'Run now'}
         </PrimaryButton>
@@ -134,17 +143,15 @@ function DetailHeader({ item, filter, onFilterChange, busy, onRun }: HeaderProps
   )
 }
 
-function TabBody({
-  tab,
-  item,
-  slug,
-  analytics,
-}: {
+interface TabBodyProps {
   tab: PromptDetailTab
   item: TrackedPrompt
   slug: string
   analytics: DetailAnalytics
-}): JSX.Element {
+  range: { filter: DateFilter; onChange: (filter: DateFilter) => void }
+}
+
+function TabBody({ tab, item, slug, analytics, range }: TabBodyProps): JSX.Element {
   if (tab === 'performance') {
     return (
       <PromptPerformanceTab
@@ -160,9 +167,12 @@ function TabBody({
   return (
     <PromptOverviewTab
       item={item}
+      slug={slug}
+      results={analytics.results}
       totals={analytics.totals}
       standing={analytics.standing}
-      engines={analytics.engines}
+      filter={range.filter}
+      onFilterChange={range.onChange}
     />
   )
 }
@@ -176,7 +186,7 @@ interface PromptDetailBodyProps {
 
 function PromptDetailBody({ item, slug, busy, onRun }: PromptDetailBodyProps): JSX.Element {
   const [tab, setTab] = useState<PromptDetailTab>('overview')
-  const [filter, setFilter] = useState<DateFilter>(ALL_DATES)
+  const [filter, setFilter] = useState<DateFilter>(DEFAULT_RANGE)
   const analytics = useDetailAnalytics(item, filter)
   const { results, runs } = analytics
 
@@ -184,6 +194,7 @@ function PromptDetailBody({ item, slug, busy, onRun }: PromptDetailBodyProps): J
     <div className="w-full">
       <DetailHeader
         item={item}
+        showFilter={tab !== 'overview'}
         filter={filter}
         onFilterChange={setFilter}
         busy={busy}
@@ -194,7 +205,13 @@ function PromptDetailBody({ item, slug, busy, onRun }: PromptDetailBodyProps): J
         {results.length} engine {results.length === 1 ? 'answer' : 'answers'} · {runs.length}{' '}
         {runs.length === 1 ? 'run' : 'runs'}
       </p>
-      <TabBody tab={tab} item={item} slug={slug} analytics={analytics} />
+      <TabBody
+        tab={tab}
+        item={item}
+        slug={slug}
+        analytics={analytics}
+        range={{ filter, onChange: setFilter }}
+      />
     </div>
   )
 }

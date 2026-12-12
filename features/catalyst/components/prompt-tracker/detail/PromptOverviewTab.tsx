@@ -1,88 +1,101 @@
 'use client'
 
-import { TickBar } from '@/features/catalyst/components/brands/BrandBits'
-import { EngineLogo } from '@/features/catalyst/components/EngineLogo'
-import { BrandStandingCard } from '@/features/catalyst/components/prompt-tracker/detail/BrandStandingCard'
-import { Panel, RateBar } from '@/features/catalyst/components/prompt-tracker/detail/DetailBits'
-import { BRAND, GREEN } from '@/features/catalyst/constants'
-import type {
-  BrandStanding,
-  EngineStats,
-  PromptTotals,
-} from '@/features/catalyst/prompt-detail-analytics'
-import type { TrackedPrompt } from '@/features/catalyst/prompt-tracker-data'
-import { scoreColor } from '@/features/catalyst/visibility-data'
+import { useMemo, useState } from 'react'
 
-/** Headline score with its tick meter. */
-function ScoreBlock({ item }: { item: TrackedPrompt }): JSX.Element {
-  return (
-    <div className="cat-card-edge rounded-2xl border border-[var(--cat-card-border)] bg-[var(--cat-card)] p-3.5">
-      <div className="flex items-baseline gap-2">
-        <span
-          className="text-[26px] font-bold tracking-tight tabular-nums"
-          style={{ color: scoreColor(item.score) }}
-        >
-          {item.score}
-        </span>
-        <span className="text-[12px] text-[var(--cat-ink-3)]">/100 prompt score</span>
-      </div>
-      <div className="mt-2.5">
-        <TickBar value={item.score} ticks={32} showValue={false} />
-      </div>
-    </div>
-  )
+import { AnswerCard } from '@/features/catalyst/components/prompt-tracker/detail/AnswerCard'
+import { PromptStatsCard } from '@/features/catalyst/components/prompt-tracker/detail/PromptStatsCard'
+import type { DateFilter } from '@/features/catalyst/components/prompt-tracker/PromptDateFilter'
+import {
+  brandRates,
+  shareOfVoice,
+  type TrackedBrand,
+} from '@/features/catalyst/prompt-answer-brands'
+import type { BrandStanding, PromptTotals } from '@/features/catalyst/prompt-detail-analytics'
+import type { PromptEngineResult, TrackedPrompt } from '@/features/catalyst/prompt-tracker-data'
+import { useAnswerTexts } from '@/hooks/useAnswerTexts'
+import { useTrackedBrands } from '@/hooks/useTrackedBrands'
+
+/** Answers shown at first and added per "Show more answers". */
+const ANSWERS_PAGE = 10
+
+function newestFirst(results: PromptEngineResult[]): PromptEngineResult[] {
+  return [...results].sort((a, b) => (b.checkedAt || '').localeCompare(a.checkedAt || ''))
 }
 
-/** Compact per-engine status strip — the current standing at a glance. */
-function EngineStrip({ engines }: { engines: EngineStats[] }): JSX.Element {
+interface AnswersProps {
+  shown: PromptEngineResult[]
+  texts: Map<number, string>
+  brands: TrackedBrand[]
+}
+
+function Answers({ shown, texts, brands }: AnswersProps): JSX.Element {
+  if (shown.length === 0) {
+    return (
+      <p className="rounded-2xl border border-[var(--cat-card-border)] bg-[var(--cat-card)] p-6 text-[13px] text-[var(--cat-ink-3)]">
+        No answers in this date range. Pick a longer range or run the prompt now.
+      </p>
+    )
+  }
   return (
-    <ul className="space-y-2.5">
-      {engines.map(stats => (
-        <li key={stats.engine} className="flex items-center gap-2.5">
-          <EngineLogo name={stats.engineLabel} size={18} />
-          <span className="w-20 shrink-0 truncate text-[12px] text-[var(--cat-ink-2)]">
-            {stats.engineLabel}
-          </span>
-          <span className="flex-1">
-            <RateBar value={stats.citationRate} color={stats.citationRate > 0 ? GREEN : BRAND} />
-          </span>
-          <span className="w-16 shrink-0 text-right text-[11px] text-[var(--cat-ink-3)] tabular-nums">
-            {stats.citationRate}% cited
-          </span>
-        </li>
+    <>
+      {shown.map(result => (
+        <AnswerCard
+          key={result.id}
+          result={result}
+          text={texts.get(result.id) ?? result.snippet}
+          brands={brands}
+        />
       ))}
-    </ul>
+    </>
   )
 }
 
 interface PromptOverviewTabProps {
   item: TrackedPrompt
+  slug: string
+  results: PromptEngineResult[]
   totals: PromptTotals
   standing: BrandStanding
-  engines: EngineStats[]
+  filter: DateFilter
+  onFilterChange: (filter: DateFilter) => void
 }
 
 export function PromptOverviewTab({
   item,
+  slug,
+  results,
   totals,
   standing,
-  engines,
+  filter,
+  onFilterChange,
 }: PromptOverviewTabProps): JSX.Element {
+  const [limit, setLimit] = useState(ANSWERS_PAGE)
+  const brands = useTrackedBrands(slug)
+  const ordered = useMemo(() => newestFirst(results), [results])
+  const shown = ordered.slice(0, limit)
+  const texts = useAnswerTexts(slug, item.id, shown)
+  const rates = brandRates(
+    ordered.map(result => ({ result, text: texts.get(result.id) ?? result.snippet })),
+    brands,
+  )
   return (
-    <div className="space-y-4">
-      <BrandStandingCard standing={standing} totals={totals} />
-      <ScoreBlock item={item} />
-      {engines.length > 0 && (
-        <Panel
-          title="Engine standing"
-          aside={
-            <span className="text-[11px] text-[var(--cat-ink-3)] tabular-nums">
-              {totals.citedRuns}/{totals.runs} runs cited you
-            </span>
-          }
+    <div className="space-y-5">
+      <PromptStatsCard
+        standing={{ ...standing, shareOfVoice: shareOfVoice(rates) }}
+        totals={totals}
+        rates={rates}
+        filter={filter}
+        onFilterChange={onFilterChange}
+      />
+      <Answers shown={shown} texts={texts} brands={brands} />
+      {ordered.length > shown.length && (
+        <button
+          type="button"
+          onClick={() => setLimit(l => l + ANSWERS_PAGE)}
+          className="mx-auto block rounded-lg border border-[var(--cat-card-border)] px-4 py-2 text-[13px] text-[var(--cat-ink-2)] transition-colors hover:text-[var(--cat-ink)]"
         >
-          <EngineStrip engines={engines} />
-        </Panel>
+          Show more answers ({ordered.length - shown.length} left)
+        </button>
       )}
     </div>
   )
