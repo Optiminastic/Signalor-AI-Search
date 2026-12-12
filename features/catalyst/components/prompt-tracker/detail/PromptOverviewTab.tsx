@@ -4,7 +4,6 @@ import { TickBar } from '@/features/catalyst/components/brands/BrandBits'
 import { EngineLogo } from '@/features/catalyst/components/EngineLogo'
 import { BrandStandingCard } from '@/features/catalyst/components/prompt-tracker/detail/BrandStandingCard'
 import { Panel, RateBar } from '@/features/catalyst/components/prompt-tracker/detail/DetailBits'
-import { Radar } from '@/features/catalyst/components/Radar'
 import { BRAND, GREEN } from '@/features/catalyst/constants'
 import type {
   BrandStanding,
@@ -13,8 +12,6 @@ import type {
 } from '@/features/catalyst/prompt-detail-analytics'
 import type { TrackedPrompt } from '@/features/catalyst/prompt-tracker-data'
 import { scoreColor } from '@/features/catalyst/visibility-data'
-
-const FACTOR_AXES = ['Authority', 'Content', 'Structure', 'Semantic', '3rd party']
 
 /** Headline score with its tick meter. */
 function ScoreBlock({ item }: { item: TrackedPrompt }): JSX.Element {
@@ -32,46 +29,6 @@ function ScoreBlock({ item }: { item: TrackedPrompt }): JSX.Element {
       <div className="mt-2.5">
         <TickBar value={item.score} ticks={32} showValue={false} />
       </div>
-    </div>
-  )
-}
-
-/**
- * The five weighted inputs behind the score. The backend recomputes these per
- * request; the radar takes 0-1 fractions, so each is divided by 100.
- */
-function FactorRadar({ item }: { item: TrackedPrompt }): JSX.Element {
-  const { factors } = item
-  const vals = [
-    factors.authority,
-    factors.contentQuality,
-    factors.structural,
-    factors.semantic,
-    factors.thirdParty,
-  ]
-  if (vals.every(v => v === 0)) {
-    return (
-      <p className="text-[12px] text-[var(--cat-ink-3)]">
-        Factor breakdown appears after the first scored run.
-      </p>
-    )
-  }
-  return (
-    <div className="flex flex-col items-center gap-3 sm:flex-row">
-      <Radar axes={FACTOR_AXES} series={[{ vals: vals.map(v => v / 100), color: BRAND }]} />
-      <ul className="w-full space-y-2">
-        {FACTOR_AXES.map((axis, index) => (
-          <li key={axis}>
-            <div className="mb-1 flex items-baseline justify-between gap-2">
-              <span className="text-[11px] text-[var(--cat-ink-3)]">{axis}</span>
-              <span className="text-[11px] font-semibold text-[var(--cat-ink)] tabular-nums">
-                {vals[index]}
-              </span>
-            </div>
-            <RateBar value={vals[index]} color={BRAND} />
-          </li>
-        ))}
-      </ul>
     </div>
   )
 }
@@ -115,9 +72,6 @@ export function PromptOverviewTab({
     <div className="space-y-4">
       <BrandStandingCard standing={standing} totals={totals} />
       <ScoreBlock item={item} />
-      <Panel title="Score factors">
-        <FactorRadar item={item} />
-      </Panel>
       {engines.length > 0 && (
         <Panel
           title="Engine standing"
