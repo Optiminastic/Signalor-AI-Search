@@ -66,6 +66,27 @@ export async function setOverrideAction(
   return { error: null, ok: true }
 }
 
+export async function adjustCreditsAction(
+  email: string,
+  _prev: FormState,
+  form: FormData,
+): Promise<FormState> {
+  const delta = Number(form.get('delta'))
+  const reason = String(form.get('reason') ?? '').trim()
+  if (!Number.isInteger(delta) || delta === 0)
+    return { error: 'Enter a whole number other than 0.' }
+  try {
+    await api(`/users/${encodeURIComponent(email)}/credits/`, {
+      method: 'POST',
+      body: { delta, reason },
+    })
+  } catch (err) {
+    return { error: err instanceof ApiError ? err.message : 'Could not change the credits.' }
+  }
+  revalidateConsole(userHref(email))
+  return { error: null, ok: true }
+}
+
 export async function removeOverrideAction(email: string, limitKey: string): Promise<void> {
   await api(`/users/${encodeURIComponent(email)}/overrides/${encodeURIComponent(limitKey)}/`, {
     method: 'DELETE',
