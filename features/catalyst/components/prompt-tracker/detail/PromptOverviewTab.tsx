@@ -2,14 +2,15 @@
 
 import { TickBar } from '@/features/catalyst/components/brands/BrandBits'
 import { EngineLogo } from '@/features/catalyst/components/EngineLogo'
-import {
-  Panel,
-  RateBar,
-  StatTile,
-} from '@/features/catalyst/components/prompt-tracker/detail/DetailBits'
+import { BrandStandingCard } from '@/features/catalyst/components/prompt-tracker/detail/BrandStandingCard'
+import { Panel, RateBar } from '@/features/catalyst/components/prompt-tracker/detail/DetailBits'
 import { Radar } from '@/features/catalyst/components/Radar'
 import { BRAND, GREEN } from '@/features/catalyst/constants'
-import type { EngineStats, PromptTotals } from '@/features/catalyst/prompt-detail-analytics'
+import type {
+  BrandStanding,
+  EngineStats,
+  PromptTotals,
+} from '@/features/catalyst/prompt-detail-analytics'
 import type { TrackedPrompt } from '@/features/catalyst/prompt-tracker-data'
 import { scoreColor } from '@/features/catalyst/visibility-data'
 
@@ -100,22 +101,20 @@ function EngineStrip({ engines }: { engines: EngineStats[] }): JSX.Element {
 interface PromptOverviewTabProps {
   item: TrackedPrompt
   totals: PromptTotals
+  standing: BrandStanding
   engines: EngineStats[]
 }
 
-export function PromptOverviewTab({ item, totals, engines }: PromptOverviewTabProps): JSX.Element {
+export function PromptOverviewTab({
+  item,
+  totals,
+  standing,
+  engines,
+}: PromptOverviewTabProps): JSX.Element {
   return (
     <div className="space-y-4">
+      <BrandStandingCard standing={standing} totals={totals} />
       <ScoreBlock item={item} />
-      <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
-        <StatTile label="Visibility" value={`${totals.visibility}%`} hint="of engine answers" />
-        <StatTile label="Runs" value={String(totals.runs)} />
-        <StatTile label="Mentions" value={String(totals.mentions)} />
-        <StatTile
-          label="Avg position"
-          value={totals.avgPosition === null ? '—' : `#${totals.avgPosition}`}
-        />
-      </div>
       <Panel title="Score factors">
         <FactorRadar item={item} />
       </Panel>

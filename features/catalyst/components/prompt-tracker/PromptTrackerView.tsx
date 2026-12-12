@@ -1,7 +1,7 @@
 'use client'
 
-import { useSearchParams } from 'next/navigation'
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useRouter } from 'next/navigation'
+import { useMemo, useState } from 'react'
 
 import { DataState } from '@/features/catalyst/components/DataState'
 import { PrimaryButton } from '@/features/catalyst/components/PrimaryButton'
@@ -13,7 +13,6 @@ import {
   PromptDateFilter,
   type DateFilter,
 } from '@/features/catalyst/components/prompt-tracker/PromptDateFilter'
-import { PromptDetailSheet } from '@/features/catalyst/components/prompt-tracker/PromptDetailSheet'
 import { PromptTable } from '@/features/catalyst/components/prompt-tracker/PromptTable'
 import {
   matchesTagFilter,
@@ -23,9 +22,9 @@ import {
 } from '@/features/catalyst/components/prompt-tracker/PromptTagFilter'
 import { PromptTaxonomyBars } from '@/features/catalyst/components/prompt-tracker/PromptTaxonomyBars'
 import { PromptToolbar } from '@/features/catalyst/components/prompt-tracker/PromptToolbar'
-import { PROMPT_PARAM } from '@/features/catalyst/constants'
 import type { TrackedPrompt } from '@/features/catalyst/prompt-tracker-data'
 import { useActiveProject } from '@/hooks/useActiveProject'
+import { useBrandPath } from '@/hooks/useBrandPath'
 import { usePromptMutations } from '@/hooks/usePromptMutations'
 import { usePrompts } from '@/hooks/usePrompts'
 import { Loader2, Plus } from '@/lib/icons'
@@ -83,33 +82,11 @@ interface ListProps {
   onRemove: (trackId: number) => void
 }
 
-/**
- * Open the prompt named by `?prompt=<id>`, once its row has loaded.
- *
- * Prompts arrive asynchronously, so this cannot run only on mount — the list is
- * empty then. It fires when the id first resolves to a real prompt and then
- * stays out of the way, so closing the sheet doesn't immediately reopen it.
- */
-function useDeepLinkedPrompt(
-  prompts: TrackedPrompt[],
-  onOpen: (prompt: TrackedPrompt) => void,
-): void {
-  const params = useSearchParams()
-  const wanted = Number(params.get(PROMPT_PARAM) ?? '')
-  const openedRef = useRef<number | null>(null)
-
-  useEffect(() => {
-    if (!wanted || openedRef.current === wanted) return
-    const match = prompts.find(p => p.id === wanted)
-    if (!match) return
-    openedRef.current = wanted
-    onOpen(match)
-  }, [wanted, prompts, onOpen])
-}
-
-function PromptList({ prompts, slug, busyId, onRecheck, onRemove }: ListProps): JSX.Element {
-  const [open, setOpen] = useState<TrackedPrompt | null>(null)
-  useDeepLinkedPrompt(prompts, setOpen)
+function PromptList({ prompts, busyId, onRecheck, onRemove }: ListProps): JSX.Element {
+  const router = useRouter()
+  const brandPath = useBrandPath()
+  const openPrompt = (prompt: TrackedPrompt): void =>
+    router.push(brandPath(`prompt-tracker/${prompt.id}`))
 
   if (prompts.length === 0) {
     return (
@@ -119,16 +96,13 @@ function PromptList({ prompts, slug, busyId, onRecheck, onRemove }: ListProps): 
     )
   }
   return (
-    <>
-      <PromptTable
-        prompts={prompts}
-        busyId={busyId}
-        onRecheck={onRecheck}
-        onRemove={onRemove}
-        onOpen={setOpen}
-      />
-      {open && <PromptDetailSheet item={open} slug={slug} onClose={() => setOpen(null)} />}
-    </>
+    <PromptTable
+      prompts={prompts}
+      busyId={busyId}
+      onRecheck={onRecheck}
+      onRemove={onRemove}
+      onOpen={openPrompt}
+    />
   )
 }
 
