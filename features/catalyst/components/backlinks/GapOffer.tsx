@@ -12,11 +12,10 @@ interface GapOfferProps {
   onOrder: (listing: Listing) => void
 }
 
-/** The right-hand action: a placement we sell on this exact site, or a quiet "not available". */
-export function GapOffer({ gap, onOrder }: GapOfferProps): JSX.Element {
+/** A placement we sell on this exact site; nothing when we don't. */
+export function GapOffer({ gap, onOrder }: GapOfferProps): JSX.Element | null {
   const offer = gap.offer
-  if (!offer)
-    return <span className="shrink-0 text-[11.5px] text-[var(--cat-ink-3)]">Outreach only</span>
+  if (!offer) return null
   return (
     <PrimaryButton icon={ShoppingBag} onClick={() => onOrder(offer)}>
       Get placed · {formatCredits(offer.credits)}

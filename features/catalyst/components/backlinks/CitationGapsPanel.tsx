@@ -5,23 +5,16 @@ import { useState } from 'react'
 import { Card } from '@/features/catalyst/components/Card'
 import { CardHead } from '@/features/catalyst/components/CardHead'
 import { DataState } from '@/features/catalyst/components/DataState'
-import { GREEN, NEG, YELLOW } from '@/features/catalyst/constants'
+import { GREEN, NEG } from '@/features/catalyst/constants'
 import { useActiveProject } from '@/hooks/useActiveProject'
 import { useCitationGaps, useSetGapStatus } from '@/hooks/useCitationGaps'
 import type { Listing } from '@/lib/api/marketplace'
-import type { CitationGap, CitationGaps, CitationGapStatus } from '@/lib/api/prompts'
+import type { CitationGap, CitationGaps } from '@/lib/api/prompts'
 
 import { GapEvidence, GapOffer, GapSite } from './GapOffer'
 import { OrderSheet } from './marketplace/OrderSheet'
 import { useBrandSite } from './marketplace/useBrandSite'
-import { SimilarOffers } from './SimilarOffers'
-
-const STATUS: Record<CitationGapStatus, { label: string; color: string }> = {
-  identified: { label: 'To pitch', color: 'var(--cat-ink-3)' },
-  pitched: { label: 'Pitched', color: YELLOW },
-  live: { label: 'Live', color: GREEN },
-  dismissed: { label: 'Not pursuing', color: 'var(--cat-ink-3)' },
-}
+import { SuggestedRow } from './SuggestedRow'
 
 function StatusControl({ gap, slug }: { gap: CitationGap; slug: string | undefined }): JSX.Element {
   const { setStatus, isSaving } = useSetGapStatus(slug)
@@ -37,6 +30,7 @@ function StatusControl({ gap, slug }: { gap: CitationGap; slug: string | undefin
   return (
     <select
       aria-label={`Outreach status for ${gap.domain}`}
+      title="Track whether you've contacted this site yourself"
       value={gap.status}
       disabled={isSaving}
       onChange={e =>
@@ -44,8 +38,8 @@ function StatusControl({ gap, slug }: { gap: CitationGap; slug: string | undefin
       }
       className="h-[26px] rounded-sm border border-[var(--cat-border)] bg-[var(--cat-card)] px-1.5 text-[11px] text-[var(--cat-ink-2)]"
     >
-      <option value="identified">To pitch</option>
-      <option value="pitched">Pitched</option>
+      <option value="identified">Not contacted</option>
+      <option value="pitched">Contacted</option>
       <option value="dismissed">Not pursuing</option>
     </select>
   )
@@ -69,12 +63,7 @@ function GapRow({ gap, slug, onOrder }: GapRowProps): JSX.Element {
         <GapEvidence gap={gap} />
       </span>
       <GapOffer gap={gap} onOrder={onOrder} />
-      <span className="flex shrink-0 items-center gap-2">
-        <span className="text-[11px] font-semibold" style={{ color: STATUS[gap.status].color }}>
-          {STATUS[gap.status].label}
-        </span>
-        <StatusControl gap={gap} slug={slug} />
-      </span>
+      <StatusControl gap={gap} slug={slug} />
     </li>
   )
 }
@@ -161,8 +150,15 @@ function GapsBody({ data, slug, onOrder }: GapsBodyProps): JSX.Element {
         {data.targets.map(gap => (
           <GapRow key={gap.domain} gap={gap} slug={slug} onOrder={onOrder} />
         ))}
+        {data.similar_offers.map(listing => (
+          <SuggestedRow
+            key={listing.id}
+            listing={listing}
+            basis={data.similar_basis}
+            onOrder={onOrder}
+          />
+        ))}
       </ul>
-      <SimilarOffers offers={data.similar_offers} basis={data.similar_basis} onOrder={onOrder} />
     </>
   )
 }
