@@ -16,6 +16,8 @@ import {
   tr,
 } from '@/features/admin/components/ui'
 import { api } from '@/features/admin/lib/api'
+import { domainOf } from '@/features/catalyst/competitors-data'
+import { BrandFavicon } from '@/features/catalyst/components/competitors/BrandFavicon'
 import { IntegrationsCell, RunCell } from '@/features/admin/components/RunCell'
 import { fmtDate, fmtUsd, titleCase, userHref } from '@/features/admin/lib/format'
 import type { BrandRow, Paged } from '@/features/admin/lib/types'
@@ -50,9 +52,19 @@ function Agent({ b }: { b: BrandRow }): ReactNode {
 function Row({ b }: { b: BrandRow }): ReactNode {
   return (
     <tr className={tr}>
-      <td className={`${td} max-w-[260px]`}>
-        <div className="truncate font-medium">{b.name || b.slug}</div>
-        <div className="text-ink-3 truncate text-[12px]">{b.url}</div>
+      <td className={`${td} max-w-[300px]`}>
+        <div className="flex items-center gap-3">
+          <BrandFavicon
+            domain={b.url.includes('.') ? domainOf(b.url) : ''}
+            name={b.name || b.slug}
+            color="#8a8578"
+            size={28}
+          />
+          <div className="min-w-0">
+            <div className="truncate font-medium">{b.name || b.slug}</div>
+            <div className="text-ink-3 truncate text-[12px]">{b.url}</div>
+          </div>
+        </div>
       </td>
       <td className={`${td} max-w-[240px]`}>
         <Link href={userHref(b.owner_email)} className="block truncate hover:underline">
