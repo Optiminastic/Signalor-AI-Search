@@ -8,7 +8,7 @@ import { NavLink } from '../explorer/NavLink'
 import type { BacklinkNav } from '../explorer/useBacklinkNav'
 import { formatCount } from '../profile/profile-format'
 
-import { seriesColor } from './compare-format'
+import { followSplit, seriesColor } from './compare-format'
 
 export function DomainLabel({ row, index }: { row: CompareRow; index: number }): JSX.Element {
   return (
@@ -24,7 +24,7 @@ export function DomainLabel({ row, index }: { row: CompareRow; index: number }):
   )
 }
 
-const HEAD = ['Domain', 'Authority', 'Referring domains', 'Backlinks', 'Referring IPs']
+const HEAD = ['Domain', 'Authority', 'Referring domains', 'Backlinks', 'Follow links']
 const CELL = 'px-4 py-2.5 text-right tabular-nums'
 
 interface LineProps {
@@ -34,8 +34,10 @@ interface LineProps {
 }
 
 function Line({ row, index, nav }: LineProps): JSX.Element {
-  const open = (tab: 'domains' | 'backlinks'): string =>
-    nav.href({ tab, domain: row.domain, filters: {} })
+  const open = (tab: 'domains' | 'backlinks', filters: Record<string, string> = {}): string =>
+    nav.href({ tab, domain: row.domain, filters })
+  const { follow } = followSplit(row)
+  const share = row.summary.backlinks ? Math.round((follow / row.summary.backlinks) * 100) : 0
   return (
     <tr
       className={`border-b border-[var(--cat-border)] last:border-0 ${row.is_brand ? 'bg-[var(--cat-hover)]' : ''}`}
@@ -50,7 +52,10 @@ function Line({ row, index, nav }: LineProps): JSX.Element {
       <td className={CELL}>
         <NavLink href={open('backlinks')}>{formatCount(row.summary.backlinks)}</NavLink>
       </td>
-      <td className={CELL}>{formatCount(row.summary.referring_ips)}</td>
+      <td className={CELL}>
+        <NavLink href={open('backlinks', { follow: 'follow' })}>{formatCount(follow)}</NavLink>
+        <span className="ml-1.5 text-[12px] text-[var(--cat-ink-3)]">{share}%</span>
+      </td>
     </tr>
   )
 }

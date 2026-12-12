@@ -14,13 +14,13 @@ import type { Listing } from '@/lib/api/marketplace'
 import { useBacklinkNav, type BacklinkNav } from '../explorer/useBacklinkNav'
 import { OrderSheet } from '../marketplace/OrderSheet'
 import { useBrandSite } from '../marketplace/useBrandSite'
+import { Segmented } from '../profile/Segmented'
 
 import { BandsTable } from './BandsTable'
 import { seriesColor } from './compare-format'
 import { CompareTable } from './CompareTable'
 import { CompetitorPicker } from './CompetitorPicker'
 import { GapTable } from './GapTable'
-import { LinkMix } from './LinkMix'
 import { TrendChart } from './TrendChart'
 
 function Section({
@@ -56,23 +56,32 @@ function Legend({ data }: { data: BacklinkCompare }): JSX.Element {
   )
 }
 
+type TrendMetric = 'referring_domains' | 'authority'
+
+const TREND_OPTIONS: { value: TrendMetric; label: string }[] = [
+  { value: 'referring_domains', label: 'Referring domains' },
+  { value: 'authority', label: 'Authority' },
+]
+
+/** One chart of the last 12 months, switchable between the two headline metrics. */
 function Trends({ data }: { data: BacklinkCompare }): JSX.Element {
+  const [metric, setMetric] = useState<TrendMetric>('referring_domains')
   return (
-    <Section title="Last 12 months">
-      <div className="grid grid-cols-1 gap-4 px-4 pb-2 lg:grid-cols-2">
-        <div>
-          <h3 className="mb-1 text-[13px] font-semibold text-[var(--cat-ink)]">Authority</h3>
-          <TrendChart rows={data.rows} metric="authority" />
-        </div>
-        <div>
-          <h3 className="mb-1 text-[13px] font-semibold text-[var(--cat-ink)]">
-            Referring domains
-          </h3>
-          <TrendChart rows={data.rows} metric="referring_domains" />
-        </div>
+    <Card className="!p-0">
+      <div className="flex flex-wrap items-center justify-between gap-2 px-4 pt-4">
+        <CardHead title="Last 12 months" />
+        <Segmented
+          label="Trend metric"
+          options={TREND_OPTIONS}
+          value={metric}
+          onChange={setMetric}
+        />
+      </div>
+      <div className="px-4 pb-2">
+        <TrendChart rows={data.rows} metric={metric} />
       </div>
       <Legend data={data} />
-    </Section>
+    </Card>
   )
 }
 
@@ -91,7 +100,6 @@ function Body({
         <CompareTable rows={data.rows} nav={nav} />
       </Section>
       <Trends data={data} />
-      <LinkMix rows={data.rows} nav={nav} />
       <Section title="Referring domains by authority">
         <BandsTable rows={data.rows} nav={nav} />
       </Section>

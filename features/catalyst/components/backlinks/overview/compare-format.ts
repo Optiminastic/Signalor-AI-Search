@@ -20,11 +20,6 @@ export function followSplit(row: CompareRow): { follow: number; other: number } 
   return { follow: total - other, other }
 }
 
-/** Text vs image links. */
-export function typeSplit(row: CompareRow): { text: number; image: number } {
-  return { text: row.summary.link_types.anchor ?? 0, image: row.summary.link_types.image ?? 0 }
-}
-
 /** Evenly spaced axis ticks from 0 to a rounded maximum. */
 export function niceTicks(max: number, count = 4): number[] {
   if (max <= 0) return [0]

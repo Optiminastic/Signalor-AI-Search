@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 
 import type { CompareRow } from '@/lib/api/backlinkExplorer'
 
-import { allMonths, followSplit, niceTicks, typeSplit } from './compare-format'
+import { allMonths, followSplit, niceTicks } from './compare-format'
 
 function row(over: Partial<CompareRow['summary']>, months: string[] = []): CompareRow {
   return {
@@ -29,10 +29,6 @@ describe('compare format', () => {
   it('splits follow and the rest, never above the total', () => {
     expect(followSplit(row({}))).toEqual({ follow: 65, other: 35 })
     expect(followSplit(row({ backlinks: 10 }))).toEqual({ follow: 0, other: 10 })
-  })
-
-  it('reads text and image links', () => {
-    expect(typeSplit(row({}))).toEqual({ text: 90, image: 10 })
   })
 
   it('merges months across domains in order', () => {
