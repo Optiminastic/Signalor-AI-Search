@@ -8,7 +8,7 @@ import { formatCount, shortDate } from '../profile/profile-format'
 import { FilterSelect } from './ExplorerBits'
 import { ExplorerPanel } from './ExplorerPanel'
 import { numericColumn, type ExplorerColumn } from './ExplorerTable'
-import { ExternalUrl, NavLink } from './NavLink'
+import { NavLink, OpenLink } from './NavLink'
 import type { BacklinkNav } from './useBacklinkNav'
 
 export const BAND_OPTIONS = [
@@ -25,12 +25,10 @@ function domainColumn(fromHref: (d: string) => string): ExplorerColumn<Referring
     key: 'domain',
     label: 'Referring domain',
     render: r => (
-      <span className="flex min-w-[220px] items-center gap-2">
+      <span className="flex min-w-[220px] items-center gap-1.5">
         <SiteFavicon domain={r.domain} size={16} />
-        <span className="flex flex-col">
-          <NavLink href={fromHref(r.domain)}>{r.domain}</NavLink>
-          <ExternalUrl url={`https://${r.domain}`}>Open site</ExternalUrl>
-        </span>
+        <NavLink href={fromHref(r.domain)}>{r.domain}</NavLink>
+        <OpenLink url={`https://${r.domain}`} label={r.domain} />
       </span>
     ),
     csv: r => r.domain,

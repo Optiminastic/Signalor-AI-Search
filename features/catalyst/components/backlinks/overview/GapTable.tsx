@@ -6,7 +6,7 @@ import type { CompareRow, GapRow } from '@/lib/api/backlinkExplorer'
 import type { Listing } from '@/lib/api/marketplace'
 import { ShoppingBag } from '@/lib/icons'
 
-import { ExternalUrl, NavLink } from '../explorer/NavLink'
+import { NavLink, OpenLink } from '../explorer/NavLink'
 import type { BacklinkNav } from '../explorer/useBacklinkNav'
 import { formatCredits } from '../marketplace/marketplace-format'
 import { formatCount } from '../profile/profile-format'
@@ -25,12 +25,10 @@ interface GapTableProps {
 function SiteCell({ domain }: { domain: string }): JSX.Element {
   return (
     <td className="px-4 py-2.5">
-      <span className="flex items-center gap-2">
+      <span className="flex items-center gap-1.5">
         <SiteFavicon domain={domain} size={16} />
-        <span className="flex flex-col">
-          <span className="font-medium break-all text-[var(--cat-ink)]">{domain}</span>
-          <ExternalUrl url={`https://${domain}`}>Open site</ExternalUrl>
-        </span>
+        <span className="font-medium break-all text-[var(--cat-ink)]">{domain}</span>
+        <OpenLink url={`https://${domain}`} label={domain} />
       </span>
     </td>
   )

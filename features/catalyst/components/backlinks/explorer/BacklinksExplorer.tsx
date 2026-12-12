@@ -8,7 +8,7 @@ import { shortDate } from '../profile/profile-format'
 import { FilterSelect, FilterToggle, shortUrl, Tag } from './ExplorerBits'
 import { ExplorerPanel } from './ExplorerPanel'
 import type { ExplorerColumn } from './ExplorerTable'
-import { ExternalUrl, NavLink } from './NavLink'
+import { NavLink, OpenLink } from './NavLink'
 import type { BacklinkNav } from './useBacklinkNav'
 
 function LinkTags({ row }: { row: BacklinkRow }): JSX.Element {
@@ -38,8 +38,10 @@ function sourceColumn(nav: BacklinkNav): ExplorerColumn<BacklinkRow> {
             {r.domain_from}
           </NavLink>
         </span>
-        {r.title && <span className="mt-0.5 block text-[12.5px]">{r.title}</span>}
-        <ExternalUrl url={r.url_from}>{shortUrl(r.url_from)}</ExternalUrl>
+        <span className="mt-0.5 flex items-center gap-1 text-[12.5px] text-[var(--cat-ink-2)]">
+          <span>{r.title || shortUrl(r.url_from)}</span>
+          <OpenLink url={r.url_from} label="this page" />
+        </span>
         <LinkTags row={r} />
       </span>
     ),
