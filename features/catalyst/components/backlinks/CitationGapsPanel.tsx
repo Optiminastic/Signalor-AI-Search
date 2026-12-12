@@ -10,38 +10,40 @@ import { useActiveProject } from '@/hooks/useActiveProject'
 import { useCitationGaps, useSetGapStatus } from '@/hooks/useCitationGaps'
 import type { Listing } from '@/lib/api/marketplace'
 import type { CitationGap, CitationGaps } from '@/lib/api/prompts'
+import { X } from '@/lib/icons'
 
 import { GapEvidence, GapOffer, GapSite } from './GapOffer'
 import { OrderSheet } from './marketplace/OrderSheet'
 import { useBrandSite } from './marketplace/useBrandSite'
 import { SuggestedRow } from './SuggestedRow'
 
-function StatusControl({ gap, slug }: { gap: CitationGap; slug: string | undefined }): JSX.Element {
-  const { setStatus, isSaving } = useSetGapStatus(slug)
-
-  // "live" is derived from a presence check, so it is shown but never offered.
-  if (gap.status === 'live') {
-    return (
-      <span className="text-[11px] font-semibold" style={{ color: GREEN }}>
-        Live · verified
-      </span>
-    )
-  }
+function LiveBadge(): JSX.Element {
   return (
-    <select
-      aria-label={`Outreach status for ${gap.domain}`}
-      title="Track whether you've contacted this site yourself"
-      value={gap.status}
-      disabled={isSaving}
-      onChange={e =>
-        setStatus(gap.domain, e.target.value as 'identified' | 'pitched' | 'dismissed')
-      }
-      className="h-[26px] rounded-sm border border-[var(--cat-border)] bg-[var(--cat-card)] px-1.5 text-[11px] text-[var(--cat-ink-2)]"
+    <span
+      className="text-[11px] font-semibold"
+      style={{ color: GREEN }}
+      title="Signalor found your brand on this site"
     >
-      <option value="identified">Not contacted</option>
-      <option value="pitched">Contacted</option>
-      <option value="dismissed">Not pursuing</option>
-    </select>
+      Live · verified
+    </span>
+  )
+}
+
+/** Hide a site you won't pursue, or bring a hidden one back. */
+function HideButton({ gap, slug }: { gap: CitationGap; slug: string | undefined }): JSX.Element {
+  const { setStatus, isSaving } = useSetGapStatus(slug)
+  const hidden = gap.status === 'dismissed'
+  return (
+    <button
+      type="button"
+      disabled={isSaving}
+      onClick={() => setStatus(gap.domain, hidden ? 'identified' : 'dismissed')}
+      aria-label={hidden ? `Show ${gap.domain} again` : `Hide ${gap.domain}`}
+      title={hidden ? 'Show in the list again' : 'Hide this site'}
+      className="flex h-[26px] items-center gap-1 rounded-sm px-1.5 text-[11.5px] text-[var(--cat-ink-3)] hover:bg-[var(--cat-hover)] hover:text-[var(--cat-ink)] disabled:opacity-50"
+    >
+      {hidden ? 'Unhide' : <X size={14} />}
+    </button>
   )
 }
 
@@ -63,7 +65,7 @@ function GapRow({ gap, slug, onOrder }: GapRowProps): JSX.Element {
         <GapEvidence gap={gap} />
       </span>
       <GapOffer gap={gap} onOrder={onOrder} />
-      <StatusControl gap={gap} slug={slug} />
+      {gap.status === 'live' ? <LiveBadge /> : <HideButton gap={gap} slug={slug} />}
     </li>
   )
 }
@@ -137,17 +139,41 @@ function GapStats({ data }: { data: CitationGaps }): JSX.Element {
   )
 }
 
+function HiddenToggle({
+  count,
+  open,
+  onToggle,
+}: {
+  count: number
+  open: boolean
+  onToggle: () => void
+}): JSX.Element | null {
+  if (count === 0) return null
+  return (
+    <button
+      type="button"
+      onClick={onToggle}
+      className="mt-2 text-[12px] font-medium text-[var(--cat-ink-2)] underline-offset-2 hover:underline"
+    >
+      {open ? 'Hide hidden sites' : `Show hidden sites (${count})`}
+    </button>
+  )
+}
+
 function GapsBody({ data, slug, onOrder }: GapsBodyProps): JSX.Element {
+  const [showHidden, setShowHidden] = useState(false)
+  const hidden = data.targets.filter(g => g.status === 'dismissed')
+  const shown = data.targets.filter(g => g.status !== 'dismissed')
   return (
     <>
       <GapStats data={data} />
       <p className="mt-3 text-[12px] text-[var(--cat-ink-3)]">
         These sites were cited in AI answers to your prompts that didn&apos;t mention you. Getting
-        onto them feeds those answers directly. “Live” is verified by search once your brand is
-        found on the site.
+        onto them feeds those answers directly. Sites marked “Live” now mention your brand; Signalor
+        checks this automatically.
       </p>
       <ul className="mt-1">
-        {data.targets.map(gap => (
+        {[...shown, ...(showHidden ? hidden : [])].map(gap => (
           <GapRow key={gap.domain} gap={gap} slug={slug} onOrder={onOrder} />
         ))}
         {data.similar_offers.map(listing => (
@@ -159,6 +185,11 @@ function GapsBody({ data, slug, onOrder }: GapsBodyProps): JSX.Element {
           />
         ))}
       </ul>
+      <HiddenToggle
+        count={hidden.length}
+        open={showHidden}
+        onToggle={() => setShowHidden(v => !v)}
+      />
     </>
   )
 }
