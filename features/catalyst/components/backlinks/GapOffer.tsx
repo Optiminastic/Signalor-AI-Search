@@ -1,5 +1,9 @@
+import { PrimaryButton } from '@/features/catalyst/components/PrimaryButton'
+import { SiteFavicon } from '@/features/catalyst/components/SiteFavicon'
+import { NEG } from '@/features/catalyst/constants'
 import type { Listing } from '@/lib/api/marketplace'
 import type { CitationGap } from '@/lib/api/prompts'
+import { ShoppingBag } from '@/lib/icons'
 
 import { formatCredits } from './marketplace/marketplace-format'
 
@@ -8,36 +12,46 @@ interface GapOfferProps {
   onOrder: (listing: Listing) => void
 }
 
-/** "Available · 10,000 credits · Order placement" when we sell this exact site. */
-export function GapOffer({ gap, onOrder }: GapOfferProps): JSX.Element | null {
+/** The right-hand action: a placement we sell on this exact site, or a quiet "not available". */
+export function GapOffer({ gap, onOrder }: GapOfferProps): JSX.Element {
   const offer = gap.offer
-  if (!offer) return null
+  if (!offer)
+    return <span className="shrink-0 text-[11.5px] text-[var(--cat-ink-3)]">Outreach only</span>
   return (
-    <button
-      type="button"
-      onClick={() => onOrder(offer)}
-      className="inline-flex h-[28px] shrink-0 items-center gap-1.5 rounded-lg border border-[var(--cat-card-border)] px-2.5 text-[12px] font-semibold text-[var(--cat-ink)] hover:bg-[var(--cat-hover)]"
-    >
-      Order placement
-      <span className="font-normal text-[var(--cat-ink-3)] tabular-nums">
-        {formatCredits(offer.credits)}
-      </span>
-    </button>
+    <PrimaryButton icon={ShoppingBag} onClick={() => onOrder(offer)}>
+      Get placed · {formatCredits(offer.credits)}
+    </PrimaryButton>
   )
 }
 
-/** "AI named Motorbae and Wayward here, not you." */
+/** Chips for each competitor AI recommended in the answers that cited this site. */
 export function GapEvidence({ gap }: { gap: CitationGap }): JSX.Element | null {
-  const names = gap.competitors_named
-  if (names.length === 0) return null
-  const list =
-    names.length === 1
-      ? names[0]
-      : `${names.slice(0, -1).join(', ')} and ${names[names.length - 1]}`
+  if (gap.competitors_named.length === 0) return null
   return (
-    <span className="block text-[11.5px] text-[var(--cat-ink-2)]">
-      AI recommended <span className="font-semibold text-[var(--cat-ink)]">{list}</span> in these
-      answers, not you
+    <span className="mt-1.5 flex flex-wrap items-center gap-1.5">
+      <span className="text-[11.5px] font-medium" style={{ color: NEG }}>
+        AI recommended instead of you:
+      </span>
+      {gap.competitors_named.map(name => (
+        <span
+          key={name}
+          className="rounded-md border border-[var(--cat-card-border)] bg-[var(--cat-content)] px-1.5 py-px text-[11.5px] font-medium text-[var(--cat-ink)]"
+        >
+          {name}
+        </span>
+      ))}
+    </span>
+  )
+}
+
+/** Logo and domain for a gap row. */
+export function GapSite({ gap }: { gap: CitationGap }): JSX.Element {
+  return (
+    <span className="flex min-w-0 items-center gap-2">
+      <SiteFavicon domain={gap.domain} size={18} />
+      <span className="truncate text-[13.5px] font-semibold text-[var(--cat-ink)]">
+        {gap.domain}
+      </span>
     </span>
   )
 }

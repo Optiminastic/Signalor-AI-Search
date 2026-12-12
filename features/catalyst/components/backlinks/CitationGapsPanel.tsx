@@ -11,7 +11,7 @@ import { useCitationGaps, useSetGapStatus } from '@/hooks/useCitationGaps'
 import type { Listing } from '@/lib/api/marketplace'
 import type { CitationGap, CitationGaps, CitationGapStatus } from '@/lib/api/prompts'
 
-import { GapEvidence, GapOffer } from './GapOffer'
+import { GapEvidence, GapOffer, GapSite } from './GapOffer'
 import { OrderSheet } from './marketplace/OrderSheet'
 import { useBrandSite } from './marketplace/useBrandSite'
 import { SimilarOffers } from './SimilarOffers'
@@ -59,24 +59,22 @@ interface GapRowProps {
 
 function GapRow({ gap, slug, onOrder }: GapRowProps): JSX.Element {
   return (
-    <li className="flex flex-wrap items-center gap-3 border-b border-[var(--cat-border)] py-2.5 last:border-0">
+    <li className="flex flex-wrap items-center gap-x-4 gap-y-2 border-b border-[var(--cat-border)] py-3 last:border-0">
       <span className="min-w-0 flex-1">
-        <span className="block truncate text-[13px] font-medium text-[var(--cat-ink)]">
-          {gap.domain}
-        </span>
-        <span className="block text-[11px] text-[var(--cat-ink-3)]">
-          wins {gap.prompts_won} of your prompts · {gap.citations} citations
+        <GapSite gap={gap} />
+        <span className="mt-0.5 block text-[11.5px] text-[var(--cat-ink-3)]">
+          Cited in {gap.prompts_won} of your prompts where you were missing · {gap.citations}{' '}
+          citations
         </span>
         <GapEvidence gap={gap} />
       </span>
       <GapOffer gap={gap} onOrder={onOrder} />
-      <span
-        className="shrink-0 text-[11px] font-semibold"
-        style={{ color: STATUS[gap.status].color }}
-      >
-        {STATUS[gap.status].label}
+      <span className="flex shrink-0 items-center gap-2">
+        <span className="text-[11px] font-semibold" style={{ color: STATUS[gap.status].color }}>
+          {STATUS[gap.status].label}
+        </span>
+        <StatusControl gap={gap} slug={slug} />
       </span>
-      <StatusControl gap={gap} slug={slug} />
     </li>
   )
 }
@@ -128,23 +126,38 @@ interface GapsBodyProps {
   onOrder: (listing: Listing) => void
 }
 
-function GapsBody({ data, slug, onOrder }: GapsBodyProps): JSX.Element {
+function GapStats({ data }: { data: CitationGaps }): JSX.Element {
+  const rivals = data.targets.filter(t => t.competitors_named.length > 0).length
   const sellable = data.targets.filter(t => t.offer).length
+  const stats = [
+    { label: 'Sites cited instead of you', value: data.summary.total, color: NEG },
+    { label: 'Where AI recommended a competitor', value: rivals, color: 'var(--cat-ink)' },
+    { label: 'We can place you on', value: sellable, color: GREEN },
+  ]
+  return (
+    <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
+      {stats.map(s => (
+        <div key={s.label} className="rounded-xl border border-[var(--cat-card-border)] px-4 py-3">
+          <span className="block text-[22px] font-semibold tabular-nums" style={{ color: s.color }}>
+            {s.value}
+          </span>
+          <span className="text-[12px] text-[var(--cat-ink-2)]">{s.label}</span>
+        </div>
+      ))}
+    </div>
+  )
+}
+
+function GapsBody({ data, slug, onOrder }: GapsBodyProps): JSX.Element {
   return (
     <>
-      <p className="text-[13px] text-[var(--cat-ink)]">
-        <span className="font-semibold" style={{ color: NEG }}>
-          {data.summary.total} domains
-        </span>{' '}
-        are cited on prompts where you are not. Earning a mention on these feeds the answers
-        directly.
-        {sellable > 0 && ` We can place you on ${sellable} of them.`}
+      <GapStats data={data} />
+      <p className="mt-3 text-[12px] text-[var(--cat-ink-3)]">
+        These sites were cited in AI answers to your prompts that didn&apos;t mention you. Getting
+        onto them feeds those answers directly. “Live” is verified by search once your brand is
+        found on the site.
       </p>
-      <p className="mt-0.5 text-[11px] text-[var(--cat-ink-3)]">
-        “Live” is verified by search, not self-reported — it appears once your brand is actually
-        found on the domain.
-      </p>
-      <ul className="mt-2">
+      <ul className="mt-1">
         {data.targets.map(gap => (
           <GapRow key={gap.domain} gap={gap} slug={slug} onOrder={onOrder} />
         ))}

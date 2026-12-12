@@ -41,7 +41,7 @@ export function SimilarOffers({ offers, basis, onOrder }: SimilarOffersProps): J
               onClick={() => onOrder(o)}
               className="h-[28px] shrink-0 rounded-lg border border-[var(--cat-card-border)] px-2.5 text-[12px] font-semibold text-[var(--cat-ink)] hover:bg-[var(--cat-hover)]"
             >
-              {formatCredits(o.credits)}
+              Get placed · {formatCredits(o.credits)}
             </button>
           </li>
         ))}

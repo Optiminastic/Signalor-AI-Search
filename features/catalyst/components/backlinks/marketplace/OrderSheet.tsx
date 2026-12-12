@@ -2,19 +2,17 @@
 
 import { useState } from 'react'
 
+import { TickBar } from '@/features/catalyst/components/brands/BrandBits'
+import { CenterDialog } from '@/features/catalyst/components/CenterDialog'
 import { PrimaryButton } from '@/features/catalyst/components/PrimaryButton'
-import { SideSheet } from '@/features/catalyst/components/SideSheet'
-import { NEG } from '@/features/catalyst/constants'
+import { SiteFavicon } from '@/features/catalyst/components/SiteFavicon'
+import { NEG, YELLOW } from '@/features/catalyst/constants'
 import { orderErrorMessage, usePlaceOrder } from '@/hooks/useMarketplace'
 import type { Listing } from '@/lib/api/marketplace'
 import { ShoppingBag } from '@/lib/icons'
 
-import { ListingSite } from './ListingSite'
 import { formatCredits, formatTraffic, orderFormProblem } from './marketplace-format'
-
-const LABEL = 'mb-1 block text-[12px] font-medium text-[var(--cat-ink-2)]'
-const FIELD =
-  'h-[36px] w-full rounded-lg border border-[var(--cat-card-border)] bg-[var(--cat-card)] px-3 text-[13px] text-[var(--cat-ink)] outline-none focus:border-[var(--cat-ink-3)]'
+import { OrderFields, type OrderFieldsProps } from './OrderFields'
 
 interface OrderSheetProps {
   listing: Listing
@@ -26,60 +24,88 @@ interface OrderSheetProps {
   onPlaced: () => void
 }
 
-function Facts({ listing }: { listing: Listing }): JSX.Element {
-  const facts = [
-    ['Authority', listing.authority === null ? '—' : `${listing.authority} / 100`],
-    ['Monthly traffic', formatTraffic(listing.traffic)],
-    ['Turnaround', `about ${listing.turnaround_days} days`],
-  ]
+function Title({ listing }: { listing: Listing }): JSX.Element {
   return (
-    <dl className="grid grid-cols-3 gap-3 rounded-xl border border-[var(--cat-card-border)] p-3">
-      {facts.map(([k, v]) => (
-        <div key={k}>
-          <dt className="text-[11px] text-[var(--cat-ink-3)]">{k}</dt>
-          <dd className="text-[13px] font-semibold text-[var(--cat-ink)] tabular-nums">{v}</dd>
-        </div>
-      ))}
-    </dl>
-  )
-}
-
-function Cost({ price, balance }: { price: number; balance: number }): JSX.Element {
-  const after = balance - price
-  return (
-    <div className="flex flex-col gap-1 rounded-xl bg-[var(--cat-hover)] p-3 text-[13px] tabular-nums">
-      <Line label="Price" value={formatCredits(price)} strong />
-      <Line label="Your balance" value={formatCredits(balance)} />
-      <Line
-        label="After this order"
-        value={after >= 0 ? formatCredits(after) : `${formatCredits(-after)} short`}
-        color={after < 0 ? NEG : undefined}
-      />
-    </div>
-  )
-}
-
-interface LineProps {
-  label: string
-  value: string
-  strong?: boolean
-  color?: string
-}
-
-function Line({ label, value, strong, color }: LineProps): JSX.Element {
-  return (
-    <div className="flex justify-between gap-3">
-      <span className="text-[var(--cat-ink-2)]">{label}</span>
-      <span className={strong ? 'font-semibold text-[var(--cat-ink)]' : ''} style={{ color }}>
-        {value}
+    <div className="flex min-w-0 items-center gap-3">
+      <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl border border-[var(--cat-card-border)] bg-[var(--cat-content)]">
+        <SiteFavicon domain={listing.domain} size={22} />
+      </span>
+      <span className="min-w-0">
+        <span className="block truncate text-[16px] font-semibold text-[var(--cat-ink)]">
+          {listing.domain}
+        </span>
+        <span className="block truncate text-[12px] text-[var(--cat-ink-3)]">
+          {listing.link_type_label} · {listing.dofollow ? 'dofollow' : 'nofollow'}
+          {listing.ai_cited ? ' · AI cites this site' : ''}
+        </span>
       </span>
     </div>
   )
 }
 
+function Stats({ listing }: { listing: Listing }): JSX.Element {
+  const cell = 'flex flex-col gap-1 px-3 py-2.5'
+  const key = 'text-[11px] text-[var(--cat-ink-3)]'
+  return (
+    <div className="grid grid-cols-3 divide-x divide-[var(--cat-card-border)] rounded-xl border border-[var(--cat-card-border)]">
+      <div className={cell}>
+        <span className={key}>Authority</span>
+        {listing.authority === null ? (
+          <span className="text-[13px] text-[var(--cat-ink-3)]">—</span>
+        ) : (
+          <TickBar value={listing.authority} ticks={10} />
+        )}
+      </div>
+      <div className={cell}>
+        <span className={key}>Monthly traffic</span>
+        <span className="text-[14px] font-semibold text-[var(--cat-ink)] tabular-nums">
+          {formatTraffic(listing.traffic)}
+        </span>
+      </div>
+      <div className={cell}>
+        <span className={key}>Turnaround</span>
+        <span className="text-[14px] font-semibold text-[var(--cat-ink)] tabular-nums">
+          ~{listing.turnaround_days} days
+        </span>
+      </div>
+    </div>
+  )
+}
+
+function Summary({ price, balance }: { price: number; balance: number }): JSX.Element {
+  const after = balance - price
+  return (
+    <div className="flex items-end justify-between gap-4 rounded-xl bg-[var(--cat-hover)] px-4 py-3">
+      <div>
+        <span className="block text-[11px] text-[var(--cat-ink-3)]">Price</span>
+        <span className="text-[20px] font-semibold text-[var(--cat-ink)] tabular-nums">
+          {formatCredits(price)}
+        </span>
+      </div>
+      <div className="text-right text-[12px] text-[var(--cat-ink-2)] tabular-nums">
+        <span className="block">Balance {formatCredits(balance)}</span>
+        {after >= 0 && <span className="block">After order {formatCredits(after)}</span>}
+      </div>
+    </div>
+  )
+}
+
+function ShortNotice({ price, balance }: { price: number; balance: number }): JSX.Element {
+  return (
+    <div
+      role="status"
+      className="rounded-xl border px-4 py-3 text-[12.5px] text-[var(--cat-ink)]"
+      style={{ borderColor: YELLOW, background: `color-mix(in srgb, ${YELLOW} 10%, transparent)` }}
+    >
+      <span className="font-semibold">Not enough credits.</span> This site needs{' '}
+      {formatCredits(price - balance)} more than you have. Credits come with your plan, or ask your
+      account manager to add some.
+    </div>
+  )
+}
+
 interface OrderForm {
-  values: { targetUrl: string; anchorText: string; notes: string }
-  setters: OrderFieldsProps['onChange']
+  fields: OrderFieldsProps
   message: string | null
   short: boolean
   pending: boolean
@@ -110,119 +136,77 @@ function useOrderForm(props: OrderSheetProps): OrderForm {
       { onSuccess: onPlaced },
     )
   }
+  let message: string | null = touched ? problem : null
+  if (place.isError) message = orderErrorMessage(place.error)
   return {
-    values: { targetUrl, anchorText, notes },
-    setters: { setTargetUrl, setAnchorText, setNotes },
-    message: formMessage({
-      short,
-      error: place.isError ? place.error : null,
-      problem: touched ? problem : null,
-    }),
+    fields: {
+      values: { targetUrl, anchorText, notes },
+      onChange: { setTargetUrl, setAnchorText, setNotes },
+    },
+    message,
     short,
     pending: place.isPending,
     submit,
   }
 }
 
-interface MessageInput {
-  short: boolean
-  error: unknown
-  problem: string | null
-}
-
-function formMessage({ short, error, problem }: MessageInput): string | null {
-  if (short) return 'You need more credits for this site.'
-  if (error) return orderErrorMessage(error)
-  return problem
-}
-
-/** Order one placement: page to link to, link text, optional notes, paid in credits. */
+/** Order one placement in a centred pop-up: page, link text, notes, paid in credits. */
 export function OrderSheet(props: OrderSheetProps): JSX.Element {
   const { listing, balance, onClose } = props
   const form = useOrderForm(props)
   return (
-    <SideSheet
+    <CenterDialog
       label={`Order a placement on ${listing.domain}`}
-      header={<SheetTitle />}
+      header={<Title listing={listing} />}
       onClose={onClose}
     >
-      <div className="flex w-full max-w-[560px] flex-col gap-4 p-5">
-        <ListingSite listing={listing} />
-        <Facts listing={listing} />
-        <OrderFields values={form.values} onChange={form.setters} />
-        <Cost price={listing.credits} balance={balance} />
-        <p className="text-[12px] text-[var(--cat-ink-3)]">
-          You approve the article before it goes live. If the site can&apos;t publish it, your
-          credits come back automatically.
-        </p>
+      <div className="flex flex-col gap-4 px-5 pb-5">
+        <Stats listing={listing} />
+        <OrderFields {...form.fields} />
+        <Summary price={listing.credits} balance={balance} />
+        {form.short && <ShortNotice price={listing.credits} balance={balance} />}
         {form.message && (
           <p role="alert" className="text-[12.5px]" style={{ color: NEG }}>
             {form.message}
           </p>
         )}
-        <PrimaryButton
-          icon={ShoppingBag}
-          onClick={form.submit}
-          disabled={form.pending || form.short}
-        >
-          {form.pending ? 'Placing order…' : `Order for ${formatCredits(listing.credits)}`}
-        </PrimaryButton>
+        <OrderFooter form={form} price={listing.credits} onClose={onClose} />
       </div>
-    </SideSheet>
+    </CenterDialog>
   )
 }
 
-function SheetTitle(): JSX.Element {
-  return (
-    <div className="min-w-0">
-      <p className="text-[15px] font-semibold text-[var(--cat-ink)]">Order a placement</p>
-      <p className="text-[12px] text-[var(--cat-ink-3)]">An article on this site linking to you</p>
-    </div>
-  )
+interface OrderFooterProps {
+  form: OrderForm
+  price: number
+  onClose: () => void
 }
 
-interface OrderFieldsProps {
-  values: { targetUrl: string; anchorText: string; notes: string }
-  onChange: {
-    setTargetUrl: (v: string) => void
-    setAnchorText: (v: string) => void
-    setNotes: (v: string) => void
-  }
-}
-
-function OrderFields({ values, onChange }: OrderFieldsProps): JSX.Element {
+function OrderFooter({ form, price, onClose }: OrderFooterProps): JSX.Element {
   return (
-    <div className="flex flex-col gap-3">
-      <label>
-        <span className={LABEL}>Page to link to</span>
-        <input
-          className={FIELD}
-          value={values.targetUrl}
-          onChange={e => onChange.setTargetUrl(e.target.value)}
-          placeholder="https://yoursite.com/page"
-          inputMode="url"
-        />
-      </label>
-      <label>
-        <span className={LABEL}>Link text (anchor)</span>
-        <input
-          className={FIELD}
-          value={values.anchorText}
-          onChange={e => onChange.setAnchorText(e.target.value)}
-          maxLength={300}
-          placeholder="e.g. custom phone cases"
-        />
-      </label>
-      <label>
-        <span className={LABEL}>Notes for the writer (optional)</span>
-        <textarea
-          className={`${FIELD} h-[72px] py-2`}
-          value={values.notes}
-          onChange={e => onChange.setNotes(e.target.value)}
-          maxLength={2000}
-          placeholder="Topic ideas, things to mention or avoid"
-        />
-      </label>
+    <div className="flex flex-col gap-3 border-t border-[var(--cat-border)] pt-4">
+      <p className="text-[11.5px] text-[var(--cat-ink-3)]">
+        You approve the article before it goes live. If the site can&apos;t publish it, your credits
+        come back automatically.
+      </p>
+      <div className="flex items-center justify-end gap-2">
+        <button
+          type="button"
+          onClick={onClose}
+          className="h-[34px] rounded-lg px-3 text-[13px] font-medium text-[var(--cat-ink-2)] hover:bg-[var(--cat-hover)]"
+        >
+          Cancel
+        </button>
+        {form.short ? (
+          <span className="inline-flex h-[34px] items-center rounded-lg border border-[var(--cat-card-border)] px-3 text-[13px] font-medium text-[var(--cat-ink-3)]">
+            Not enough credits
+          </span>
+        ) : (
+          <PrimaryButton icon={ShoppingBag} onClick={form.submit} disabled={form.pending}>
+            {form.pending ? 'Placing order…' : `Order for ${formatCredits(price)}`}
+          </PrimaryButton>
+        )}
+      </div>
     </div>
   )
 }
