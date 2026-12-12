@@ -151,39 +151,20 @@ function orgIdFromConflict(data: unknown): number | undefined {
   return parsed.success ? parsed.data.organization.id : undefined
 }
 
-/**
- * Prompts to fall back on when generation fails.
- *
- * Deliberately **not** branded. The previous set asked "What is <brand> and what
- * do they do?", "How much does <brand> cost?", "<brand> reviews and reputation".
- * Those score ~100% visibility and measure nothing: an engine handed the brand
- * name will of course repeat it. The whole point of GEO tracking is the opposite
- * question — when a buyer who has never heard of you describes their *problem*,
- * do you get cited?
- *
- * These are problem-first and category-first, so a 0% score is real information
- * and a rising score is real progress. Generic by necessity because a failed
- * generation means we know nothing about the brand beyond its name — the backend
- * generator produces far sharper, niche-specific prompts and is always preferred.
- */
-function fallbackPrompts(brandName: string): string[] {
-  const brand = brandName.trim()
-  const prompts = [
-    'What are the best tools for this in 2026?',
-    'How do I choose between the options in this category?',
-    'What should I look for when evaluating a provider?',
-    'Which platform do experts recommend for a small team?',
-    'How do I get started with this?',
-  ]
-  // One branded prompt is worth keeping as a baseline — if an engine cannot even
-  // resolve the brand name, no amount of category ranking will help.
-  return brand ? [...prompts, `What is ${brand}?`] : prompts
-}
+/** Sample prompts for stub mode only (no backend). Never shown to real users. */
+const STUB_PROMPTS = [
+  'How do I check whether AI assistants recommend my website?',
+  'What is the best way to get cited in ChatGPT answers?',
+]
 
 /**
  * Suggest prompts to track for a brand/site via the analyzer's generate-prompts
- * endpoint (gated by a fresh onboarding token). Falls back to templated prompts
- * if the backend call fails so the step is never blocked.
+ * endpoint (gated by a fresh onboarding token).
+ *
+ * Returns an empty list when generation fails. It used to fill in generic
+ * questions ("What are the best tools for this in 2026?"), but onboarding
+ * prompts are tracked word for word, so those got tracked as if they were the
+ * brand's buyers' questions. An empty list lets the step ask the user instead.
  */
 export async function suggestPrompts(input: {
   brandName: string
@@ -191,7 +172,7 @@ export async function suggestPrompts(input: {
 }): Promise<string[]> {
   if (USE_STUBS) {
     await delay(STUB_DELAY_MS)
-    return fallbackPrompts(input.brandName)
+    return STUB_PROMPTS
   }
   try {
     let token: string | undefined
@@ -201,9 +182,9 @@ export async function suggestPrompts(input: {
       // Best-effort — the endpoint may accept the call without a token.
     }
     const prompts = await generatePrompts(input, token)
-    return prompts.length > 0 ? prompts : fallbackPrompts(input.brandName)
+    return prompts
   } catch {
-    return fallbackPrompts(input.brandName)
+    return []
   }
 }
 

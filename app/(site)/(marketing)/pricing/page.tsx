@@ -6,13 +6,13 @@ import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'rea
 import { MarketingShell } from '@/features/landing/components/MarketingShell'
 
 import { track } from '@/features/site/amplitude'
-import { Crown, Rocket, Zap } from '@/features/site/components/icons'
 import { LandingFaq } from '@/features/site/components/landing/landing-faq'
 import {
   AudienceSwitch,
   type PricingAudience,
 } from '@/features/site/components/pricing/audience-switch'
 import { PlanCard } from '@/features/site/components/pricing/plan-card'
+import { AGENCY_PLANS, PLANS } from '@/features/site/components/pricing/plans'
 import { PlanComparisonTable } from '@/features/site/components/pricing/plan-comparison-table'
 import {
   AGENCY_COLUMNS,
@@ -62,30 +62,6 @@ const CURRENCY_SYMBOLS: Record<string, string> = {
   ZAR: 'R',
 }
 
-type PlanCta = 'checkout' | 'contact'
-
-interface PlanConfig {
-  id: string
-  label: string
-  /** Base monthly price in GBP. `null` renders as "Custom" (Enterprise). */
-  price: number | null
-  /** Extra qualifier under the price, e.g. "per brand". */
-  priceNote?: string
-  period: string
-  description: string
-  icon: typeof Zap
-  popular?: boolean
-  features: string[]
-  /** Optional "Everything in X, plus:" lead-in, matching the home page cards. */
-  featuresLead?: string
-  comingSoonFeatures?: string[]
-  /** Not sold yet — renders a disabled "Coming soon" control instead of a CTA. */
-  comingSoon?: boolean
-  /** "checkout" → Dodo checkout; "contact" → Contact Sales. */
-  cta: PlanCta
-  ctaLabel?: string
-}
-
 // Card id → Dodo plan key. Only mapped ids may start a checkout; everything
 // else routes to Contact Sales.
 //
@@ -98,103 +74,6 @@ const CHECKOUT_PLAN_KEY: Record<string, 'starter' | 'agency'> = {
   'agency-brand-10': 'agency',
 }
 const CHECKOUTABLE = new Set(Object.keys(CHECKOUT_PLAN_KEY))
-
-// ── Individual flow ────────────────────────────────────────────────────────
-const PLANS: PlanConfig[] = [
-  {
-    id: 'starter',
-    label: 'Self-Serve Brand',
-    price: 79.99,
-    period: '/month',
-    description: 'Run it yourself — onboard, track, and improve your AI visibility.',
-    icon: Zap,
-    cta: 'checkout',
-    features: [
-      '1 brand / domain',
-      '10 prompts to rank & track',
-      'AI visibility score',
-      'Prompt ranking across AI engines',
-      'Competitor visibility tracking',
-      'Recommendations & improvement guidance',
-    ],
-  },
-  {
-    id: 'enterprise',
-    label: 'Enterprise',
-    price: null,
-    period: '',
-    description: 'For larger brands with higher prompt, multi-domain, or support needs.',
-    icon: Rocket,
-    cta: 'contact',
-    ctaLabel: 'Contact sales',
-    features: [
-      'Custom prompt volume',
-      'Multiple brands / domains',
-      'Advanced & dedicated support',
-      'Choose the AI engines you track',
-      'Preferred currency & billing terms',
-    ],
-  },
-]
-
-// ── Agency flow — per-brand cards are directly buyable (they sell the same
-// Dodo products as the Individual tiers, with the agency discount applied at
-// checkout); the workspace card stays a sales conversation. ──
-const AGENCY_PLANS: PlanConfig[] = [
-  {
-    id: 'agency-brand-10',
-    label: 'Per Brand · 10 prompts',
-    price: 69.99,
-    priceNote: 'per brand',
-    period: '/month',
-    description: 'Each client brand you onboard, billed per brand.',
-    icon: Zap,
-    popular: true,
-    cta: 'checkout',
-    ctaLabel: 'Buy now',
-    features: [
-      '1 brand / domain',
-      '10 prompts to rank & track',
-      'AI visibility score & prompt ranking',
-      'Competitor visibility tracking',
-      '15% agency discount applied',
-    ],
-  },
-  {
-    id: 'agency-account',
-    label: 'Agency Account',
-    price: 99.69,
-    period: '/month',
-    description: 'Manage multiple client brands from one SignalorAI workspace.',
-    icon: Crown,
-    comingSoon: true,
-    cta: 'contact',
-    features: [
-      'One workspace for all your clients',
-      'Add & manage multiple client brands',
-      '15% off every brand you onboard',
-      'Consolidated visibility across clients',
-    ],
-  },
-  {
-    id: 'agency-brand-25',
-    label: 'Per Brand · 25 prompts',
-    price: 99.69,
-    priceNote: 'per brand',
-    period: '/month',
-    description: 'More prompt coverage per client brand.',
-    icon: Rocket,
-    comingSoon: true,
-    cta: 'contact',
-    features: [
-      '1 brand / domain',
-      '25 prompts to rank & track',
-      'Everything in the 10-prompt brand',
-      'Recommendations & improvement guidance',
-      '15% agency discount applied',
-    ],
-  },
-]
 
 function PricingPageFallback() {
   return (
