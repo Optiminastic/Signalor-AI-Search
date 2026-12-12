@@ -19,7 +19,7 @@ export function ContentStudioView(): JSX.Element {
           </span>
         </h1>
         <p className="mt-0.5 text-[13px] text-[var(--cat-ink-3)]">
-          Improve live pages and review new pages the agent writes from your Brand Profile.
+          Improve the AI readiness of your pages with enhanced content.
         </p>
       </div>
       <StudioTabs active={studio.tab} onSelect={tab => studio.go({ tab })} />
