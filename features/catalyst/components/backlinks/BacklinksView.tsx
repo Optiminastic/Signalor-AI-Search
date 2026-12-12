@@ -7,6 +7,7 @@ import {
   type BacklinkTab,
 } from '@/features/catalyst/components/backlinks/BacklinksTabs'
 import { CitationGapsPanel } from '@/features/catalyst/components/backlinks/CitationGapsPanel'
+import { MarketplacePanel } from '@/features/catalyst/components/backlinks/marketplace/MarketplacePanel'
 import { ProfilePanel } from '@/features/catalyst/components/backlinks/profile/ProfilePanel'
 import { DashHeader } from '@/features/catalyst/components/dash/DashStat'
 
@@ -22,6 +23,7 @@ export function BacklinksView(): JSX.Element {
       <BacklinksTabs active={tab} onChange={setTab} />
       {tab === 'profile' && <ProfilePanel />}
       {tab === 'gaps' && <CitationGapsPanel />}
+      {tab === 'marketplace' && <MarketplacePanel />}
     </div>
   )
 }

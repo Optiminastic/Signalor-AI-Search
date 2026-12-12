@@ -1,12 +1,12 @@
 'use client'
 
 import { BRAND } from '@/features/catalyst/constants'
-import { BarChart3, Link2 } from '@/lib/icons'
+import { BarChart3, Link2, Store } from '@/lib/icons'
 import type { LucideIcon } from '@/lib/icons'
 
 // 'auto' (Auto Backlinks) is hidden from the tabs by product decision; its panel
 // and the daily schedules behind it still exist. Add it back to TABS to show it.
-export type BacklinkTab = 'profile' | 'gaps'
+export type BacklinkTab = 'profile' | 'gaps' | 'marketplace'
 
 interface TabDef {
   value: BacklinkTab
@@ -19,6 +19,8 @@ const TABS: TabDef[] = [
   { value: 'profile', label: 'Profile', icon: BarChart3 },
   // Observed gaps: the sites AI cites where you are missing.
   { value: 'gaps', label: 'Citation Gaps', icon: Link2 },
+  // Sites we can place the brand on, paid in credits, and its orders.
+  { value: 'marketplace', label: 'Marketplace', icon: Store },
 ]
 
 interface BacklinksTabsProps {
