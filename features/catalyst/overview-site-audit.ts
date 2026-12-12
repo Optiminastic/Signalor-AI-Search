@@ -64,6 +64,7 @@ export function siteAuditKpis(kpis: Kpi[], ov: SiteAuditOverview): Kpi[] {
     const [value, previous] = pair
     return {
       ...kpi,
+      detail: undefined, // the answer counts describe the live answers, not this snapshot
       value,
       previous: value === null ? null : previous,
       state: value === null ? 'empty' : 'ready',
@@ -225,24 +226,17 @@ export interface PillarScore {
   value: number
 }
 
-const AI_VISIBILITY_PILLAR = 'ai_visibility'
-
 /**
- * The GEO pillars the Site Audit scored (pillars it could not measure are left out).
- * The AI visibility pillar shows the live visibility when there is one, so the ring
- * and the KPI tile never disagree.
+ * AI visibility is left out of the rings: it is the headline KPI tile already, and its
+ * tiny value next to the site pillars read as a broken ring.
  */
-export function siteAuditPillars(
-  ov: SiteAuditOverview,
-  liveVisibility: number | null = null,
-): PillarScore[] {
+const LEFT_OUT = new Set(['ai_visibility'])
+
+/** The site's GEO pillars the Site Audit scored (pillars it could not measure are left out). */
+export function siteAuditPillars(ov: SiteAuditOverview): PillarScore[] {
   return ov.signalor.pillars
-    .filter((p): p is typeof p & { score: number } => p.score !== null)
-    .map(p => ({
-      key: p.key,
-      label: p.label,
-      value: p.key === AI_VISIBILITY_PILLAR && liveVisibility !== null ? liveVisibility : p.score,
-    }))
+    .filter((p): p is typeof p & { score: number } => p.score !== null && !LEFT_OUT.has(p.key))
+    .map(p => ({ key: p.key, label: p.label, value: p.score }))
 }
 
 interface PromptsSource {

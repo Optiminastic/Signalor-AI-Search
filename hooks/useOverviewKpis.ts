@@ -26,9 +26,11 @@ export interface Kpi {
   /** What "last time" means for this number. */
   comparedWith: string
   state: KpiState
+  /** A plain-words line under the label, e.g. "12 of 15 answers mentioned you". */
+  detail?: string
 }
 
-export type KpiData = Pick<Kpi, 'value' | 'previous' | 'state'>
+export type KpiData = Pick<Kpi, 'value' | 'previous' | 'state' | 'detail'>
 
 const VS_PERIOD = 'vs previous period (same prompts)'
 
@@ -95,6 +97,15 @@ export function buildKpis(values: KpiData[]): Kpi[] {
   }))
 }
 
+/** "12 of 15 answers mentioned you, 12 with a citation", or nothing before any answer. */
+export function answersDetail(answers: OverviewKpis['answers']): string | undefined {
+  if (!answers?.current || answers.naming === undefined) return undefined
+  const base = `${answers.naming} of ${answers.current} answers mentioned you`
+  return answers.naming_cited === undefined
+    ? base
+    : `${base}, ${answers.naming_cited} with a citation`
+}
+
 function toValues(k: OverviewKpis | undefined, loading: boolean): KpiData[] {
   const metric = (m: OverviewKpis['ai_visibility'] | undefined): KpiData =>
     data(m?.value ?? null, m?.previous ?? null, loading)
@@ -103,7 +114,7 @@ function toValues(k: OverviewKpis | undefined, loading: boolean): KpiData[] {
       ? { value: null, previous: null, state: 'connect' }
       : data(k?.ai_traffic.value ?? null, null, loading)
   return [
-    metric(k?.ai_visibility),
+    { ...metric(k?.ai_visibility), detail: loading ? undefined : answersDetail(k?.answers) },
     metric(k?.share_of_voice),
     metric(k?.citation_share),
     metric(k?.sentiment),
