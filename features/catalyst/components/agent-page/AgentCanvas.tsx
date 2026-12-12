@@ -16,6 +16,7 @@ import { GuestPostsPanel } from '@/features/catalyst/components/agent-page/guest
 import { IndexingPanel } from '@/features/catalyst/components/agent-page/indexing/IndexingPanel'
 import { KeywordsPanel } from '@/features/catalyst/components/agent-page/keywords/KeywordsPanel'
 import { PromptPresencePanel } from '@/features/catalyst/components/agent-page/prompts/PromptPresencePanel'
+import { RunsPanel } from '@/features/catalyst/components/agent-page/runs/RunsPanel'
 import { SocialPanel } from '@/features/catalyst/components/agent-page/social/SocialPanel'
 import { RankTrackingPanel } from '@/features/catalyst/components/agent-page/tracking/RankTrackingPanel'
 import { isSatelliteDraft } from '@/features/catalyst/satellite-topics'
@@ -31,15 +32,21 @@ interface AgentCanvasProps {
   lastTools: string[]
 }
 
+/** Each tab's heading; the Activity tab's depends on whether the agent is working. */
+const HEADINGS: Record<Exclude<BoardTab, 'activity'>, string> = {
+  approvals: 'Approvals',
+  indexing: 'Indexing on Google',
+  articles: 'Articles on signalor.ai sites',
+  social: 'Social presence',
+  prompts: 'Prompt presence',
+  guest: 'Guest posts',
+  keywords: 'Keywords on Google',
+  tracking: 'Tracking',
+  runs: 'What the agent did on its own',
+}
+
 function heading(tab: BoardTab, thinking: boolean): string {
-  if (tab === 'approvals') return 'Approvals'
-  if (tab === 'indexing') return 'Indexing on Google'
-  if (tab === 'articles') return 'Articles on signalor.ai sites'
-  if (tab === 'social') return 'Social presence'
-  if (tab === 'prompts') return 'Prompt presence'
-  if (tab === 'guest') return 'Guest posts'
-  if (tab === 'keywords') return 'Keywords on Google'
-  if (tab === 'tracking') return 'Tracking'
+  if (tab !== 'activity') return HEADINGS[tab]
   return thinking ? 'Working on it' : 'What the agent did'
 }
 
@@ -107,6 +114,7 @@ function BoardPanel({
   if (tab === 'approvals') return <AgentApprovalsPanel orgSlug={orgSlug} approvals={approvals} />
   if (tab === 'indexing') return <IndexingPanel orgSlug={orgSlug} />
   if (tab === 'tracking') return <RankTrackingPanel orgSlug={orgSlug} />
+  if (tab === 'runs') return <RunsPanel orgSlug={orgSlug} />
   return (
     <>
       <AgentActivityFeed thinking={thinking} lastTools={lastTools} />

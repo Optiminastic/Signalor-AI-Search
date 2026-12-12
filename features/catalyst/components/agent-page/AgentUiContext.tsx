@@ -18,12 +18,20 @@ const AgentUiContext = createContext<AgentUiState | null>(null)
 
 interface AgentUiProviderProps {
   orgSlug: string
+  /** The tab to open first, e.g. from a link like `/agent-mode?tab=approvals`. */
+  initialTab?: BoardTab
   children: ReactNode
 }
 
 /** UI state shared between the chat and the board in an open Agent mode chat. */
-export function AgentUiProvider({ orgSlug, children }: AgentUiProviderProps): JSX.Element {
-  const [tab, setRawTab] = useState<BoardTab>('activity')
+export function AgentUiProvider({
+  orgSlug,
+  initialTab,
+  children,
+}: AgentUiProviderProps): JSX.Element {
+  const [tab, setRawTab] = useState<BoardTab>(
+    initialTab && !HIDDEN_TABS.has(initialTab) ? initialTab : 'activity',
+  )
   const [toolsOpen, setToolsOpen] = useState(false)
   // A tab taken off the board can't be opened by a chip, a link or anything else.
   const setTab = useCallback((next: BoardTab) => {

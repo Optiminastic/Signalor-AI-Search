@@ -1,5 +1,6 @@
 import {
   IconAppsFilled,
+  IconCalendarFilled,
   IconClipboardListFilled,
   IconLayoutGridFilled,
   IconLinkFilled,
@@ -140,6 +141,14 @@ export const PLAN_NAV: NavEntry = {
   icon: IconClipboardListFilled,
   label: 'Plan',
   href: 'plan',
+}
+
+// Calendar: the Growth Agent's month plan day by day (what it will publish and send).
+// Separate from Plan, which is the agency's deliverables roadmap.
+export const CALENDAR_NAV: NavEntry = {
+  icon: IconCalendarFilled,
+  label: 'Calendar',
+  href: 'calendar',
 }
 
 // Actions (the plan + tasks board) stays a top-level entry so its open-task

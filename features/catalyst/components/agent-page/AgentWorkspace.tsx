@@ -1,6 +1,6 @@
 'use client'
 
-import { usePathname } from 'next/navigation'
+import { usePathname, useSearchParams } from 'next/navigation'
 
 import { AgentBackdrop } from '@/features/catalyst/components/agent-page/AgentBackdrop'
 import { AgentCanvas } from '@/features/catalyst/components/agent-page/AgentCanvas'
@@ -8,6 +8,7 @@ import { AgentChatPanel } from '@/features/catalyst/components/agent-page/AgentC
 import { AgentHome } from '@/features/catalyst/components/agent-page/AgentHome'
 import { AgentTopBar } from '@/features/catalyst/components/agent-page/AgentTopBar'
 import { AgentUiProvider } from '@/features/catalyst/components/agent-page/AgentUiContext'
+import { boardTabFrom } from '@/features/catalyst/components/agent-page/BoardTabs'
 import { TrackingRail } from '@/features/catalyst/components/agent-page/tracking/TrackingRail'
 import { useAgentChats } from '@/hooks/useAgentChats'
 import { useAgentModeChat } from '@/hooks/useAgentModeChat'
@@ -66,13 +67,15 @@ function chatIdFromPath(pathname: string, agentHref: string): string | undefined
  */
 function AgentMain({ orgSlug, brandName, chatId, agentHref, chats }: AgentMainProps): JSX.Element {
   const program = useAgentModeProgram(orgSlug)
+  // A link such as ?tab=approvals opens the board directly, with no chat needed first.
+  const linkedTab = boardTabFrom(useSearchParams().get('tab'))
   const chat = useAgentModeChat({
     orgSlug,
     chatId,
     onStarted: id => window.history.pushState(null, '', `${agentHref}/${id}`),
   })
   if (program.error) return <ProgramNotice message={program.error} />
-  if (!chatId && !chat.thinking && chat.messages.length === 0) {
+  if (!linkedTab && !chatId && !chat.thinking && chat.messages.length === 0) {
     return (
       <AgentHome
         orgSlug={orgSlug}
@@ -84,7 +87,7 @@ function AgentMain({ orgSlug, brandName, chatId, agentHref, chats }: AgentMainPr
     )
   }
   return (
-    <AgentUiProvider orgSlug={orgSlug}>
+    <AgentUiProvider orgSlug={orgSlug} initialTab={linkedTab}>
       <div className="flex min-h-0 flex-1 gap-3 px-4 pb-4">
         <AgentChatPanel orgSlug={orgSlug} brandName={brandName} chat={chat} />
         <AgentCanvas

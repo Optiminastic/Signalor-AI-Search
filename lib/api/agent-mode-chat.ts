@@ -10,7 +10,17 @@ const chatMessageSchema = z
     role: z.enum(['user', 'assistant']),
     status: z.enum(['pending', 'complete', 'failed']),
     content: z.string(),
-    tool_trace: z.array(z.object({ tool: z.string(), write: z.boolean() })),
+    tool_trace: z.array(
+      z.object({
+        tool: z.string(),
+        write: z.boolean(),
+        ok: z.boolean().catch(true),
+        stat: z.string().optional(),
+        task_ids: z.array(z.number()).optional(),
+      }),
+    ),
+    // How long a finished reply took; null while it is being written.
+    duration_ms: z.number().nullable().catch(null),
   })
   .transform(m => ({
     id: m.id,
@@ -20,6 +30,13 @@ const chatMessageSchema = z
     changedPlan: m.tool_trace.some(t => t.write),
     /** Tools the agent used for this reply, in order (for the live activity canvas). */
     tools: m.tool_trace.map(t => t.tool),
+    /** Every tool call, in order, with whether it worked (shown live while pending). */
+    steps: m.tool_trace.map(t => ({ tool: t.tool, ok: t.ok })),
+    /** Headlines from the tools ("scanned 1,240 citations"), first one shown beside the tool count. */
+    stats: m.tool_trace.flatMap(t => (t.stat ? [t.stat] : [])),
+    durationMs: m.duration_ms,
+    /** Tasks a drafting tool started for this reply, shown as live cards under it. */
+    cardTaskIds: m.tool_trace.flatMap(t => t.task_ids ?? []),
   }))
 
 const chatEnvelope = z.object({ messages: z.array(chatMessageSchema) })
@@ -42,12 +59,21 @@ export async function listChats(orgSlug: string): Promise<AgentChatSummary[]> {
   return (await agentModeRequest(programPath(orgSlug, 'chats'), chatListEnvelope)).conversations
 }
 
+/** The composer's toggles: a stronger model ("Think") and web search ("Search"). */
+export interface ChatTurnOptions {
+  think: boolean
+  search: boolean
+}
+
+export const DEFAULT_TURN: ChatTurnOptions = { think: false, search: false }
+
 /** Starts a new chat with its first question; returns the chat and its thread. */
 export async function startChat(
   orgSlug: string,
   message: string,
+  turn: ChatTurnOptions = DEFAULT_TURN,
 ): Promise<{ chat: AgentChatSummary; messages: AgentChatMessage[] }> {
-  const options = { method: 'POST' as const, body: { message } }
+  const options = { method: 'POST' as const, body: { message, ...turn } }
   const data = await agentModeRequest(programPath(orgSlug, 'chats'), startedEnvelope, options)
   return { chat: data.conversation, messages: data.messages }
 }
@@ -61,14 +87,16 @@ interface SendChatOptions {
   orgSlug: string
   chatId: string
   message: string
+  turn?: ChatTurnOptions
 }
 
 export async function sendChat({
   orgSlug,
   chatId,
   message,
+  turn = DEFAULT_TURN,
 }: SendChatOptions): Promise<AgentChatMessage[]> {
   const path = programPath(orgSlug, 'chats', encodeURIComponent(chatId))
-  const options = { method: 'POST' as const, body: { message } }
+  const options = { method: 'POST' as const, body: { message, ...turn } }
   return (await agentModeRequest(path, chatEnvelope, options)).messages
 }

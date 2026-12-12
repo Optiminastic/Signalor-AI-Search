@@ -12,6 +12,7 @@ export type BoardTab =
   | 'approvals'
   | 'indexing'
   | 'tracking'
+  | 'runs'
 
 export interface BoardBadges {
   awaiting: number
@@ -38,6 +39,7 @@ const TABS: { id: BoardTab; label: string; className?: string }[] = [
   { id: 'prompts', label: 'Prompts' },
   { id: 'approvals', label: 'Approvals' },
   { id: 'indexing', label: 'Indexing' },
+  { id: 'runs', label: 'Runs' },
   // Wide screens show tracking in its own column on the right instead.
   { id: 'tracking', label: 'Tracking', className: 'min-[1440px]:hidden' },
 ]
@@ -49,6 +51,12 @@ const TABS: { id: BoardTab; label: string; className?: string }[] = [
  * Put a tab back by removing it here and re-adding it to TABS.
  */
 export const HIDDEN_TABS: ReadonlySet<BoardTab> = new Set<BoardTab>(['social', 'keywords'])
+
+/** A tab named in a URL (`?tab=approvals`), if it is a real, visible tab. */
+export function boardTabFrom(value: string | null): BoardTab | undefined {
+  const tab = TABS.find(t => t.id === value)?.id
+  return tab && !HIDDEN_TABS.has(tab) ? tab : undefined
+}
 
 export function boardPanelId(tab: BoardTab): string {
   return `agent-board-panel-${tab}`

@@ -201,7 +201,7 @@ const decisionSchema = z
 export type ActionDecision = z.infer<typeof decisionSchema>
 
 /** One thing that happened to an action, oldest first. */
-const timelineEntrySchema = z
+export const timelineEntrySchema = z
   .object({
     at: z.string(),
     type: z.string(),
@@ -269,12 +269,19 @@ const taskActionSchema = z.object({
   version: z.number().nullable(),
 })
 
-const needsContactSchema = z.object({ domain: z.string(), reason: z.string() })
+const needsContactSchema = z.object({
+  domain: z.string(),
+  reason: z.string(),
+  /** A person at the site the owner can reach on LinkedIn, when a contact finder knew one. */
+  linkedin_url: z.string().url().optional().catch(undefined),
+  contact_name: z.string().optional().catch(undefined),
+  contact_title: z.string().optional().catch(undefined),
+})
+
+export type NeedsContact = z.infer<typeof needsContactSchema>
 
 /** Set when the agent found no contact email for the task's site and is waiting for the owner. */
-function needsContactOf(
-  payload: Record<string, unknown> | null,
-): { domain: string; reason: string } | null {
+function needsContactOf(payload: Record<string, unknown> | null): NeedsContact | null {
   const parsed = needsContactSchema.safeParse(payload?.needs_contact)
   return parsed.success ? parsed.data : null
 }
@@ -412,7 +419,8 @@ export async function editAction(input: EditInput): Promise<AgentActionDetail> {
 
 const taskUpdateResult = z.object({ id: z.number() }).passthrough()
 
-export type PlanTaskChoice = 'skipped' | 'planned'
+/** `done` is accepted only for the owner's own to-dos (website fixes). */
+export type PlanTaskChoice = 'skipped' | 'planned' | 'done'
 
 /** Skip a not-yet-started plan task, or restore a skipped one. */
 export async function setPlanTaskStatus(

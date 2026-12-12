@@ -46,6 +46,13 @@ export const queryKeys = {
     chat: (orgSlug: string, chatId: string) => ['agent-mode', orgSlug, 'chats', chatId] as const,
     approvals: (orgSlug: string) => ['agent-mode', orgSlug, 'approvals'] as const,
     planActions: (orgSlug: string) => ['agent-mode', orgSlug, 'plan-actions'] as const,
+    planCalendar: (orgSlug: string) => ['agent-mode', orgSlug, 'plan-calendar'] as const,
+    runs: (orgSlug: string) => ['agent-mode', orgSlug, 'runs'] as const,
+    run: (orgSlug: string, runId: number) => ['agent-mode', orgSlug, 'runs', runId] as const,
+    routines: (orgSlug: string) => ['agent-mode', orgSlug, 'routines'] as const,
+    status: (orgSlug: string) => ['agent-mode', orgSlug, 'status'] as const,
+    taskFlow: (orgSlug: string, taskId: number) =>
+      ['agent-mode', orgSlug, 'task-flow', taskId] as const,
     activity: (orgSlug: string) => ['agent-mode', orgSlug, 'activity'] as const,
     finders: (orgSlug: string) => ['agent-mode', orgSlug, 'finders'] as const,
     gmail: (orgSlug: string) => ['agent-mode', orgSlug, 'gmail'] as const,

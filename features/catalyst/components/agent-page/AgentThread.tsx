@@ -3,15 +3,17 @@
 import { useCallback, useEffect, useRef, useState, type RefObject } from 'react'
 
 import { AgentRichText } from '@/features/catalyst/components/agent-page/AgentRichText'
+import { OutreachCards } from '@/features/catalyst/components/agent-page/OutreachCards'
 import { replyActions } from '@/features/catalyst/components/agent-page/reply-actions'
 import { ReplyActionChips } from '@/features/catalyst/components/agent-page/ReplyActionChips'
+import { ReplyHeader } from '@/features/catalyst/components/agent-page/ReplyHeader'
+import { WorkingReply } from '@/features/catalyst/components/agent-page/WorkingReply'
 import { useTypewriter } from '@/hooks/useTypewriter'
 import type { AgentChatMessage } from '@/lib/api/agent-mode-chat'
 
 const USER_BUBBLE =
   'max-w-[85%] whitespace-pre-line rounded-2xl rounded-br-md bg-[var(--cat-ink)]/[0.06] px-3.5 py-2 text-[13px] text-[var(--cat-ink)] dark:bg-white/10'
 const AGENT_BUBBLE = 'max-w-[95%] text-[13px] leading-relaxed text-[var(--cat-ink)]'
-const AGENT_META = 'mb-1 text-[11px] text-[var(--cat-ink-3)]'
 
 interface AgentThreadProps {
   messages: AgentChatMessage[]
@@ -45,17 +47,14 @@ function AgentReply({ message, onGrow, actions }: AgentReplyProps): JSX.Element 
     if (typing) onGrow()
   }, [visible, typing, onGrow])
 
-  if (message.status === 'pending') {
-    return (
-      <p role="status" className="cat-agent-shimmer text-[13px] font-medium">
-        Thinking…
-      </p>
-    )
-  }
+  if (message.status === 'pending') return <WorkingReply message={message} />
   return (
     <div className={AGENT_BUBBLE}>
-      {message.tools.length > 0 && <p className={AGENT_META}>Checked your data</p>}
+      <ReplyHeader message={message} />
       <AgentRichText text={typing ? closeOpenBold(visible) : visible} />
+      {!typing && message.cardTaskIds.length > 0 && (
+        <OutreachCards taskIds={message.cardTaskIds} onGrow={onGrow} />
+      )}
       {!typing && message.changedPlan && (
         <p className="text-primary-ink mt-2 text-[11px] font-medium">Plan updated</p>
       )}

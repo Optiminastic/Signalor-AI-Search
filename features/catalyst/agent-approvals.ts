@@ -102,6 +102,7 @@ export function kindLabel(kind: string): string {
   if (isArticle(kind)) return 'Article'
   if (kind === 'send_outreach_email') return 'Outreach email'
   if (kind === 'send_follow_up') return 'Follow-up email'
+  if (kind === 'publish_social_post') return 'Social post'
   return 'Action'
 }
 

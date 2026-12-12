@@ -182,6 +182,39 @@ const LINES: Record<string, Describe> = {
           detail: 'Keywords where they rank and you don’t.',
           tone: 'success',
         },
+  agent_task_added: e => ({
+    title: `Added to your calendar: ${e.taskTitle}`,
+    detail: `Planned for ${text(e.detail.date)}. Nothing is sent until you approve its draft.`,
+    tone: 'success',
+  }),
+  agent_run_finished: e =>
+    e.detail.status === 'succeeded'
+      ? {
+          title: `Weekly review done: ${String(e.detail.added ?? 0)} tasks added`,
+          detail: 'The agent read your latest signals and filled gaps in this month’s plan.',
+          tone: 'success',
+        }
+      : {
+          title: 'Weekly review stopped early',
+          detail: 'Nothing was sent. Open the run to see where it stopped.',
+          tone: 'attention',
+        },
+  finding_opened: e => ({
+    title: `Needs you: ${e.taskTitle}`,
+    detail:
+      'Added to your calendar as a website fix. The agent closes it when the problem is gone.',
+    tone: 'attention',
+  }),
+  finding_fixed: e => ({
+    title: `Fixed: ${e.taskTitle}`,
+    detail: 'The agent checked again and the problem is gone.',
+    tone: 'success',
+  }),
+  month_plan_created: e => ({
+    title: `Planned next month: ${String(e.detail.tasks ?? 0)} tasks`,
+    detail: `From ${text(e.detail.starts_on)} to ${text(e.detail.ends_on)}. Work already done is not repeated.`,
+    tone: 'success',
+  }),
   satellite_topics_planned: e => ({
     title: `Planned ${String(e.detail.count ?? 0)} articles on signalor.ai sites`,
     detail: 'One every 3 days, each mentioning you. You can skip any topic.',

@@ -1,4 +1,5 @@
 import { kindLabel } from '@/features/catalyst/agent-approvals'
+import { rowAction } from '@/features/catalyst/approval-groups'
 import { ActionStateBadge } from '@/features/catalyst/components/agent-page/approvals/ActionStateBadge'
 import type { ActionState } from '@/lib/api/agent-mode-approvals'
 import { ChevronRight } from '@/lib/icons'
@@ -34,7 +35,10 @@ export function ApprovalRow({ row, onOpen }: ApprovalRowProps): JSX.Element {
           </span>
         </span>
         <ActionStateBadge state={row.state} kind={row.kind} />
-        <ChevronRight size={14} className="shrink-0 text-[var(--cat-ink-3)]" aria-hidden="true" />
+        <span className="flex shrink-0 items-center gap-0.5 text-[12px] font-medium text-[var(--cat-ink-2)]">
+          {rowAction(row.state)}
+          <ChevronRight size={14} className="text-[var(--cat-ink-3)]" aria-hidden="true" />
+        </span>
       </button>
     </li>
   )
