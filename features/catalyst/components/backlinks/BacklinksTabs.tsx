@@ -1,10 +1,12 @@
 'use client'
 
 import { BRAND } from '@/features/catalyst/constants'
-import { BarChart3, Gift, Link2, ShoppingBag, Sparkles } from '@/lib/icons'
+import { BarChart3, Link2 } from '@/lib/icons'
 import type { LucideIcon } from '@/lib/icons'
 
-export type BacklinkTab = 'profile' | 'auto' | 'gaps' | 'free' | 'paid'
+// 'auto' (Auto Backlinks) is hidden from the tabs by product decision; its panel
+// and the daily schedules behind it still exist. Add it back to TABS to show it.
+export type BacklinkTab = 'profile' | 'gaps'
 
 interface TabDef {
   value: BacklinkTab
@@ -15,11 +17,8 @@ interface TabDef {
 const TABS: TabDef[] = [
   // Who links to you today comes first: it is free to look at and frames the rest.
   { value: 'profile', label: 'Profile', icon: BarChart3 },
-  { value: 'auto', label: 'Auto Backlinks', icon: Sparkles },
-  // Observed gaps rank above generated suggestions: these are measured, not guessed.
+  // Observed gaps: the sites AI cites where you are missing.
   { value: 'gaps', label: 'Citation Gaps', icon: Link2 },
-  { value: 'free', label: 'Free Backlinks', icon: Gift },
-  { value: 'paid', label: 'Paid Backlinks', icon: ShoppingBag },
 ]
 
 interface BacklinksTabsProps {
