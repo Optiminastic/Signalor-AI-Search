@@ -11,6 +11,7 @@ import { AffiliateCapture } from '@/features/site/components/analytics/affiliate
 import { AhrefsAnalytics } from '@/features/site/components/analytics/ahrefs-analytics'
 import { ClarityInit } from '@/features/site/components/analytics/clarity'
 import { GitBookWidget } from '@/features/site/components/analytics/gitbook-widget'
+import { GoogleAdsTag } from '@/features/site/components/analytics/google-ads'
 import { GoogleAnalytics } from '@/features/site/components/analytics/google-analytics'
 import {
   GoogleTagManager,
@@ -72,6 +73,7 @@ export default function SiteLayout({ children }: { children: React.ReactNode }):
       <Amplitude />
       <ClarityInit />
       <GoogleAnalytics />
+      <GoogleAdsTag />
       <AhrefsAnalytics />
       {/* <GitBookWidget /> */}
       <Suspense fallback={null}>

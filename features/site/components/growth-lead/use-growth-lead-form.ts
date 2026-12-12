@@ -12,6 +12,7 @@ import {
   type GrowthLeadInput,
   type GrowthLeadPayload,
 } from '@/features/site/lib/api/growth-lead'
+import { reportLeadConversion } from '@/features/site/lib/google-ads'
 import { trackGtmEvent } from '@/features/site/lib/gtm-event'
 
 /** Shared `form_id` so GTM/GA can filter every event of this form. */
@@ -91,6 +92,7 @@ export function useGrowthLeadForm(onSuccess: () => void): UseGrowthLeadForm {
     try {
       await submitGrowthLead(values)
       trackGtmEvent(LEAD_FORM_EVENTS.success, { form_id: FORM_ID, service: values.service })
+      reportLeadConversion()
       onSuccess()
     } catch (err) {
       const error = toError(err)
