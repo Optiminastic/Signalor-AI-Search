@@ -13,6 +13,12 @@ export const queryKeys = {
     orgs: (email: string) => ['catalyst', 'orgs', email] as const,
     runs: (orgId: number, email: string) => ['catalyst', 'runs', orgId, email] as const,
     visibility: (slug: string) => ['catalyst', 'visibility', slug] as const,
+    contentDrafts: (slug: string) => ['catalyst', 'content-drafts', slug] as const,
+    contentGaps: (slug: string) => ['catalyst', 'content-gaps', slug] as const,
+    masterSow: (slug: string) => ['catalyst', 'master-sow', slug] as const,
+    contentCalendar: (slug: string, start: string) =>
+      ['catalyst', 'content-calendar', slug, start] as const,
+    contentDraft: (slug: string, id: number) => ['catalyst', 'content-draft', slug, id] as const,
     competitors: (slug: string) => ['catalyst', 'competitors', slug] as const,
     brandProfile: (orgSlug: string) => ['catalyst', 'brand-profile', orgSlug] as const,
     prompts: (slug: string) => ['catalyst', 'prompts', slug] as const,

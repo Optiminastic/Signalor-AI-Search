@@ -1,6 +1,8 @@
 'use client'
 
-import { useEffect, useMemo, useState } from 'react'
+import { useMutation, useQuery } from '@tanstack/react-query'
+import { useEffect, useMemo, useRef, useState } from 'react'
+import { toast } from 'sonner'
 
 import {
   applyEdits,
@@ -13,18 +15,22 @@ import {
 } from '@/features/catalyst/plan/master-sow'
 import { MASTER_SOW } from '@/features/catalyst/plan/master-sow-data'
 import { useActiveProject } from '@/hooks/useActiveProject'
+import { getMasterSow, saveMasterSow } from '@/lib/api/master-sow'
+import { queryKeys } from '@/lib/query-keys'
 
-const STORAGE_PREFIX = 'signalor.masterSow.'
+/** Where this browser kept the sheet before it was saved per brand; read once to carry it over. */
+const LEGACY_PREFIX = 'signalor.masterSow.'
 const DEFAULT_FILTER: SowFilter = { pillar: 'all', week: null, includeLocal: true }
+const SAVE_DELAY_MS = 700
 
 interface Saved {
   tier: SowTier
   edits: SowEdits
 }
 
-function read(key: string): Saved | null {
+function readLegacy(slug: string): Saved | null {
   try {
-    const raw = window.localStorage.getItem(key)
+    const raw = window.localStorage.getItem(`${LEGACY_PREFIX}${slug}`)
     return raw ? (JSON.parse(raw) as Saved) : null
   } catch {
     return null
@@ -47,39 +53,75 @@ export interface MasterSow {
 }
 
 /**
- * The Master SOW sheet's state. Tier and inline edits are kept per brand in this
- * browser, so the agency's tailoring survives a reload; filters reset each visit.
+ * Tier and edits come from the brand's saved SOW and are saved back shortly after each
+ * change, so the whole team sees the same sheet. A brand with nothing saved yet takes
+ * this browser's old local copy, if any, and saves it once.
  */
+function useSavedSow(): { sheet: Saved; setSheet: (next: Saved) => void } {
+  const { email, slug } = useActiveProject()
+  const [sheet, setSheetState] = useState<Saved>({ tier: 'growth', edits: {} })
+  const loadedFor = useRef<string | null>(null)
+  const dirty = useRef(false)
+  const query = useQuery({
+    queryKey: queryKeys.catalyst.masterSow(slug ?? ''),
+    enabled: Boolean(email && slug),
+    queryFn: () => getMasterSow(slug as string, email as string),
+  })
+  const save = useMutation({
+    mutationFn: (next: Saved) => saveMasterSow(slug as string, email as string, next),
+    onSuccess: () => window.localStorage.removeItem(`${LEGACY_PREFIX}${slug ?? ''}`),
+    onError: () =>
+      toast.error('Couldn’t save the SOW. Only the brand owner or agency admins can edit it.'),
+  })
+  useEffect(() => {
+    if (!query.data || !slug || loadedFor.current === slug) return
+    const legacy = query.data.saved ? null : readLegacy(slug)
+    loadedFor.current = slug
+    dirty.current = legacy !== null
+    setSheetState(legacy ?? { tier: query.data.tier, edits: query.data.edits as SowEdits })
+  }, [query.data, slug])
+  useDebouncedSave(sheet, dirty, save.mutate)
+  const setSheet = (next: Saved): void => {
+    dirty.current = true
+    setSheetState(next)
+  }
+  return { sheet, setSheet }
+}
+
+function useDebouncedSave(
+  sheet: Saved,
+  dirty: { current: boolean },
+  save: (next: Saved) => void,
+): void {
+  useEffect(() => {
+    if (!dirty.current) return
+    const timer = window.setTimeout(() => {
+      dirty.current = false
+      save(sheet)
+    }, SAVE_DELAY_MS)
+    return () => window.clearTimeout(timer)
+  }, [sheet, dirty, save])
+}
+
+/** The Master SOW sheet's state: saved tier and edits, plus filters that reset each visit. */
 export function useMasterSow(): MasterSow {
-  const { slug } = useActiveProject()
-  const key = `${STORAGE_PREFIX}${slug ?? 'none'}`
+  const { sheet, setSheet } = useSavedSow()
   const [filter, setFilterState] = useState<SowFilter>(DEFAULT_FILTER)
-  const [tier, setTier] = useState<SowTier>('growth')
-  const [edits, setEdits] = useState<SowEdits>({})
-  // Which brand's saved state is loaded: nothing is saved until it is, so switching
-  // brands never writes one brand's edits under another's key.
-  const [loaded, setLoaded] = useState<string | null>(null)
-  useEffect(() => {
-    const saved = read(key)
-    setTier(saved?.tier ?? 'growth')
-    setEdits(saved?.edits ?? {})
-    setLoaded(key)
-  }, [key])
-  useEffect(() => {
-    if (loaded !== key) return
-    window.localStorage.setItem(key, JSON.stringify({ tier, edits } satisfies Saved))
-  }, [loaded, key, tier, edits])
-  const all = useMemo(() => applyEdits(MASTER_SOW, edits), [edits])
+  const all = useMemo(() => applyEdits(MASTER_SOW, sheet.edits), [sheet.edits])
   return {
     all,
     rows: visibleActivities(all, filter),
     counts: pillarCounts(all, filter.includeLocal),
     filter,
     setFilter: next => setFilterState(f => ({ ...f, ...next })),
-    tier,
-    setTier,
-    edit: (id, field, value) => setEdits(e => ({ ...e, [id]: { ...e[id], [field]: value } })),
-    edited: Object.keys(edits).length > 0,
-    reset: () => setEdits({}),
+    tier: sheet.tier,
+    setTier: tier => setSheet({ ...sheet, tier }),
+    edit: (id, field, value) =>
+      setSheet({
+        ...sheet,
+        edits: { ...sheet.edits, [id]: { ...sheet.edits[id], [field]: value } },
+      }),
+    edited: Object.keys(sheet.edits).length > 0,
+    reset: () => setSheet({ ...sheet, edits: {} }),
   }
 }
