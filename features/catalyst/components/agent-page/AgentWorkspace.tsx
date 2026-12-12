@@ -9,7 +9,6 @@ import { AgentHome } from '@/features/catalyst/components/agent-page/AgentHome'
 import { AgentTopBar } from '@/features/catalyst/components/agent-page/AgentTopBar'
 import { AgentUiProvider } from '@/features/catalyst/components/agent-page/AgentUiContext'
 import { boardTabFrom } from '@/features/catalyst/components/agent-page/BoardTabs'
-import { TrackingRail } from '@/features/catalyst/components/agent-page/tracking/TrackingRail'
 import { useAgentChats } from '@/hooks/useAgentChats'
 import { useAgentModeChat } from '@/hooks/useAgentModeChat'
 import { useAgentModeProgram } from '@/hooks/useAgentModeProgram'
@@ -62,7 +61,7 @@ function chatIdFromPath(pathname: string, agentHref: string): string | undefined
 
 /**
  * Centred home for a new chat. Once a chat starts (or a saved one is opened), the
- * conversation docks into a left column and the live activity board animates in.
+ * conversation fills the page; the board opens over it as a panel when asked for.
  * A new chat moves to its own URL without remounting, so the dock animation plays once.
  */
 function AgentMain({ orgSlug, brandName, chatId, agentHref, chats }: AgentMainProps): JSX.Element {
@@ -95,7 +94,6 @@ function AgentMain({ orgSlug, brandName, chatId, agentHref, chats }: AgentMainPr
           thinking={chat.thinking}
           lastTools={lastReplyTools(chat.messages)}
         />
-        <TrackingRail orgSlug={orgSlug} />
       </div>
     </AgentUiProvider>
   )

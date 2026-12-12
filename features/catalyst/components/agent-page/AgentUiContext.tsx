@@ -6,9 +6,12 @@ import { HIDDEN_TABS, type BoardTab } from '@/features/catalyst/components/agent
 
 interface AgentUiState {
   orgSlug: string
-  /** The open board tab, so the chat can open one ("Open Approvals"). */
+  /** The board tab last opened; `setTab` opens the board panel on that tab. */
   tab: BoardTab
   setTab: (tab: BoardTab) => void
+  /** Whether the board panel is open over the chat. */
+  panelOpen: boolean
+  closePanel: () => void
   /** Whether the + (connect tools) panel is open, so the chat can open it ("Connect Gmail"). */
   toolsOpen: boolean
   setToolsOpen: (open: boolean) => void
@@ -33,13 +36,18 @@ export function AgentUiProvider({
     initialTab && !HIDDEN_TABS.has(initialTab) ? initialTab : 'activity',
   )
   const [toolsOpen, setToolsOpen] = useState(false)
+  // A link such as ?tab=approvals arrives with the panel already open.
+  const [panelOpen, setPanelOpen] = useState(Boolean(initialTab && !HIDDEN_TABS.has(initialTab)))
+  const closePanel = useCallback(() => setPanelOpen(false), [])
   // A tab taken off the board can't be opened by a chip, a link or anything else.
   const setTab = useCallback((next: BoardTab) => {
-    if (!HIDDEN_TABS.has(next)) setRawTab(next)
+    if (HIDDEN_TABS.has(next)) return
+    setRawTab(next)
+    setPanelOpen(true)
   }, [])
   const value = useMemo(
-    () => ({ orgSlug, tab, setTab, toolsOpen, setToolsOpen }),
-    [orgSlug, tab, setTab, toolsOpen],
+    () => ({ orgSlug, tab, setTab, panelOpen, closePanel, toolsOpen, setToolsOpen }),
+    [orgSlug, tab, setTab, panelOpen, closePanel, toolsOpen],
   )
   return <AgentUiContext.Provider value={value}>{children}</AgentUiContext.Provider>
 }
