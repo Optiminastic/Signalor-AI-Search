@@ -12,7 +12,7 @@ import { boardTabFrom } from '@/features/catalyst/components/agent-page/BoardTab
 import { useAgentChats } from '@/hooks/useAgentChats'
 import { useAgentModeChat } from '@/hooks/useAgentModeChat'
 import { useAgentModeProgram } from '@/hooks/useAgentModeProgram'
-import type { AgentChatMessage, AgentChatSummary } from '@/lib/api/agent-mode-chat'
+import type { AgentChatSummary } from '@/lib/api/agent-mode-chat'
 
 interface AgentWorkspaceProps {
   orgSlug: string
@@ -37,11 +37,6 @@ function ProgramNotice({ message }: { message: string }): JSX.Element {
       <p className="mt-2 text-[13px] text-[var(--cat-ink-2)]">{message}</p>
     </div>
   )
-}
-
-function lastReplyTools(messages: AgentChatMessage[]): string[] {
-  const reply = [...messages].reverse().find(m => m.role === 'assistant' && m.status !== 'pending')
-  return reply?.tools ?? []
 }
 
 /** URL of the brand's Agent mode, e.g. /dashboard/<slug>/agent-mode. */
@@ -89,11 +84,7 @@ function AgentMain({ orgSlug, brandName, chatId, agentHref, chats }: AgentMainPr
     <AgentUiProvider orgSlug={orgSlug} initialTab={linkedTab}>
       <div className="flex min-h-0 flex-1 gap-3 px-4 pb-4">
         <AgentChatPanel orgSlug={orgSlug} brandName={brandName} chat={chat} />
-        <AgentCanvas
-          orgSlug={orgSlug}
-          thinking={chat.thinking}
-          lastTools={lastReplyTools(chat.messages)}
-        />
+        <AgentCanvas orgSlug={orgSlug} />
       </div>
     </AgentUiProvider>
   )

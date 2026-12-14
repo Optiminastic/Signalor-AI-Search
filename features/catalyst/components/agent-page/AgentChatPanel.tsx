@@ -15,31 +15,46 @@ interface AgentChatPanelProps {
   }
 }
 
-/** The conversation: the page's one main surface, centred, with shortcuts to the board. */
+/** The reading column: the header, the conversation and the composer share one edge. */
+const COLUMN = 'mx-auto w-full max-w-[52rem] px-5 md:px-8'
+
+/**
+ * The conversation: the page's one main surface. No card around it; messages
+ * above, the composer pinned at the foot, all in one reading column.
+ */
 export function AgentChatPanel({ orgSlug, brandName, chat }: AgentChatPanelProps): JSX.Element {
   return (
     <section
       aria-label="Conversation"
-      className="cat-agent-dock mx-auto flex min-h-0 w-full max-w-[860px] flex-col rounded-[22px] border border-white/70 bg-[var(--cat-content)]/45 shadow-[0_10px_40px_rgba(120,60,30,.08)] backdrop-blur-xl dark:border-white/10"
+      className="cat-agent-dock flex min-h-0 w-full flex-1 flex-col"
     >
-      <header className="flex items-center gap-2.5 px-5 pt-4 pb-2">
-        <span className="grid h-8 w-8 place-items-center rounded-full bg-[#e04a3d]/10">
-          <SignalorMark className="text-primary-ink h-4 w-4" />
-        </span>
-        <div className="min-w-0">
-          <p className="text-[13px] font-semibold text-[var(--cat-ink)]">SignalorAI Agent</p>
-          <p className="truncate text-[11px] text-[var(--cat-ink-3)]">Growing {brandName}</p>
+      <header className={`${COLUMN} flex items-center justify-between gap-3 pt-2 pb-3`}>
+        <div className="flex min-w-0 items-center gap-2.5">
+          <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-[#e04a3d]/10">
+            <SignalorMark className="text-primary-ink h-4 w-4" />
+          </span>
+          <div className="min-w-0">
+            <p className="text-[13px] font-semibold text-[var(--cat-ink)]">SignalorAI Agent</p>
+            <p className="truncate text-[11px] text-[var(--cat-ink-3)]">Growing {brandName}</p>
+          </div>
         </div>
+        <BoardLauncher />
       </header>
-      <BoardLauncher />
-      <AgentThread
-        messages={chat.messages}
-        error={chat.error}
-        onAsk={chat.send}
-        busy={chat.thinking}
-      />
-      <div className="px-4 pb-4">
+      <div className="flex min-h-0 flex-1 flex-col overflow-y-auto">
+        <div className={`${COLUMN} flex flex-1 flex-col`}>
+          <AgentThread
+            messages={chat.messages}
+            error={chat.error}
+            onAsk={chat.send}
+            busy={chat.thinking}
+          />
+        </div>
+      </div>
+      <div className={`${COLUMN} shrink-0 pt-2 pb-3`}>
         <AgentComposer orgSlug={orgSlug} onSend={chat.send} disabled={chat.thinking} />
+        <p className="mt-1.5 text-center text-[10.5px] text-[var(--cat-ink-3)]">
+          Replies are generated and can be wrong. Nothing is sent without your approval.
+        </p>
       </div>
     </section>
   )
