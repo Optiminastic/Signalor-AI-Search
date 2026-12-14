@@ -1007,4 +1007,19 @@ export type VendorActivityPage = {
   page: number
   page_size: number
   results: VendorActivityRow[]
+/** GET /users/<email>/credits/ — the account's backlink credit wallet. */
+export interface CreditEntry {
+  id: number
+  kind: 'plan_grant' | 'order_hold' | 'order_release' | 'staff_adjustment'
+  kind_label: string
+  delta: number
+  balance_after: number
+  note: string
+  created_at: string
+}
+
+export interface CreditWallet {
+  email: string
+  balance: number
+  history: CreditEntry[]
 }
