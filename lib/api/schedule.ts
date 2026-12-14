@@ -26,10 +26,13 @@ function toSchedule(raw: z.infer<typeof scheduleSchema>): BrandSchedule {
   }
 }
 
-/** GET /api/analyzer/schedule/?org_id= → the brand's recurring analysis, or null when it has none. */
-export async function getSchedule(orgId: number): Promise<BrandSchedule | null> {
+/**
+ * GET /api/analyzer/schedule/?org_id= → the brand's recurring analysis, or null when it has none.
+ * Sends the signed-in email too: the endpoint still falls back to it where tokens aren't verified.
+ */
+export async function getSchedule(orgId: number, email: string): Promise<BrandSchedule | null> {
   const data = await apiGet<unknown>('/api/analyzer/schedule/', {
-    params: { org_id: String(orgId) },
+    params: { org_id: String(orgId), email: email.toLowerCase().trim() },
     headers: await authHeaders(),
   })
   return data ? toSchedule(scheduleSchema.parse(data)) : null
@@ -37,6 +40,7 @@ export async function getSchedule(orgId: number): Promise<BrandSchedule | null> 
 
 export interface SaveScheduleInput {
   orgId: number
+  email: string
   url: string
   brandName: string
   frequency: ScheduleFrequency
@@ -49,6 +53,7 @@ export async function saveSchedule(input: SaveScheduleInput): Promise<BrandSched
     '/api/analyzer/schedule/',
     {
       org_id: input.orgId,
+      email: input.email.toLowerCase().trim(),
       url: input.url,
       brand_name: input.brandName,
       frequency: input.frequency,

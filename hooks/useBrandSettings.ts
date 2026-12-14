@@ -16,6 +16,7 @@ import {
   saveSchedule,
   type ScheduleFrequency,
 } from '@/lib/api/schedule'
+import { useSession } from '@/lib/auth-client'
 
 /** The backend's own message when it sent one, else a plain fallback. */
 export function settingsError(err: unknown, fallback: string): string {
@@ -61,12 +62,18 @@ interface ScheduleState {
  */
 export function useBrandSchedule(brand: Brand): ScheduleState {
   const queryClient = useQueryClient()
-  const key = ['catalyst', 'brand-schedule', brand.id]
-  const query = useQuery({ queryKey: key, queryFn: () => getSchedule(brand.id) })
+  const email = useSession().data?.user?.email ?? ''
+  const key = ['catalyst', 'brand-schedule', brand.id, email]
+  const query = useQuery({
+    queryKey: key,
+    enabled: Boolean(email),
+    queryFn: () => getSchedule(brand.id, email),
+  })
   const save = useMutation({
     mutationFn: (next: { frequency: ScheduleFrequency; isActive: boolean }) =>
       saveSchedule({
         orgId: brand.id,
+        email,
         url: withProtocol(brand.url),
         brandName: brand.name,
         ...next,

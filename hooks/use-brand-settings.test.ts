@@ -4,6 +4,7 @@ import { settingsError, withProtocol } from '@/hooks/useBrandSettings'
 import { ApiError } from '@/lib/api/client'
 
 vi.mock('@/lib/auth-token', () => ({ getAuthToken: vi.fn() }))
+vi.mock('@/lib/auth-client', () => ({ useSession: vi.fn() }))
 
 describe('withProtocol', () => {
   it('adds https:// to a bare domain and leaves full addresses alone', () => {
