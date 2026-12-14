@@ -38,6 +38,7 @@ export const TAB_LABELS: Record<BoardTab, string> = {
   prompts: 'Prompts',
   approvals: 'Approvals',
   indexing: 'Indexing',
+  runs: 'Runs',
 }
 
 /** The tab that shows what each chat tool looked at or started. */

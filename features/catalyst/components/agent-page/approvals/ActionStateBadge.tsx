@@ -1,7 +1,16 @@
+import {
+  CircleCheck,
+  CircleMinus,
+  CircleX,
+  Clock,
+  Loader,
+  TriangleAlert,
+  type LucideIcon,
+} from 'lucide-react'
+
 import { stateMeta, type StateTone } from '@/features/catalyst/agent-approvals'
 import { GREEN, NEG, YELLOW } from '@/features/catalyst/constants'
 import type { ActionState } from '@/lib/api/agent-mode-approvals'
-import { AlertTriangle } from '@/lib/icons'
 
 interface ActionStateBadgeProps {
   state: ActionState
@@ -11,12 +20,12 @@ interface ActionStateBadgeProps {
 const CHIP =
   'inline-flex h-[24px] shrink-0 items-center gap-1.5 rounded-md border px-2 text-[11.5px] font-medium whitespace-nowrap text-[var(--cat-ink)]'
 
-const DOT: Record<Exclude<StateTone, 'unknown'>, string> = {
-  waiting: 'var(--cat-ink-3)',
-  progress: YELLOW,
-  success: GREEN,
-  danger: NEG,
-  closed: 'var(--cat-ink-3)',
+const TONE: Record<Exclude<StateTone, 'unknown'>, { icon: LucideIcon; color: string }> = {
+  waiting: { icon: Clock, color: 'var(--cat-ink-3)' },
+  progress: { icon: Loader, color: YELLOW },
+  success: { icon: CircleCheck, color: GREEN },
+  danger: { icon: CircleX, color: NEG },
+  closed: { icon: CircleMinus, color: 'var(--cat-ink-3)' },
 }
 
 /**
@@ -28,18 +37,15 @@ export function ActionStateBadge({ state, kind }: ActionStateBadgeProps): JSX.El
   if (meta.tone === 'unknown') {
     return (
       <span className={CHIP} style={{ borderColor: YELLOW }} data-state={state}>
-        <AlertTriangle size={12} style={{ color: YELLOW }} aria-hidden="true" />
+        <TriangleAlert size={12} style={{ color: YELLOW }} aria-hidden="true" />
         {meta.label}
       </span>
     )
   }
+  const { icon: Icon, color } = TONE[meta.tone]
   return (
     <span className={`${CHIP} border-[var(--cat-border)]`} data-state={state}>
-      <span
-        className="h-1.5 w-1.5 rounded-full"
-        style={{ background: DOT[meta.tone] }}
-        aria-hidden="true"
-      />
+      <Icon size={12} strokeWidth={2.2} style={{ color }} aria-hidden="true" />
       {meta.label}
     </span>
   )

@@ -19,6 +19,14 @@ export type VisibilityLeader = z.infer<typeof leaderSchema>
 
 export const overviewKpisSchema = z.object({
   ai_visibility: kpiSchema,
+  /** Answers in the period: all, those naming the brand, and those also citing its site. */
+  answers: z
+    .object({
+      current: z.number(),
+      naming: z.number().optional(),
+      naming_cited: z.number().optional(),
+    })
+    .optional(),
   share_of_voice: kpiSchema,
   citation_share: kpiSchema,
   sentiment: kpiSchema,

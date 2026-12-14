@@ -4,7 +4,14 @@ import { useMutation, useQuery, useQueryClient, type QueryClient } from '@tansta
 import { useRef } from 'react'
 
 import { ensureProgram } from '@/lib/api/agent-mode'
-import { getChat, sendChat, startChat, type AgentChatMessage } from '@/lib/api/agent-mode-chat'
+import {
+  DEFAULT_TURN,
+  getChat,
+  sendChat,
+  startChat,
+  type AgentChatMessage,
+  type ChatTurnOptions,
+} from '@/lib/api/agent-mode-chat'
 import { queryKeys } from '@/lib/query-keys'
 
 const POLL_INTERVAL_MS = 2000
@@ -21,7 +28,8 @@ interface AgentModeChat {
   messages: AgentChatMessage[]
   thinking: boolean
   error: string | null
-  send: (message: string) => void
+  /** ``turn`` carries the composer's Think and Search toggles; other callers omit it. */
+  send: (message: string, turn?: ChatTurnOptions) => void
 }
 
 function pendingIds(messages: AgentChatMessage[] | undefined): Set<number> {
@@ -35,14 +43,19 @@ interface SendTarget {
 }
 
 /** Posts into the open chat, or starts one (the program is created first if needed). */
+interface Outgoing {
+  message: string
+  turn: ChatTurnOptions
+}
+
 async function postMessage(
   target: SendTarget,
-  message: string,
+  { message, turn }: Outgoing,
 ): Promise<{ chatId: string; messages: AgentChatMessage[] }> {
   const { slug, chatId, queryClient } = target
-  if (chatId) return { chatId, messages: await sendChat({ orgSlug: slug, chatId, message }) }
+  if (chatId) return { chatId, messages: await sendChat({ orgSlug: slug, chatId, message, turn }) }
   await ensureProgram(slug)
-  const started = await startChat(slug, message)
+  const started = await startChat(slug, message, turn)
   void queryClient.invalidateQueries({ queryKey: queryKeys.agentMode.chats(slug) })
   return { chatId: started.chat.id, messages: started.messages }
 }
@@ -79,7 +92,7 @@ export function useAgentModeChat({
     refetchInterval: q => (pendingIds(q.state.data).size > 0 ? POLL_INTERVAL_MS : false),
   })
   const send = useMutation({
-    mutationFn: (message: string) => postMessage({ slug, chatId, queryClient }, message),
+    mutationFn: (outgoing: Outgoing) => postMessage({ slug, chatId, queryClient }, outgoing),
     onSuccess: result => {
       waitingOn.current = pendingIds(result.messages)
       queryClient.setQueryData(queryKeys.agentMode.chat(slug, result.chatId), result.messages)
@@ -91,6 +104,6 @@ export function useAgentModeChat({
     messages,
     thinking: send.isPending || pendingIds(messages).size > 0,
     error: send.error?.message ?? (query.error ? 'This chat could not be loaded.' : null),
-    send: message => send.mutate(message),
+    send: (message, turn = DEFAULT_TURN) => send.mutate({ message, turn }),
   }
 }

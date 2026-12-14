@@ -1,6 +1,8 @@
 import type { Metadata } from 'next'
 
 import { AuthShell } from '@/components/auth/auth-shell'
+import { Suspense } from 'react'
+
 import { OnboardingFlow } from '@/components/auth/onboarding-flow'
 import { buildMetadata } from '@/features/site/lib/seo'
 
@@ -14,7 +16,10 @@ export const metadata: Metadata = buildMetadata({
 export default function SignInPage(): JSX.Element {
   return (
     <AuthShell>
-      <OnboardingFlow mode="sign-in" />
+      {/* The form reads ?callbackUrl, which needs a Suspense boundary. */}
+      <Suspense>
+        <OnboardingFlow mode="sign-in" />
+      </Suspense>
     </AuthShell>
   )
 }
