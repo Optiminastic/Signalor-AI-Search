@@ -27,6 +27,15 @@ export interface OnboardingResult {
   error?: string
   /** The created brand-as-project id (set by createOrganization on success). */
   orgId?: number
+  /** Set when the brand was analysed in the last 24 hours: when the next run is allowed (ISO). */
+  retryAt?: string
+}
+
+/** The backend's "analysed in the last 24 hours" refusal carries when the next run is allowed. */
+export function cooldownRetryAt(error: unknown): string | undefined {
+  if (!(error instanceof ApiError) || error.status !== 429) return undefined
+  const data = error.data as { next_allowed_at?: unknown } | undefined
+  return typeof data?.next_allowed_at === 'string' ? data.next_allowed_at : undefined
 }
 
 export interface CreateOrganizationInput {
@@ -241,6 +250,8 @@ export async function launchAnalysis(input: {
     // 409 → a run for this org is already in flight; the loading screen will
     // pick it up, so treat as success.
     if (error instanceof ApiError && error.status === 409) return { ok: true }
+    const retryAt = cooldownRetryAt(error)
+    if (retryAt) return { ok: false, retryAt }
     return { ok: false, error: errMessage(error, 'Failed to start analysis. Please try again.') }
   }
 }

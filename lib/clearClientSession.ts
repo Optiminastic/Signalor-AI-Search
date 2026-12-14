@@ -25,6 +25,7 @@ const ACCOUNT_SESSION_KEYS = [
   'signalor_post_checkout_redirect',
   'signalor_onboarding_draft',
   'signalor_pending_analysis_after_payment',
+  'signalor.onboarding.wizard', // useOnboardingWizardStore (persist)
 ] as const
 
 function removeKeys(store: Storage, keys: readonly string[]): void {

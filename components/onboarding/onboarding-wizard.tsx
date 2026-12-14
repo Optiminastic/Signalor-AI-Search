@@ -1,12 +1,13 @@
 'use client'
 
 import Link from 'next/link'
-import { useEffect } from 'react'
+import { useEffect, useState } from 'react'
 
 import { OnboardingStepper } from '@/components/auth/onboarding-stepper'
 import { usePersistPendingAccountType } from '@/components/auth/use-persist-pending-account-type'
 import { routes } from '@/lib/routes'
 import {
+  hasWizardProgress,
   useOnboardingWizardStore,
   WIZARD_STEP_ORDER,
   type WizardStep,
@@ -45,18 +46,31 @@ interface OnboardingWizardProps {
   newBrand?: boolean
 }
 
+/** Restores this tab's saved wizard progress after mount (or starts clean); true once done. */
+function useWizardHydration(): boolean {
+  const [hydrated, setHydrated] = useState(false)
+  useEffect(() => {
+    // Saved progress in this tab: resume it. None: start clean, as before.
+    if (!hasWizardProgress()) {
+      useOnboardingWizardStore.getState().reset()
+      setHydrated(true)
+      return
+    }
+    void Promise.resolve(useOnboardingWizardStore.persist.rehydrate()).then(() => setHydrated(true))
+  }, [])
+  return hydrated
+}
+
 /** Post-signup product onboarding wizard (company → … → launch), also used for each new brand. */
 export function OnboardingWizard({ newBrand = false }: OnboardingWizardProps): JSX.Element {
   const step = useOnboardingWizardStore(s => s.step)
-  const reset = useOnboardingWizardStore(s => s.reset)
 
   // Persist the account type carried through a Google OAuth redirect (if any).
   usePersistPendingAccountType()
 
-  // Start clean on mount so a refresh doesn't strand the user mid-flow.
-  useEffect(() => {
-    reset()
-  }, [reset])
+  const hydrated = useWizardHydration()
+
+  if (!hydrated) return <div className="min-h-[420px]" aria-busy="true" />
 
   const stepIndex = Math.max(0, WIZARD_STEP_ORDER.indexOf(step))
   const { title, description } = STEP_HEADER[step]

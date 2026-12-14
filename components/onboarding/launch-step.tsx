@@ -8,8 +8,10 @@ import { useSession } from '@/lib/auth-client'
 import { ArrowLeft, Loader2, Rocket } from '@/lib/icons'
 import { routes } from '@/lib/routes'
 import { launchAnalysis, subscriptionGate } from '@/services/onboarding.service'
-import { useOnboardingWizardStore } from '@/stores/useOnboardingWizardStore'
+import { clearWizardProgress, useOnboardingWizardStore } from '@/stores/useOnboardingWizardStore'
 import { useProjectStore } from '@/stores/useProjectStore'
+
+import { RecentAnalysisNotice } from './recent-analysis-notice'
 
 const PILLARS = ['Content', 'Schema', 'E-E-A-T', 'Technical', 'Entity', 'AI Visibility']
 
@@ -30,6 +32,7 @@ export function LaunchStep(): JSX.Element {
   const setActiveOrgId = useProjectStore(s => s.setActiveOrgId)
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
+  const [retryAt, setRetryAt] = useState('')
 
   const summary: Array<{ k: string; v: string; warn?: boolean }> = [
     { k: 'Brand', v: companyName || '—' },
@@ -77,6 +80,11 @@ export function LaunchStep(): JSX.Element {
         brandName: companyName,
         prompts: prompts.filter(Boolean),
       })
+      if (result.retryAt) {
+        if (orgId) setActiveOrgId(orgId)
+        setRetryAt(result.retryAt)
+        return
+      }
       if (!result.ok) {
         setError(result.error ?? 'Failed to launch. Please try again.')
         return
@@ -86,6 +94,7 @@ export function LaunchStep(): JSX.Element {
       // run) rather than a stale/default one — otherwise the guard can bounce a
       // multi-brand user back to onboarding.
       if (orgId) setActiveOrgId(orgId)
+      clearWizardProgress()
       // Hand off to the analysing screen, which polls the run and lands on the
       // dashboard when the first analysis completes.
       router.push(routes.loading)
@@ -94,6 +103,17 @@ export function LaunchStep(): JSX.Element {
     } finally {
       setLoading(false)
     }
+  }
+
+  const site = siteUrl.replace(/^https?:\/\//, '').replace(/\/$/, '')
+  if (retryAt) {
+    return (
+      <RecentAnalysisNotice
+        site={site || companyName}
+        retryAt={retryAt}
+        onOpenDashboard={clearWizardProgress}
+      />
+    )
   }
 
   return (
