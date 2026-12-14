@@ -1,5 +1,3 @@
-import { useConsentStore } from '@/features/site/lib/stores/consent-store'
-
 /** Google Ads account (conversion ID) for signalor.ai. */
 export const GOOGLE_ADS_ID = 'AW-18595040266'
 
@@ -10,15 +8,37 @@ const LEAD_CONVERSION = {
   currency: 'INR',
 } as const
 
+type ConsentValue = 'granted' | 'denied'
+
+export type ConsentModeState = {
+  ad_storage: ConsentValue
+  ad_user_data: ConsentValue
+  ad_personalization: ConsentValue
+  analytics_storage: ConsentValue
+}
+
+/** Google Consent Mode v2 values for the visitor's cookie choices. */
+export function consentUpdate(choice: {
+  marketing: boolean
+  analytics: boolean
+}): ConsentModeState {
+  const ads: ConsentValue = choice.marketing ? 'granted' : 'denied'
+  return {
+    ad_storage: ads,
+    ad_user_data: ads,
+    ad_personalization: ads,
+    analytics_storage: choice.analytics ? 'granted' : 'denied',
+  }
+}
+
 /**
  * Reports one "Submit lead form" conversion to Google Ads.
  *
- * Only fires with marketing consent, the same gate that loads the Ads tag
- * (`GoogleAdsTag`). Without consent, or before the tag has loaded, this is a
- * no-op. Never pass personal data here.
+ * Sent whatever the visitor chose: Consent Mode (set up by `GoogleAdsTag`)
+ * decides what Google may store. Without consent it is a cookieless ping.
+ * A no-op before the tag has loaded. Never pass personal data here.
  */
 export function reportLeadConversion(): void {
   if (typeof window === 'undefined') return
-  if (!useConsentStore.getState().marketing) return
   window.gtag?.('event', 'conversion', { ...LEAD_CONVERSION })
 }
