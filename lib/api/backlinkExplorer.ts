@@ -129,7 +129,8 @@ const compareRow = domainSchema.extend({
   history: z.array(
     z.object({ month: z.string(), referring_domains: z.number(), authority: z.number() }),
   ),
-  bands: countsSchema,
+  // null when DataForSEO refused the band counts; the rest of the row still shows.
+  bands: countsSchema.nullable(),
   updated_at: z.string(),
 })
 
@@ -145,6 +146,10 @@ const compareSchema = z.object({
   rows: z.array(compareRow),
   gap: z.array(gapRow),
   gap_targets: z.array(z.string()),
+  /** The link-gap lookup failed (not "no gaps"). */
+  gap_unavailable: z.boolean().optional().default(false),
+  /** Competitors whose numbers couldn't be fetched; they're left out of the rows. */
+  unavailable: z.array(z.string()).optional().default([]),
 })
 
 export type CompareRow = z.infer<typeof compareRow>
