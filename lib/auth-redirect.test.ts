@@ -18,7 +18,12 @@ describe('redirectToSignIn', () => {
 
   it('sends the user to sign-in with the page they were on, once', () => {
     const assign = vi.fn()
+    const store = new Map<string, string>()
     vi.stubGlobal('window', {
+      sessionStorage: {
+        getItem: (k: string) => store.get(k) ?? null,
+        setItem: (k: string, v: string) => store.set(k, v),
+      },
       location: {
         pathname: '/dashboard/brands/x/settings',
         search: '?tab=a',
