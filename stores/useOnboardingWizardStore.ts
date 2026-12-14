@@ -1,4 +1,5 @@
 import { create } from 'zustand'
+import { createJSONStorage, persist } from 'zustand/middleware'
 
 export type WizardStep =
   | 'company'
@@ -56,15 +57,47 @@ const initialState: WizardState = {
   analyticsConnected: false,
 }
 
-export const useOnboardingWizardStore = create<WizardState & WizardActions>(set => ({
-  ...initialState,
-  setStep: step => set({ step }),
-  setCompanyName: companyName => set({ companyName }),
-  setPlatform: platform => set({ platform }),
-  setSiteUrl: siteUrl => set({ siteUrl }),
-  setOrgId: orgId => set({ orgId }),
-  setPrompts: prompts => set({ prompts }),
-  setAppInstalled: appInstalled => set({ appInstalled }),
-  setAnalyticsConnected: analyticsConnected => set({ analyticsConnected }),
-  reset: () => set(initialState),
-}))
+/** sessionStorage key for the wizard's progress (cleared on sign-out and after launch). */
+export const WIZARD_STORAGE_KEY = 'signalor.onboarding.wizard'
+
+/**
+ * Wizard progress, kept for the browser tab so a refresh, Back, or a trip to
+ * pricing/sign-in resumes where the user was instead of restarting at step 1.
+ * `skipHydration`: the wizard rehydrates after mount, so server and client
+ * render the same first frame.
+ */
+export const useOnboardingWizardStore = create<WizardState & WizardActions>()(
+  persist(
+    set => ({
+      ...initialState,
+      setStep: step => set({ step }),
+      setCompanyName: companyName => set({ companyName }),
+      setPlatform: platform => set({ platform }),
+      setSiteUrl: siteUrl => set({ siteUrl }),
+      setOrgId: orgId => set({ orgId }),
+      setPrompts: prompts => set({ prompts }),
+      setAppInstalled: appInstalled => set({ appInstalled }),
+      setAnalyticsConnected: analyticsConnected => set({ analyticsConnected }),
+      reset: () => set(initialState),
+    }),
+    {
+      name: WIZARD_STORAGE_KEY,
+      storage: createJSONStorage(() => sessionStorage),
+      skipHydration: true,
+    },
+  ),
+)
+
+/** Forget this tab's saved progress (after launch, or when starting a new brand). */
+export function clearWizardProgress(): void {
+  void useOnboardingWizardStore.persist.clearStorage()
+}
+
+/** True when this tab has saved wizard progress to resume. */
+export function hasWizardProgress(): boolean {
+  try {
+    return window.sessionStorage.getItem(WIZARD_STORAGE_KEY) !== null
+  } catch {
+    return false
+  }
+}

@@ -10,6 +10,7 @@ import { useBrandCapacity, type BrandCapacity } from '@/hooks/useBrandCapacity'
 import { useBrands } from '@/hooks/useBrands'
 import { LayoutGrid, List, Plus, Search } from '@/lib/icons'
 import { routes } from '@/lib/routes'
+import { clearWizardProgress } from '@/stores/useOnboardingWizardStore'
 
 import { BrandCard } from './BrandCard'
 import { BrandsTable } from './BrandsTable'
@@ -140,7 +141,11 @@ export function BrandsView(): JSX.Element {
       <BrandsHeader
         count={all.length}
         capacity={capacity}
-        onNew={() => router.push(routes.newBrand)}
+        onNew={() => {
+          // A new brand starts a fresh wizard, not an abandoned one from this tab.
+          clearWizardProgress()
+          router.push(routes.newBrand)
+        }}
       />
       <Toolbar view={view} setView={setView} query={query} setQuery={setQuery} />
 
