@@ -123,7 +123,52 @@ export type BrandSummary = {
   integrations: string[]
 }
 
+export type CustomerHealth = 'healthy' | 'new' | 'at_risk' | 'churned'
+
+export type BrandInsight = {
+  name: string
+  slug: string
+  url: string
+  setup: { steps: Array<{ id: string; label: string; done: boolean }>; done: number; total: number }
+  integrations: Array<{ provider: string; label: string; active: boolean; connected_at: string }>
+  usage: {
+    runs_30d: number
+    runs_prev_30d: number
+    actions_done: number
+    actions_verified: number
+    actions_open: number
+    growth_agent: string | null
+  }
+  results: {
+    score: number | null
+    score_30d_ago: number | null
+    first_score: number | null
+    mention_rate: number | null
+    mention_rate_first: number | null
+    prompts_tracked: number
+  }
+}
+
+export type UserInsights = {
+  health: { status: CustomerHealth; reasons: string[] }
+  setup_summary: { done: number; total: number } | null
+  brands: BrandInsight[]
+  problems: Array<{ at: string; kind: string; brand: string; text: string; detail: string }>
+  billing: {
+    renews_at: string | null
+    failed_payments_30d: number
+    failed_payments_total: number
+    refunds: number
+    last_payment_at: string | null
+  }
+  source: {
+    referral: { referrer_email: string; code: string; status: string } | null
+    leads: Array<{ kind: 'growth' | 'enterprise'; created_at: string; status: string }>
+  }
+}
+
 export type UserDetail = {
+  insights: UserInsights
   profile: {
     email: string
     name: string
@@ -133,7 +178,7 @@ export type UserDetail = {
     account_type: string
     agency_name: string
     job_role: string
-    phone_number: string
+    phone_masked: string
     is_internal: boolean
     is_free_email: boolean
     in_sign_in_directory: boolean
@@ -879,4 +924,104 @@ export type BacklinkDomainList = {
   countries: { value: string; label: string }[]
   niches: { value: string; label: string }[]
   metrics: BacklinkMetricsStatus
+}
+
+// ── Vendor work requests ──
+
+export type VendorOrderRow = {
+  id: number
+  domain: string
+  link_type: 'follow' | 'nofollow'
+  target_url: string
+  anchor_text: string
+  status: string
+  customer_email: string
+  created_at: string
+}
+
+export type VendorRequestState = 'open' | 'closed' | 'cancelled' | 'expired'
+
+export type VendorRequestSummary = {
+  id: number
+  state: VendorRequestState
+  message: string
+  due_on: string | null
+  overdue: boolean
+  contact_email: string
+  created_by: string
+  created_at: string
+  expires_at: string
+  first_opened_at: string | null
+  last_opened_at: string | null
+  closed_at: string | null
+  counts: {
+    total: number
+    submitted: number
+    verified: number
+    approved: number
+    needs_review: number
+  }
+}
+
+export type VendorRequestList = {
+  vendor: { slug: string; name: string }
+  contact_email: string
+  email_configured: boolean
+  requests: VendorRequestSummary[]
+  open_orders: VendorOrderRow[]
+}
+
+export type VendorWorkItemRow = {
+  id: number
+  order: VendorOrderRow
+  vendor_status: '' | 'in_progress' | 'published' | 'cannot_do'
+  live_url: string
+  published_on: string | null
+  vendor_note: string
+  vendor_updated_at: string | null
+  check_status: 'not_checked' | 'checking' | 'found' | 'wrong_rel' | 'not_found' | 'error'
+  check_detail: string
+  checked_at: string | null
+  review: 'pending' | 'approved' | 'sent_back'
+  review_note: string
+  reviewed_by: string
+  reviewed_at: string | null
+}
+
+export type VendorRequestDetail = VendorRequestSummary & { items: VendorWorkItemRow[] }
+
+export type VendorActivityRow = {
+  id: number
+  at: string
+  actor: 'vendor' | 'staff' | 'system'
+  actor_email: string
+  action: string
+  label: string
+  request_id: number | null
+  item_id: number | null
+  detail: Record<string, unknown>
+}
+
+export type VendorActivityPage = {
+  count: number
+  page: number
+  page_size: number
+  results: VendorActivityRow[]
+}
+
+/** GET /users/<email>/credits/ — the account's backlink credit wallet. */
+export interface CreditEntry {
+  id: number
+  kind: 'plan_grant' | 'order_hold' | 'order_release' | 'staff_adjustment'
+  kind_label: string
+  delta: number
+  balance_after: number
+  note: string
+  created_at: string
+}
+
+export interface CreditWallet {
+  email: string
+  balance: number
+  history: CreditEntry[]
 }

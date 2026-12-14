@@ -1,6 +1,6 @@
 'use client'
 
-import { readinessKpi } from '@/features/catalyst/ai-readiness'
+import { readinessKpi, withReadiness } from '@/features/catalyst/ai-readiness'
 import type { DomainAnalysisView } from '@/features/catalyst/components/overview/DomainAnalysisCard'
 import { domainAnalysis } from '@/features/catalyst/domain-categories'
 import { citationChanges } from '@/features/catalyst/overview-citation-changes'
@@ -171,7 +171,7 @@ export function useOverviewData(range: number): OverviewData {
   const history = useSiteAuditHistory(DEMO ? [] : chartRuns)
   if (DEMO) return demoData(range)
   const base = trackedData({
-    kpis: [...kpis, readinessKpi(geo.data, geo.isLoading)],
+    kpis: withReadiness(kpis, readinessKpi(geo.data, geo.isLoading)),
     trend,
     tracked,
     changes,

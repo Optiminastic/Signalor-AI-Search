@@ -19,18 +19,12 @@ describe('DomainAnalysisCard', () => {
     expect(html).toContain('Social media')
   })
 
-  it('lists the top types with citations, share and a bar', () => {
-    expect(html).toContain('(34%)')
-    expect(
-      html.match(/rounded-xl border border-\[var\(--cat-card-border\)\] px-3 py-2"/g),
-    ).toHaveLength(5)
-  })
-
-  it('ends with the most-cited sites, the totals and the types not listed', () => {
+  it('lists each cited site with its logo, type and citations instead of category tiles', () => {
     expect(html).toContain('favicons?domain=g2.com')
-    expect(html).toContain('15 sites')
-    expect(html).toContain('across 7 categories')
-    expect(html).toContain('also Education, Competitors &amp; vendors')
+    expect(html).toContain('href="https://g2.com"')
+    expect(html.match(/data-site="true"/g)).toHaveLength(6)
+    expect(html).toMatch(/Show all (<!-- -->)?15(<!-- -->)? sites/)
+    expect(html).not.toContain('cite you across')
   })
 
   it('notes sites still being classified in the header', () => {
