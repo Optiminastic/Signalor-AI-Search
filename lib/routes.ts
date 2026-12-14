@@ -6,7 +6,10 @@ export const routes = {
   signIn: '/sign-in',
   signUp: '/sign-up',
   onboarding: '/onboarding',
+  /** The same brand steps as signup, for adding another brand from the dashboard. */
+  newBrand: '/onboarding?new=brand',
   pricing: '/pricing',
   loading: '/loading',
   dashboard: '/dashboard',
+  brands: '/dashboard/brands',
 } as const

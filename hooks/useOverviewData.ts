@@ -123,8 +123,8 @@ interface SiteAuditSources {
 
 /**
  * The Site Audit's numbers under the same cards (runs made by the Site Audit engine).
- * Visibility, the leaderboard and the AI visibility pillar come from the live prompt
- * answers when there are any, so every card shows one number.
+ * Visibility and the leaderboard come from the live prompt answers when there are any,
+ * so every card shows one number.
  */
 function siteAuditData(
   base: OverviewData,
@@ -150,7 +150,7 @@ function siteAuditData(
       ...ready,
     },
     prompts: livePromptsFirst(base.prompts, siteAuditPrompts(ov)),
-    pillars: siteAuditPillars(ov, visibility?.state === 'ready' ? visibility.value : null),
+    pillars: siteAuditPillars(ov),
     changes: { ...siteAuditChanges(ov), ...ready },
   }
 }

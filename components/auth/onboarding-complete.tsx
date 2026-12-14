@@ -1,7 +1,9 @@
 'use client'
 
 import Link from 'next/link'
+import { useSearchParams } from 'next/navigation'
 
+import { returnPath } from '@/lib/auth-redirect'
 import { Check } from '@/lib/icons'
 import { routes } from '@/lib/routes'
 import { useOnboardingStore } from '@/stores/useOnboardingStore'
@@ -10,6 +12,8 @@ import { useOnboardingStore } from '@/stores/useOnboardingStore'
 export function OnboardingComplete(): JSX.Element {
   const { authMode, companyName } = useOnboardingStore()
   const isSignUp = authMode === 'sign-up'
+  // Signed in after a refused action: go back to that page, not the dashboard home.
+  const back = returnPath(useSearchParams().get('callbackUrl'))
 
   return (
     <div className="flex flex-col items-center text-center">
@@ -25,10 +29,12 @@ export function OnboardingComplete(): JSX.Element {
           : 'Welcome back — continue to your dashboard.'}
       </p>
       <Link
-        href={routes.dashboard}
+        href={isSignUp ? routes.dashboard : back}
         className="auth-cta-btn mt-6 flex h-10 w-full items-center justify-center rounded-md text-[15px] font-medium text-white"
       >
-        Continue to dashboard
+        {isSignUp || back === routes.dashboard
+          ? 'Continue to dashboard'
+          : 'Continue where you were'}
       </Link>
     </div>
   )

@@ -12,10 +12,18 @@ export const metadata: Metadata = buildMetadata({
   noindex: true,
 })
 
-export default function OnboardingPage(): JSX.Element {
+interface OnboardingPageProps {
+  searchParams: Promise<{ new?: string }>
+}
+
+export default async function OnboardingPage({
+  searchParams,
+}: OnboardingPageProps): Promise<JSX.Element> {
+  // ?new=brand: an existing user adding another brand from the dashboard.
+  const { new: mode } = await searchParams
   return (
     <AuthShell contentClassName="w-[420px]" rightPanel={<OnboardingMarketingPanel />}>
-      <OnboardingWizard />
+      <OnboardingWizard newBrand={mode === 'brand'} />
     </AuthShell>
   )
 }
