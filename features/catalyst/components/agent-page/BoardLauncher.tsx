@@ -1,52 +1,39 @@
 'use client'
 
+import { CircleCheck, PanelRight } from 'lucide-react'
+
 import { useAgentUi } from '@/features/catalyst/components/agent-page/AgentUiContext'
-import {
-  visibleBoardTabs,
-  type BoardBadges,
-  type BoardTab,
-} from '@/features/catalyst/components/agent-page/BoardTabs'
 import { useAgentApprovals } from '@/hooks/useAgentApprovals'
 import { useBoardBadges } from '@/hooks/useBoardBadges'
 
-/** How many things on a tab are waiting for the owner, when the tab counts any. */
-function waiting(tab: BoardTab, badges: BoardBadges): number {
-  if (tab === 'approvals') return badges.awaiting
-  if (tab === 'articles') return badges.articles
-  if (tab === 'guest') return badges.guest
-  return 0
-}
+const BUTTON =
+  'inline-flex h-8 shrink-0 items-center gap-1.5 rounded-md border border-[var(--cat-border)] bg-[var(--cat-card)]/70 px-2.5 text-[12.5px] font-medium text-[var(--cat-ink)] transition-colors hover:bg-[var(--cat-hover)] focus-visible:ring-2 focus-visible:ring-[#e04a3d] focus-visible:outline-none'
 
 /**
- * Shortcuts above the conversation: each opens that part of the board as a panel
- * over the chat, with a count where something is waiting for the owner.
+ * The two ways out of the chat: the drafts waiting for the owner, and the
+ * workspace (everything else the agent tracks), both opening as a panel.
  */
 export function BoardLauncher(): JSX.Element {
   const { orgSlug, setTab } = useAgentUi()
   const badges = useBoardBadges(orgSlug, useAgentApprovals(orgSlug))
   return (
-    <nav aria-label="Agent board" className="flex flex-wrap gap-1.5 px-5 pb-2">
-      {visibleBoardTabs().map(tab => {
-        const count = waiting(tab.id, badges)
-        return (
-          <button
-            key={tab.id}
-            type="button"
-            onClick={() => setTab(tab.id)}
-            className="inline-flex h-7 items-center gap-1.5 rounded-md border border-[var(--cat-border)] bg-[var(--cat-card)]/70 px-2.5 text-[12px] font-medium text-[var(--cat-ink-2)] transition-colors hover:bg-[var(--cat-hover)] hover:text-[var(--cat-ink)] focus-visible:ring-2 focus-visible:ring-[#e04a3d] focus-visible:outline-none"
+    <div className="flex shrink-0 items-center gap-1.5">
+      <button type="button" onClick={() => setTab('approvals')} className={BUTTON}>
+        <CircleCheck size={15} strokeWidth={1.8} aria-hidden="true" />
+        Approvals
+        {badges.awaiting > 0 && (
+          <span
+            className="bg-primary-strong rounded-sm px-1.5 text-[10.5px] leading-[16px] font-semibold text-white tabular-nums"
+            aria-label={`${String(badges.awaiting)} waiting for you`}
           >
-            {tab.label}
-            {count > 0 && (
-              <span
-                className="bg-primary-strong rounded-sm px-1.5 text-[10.5px] leading-[16px] font-semibold text-white tabular-nums"
-                aria-label={`${String(count)} waiting for you`}
-              >
-                {count}
-              </span>
-            )}
-          </button>
-        )
-      })}
-    </nav>
+            {badges.awaiting}
+          </span>
+        )}
+      </button>
+      <button type="button" onClick={() => setTab('activity')} className={BUTTON}>
+        <PanelRight size={15} strokeWidth={1.8} aria-hidden="true" />
+        Workspace
+      </button>
+    </div>
   )
 }

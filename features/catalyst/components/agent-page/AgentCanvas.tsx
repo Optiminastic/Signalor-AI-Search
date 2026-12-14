@@ -1,6 +1,5 @@
 'use client'
 
-import { AgentActivityFeed } from '@/features/catalyst/components/agent-page/AgentActivityFeed'
 import { AgentLog } from '@/features/catalyst/components/agent-page/AgentLog'
 import { useAgentUi } from '@/features/catalyst/components/agent-page/AgentUiContext'
 import { AgentApprovalsPanel } from '@/features/catalyst/components/agent-page/approvals/AgentApprovalsPanel'
@@ -8,7 +7,6 @@ import { ArticlesPanel } from '@/features/catalyst/components/agent-page/article
 import {
   BoardTabs,
   boardPanelId,
-  type BoardBadges,
   type BoardTab,
 } from '@/features/catalyst/components/agent-page/BoardTabs'
 import { GuestPostsPanel } from '@/features/catalyst/components/agent-page/guest-posts/GuestPostsPanel'
@@ -25,12 +23,11 @@ import { Sparkles } from '@/lib/icons'
 
 interface AgentCanvasProps {
   orgSlug: string
-  thinking: boolean
-  lastTools: string[]
 }
 
-/** Each tab's heading; the Activity tab's depends on whether the agent is working. */
-const HEADINGS: Record<Exclude<BoardTab, 'activity'>, string> = {
+/** Each tab's heading. */
+const HEADINGS: Record<BoardTab, string> = {
+  activity: 'What the agent did',
   approvals: 'Approvals',
   indexing: 'Indexing on Google',
   articles: 'Articles on signalor.ai sites',
@@ -42,20 +39,8 @@ const HEADINGS: Record<Exclude<BoardTab, 'activity'>, string> = {
   runs: 'What the agent did on its own',
 }
 
-function heading(tab: BoardTab, thinking: boolean): string {
-  if (tab !== 'activity') return HEADINGS[tab]
-  return thinking ? 'Working on it' : 'What the agent did'
-}
-
-function BoardHeading({ tab, thinking }: { tab: BoardTab; thinking: boolean }): JSX.Element {
-  return (
-    <div className="flex items-center justify-between">
-      <h2 className="text-[17px] font-semibold text-[var(--cat-ink)]">{heading(tab, thinking)}</h2>
-      {thinking && tab === 'activity' && (
-        <span className="cat-agent-scan h-1 w-24 rounded-full" aria-hidden="true" />
-      )}
-    </div>
-  )
+function BoardHeading({ tab }: { tab: BoardTab }): JSX.Element {
+  return <h2 className="text-[17px] font-semibold text-[var(--cat-ink)]">{HEADINGS[tab]}</h2>
 }
 
 interface BoardPanelProps extends AgentCanvasProps {
@@ -64,13 +49,7 @@ interface BoardPanelProps extends AgentCanvasProps {
 }
 
 /** The open tab's content. */
-function BoardPanel({
-  tab,
-  orgSlug,
-  approvals,
-  thinking,
-  lastTools,
-}: BoardPanelProps): JSX.Element {
+function BoardPanel({ tab, orgSlug, approvals }: BoardPanelProps): JSX.Element {
   if (tab === 'articles') return <ArticlesPanel orgSlug={orgSlug} approvals={approvals} />
   if (tab === 'guest') return <GuestPostsPanel orgSlug={orgSlug} />
   if (tab === 'keywords') return <KeywordsPanel orgSlug={orgSlug} />
@@ -80,19 +59,13 @@ function BoardPanel({
   if (tab === 'indexing') return <IndexingPanel orgSlug={orgSlug} />
   if (tab === 'tracking') return <RankTrackingPanel orgSlug={orgSlug} />
   if (tab === 'runs') return <RunsPanel orgSlug={orgSlug} />
-  return (
-    <>
-      <AgentActivityFeed thinking={thinking} lastTools={lastTools} />
-      <AgentLog orgSlug={orgSlug} />
-    </>
-  )
+  return <AgentLog orgSlug={orgSlug} />
 }
 
-function SheetHeader({ badges }: { badges: BoardBadges }): JSX.Element {
-  const { tab, setTab } = useAgentUi()
+function SheetHeader(): JSX.Element {
   return (
-    <div className="flex flex-wrap items-center justify-between gap-3">
-      <BoardTabs value={tab} onChange={setTab} badges={badges} />
+    <div className="flex items-center justify-between gap-3">
+      <p className="text-[15px] font-semibold text-[var(--cat-ink)]">Workspace</p>
       <p className="flex items-center gap-1.5 text-[11px] text-[var(--cat-ink-3)]">
         <Sparkles size={12} /> Updated automatically
       </p>
@@ -105,26 +78,27 @@ function SheetHeader({ badges }: { badges: BoardBadges }): JSX.Element {
  * as a panel over the chat (from the chat's shortcuts, a reply's chips, or a
  * `?tab=` link), so the chat stays the one main surface.
  */
-export function AgentCanvas({
-  orgSlug,
-  thinking,
-  lastTools,
-}: AgentCanvasProps): JSX.Element | null {
-  const { tab, panelOpen, closePanel } = useAgentUi()
+export function AgentCanvas({ orgSlug }: AgentCanvasProps): JSX.Element | null {
+  const { tab, setTab, panelOpen, closePanel } = useAgentUi()
   const approvals = useAgentApprovals(orgSlug)
   const badges = useBoardBadges(orgSlug, approvals)
   if (!panelOpen) return null
   return (
-    <SideSheet label="Agent board" header={<SheetHeader badges={badges} />} onClose={closePanel}>
-      <div className="mx-auto w-full max-w-[1100px] px-6 py-5">
-        <BoardHeading tab={tab} thinking={thinking} />
-        <div
-          className="mt-4"
-          role="tabpanel"
-          id={boardPanelId(tab)}
-          aria-labelledby={`agent-board-tab-${tab}`}
-        >
-          <BoardPanel {...{ tab, orgSlug, approvals, thinking, lastTools }} />
+    <SideSheet label="Agent board" header={<SheetHeader />} onClose={closePanel}>
+      <div className="flex min-h-full flex-col md:flex-row">
+        <aside className="shrink-0 border-b border-[var(--cat-border)] p-3 md:w-52 md:border-r md:border-b-0">
+          <BoardTabs value={tab} onChange={setTab} badges={badges} />
+        </aside>
+        <div className="min-w-0 flex-1 px-6 py-5">
+          <BoardHeading tab={tab} />
+          <div
+            className="mt-4"
+            role="tabpanel"
+            id={boardPanelId(tab)}
+            aria-labelledby={`agent-board-tab-${tab}`}
+          >
+            <BoardPanel {...{ tab, orgSlug, approvals }} />
+          </div>
         </div>
       </div>
     </SideSheet>

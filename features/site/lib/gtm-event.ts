@@ -1,6 +1,10 @@
 type GtmEventParams = Record<string, string | number | boolean | undefined>
 
-type Gtag = (command: 'event', eventName: string, params?: GtmEventParams) => void
+interface Gtag {
+  (command: 'event', eventName: string, params?: GtmEventParams): void
+  /** Google Consent Mode v2: 'default' before tags fire, 'update' on a choice. */
+  (command: 'consent', action: 'default' | 'update', state: Record<string, string>): void
+}
 
 declare global {
   interface Window {

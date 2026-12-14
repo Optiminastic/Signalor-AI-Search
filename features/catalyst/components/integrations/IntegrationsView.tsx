@@ -6,6 +6,7 @@ import { Suspense, useEffect, useState, type ReactNode } from 'react'
 import { GithubIntegrationCard } from '@/features/catalyst/components/integrations/GithubIntegrationCard'
 import { IntegrationCard } from '@/features/catalyst/components/integrations/IntegrationCard'
 import { IntegrationsSummary } from '@/features/catalyst/components/integrations/IntegrationsSummary'
+import { MoreAppsSection } from '@/features/catalyst/components/integrations/MoreAppsSection'
 import {
   PropertyPickerModal,
   type PickerProvider,
@@ -347,6 +348,7 @@ function IntegrationsBody(): JSX.Element {
         onToggle={p.handleToggle}
         onManage={p.setPicker}
       />
+      <MoreAppsSection />
     </div>
   )
 }

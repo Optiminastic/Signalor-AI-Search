@@ -277,7 +277,7 @@ describe('Board tabs', () => {
       />,
     )
     expect(html).toContain('role="tablist"')
-    expect(html).toMatch(/aria-selected="true"[^>]*>Approvals/)
+    expect(html).toMatch(/data-tab="approvals" aria-selected="true"/)
     expect(html).toContain('2 awaiting approval')
     expect(html).toContain('A send has an unknown outcome')
   })

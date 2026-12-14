@@ -1,4 +1,14 @@
 import {
+  CircleCheck,
+  CircleX,
+  Clock,
+  Inbox,
+  TriangleAlert,
+  UserPlus,
+  type LucideIcon,
+} from 'lucide-react'
+
+import {
   splitResults,
   type ActionResult,
   type NeedsContactItem,
@@ -41,6 +51,20 @@ interface ApprovalListViewProps {
   }
 }
 
+interface SectionTitleProps {
+  icon: LucideIcon
+  children: string
+}
+
+function SectionTitle({ icon: Icon, children }: SectionTitleProps): JSX.Element {
+  return (
+    <h3 className={`${SECTION_TITLE} flex items-center gap-1.5`}>
+      <Icon size={13} strokeWidth={2} aria-hidden="true" className="shrink-0" />
+      {children}
+    </h3>
+  )
+}
+
 function NeedsInputSection({
   items,
   contact,
@@ -50,7 +74,7 @@ function NeedsInputSection({
 }): JSX.Element {
   return (
     <section id={SECTION_IDS.input} aria-label="Needs your input" className="scroll-mt-4">
-      <h3 className={SECTION_TITLE}>Needs your input</h3>
+      <SectionTitle icon={UserPlus}>Needs your input</SectionTitle>
       <p className={`mt-1 ${MUTED_TEXT}`}>
         The agent couldn&apos;t find a public contact for these sites. It won&apos;t guess one.
       </p>
@@ -118,7 +142,7 @@ interface PendingSectionProps {
 function PendingSection({ groups, onOpen }: PendingSectionProps): JSX.Element {
   return (
     <section id={SECTION_IDS.approve} aria-label="Waiting for you" className="scroll-mt-4">
-      <h3 className={SECTION_TITLE}>Waiting for you</h3>
+      <SectionTitle icon={Inbox}>Waiting for you</SectionTitle>
       {groups.length === 0 && (
         <p className={`mt-2 ${MUTED_TEXT}`}>Nothing is waiting for your approval.</p>
       )}
@@ -146,7 +170,7 @@ function GoingOutSection({
 }): JSX.Element {
   return (
     <section id={SECTION_IDS.goingOut} aria-label="Approved, going out" className="scroll-mt-4">
-      <h3 className={SECTION_TITLE}>Approved, going out</h3>
+      <SectionTitle icon={Clock}>Approved, going out</SectionTitle>
       <p className={`mt-1 ${MUTED_TEXT}`}>
         Nothing to do. Each goes out on its day; you can still withdraw one until sending starts.
       </p>
@@ -157,16 +181,24 @@ function GoingOutSection({
 
 interface ResultsSectionProps {
   title: string
+  icon: LucideIcon
   id?: string
   hint?: string
   results: ActionResult[]
   onOpen: (id: string) => void
 }
 
-function ResultsSection({ title, id, hint, results, onOpen }: ResultsSectionProps): JSX.Element {
+function ResultsSection({
+  title,
+  icon,
+  id,
+  hint,
+  results,
+  onOpen,
+}: ResultsSectionProps): JSX.Element {
   return (
     <section id={id} aria-label={title} className="scroll-mt-4">
-      <h3 className={SECTION_TITLE}>{title}</h3>
+      <SectionTitle icon={icon}>{title}</SectionTitle>
       {hint && <p className={`mt-1 ${MUTED_TEXT}`}>{hint}</p>}
       <ul className="-mx-2 mt-1">
         {results.map(result => (
@@ -204,12 +236,37 @@ function isEmpty(data: ApprovalListViewProps['data']): boolean {
   return nothing && (data.needsContact ?? []).length === 0 && !data.resultsError
 }
 
+/** What already happened: the ones that didn't go out first, then the ones that did. */
+function Finished({
+  settled,
+  onOpen,
+}: {
+  settled: ActionResult[]
+  onOpen: (id: string) => void
+}): JSX.Element {
+  const { sent, notSent } = splitSettled(settled)
+  return (
+    <>
+      {notSent.length > 0 && (
+        <ResultsSection title="Didn't go out" icon={CircleX} results={notSent} onOpen={onOpen} />
+      )}
+      {sent.length > 0 && (
+        <ResultsSection
+          title="Sent and published"
+          icon={CircleCheck}
+          results={sent}
+          onOpen={onOpen}
+        />
+      )}
+    </>
+  )
+}
+
 /** The list: a summary, then what needs the owner, what is going out, and what happened. */
 function ListSections({ data, onOpen, contact }: ApprovalListViewProps): JSX.Element {
   const needsContact = data.needsContact ?? []
   const { attention, settled } = splitResults(data.results)
   const { toApprove, goingOut } = splitPending(data.pending)
-  const { sent, notSent } = splitSettled(settled)
   return (
     <div className="flex flex-col gap-6">
       <ApprovalSummary
@@ -222,6 +279,7 @@ function ListSections({ data, onOpen, contact }: ApprovalListViewProps): JSX.Ele
         <ResultsSection
           id={SECTION_IDS.check}
           title="Needs your attention"
+          icon={TriangleAlert}
           hint="We don't know whether these went out. Check, then record what you found."
           results={attention}
           onOpen={onOpen}
@@ -229,12 +287,7 @@ function ListSections({ data, onOpen, contact }: ApprovalListViewProps): JSX.Ele
       )}
       <PendingSection groups={toApprove} onOpen={onOpen} />
       {goingOut.length > 0 && <GoingOutSection actions={goingOut} onOpen={onOpen} />}
-      {notSent.length > 0 && (
-        <ResultsSection title="Didn't go out" results={notSent} onOpen={onOpen} />
-      )}
-      {sent.length > 0 && (
-        <ResultsSection title="Sent and published" results={sent} onOpen={onOpen} />
-      )}
+      <Finished settled={settled} onOpen={onOpen} />
       {data.resultsError && (
         <p role="alert" className={MUTED_TEXT}>
           Results couldn&apos;t load: {data.resultsError}

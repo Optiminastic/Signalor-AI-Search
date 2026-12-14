@@ -90,6 +90,7 @@ describe('task types', () => {
     expect(filterByType(tasks, ALL_CHANNELS)).toHaveLength(6)
     expect(typeLine('guest_outreach')).toBe('Outreach · Guest post')
     expect(typeLine('owner_todo')).toBe('Website fixes · Website fix')
+    expect(typeLine('outreach_email')).toBe('Outreach')
   })
 })
 

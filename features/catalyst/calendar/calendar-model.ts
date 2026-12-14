@@ -56,7 +56,10 @@ export function taskType(channel: string): TaskType {
 
 /** "Outreach · Guest post": the type, then how it is delivered. */
 export function typeLine(channel: string): string {
-  return `${TYPE_LABEL[taskType(channel)]} · ${channelMeta(channel).label}`
+  const type = TYPE_LABEL[taskType(channel)]
+  const how = channelMeta(channel).label
+  // "Outreach · Outreach" says nothing twice; show the type alone when they match.
+  return type.toLowerCase() === how.toLowerCase() ? type : `${type} · ${how}`
 }
 
 /** Only the owner can do these; the agent checks again and closes them when fixed. */

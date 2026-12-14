@@ -1,23 +1,13 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
-import { reportLeadConversion } from '@/features/site/lib/google-ads'
-import { useConsentStore } from '@/features/site/lib/stores/consent-store'
-
-function withGtag(): ReturnType<typeof vi.fn> {
-  const gtag = vi.fn()
-  vi.stubGlobal('window', { gtag })
-  return gtag
-}
+import { consentUpdate, reportLeadConversion } from '@/features/site/lib/google-ads'
 
 describe('reportLeadConversion', () => {
-  afterEach(() => {
-    vi.unstubAllGlobals()
-    useConsentStore.setState({ marketing: false })
-  })
+  afterEach(() => vi.unstubAllGlobals())
 
-  it('sends the Submit lead form conversion with marketing consent', () => {
-    const gtag = withGtag()
-    useConsentStore.setState({ marketing: true })
+  it('sends the Submit lead form conversion; consent mode decides storage', () => {
+    const gtag = vi.fn()
+    vi.stubGlobal('window', { gtag })
     reportLeadConversion()
     expect(gtag).toHaveBeenCalledWith('event', 'conversion', {
       send_to: 'AW-18595040266/WsBPCLDJ08cdEIqY56JF',
@@ -26,15 +16,28 @@ describe('reportLeadConversion', () => {
     })
   })
 
-  it('sends nothing without marketing consent', () => {
-    const gtag = withGtag()
-    reportLeadConversion()
-    expect(gtag).not.toHaveBeenCalled()
-  })
-
   it('does nothing when the tag has not loaded', () => {
     vi.stubGlobal('window', {})
-    useConsentStore.setState({ marketing: true })
     expect(() => reportLeadConversion()).not.toThrow()
+  })
+})
+
+describe('consentUpdate', () => {
+  it('denies everything without consent', () => {
+    expect(consentUpdate({ marketing: false, analytics: false })).toEqual({
+      ad_storage: 'denied',
+      ad_user_data: 'denied',
+      ad_personalization: 'denied',
+      analytics_storage: 'denied',
+    })
+  })
+
+  it('grants ads and analytics separately', () => {
+    expect(consentUpdate({ marketing: true, analytics: false })).toMatchObject({
+      ad_storage: 'granted',
+      ad_user_data: 'granted',
+      analytics_storage: 'denied',
+    })
+    expect(consentUpdate({ marketing: false, analytics: true }).analytics_storage).toBe('granted')
   })
 })
