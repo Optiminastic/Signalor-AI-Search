@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest'
 
-import { settingsError, withProtocol } from '@/hooks/useBrandSettings'
+import { sameWebsite, settingsError, withProtocol } from '@/hooks/useBrandSettings'
 import { ApiError } from '@/lib/api/client'
 
 vi.mock('@/lib/auth-token', () => ({ getAuthToken: vi.fn() }))
@@ -21,5 +21,14 @@ describe('settingsError', () => {
     expect(settingsError(err({ detail: 'Brand not found.' }), 'x')).toBe('Brand not found.')
     expect(settingsError(err({ url: ['Enter a valid URL.'] }), 'x')).toBe('Enter a valid URL.')
     expect(settingsError(new Error('boom'), 'Could not save.')).toBe('Could not save.')
+  })
+})
+
+describe('sameWebsite', () => {
+  it('treats http/https, www and a trailing slash as the same site', () => {
+    expect(sameWebsite('scrnstudio.in', 'https://www.scrnstudio.in/')).toBe(true)
+    expect(sameWebsite('Scrnstudio.in', 'http://scrnstudio.in')).toBe(true)
+    expect(sameWebsite('scrnstudio.in', 'scrnstudio.com')).toBe(false)
+    expect(sameWebsite('shop.scrnstudio.in', 'scrnstudio.in')).toBe(false)
   })
 })

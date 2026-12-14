@@ -4,7 +4,7 @@ import { type FormEvent, useState } from 'react'
 
 import type { Brand } from '@/features/catalyst/brands-data'
 import { PrimaryButton } from '@/features/catalyst/components/PrimaryButton'
-import { settingsError, useUpdateBrand } from '@/hooks/useBrandSettings'
+import { sameWebsite, settingsError, useUpdateBrand } from '@/hooks/useBrandSettings'
 import { Check, Loader2 } from '@/lib/icons'
 
 const INPUT =
@@ -13,10 +13,12 @@ const LABEL = 'mb-1.5 block text-[12px] font-medium text-[var(--cat-ink-2)]'
 
 interface BrandGeneralFormProps {
   brand: Brand
+  /** Called with the new address when a save changed the website (not just its spelling). */
+  onWebsiteChanged?: (url: string) => void
 }
 
 /** Brand name and website, saved to the brand; Save stays off until something changed. */
-export function BrandGeneralForm({ brand }: BrandGeneralFormProps): JSX.Element {
+export function BrandGeneralForm({ brand, onWebsiteChanged }: BrandGeneralFormProps): JSX.Element {
   const [name, setName] = useState(brand.name)
   const [url, setUrl] = useState(brand.url)
   const update = useUpdateBrand(brand)
@@ -25,7 +27,12 @@ export function BrandGeneralForm({ brand }: BrandGeneralFormProps): JSX.Element 
 
   const onSubmit = (e: FormEvent): void => {
     e.preventDefault()
-    if (changed && valid) update.mutate({ name, url })
+    if (!changed || !valid) return
+    const movedSite = !sameWebsite(url, brand.url)
+    update.mutate(
+      { name, url },
+      { onSuccess: () => (movedSite ? onWebsiteChanged?.(url.trim()) : undefined) },
+    )
   }
 
   return (

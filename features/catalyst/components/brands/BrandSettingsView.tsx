@@ -2,7 +2,7 @@ import Link from 'next/link'
 import type { ReactNode } from 'react'
 
 import type { Brand } from '@/features/catalyst/brands-data'
-import { BrandGeneralForm } from '@/features/catalyst/components/brands/BrandGeneralForm'
+import { BrandGeneralSettings } from '@/features/catalyst/components/brands/BrandGeneralSettings'
 import { BrandPauseButton } from '@/features/catalyst/components/brands/BrandPauseButton'
 import { BrandScheduleField } from '@/features/catalyst/components/brands/BrandScheduleField'
 import { DeleteBrandAction } from '@/features/catalyst/components/brands/DeleteBrandAction'
@@ -35,7 +35,7 @@ function Section({
 function GeneralSection({ brand }: { brand: Brand }): JSX.Element {
   return (
     <Section title="General" description="Basic details for this brand.">
-      <BrandGeneralForm key={`${brand.name}|${brand.url}`} brand={brand} />
+      <BrandGeneralSettings brand={brand} />
     </Section>
   )
 }

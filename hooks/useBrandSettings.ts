@@ -91,3 +91,18 @@ export function useBrandSchedule(brand: Brand): ScheduleState {
     setActive: isActive => save.mutate({ frequency, isActive }),
   }
 }
+
+/** The site part of an address: no protocol, no "www.", no trailing slash, lower case. */
+function siteOf(raw: string): string {
+  return raw
+    .trim()
+    .toLowerCase()
+    .replace(/^https?:\/\//, '')
+    .replace(/^www\./, '')
+    .replace(/\/+$/, '')
+}
+
+/** Whether two addresses point at the same website (ignores http/https, www and a trailing slash). */
+export function sameWebsite(a: string, b: string): boolean {
+  return siteOf(a) === siteOf(b)
+}
