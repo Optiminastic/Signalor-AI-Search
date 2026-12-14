@@ -5,6 +5,7 @@ import type { ReactNode } from 'react'
 
 import { OverrideForm } from '@/features/admin/components/OverrideForm'
 import { Card, CardHead, PageHeader, Pill, statusTone } from '@/features/admin/components/ui'
+import { BacklinkCredits } from '@/features/admin/components/user/BacklinkCredits'
 import { CreditHistory } from '@/features/admin/components/user/CreditHistory'
 import { Credits } from '@/features/admin/components/user/Credits'
 import { Profile, Subscription } from '@/features/admin/components/user/Profile'
@@ -20,7 +21,12 @@ import {
 } from '@/features/admin/components/user/Sections'
 import { api, ApiError } from '@/features/admin/lib/api'
 import { titleCase, usageHref, userHref } from '@/features/admin/lib/format'
-import type { CreditHistory as History, Usage, UserDetail } from '@/features/admin/lib/types'
+import type {
+  CreditHistory as History,
+  CreditWallet,
+  Usage,
+  UserDetail,
+} from '@/features/admin/lib/types'
 
 type Props = {
   params: Promise<{ email: string }>
@@ -31,13 +37,17 @@ export async function generateMetadata({ params }: Props): Promise<{ title: stri
   return { title: decodeURIComponent((await params).email) }
 }
 
-async function load(email: string, historyPage: number): Promise<[UserDetail, Usage, History]> {
+async function load(
+  email: string,
+  historyPage: number,
+): Promise<[UserDetail, Usage, History, CreditWallet]> {
   const path = `/users/${encodeURIComponent(email)}`
   try {
     return await Promise.all([
       api<UserDetail>(`${path}/`),
       api<Usage>(`${path}/usage/`),
       api<History>(`${path}/credit-history/`, { query: { page: historyPage, page_size: 15 } }),
+      api<CreditWallet>(`${path}/credits/`),
     ])
   } catch (err) {
     if (err instanceof ApiError && (err.status === 404 || err.status === 400)) notFound()
@@ -68,7 +78,7 @@ export default async function UserPage({ params, searchParams }: Props): Promise
   const email = decodeURIComponent((await params).email)
   const query = await searchParams
   const historyPage = Math.min(50, Math.max(1, Number(query.history ?? 1) || 1))
-  const [detail, usage, history] = await load(email, historyPage)
+  const [detail, usage, history, wallet] = await load(email, historyPage)
   // Current effective value per limit key (per-brand meters share one limit), shown as the form's hint.
   const current: Record<string, number | null> = {
     ...Object.fromEntries(usage.meters.map(m => [m.key, m.limit])),
@@ -123,6 +133,7 @@ export default async function UserPage({ params, searchParams }: Props): Promise
         <div className="min-w-0 space-y-2">
           <Profile d={detail} />
           <Subscription d={detail} />
+          <BacklinkCredits wallet={wallet} canAdjust />
           <Invoices d={detail} />
           <Team d={detail} />
           <Card>
