@@ -7,7 +7,7 @@ import { agentModeRequest, programPath } from '@/lib/api/agent-mode-request'
  * where it found no contact, fact-check concerns, decisions and sends. Read
  * from ranking-be's append-only audit log.
  */
-const entrySchema = z
+export const activityEntrySchema = z
   .object({
     id: z.number(),
     channel: z.string(),
@@ -29,7 +29,7 @@ const entrySchema = z
     createdAt: e.created_at,
   }))
 
-export type ActivityEntry = z.infer<typeof entrySchema>
+export type ActivityEntry = z.infer<typeof activityEntrySchema>
 
 /** Log categories, matching ranking-be `services/activity.py`. */
 export const ACTIVITY_CATEGORIES = [
@@ -46,7 +46,7 @@ export type ActivityCategory = (typeof ACTIVITY_CATEGORIES)[number]
 
 const envelope = z
   .object({
-    activity: z.array(entrySchema),
+    activity: z.array(activityEntrySchema),
     next_before: z.number().nullable().catch(null),
   })
   .transform(r => ({ entries: r.activity, nextBefore: r.next_before }))

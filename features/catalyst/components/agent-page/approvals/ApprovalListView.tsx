@@ -4,11 +4,19 @@ import {
   type NeedsContactItem,
 } from '@/features/catalyst/agent-approvals'
 import {
+  approvalSummary,
+  SECTION_IDS,
+  splitPending,
+  splitSettled,
+  type DraftGroup,
+} from '@/features/catalyst/approval-groups'
+import {
   MUTED_TEXT,
   SECONDARY_BUTTON,
   SECTION_TITLE,
 } from '@/features/catalyst/components/agent-page/approvals/approval-styles'
 import { ApprovalRow } from '@/features/catalyst/components/agent-page/approvals/ApprovalRow'
+import { ApprovalSummary } from '@/features/catalyst/components/agent-page/approvals/ApprovalSummary'
 import { NeedsContactRow } from '@/features/catalyst/components/agent-page/approvals/NeedsContactRow'
 import type { ContactChoice } from '@/lib/api/agent-mode-activity'
 import type { AgentAction } from '@/lib/api/agent-mode-approvals'
@@ -41,7 +49,7 @@ function NeedsInputSection({
   contact: NonNullable<ApprovalListViewProps['contact']>
 }): JSX.Element {
   return (
-    <section aria-label="Needs your input">
+    <section id={SECTION_IDS.input} aria-label="Needs your input" className="scroll-mt-4">
       <h3 className={SECTION_TITLE}>Needs your input</h3>
       <p className={`mt-1 ${MUTED_TEXT}`}>
         The agent couldn&apos;t find a public contact for these sites. It won&apos;t guess one.
@@ -81,42 +89,83 @@ function LoadError({ message, onReload }: { message: string; onReload: () => voi
   )
 }
 
-function PendingSection({
-  pending,
+function DraftRows({
+  actions,
   onOpen,
-}: Pick<ApprovalListViewProps['data'], 'pending'> & {
+}: {
+  actions: AgentAction[]
   onOpen: (id: string) => void
 }): JSX.Element {
   return (
-    <section aria-label="Waiting for you">
+    <ul className="-mx-2 mt-1">
+      {actions.map(action => (
+        <ApprovalRow
+          key={action.id}
+          row={{ ...action, title: action.task.title, note: pendingNote(action) }}
+          onOpen={onOpen}
+        />
+      ))}
+    </ul>
+  )
+}
+
+interface PendingSectionProps {
+  groups: DraftGroup[]
+  onOpen: (id: string) => void
+}
+
+/** Drafts the owner still has to decide on, one sub-list per type. */
+function PendingSection({ groups, onOpen }: PendingSectionProps): JSX.Element {
+  return (
+    <section id={SECTION_IDS.approve} aria-label="Waiting for you" className="scroll-mt-4">
       <h3 className={SECTION_TITLE}>Waiting for you</h3>
-      {pending.length === 0 ? (
+      {groups.length === 0 && (
         <p className={`mt-2 ${MUTED_TEXT}`}>Nothing is waiting for your approval.</p>
-      ) : (
-        <ul className="-mx-2 mt-1">
-          {pending.map(action => (
-            <ApprovalRow
-              key={action.id}
-              row={{ ...action, title: action.task.title, note: pendingNote(action) }}
-              onOpen={onOpen}
-            />
-          ))}
-        </ul>
       )}
+      {groups.map(group => (
+        <div key={group.key} className="mt-3">
+          <h4 className="flex items-center gap-2 text-[12.5px] text-[var(--cat-ink-2)]">
+            {group.label}
+            <span className="rounded-sm bg-[var(--cat-hover)] px-1.5 text-[11px] font-semibold text-[var(--cat-ink)] tabular-nums">
+              {group.actions.length}
+            </span>
+          </h4>
+          <DraftRows actions={group.actions} onOpen={onOpen} />
+        </div>
+      ))}
+    </section>
+  )
+}
+
+function GoingOutSection({
+  actions,
+  onOpen,
+}: {
+  actions: AgentAction[]
+  onOpen: (id: string) => void
+}): JSX.Element {
+  return (
+    <section id={SECTION_IDS.goingOut} aria-label="Approved, going out" className="scroll-mt-4">
+      <h3 className={SECTION_TITLE}>Approved, going out</h3>
+      <p className={`mt-1 ${MUTED_TEXT}`}>
+        Nothing to do. Each goes out on its day; you can still withdraw one until sending starts.
+      </p>
+      <DraftRows actions={actions} onOpen={onOpen} />
     </section>
   )
 }
 
 interface ResultsSectionProps {
   title: string
+  id?: string
   hint?: string
   results: ActionResult[]
   onOpen: (id: string) => void
 }
 
-function ResultsSection({ title, hint, results, onOpen }: ResultsSectionProps): JSX.Element {
+function ResultsSection({ title, id, hint, results, onOpen }: ResultsSectionProps): JSX.Element {
   return (
-    <section aria-label={title}>
+    <section id={id} aria-label={title} className="scroll-mt-4">
       <h3 className={SECTION_TITLE}>{title}</h3>
       {hint && <p className={`mt-1 ${MUTED_TEXT}`}>{hint}</p>}
       <ul className="-mx-2 mt-1">
@@ -155,25 +204,37 @@ function isEmpty(data: ApprovalListViewProps['data']): boolean {
   return nothing && (data.needsContact ?? []).length === 0 && !data.resultsError
 }
 
-/** The list's sections, in order: owner input, unknown outcomes, pending drafts, results. */
+/** The list: a summary, then what needs the owner, what is going out, and what happened. */
 function ListSections({ data, onOpen, contact }: ApprovalListViewProps): JSX.Element {
   const needsContact = data.needsContact ?? []
   const { attention, settled } = splitResults(data.results)
+  const { toApprove, goingOut } = splitPending(data.pending)
+  const { sent, notSent } = splitSettled(settled)
   return (
     <div className="flex flex-col gap-6">
+      <ApprovalSummary
+        items={approvalSummary({ pending: data.pending, attention, needsContact })}
+      />
       {needsContact.length > 0 && contact && (
         <NeedsInputSection items={needsContact} contact={contact} />
       )}
       {attention.length > 0 && (
         <ResultsSection
+          id={SECTION_IDS.check}
           title="Needs your attention"
           hint="We don't know whether these went out. Check, then record what you found."
           results={attention}
           onOpen={onOpen}
         />
       )}
-      <PendingSection pending={data.pending} onOpen={onOpen} />
-      {settled.length > 0 && <ResultsSection title="Results" results={settled} onOpen={onOpen} />}
+      <PendingSection groups={toApprove} onOpen={onOpen} />
+      {goingOut.length > 0 && <GoingOutSection actions={goingOut} onOpen={onOpen} />}
+      {notSent.length > 0 && (
+        <ResultsSection title="Didn't go out" results={notSent} onOpen={onOpen} />
+      )}
+      {sent.length > 0 && (
+        <ResultsSection title="Sent and published" results={sent} onOpen={onOpen} />
+      )}
       {data.resultsError && (
         <p role="alert" className={MUTED_TEXT}>
           Results couldn&apos;t load: {data.resultsError}
