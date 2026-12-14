@@ -200,7 +200,7 @@ function PromptDetailBody({ item, slug, busy, onRun }: PromptDetailBodyProps): J
         busy={busy}
         onRun={onRun}
       />
-      <PromptDetailTabs active={tab} counts={{ action: results.length }} onChange={setTab} />
+      <PromptDetailTabs active={tab} counts={{}} onChange={setTab} />
       <p className="py-3 text-[11px] text-[var(--cat-ink-3)] tabular-nums">
         {results.length} engine {results.length === 1 ? 'answer' : 'answers'} · {runs.length}{' '}
         {runs.length === 1 ? 'run' : 'runs'}
