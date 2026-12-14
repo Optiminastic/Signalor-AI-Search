@@ -1,0 +1,60 @@
+import { z } from 'zod'
+
+import { apiGet, apiPost } from './client'
+import { authHeaders } from './organizations'
+
+/** The recurring re-analysis frequencies the backend accepts. */
+export type ScheduleFrequency = 'weekly' | 'monthly'
+
+const scheduleSchema = z.object({
+  frequency: z.string(),
+  is_active: z.boolean(),
+  next_run_at: z.string().nullable().optional(),
+})
+
+export interface BrandSchedule {
+  frequency: ScheduleFrequency
+  isActive: boolean
+  nextRunAt: string | null
+}
+
+function toSchedule(raw: z.infer<typeof scheduleSchema>): BrandSchedule {
+  return {
+    frequency: raw.frequency === 'monthly' ? 'monthly' : 'weekly',
+    isActive: raw.is_active,
+    nextRunAt: raw.next_run_at ?? null,
+  }
+}
+
+/** GET /api/analyzer/schedule/?org_id= → the brand's recurring analysis, or null when it has none. */
+export async function getSchedule(orgId: number): Promise<BrandSchedule | null> {
+  const data = await apiGet<unknown>('/api/analyzer/schedule/', {
+    params: { org_id: String(orgId) },
+    headers: await authHeaders(),
+  })
+  return data ? toSchedule(scheduleSchema.parse(data)) : null
+}
+
+export interface SaveScheduleInput {
+  orgId: number
+  url: string
+  brandName: string
+  frequency: ScheduleFrequency
+  isActive: boolean
+}
+
+/** POST /api/analyzer/schedule/ → set how often the brand is re-analysed, or pause it. */
+export async function saveSchedule(input: SaveScheduleInput): Promise<BrandSchedule> {
+  const data = await apiPost<unknown>(
+    '/api/analyzer/schedule/',
+    {
+      org_id: input.orgId,
+      url: input.url,
+      brand_name: input.brandName,
+      frequency: input.frequency,
+      is_active: input.isActive,
+    },
+    { headers: await authHeaders() },
+  )
+  return toSchedule(scheduleSchema.parse(data))
+}

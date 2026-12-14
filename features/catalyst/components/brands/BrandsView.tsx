@@ -1,5 +1,6 @@
 'use client'
 
+import { useRouter } from 'next/navigation'
 import { useState } from 'react'
 
 import { CONTROL_RING, SEARCH_FIELD } from '@/features/catalyst/components/control-styles'
@@ -8,10 +9,10 @@ import { PrimaryButton } from '@/features/catalyst/components/PrimaryButton'
 import { useBrandCapacity, type BrandCapacity } from '@/hooks/useBrandCapacity'
 import { useBrands } from '@/hooks/useBrands'
 import { LayoutGrid, List, Plus, Search } from '@/lib/icons'
+import { routes } from '@/lib/routes'
 
 import { BrandCard } from './BrandCard'
 import { BrandsTable } from './BrandsTable'
-import { NewBrandModal } from './NewBrandModal'
 
 type View = 'table' | 'card'
 
@@ -126,7 +127,7 @@ function BrandsHeader({
 export function BrandsView(): JSX.Element {
   const [view, setView] = useState<View>('table')
   const [query, setQuery] = useState('')
-  const [isCreating, setCreating] = useState(false)
+  const router = useRouter()
   const { data, isLoading, isError } = useBrands()
   const { data: capacity } = useBrandCapacity()
 
@@ -136,7 +137,11 @@ export function BrandsView(): JSX.Element {
 
   return (
     <div className="w-full">
-      <BrandsHeader count={all.length} capacity={capacity} onNew={() => setCreating(true)} />
+      <BrandsHeader
+        count={all.length}
+        capacity={capacity}
+        onNew={() => router.push(routes.newBrand)}
+      />
       <Toolbar view={view} setView={setView} query={query} setQuery={setQuery} />
 
       <DataState
@@ -156,8 +161,6 @@ export function BrandsView(): JSX.Element {
           </div>
         )}
       </DataState>
-
-      {isCreating && <NewBrandModal onClose={() => setCreating(false)} />}
     </div>
   )
 }
