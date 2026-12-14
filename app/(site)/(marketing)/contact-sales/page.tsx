@@ -1,42 +1,16 @@
 'use client'
 
 import Link from 'next/link'
-import { useState } from 'react'
 
 import { MarketingShell } from '@/features/landing/components/MarketingShell'
 
+import { EnterpriseLeadForm } from '@/features/site/components/contact-sales/enterprise-lead-form'
+import { useEnterpriseLeadForm } from '@/features/site/components/contact-sales/use-enterprise-lead-form'
 import { ArrowRight, Check } from '@/features/site/components/icons'
 import { LANDING_PRIMARY_CTA_CLASS } from '@/features/site/components/landing/constants'
 import { LandingFaq } from '@/features/site/components/landing/landing-faq'
 import { MailLink } from '@/features/site/components/mail-link'
-import { Button } from '@/features/site/components/ui/button'
-import { Input } from '@/features/site/components/ui/input'
-import { Label } from '@/features/site/components/ui/label'
-import { SignalorLoader } from '@/features/site/components/ui/signalor-loader'
-import { submitEnterpriseLead } from '@/features/site/lib/api/enterprise'
 import { CONTACT_SALES_FAQ } from '@/features/site/lib/landing-contact-content'
-import { cn } from '@/features/site/lib/utils'
-
-const SUPPORT_LEVELS = [
-  { value: '', label: 'Select…' },
-  { value: 'self_serve', label: 'Self-serve' },
-  { value: 'managed', label: 'Managed / agency-style' },
-  { value: 'dedicated', label: 'Dedicated team' },
-]
-
-const CURRENCIES = ['GBP', 'USD', 'EUR', 'INR']
-
-const AI_ENGINES = [
-  { value: 'chatgpt', label: 'ChatGPT' },
-  { value: 'gemini', label: 'Gemini' },
-  { value: 'perplexity', label: 'Perplexity' },
-  { value: 'claude', label: 'Claude' },
-  { value: 'google', label: 'Google AI' },
-  { value: 'bing', label: 'Bing / Copilot' },
-]
-
-const FIELD_CLASS =
-  'w-full rounded-none border border-border bg-white px-3 py-2.5 text-sm text-foreground outline-none focus:border-primary'
 
 const CONTACT_CHANNELS = [
   {
@@ -131,64 +105,8 @@ function SuccessCard(): JSX.Element {
   )
 }
 
-export default function ContactSalesPage() {
-  const [form, setForm] = useState({
-    brand_name: '',
-    website: '',
-    email: '',
-    prompts_required: '',
-    brands_count: '',
-    current_investment: '',
-    support_level: '',
-    preferred_currency: 'GBP',
-    team_size: '',
-  })
-  const [engines, setEngines] = useState<string[]>([])
-  const [submitting, setSubmitting] = useState(false)
-  const [done, setDone] = useState(false)
-  const [error, setError] = useState('')
-
-  function update<K extends keyof typeof form>(key: K, value: string) {
-    setForm(f => ({ ...f, [key]: value }))
-  }
-
-  function toggleEngine(value: string) {
-    setEngines(cur => (cur.includes(value) ? cur.filter(e => e !== value) : [...cur, value]))
-  }
-
-  async function handleSubmit(e: React.FormEvent) {
-    e.preventDefault()
-    if (submitting) return
-    if (!form.brand_name.trim()) {
-      setError('Please enter your brand name.')
-      return
-    }
-    setSubmitting(true)
-    setError('')
-    try {
-      const toInt = (v: string) => {
-        const n = parseInt(v, 10)
-        return Number.isFinite(n) && n > 0 ? n : null
-      }
-      await submitEnterpriseLead({
-        brand_name: form.brand_name,
-        website: form.website,
-        email: form.email,
-        prompts_required: toInt(form.prompts_required),
-        brands_count: toInt(form.brands_count),
-        current_investment: form.current_investment,
-        support_level: form.support_level,
-        preferred_currency: form.preferred_currency,
-        team_size: form.team_size,
-        ai_engines: engines,
-      })
-      setDone(true)
-    } catch {
-      setError('Something went wrong. Please try again, or email hello@signalor.ai.')
-    } finally {
-      setSubmitting(false)
-    }
-  }
+export default function ContactSalesPage(): JSX.Element {
+  const lead = useEnterpriseLeadForm()
 
   return (
     <MarketingShell>
@@ -197,151 +115,7 @@ export default function ContactSalesPage() {
           <ContactIntro />
 
           <div className="border border-black/8 bg-white p-6 shadow-xs sm:p-8">
-            {done ? (
-              <SuccessCard />
-            ) : (
-              <form onSubmit={handleSubmit} className="space-y-6">
-                <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
-                  <div className="space-y-1.5">
-                    <Label htmlFor="brand_name">Brand name *</Label>
-                    <Input
-                      id="brand_name"
-                      value={form.brand_name}
-                      onChange={e => update('brand_name', e.target.value)}
-                      placeholder="Acme Inc."
-                      required
-                    />
-                  </div>
-                  <div className="space-y-1.5">
-                    <Label htmlFor="website">Website / domain</Label>
-                    <Input
-                      id="website"
-                      value={form.website}
-                      onChange={e => update('website', e.target.value)}
-                      placeholder="acme.com"
-                    />
-                  </div>
-                  <div className="space-y-1.5">
-                    <Label htmlFor="email">Work email</Label>
-                    <Input
-                      id="email"
-                      type="email"
-                      value={form.email}
-                      onChange={e => update('email', e.target.value)}
-                      placeholder="you@acme.com"
-                    />
-                  </div>
-                  <div className="space-y-1.5">
-                    <Label htmlFor="team_size">Team size</Label>
-                    <Input
-                      id="team_size"
-                      value={form.team_size}
-                      onChange={e => update('team_size', e.target.value)}
-                      placeholder="e.g. 11–50"
-                    />
-                  </div>
-                  <div className="space-y-1.5">
-                    <Label htmlFor="prompts_required">Number of prompts required</Label>
-                    <Input
-                      id="prompts_required"
-                      type="number"
-                      min={1}
-                      value={form.prompts_required}
-                      onChange={e => update('prompts_required', e.target.value)}
-                      placeholder="e.g. 100"
-                    />
-                  </div>
-                  <div className="space-y-1.5">
-                    <Label htmlFor="brands_count">Number of brands / domains</Label>
-                    <Input
-                      id="brands_count"
-                      type="number"
-                      min={1}
-                      value={form.brands_count}
-                      onChange={e => update('brands_count', e.target.value)}
-                      placeholder="e.g. 5"
-                    />
-                  </div>
-                  <div className="space-y-1.5">
-                    <Label htmlFor="support_level">Required support level</Label>
-                    <select
-                      id="support_level"
-                      value={form.support_level}
-                      onChange={e => update('support_level', e.target.value)}
-                      className={FIELD_CLASS}
-                    >
-                      {SUPPORT_LEVELS.map(s => (
-                        <option key={s.value} value={s.value}>
-                          {s.label}
-                        </option>
-                      ))}
-                    </select>
-                  </div>
-                  <div className="space-y-1.5">
-                    <Label htmlFor="preferred_currency">Preferred currency</Label>
-                    <select
-                      id="preferred_currency"
-                      value={form.preferred_currency}
-                      onChange={e => update('preferred_currency', e.target.value)}
-                      className={FIELD_CLASS}
-                    >
-                      {CURRENCIES.map(c => (
-                        <option key={c} value={c}>
-                          {c}
-                        </option>
-                      ))}
-                    </select>
-                  </div>
-                </div>
-
-                <div className="space-y-1.5">
-                  <Label htmlFor="current_investment">Current SEO / content investment</Label>
-                  <textarea
-                    id="current_investment"
-                    value={form.current_investment}
-                    onChange={e => update('current_investment', e.target.value)}
-                    rows={3}
-                    placeholder="Roughly what you invest today, agencies/tools you use, etc."
-                    className={FIELD_CLASS}
-                  />
-                </div>
-
-                <div className="space-y-2">
-                  <Label>AI engines you want to track</Label>
-                  <div className="flex flex-wrap gap-2">
-                    {AI_ENGINES.map(eng => {
-                      const active = engines.includes(eng.value)
-                      return (
-                        <button
-                          key={eng.value}
-                          type="button"
-                          onClick={() => toggleEngine(eng.value)}
-                          aria-pressed={active}
-                          className={cn(
-                            'rounded-full border px-3.5 py-1.5 text-xs font-semibold transition-colors',
-                            active
-                              ? 'border-primary bg-primary/10 text-primary-ink'
-                              : 'border-border text-muted-foreground hover:text-foreground',
-                          )}
-                        >
-                          {eng.label}
-                        </button>
-                      )
-                    })}
-                  </div>
-                </div>
-
-                {error ? (
-                  <p className="border-destructive/25 bg-destructive/5 text-destructive rounded-none border px-4 py-3 text-sm">
-                    {error}
-                  </p>
-                ) : null}
-
-                <Button type="submit" disabled={submitting} className="w-full rounded-none py-6">
-                  {submitting ? <SignalorLoader size="sm" /> : 'Send to sales'}
-                </Button>
-              </form>
-            )}
+            {lead.done ? <SuccessCard /> : <EnterpriseLeadForm state={lead} />}
           </div>
         </div>
       </section>
