@@ -147,6 +147,14 @@ export async function middleware(
     return NextResponse.redirect(signInUrl)
   }
 
+  if (pathname === '/vendor-request') {
+    // A vendor's private work page: never indexed, never leaks its address onward.
+    const res = NextResponse.next()
+    res.headers.set('X-Robots-Tag', 'noindex, nofollow')
+    res.headers.set('Referrer-Policy', 'no-referrer')
+    return res
+  }
+
   return NextResponse.next()
 }
 
