@@ -1,7 +1,7 @@
 'use client'
 
 import { CompetitorIntel } from '@/features/catalyst/components/agent/CompetitorIntel'
-import { AnswerEngineInsights } from '@/features/catalyst/components/agent/insights/AnswerEngineInsights'
+import { CitationDetailsCard } from '@/features/catalyst/components/monitoring/CitationDetailsCard'
 import { CitedDomainsCard } from '@/features/catalyst/components/monitoring/CitedDomainsCard'
 
 /**
@@ -15,7 +15,7 @@ import { CitedDomainsCard } from '@/features/catalyst/components/monitoring/Cite
 export function MarketIntelView(): JSX.Element {
   return (
     <div className="cat-stagger flex flex-col gap-4">
-      <AnswerEngineInsights />
+      <CitationDetailsCard />
       <CitedDomainsCard />
       <CompetitorIntel />
     </div>

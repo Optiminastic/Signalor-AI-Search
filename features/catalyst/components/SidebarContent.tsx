@@ -11,6 +11,7 @@ import { SidebarUser } from '@/features/catalyst/components/SidebarUser'
 import { WorkspaceSwitcher } from '@/features/catalyst/components/WorkspaceSwitcher'
 import {
   ACTIONS_NAV,
+  CALENDAR_NAV,
   INTEGRATIONS_NAV,
   MAIN_NAV,
   OPTIMIZATION_NAV,
@@ -72,6 +73,7 @@ function SidebarNav({ collapsed }: { collapsed: boolean }): JSX.Element {
       <NavSection collapsed={collapsed}>
         <NavItem {...MAIN_NAV[0]} collapsed={collapsed} />
         <NavItem {...PLAN_NAV} collapsed={collapsed} />
+        <NavItem {...CALENDAR_NAV} collapsed={collapsed} />
         <NavItem {...actionsNav} collapsed={collapsed} />
       </NavSection>
       <NavSection label="Monitor" collapsed={collapsed}>

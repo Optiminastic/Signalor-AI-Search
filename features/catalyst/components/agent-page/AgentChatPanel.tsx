@@ -1,6 +1,7 @@
 import { SignalorMark } from '@/components/SignalorMark'
 import { AgentComposer } from '@/features/catalyst/components/agent-page/AgentComposer'
 import { AgentThread } from '@/features/catalyst/components/agent-page/AgentThread'
+import { BoardLauncher } from '@/features/catalyst/components/agent-page/BoardLauncher'
 import type { AgentChatMessage } from '@/lib/api/agent-mode-chat'
 
 interface AgentChatPanelProps {
@@ -14,12 +15,12 @@ interface AgentChatPanelProps {
   }
 }
 
-/** Translucent glass panel holding the conversation, docked on the left. */
+/** The conversation: the page's one main surface, centred, with shortcuts to the board. */
 export function AgentChatPanel({ orgSlug, brandName, chat }: AgentChatPanelProps): JSX.Element {
   return (
     <section
       aria-label="Conversation"
-      className="cat-agent-dock flex min-h-0 w-full flex-col rounded-[22px] border border-white/70 bg-[var(--cat-content)]/45 shadow-[0_10px_40px_rgba(120,60,30,.08)] backdrop-blur-xl lg:w-[420px] lg:shrink-0 dark:border-white/10"
+      className="cat-agent-dock mx-auto flex min-h-0 w-full max-w-[860px] flex-col rounded-[22px] border border-white/70 bg-[var(--cat-content)]/45 shadow-[0_10px_40px_rgba(120,60,30,.08)] backdrop-blur-xl dark:border-white/10"
     >
       <header className="flex items-center gap-2.5 px-5 pt-4 pb-2">
         <span className="grid h-8 w-8 place-items-center rounded-full bg-[#e04a3d]/10">
@@ -30,6 +31,7 @@ export function AgentChatPanel({ orgSlug, brandName, chat }: AgentChatPanelProps
           <p className="truncate text-[11px] text-[var(--cat-ink-3)]">Growing {brandName}</p>
         </div>
       </header>
+      <BoardLauncher />
       <AgentThread
         messages={chat.messages}
         error={chat.error}

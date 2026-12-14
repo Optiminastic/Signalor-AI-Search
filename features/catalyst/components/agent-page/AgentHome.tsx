@@ -4,11 +4,12 @@ import {
   AgentRecentChats,
   type RecentChatsProps,
 } from '@/features/catalyst/components/agent-page/AgentRecentChats'
+import type { ChatTurnOptions } from '@/lib/api/agent-mode-chat'
 
 interface AgentHomeProps {
   orgSlug: string
   brandName: string
-  onSend: (message: string) => void
+  onSend: (message: string, turn?: ChatTurnOptions) => void
   busy: boolean
   recent: RecentChatsProps
 }

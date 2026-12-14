@@ -59,6 +59,7 @@ function Toolbar({ range, onRange, kpis, trend, brand }: ToolbarProps): JSX.Elem
 }
 
 interface ChartRowProps {
+  slug: string | undefined
   trend: CompetitorTrend
   errors: SiteErrorsState
   pillars: PillarScore[]
@@ -70,7 +71,7 @@ interface ChartRowProps {
  * pillars as rings, the leaderboard, and the site's issues. Runs without pillar scores
  * (made before the Site Audit) keep the chart.
  */
-function ChartRow({ trend, errors, pillars }: ChartRowProps): JSX.Element {
+function ChartRow({ slug, trend, errors, pillars }: ChartRowProps): JSX.Element {
   const analyses = trend.labels.length
   if (analyses >= MIN_CHART_ANALYSES || pillars.length === 0) {
     return (
@@ -82,7 +83,11 @@ function ChartRow({ trend, errors, pillars }: ChartRowProps): JSX.Element {
   }
   return (
     <div className="grid gap-4 lg:grid-cols-2 xl:grid-cols-3">
-      <PillarRingsCard pillars={pillars} analysesToChart={MIN_CHART_ANALYSES - analyses} />
+      <PillarRingsCard
+        pillars={pillars}
+        analysesToChart={MIN_CHART_ANALYSES - analyses}
+        slug={slug}
+      />
       <LeaderboardCard trend={trend} />
       <ErrorsCard state={errors} />
     </div>
@@ -92,10 +97,11 @@ function ChartRow({ trend, errors, pillars }: ChartRowProps): JSX.Element {
 /** The Overview: header and toolbar, the five numbers, and the competitor chart. */
 export function OverviewView(): JSX.Element {
   const [range, setRange] = useState<number>(DEFAULT_RANGE_DAYS)
-  const { activeOrg } = useActiveProject()
+  const { activeOrg, slug } = useActiveProject()
   const { kpis, trend, prompts, changes, sentiment, domains, pillars, lastAnalysed, isDemo } =
     useOverviewData(range)
   const siteErrorsState = useSiteErrors()
+  const errorsAtEnd = trend.labels.length >= MIN_CHART_ANALYSES || pillars.length === 0
   const brand = activeOrg?.name ?? 'your brand'
   return (
     <>
@@ -108,7 +114,7 @@ export function OverviewView(): JSX.Element {
         }
       />
       <KpiStrip kpis={kpis} />
-      <ChartRow trend={trend} errors={siteErrorsState} pillars={pillars} />
+      <ChartRow slug={slug} trend={trend} errors={siteErrorsState} pillars={pillars} />
       {/* Engine 30% / sentiment 20% / prompts 50% on the widest screens; below that prompts goes full width. */}
       <div className="grid gap-4 xl:grid-cols-2 2xl:grid-cols-[minmax(0,3fr)_minmax(0,2fr)_minmax(0,5fr)]">
         <EngineVisibilityCard trend={trend} />
@@ -123,9 +129,7 @@ export function OverviewView(): JSX.Element {
         <DomainAnalysisCard view={domains} />
       </div>
       {/* Site errors last, full width, once the chart row no longer holds them. */}
-      {(trend.labels.length >= MIN_CHART_ANALYSES || pillars.length === 0) && (
-        <ErrorsCard state={siteErrorsState} />
-      )}
+      {errorsAtEnd && <ErrorsCard state={siteErrorsState} />}
     </>
   )
 }
