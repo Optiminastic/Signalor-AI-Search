@@ -2,7 +2,7 @@
 
 import Script from 'next/script'
 
-const GTM_ID = 'GTM-TQ7NBN8Q'
+const GTM_ID = 'GTM-W5VXNQV3'
 
 /**
  * Google Tag Manager loader. Mirrors the standard GTM snippet: the container
