@@ -1,4 +1,6 @@
+import { getAuthToken } from '@/lib/auth-token'
 import { config } from '@/lib/config'
+import { asOwner, getViewAsOwner, VIEW_AS_HEADER } from '@/lib/view-as'
 
 /** Error thrown for any non-2xx response from the backend, with the parsed message. */
 export class ApiError extends Error {
@@ -18,6 +20,8 @@ interface RequestOptions {
   params?: Record<string, string | undefined>
   headers?: Record<string, string>
   signal?: AbortSignal
+  /** Send as the signed-in user even while viewing a customer (the all-brands list). */
+  ownAccount?: boolean
 }
 
 interface RequestConfig extends RequestOptions {
@@ -63,8 +67,21 @@ async function parseError(res: Response): Promise<{ message: string; body: unkno
   }
 }
 
-async function request<T>(method: string, path: string, cfg: RequestConfig = {}): Promise<T> {
-  const { params, headers, signal, body } = cfg
+/**
+ * While a platform viewer is viewing a customer, send the viewer's login, the
+ * view-as header and the customer's email. The backend enforces read-only.
+ */
+async function withViewAs(cfg: RequestConfig): Promise<RequestConfig> {
+  const owner = cfg.ownAccount ? null : getViewAsOwner()
+  if (!owner) return cfg
+  const token = await getAuthToken()
+  const headers: Record<string, string> = { ...cfg.headers, [VIEW_AS_HEADER]: owner }
+  if (token) headers.Authorization = `Bearer ${token}`
+  return { ...asOwner(cfg, owner), headers }
+}
+
+async function request<T>(method: string, path: string, rawCfg: RequestConfig = {}): Promise<T> {
+  const { params, headers, signal, body } = await withViewAs(rawCfg)
   let res: Response
   try {
     res = await fetch(buildUrl(path, params), {
