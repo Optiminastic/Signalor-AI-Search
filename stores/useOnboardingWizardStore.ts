@@ -30,6 +30,8 @@ interface WizardState {
   /** The single brand-as-project (backend Organization) created in the url step. */
   orgId: number | null
   prompts: string[]
+  /** The website (siteKey) the prompts were written for, so another site's prompts are never reused. */
+  promptsFor: string
   appInstalled: boolean
   analyticsConnected: boolean
 }
@@ -53,8 +55,26 @@ const initialState: WizardState = {
   siteUrl: '',
   orgId: null,
   prompts: [],
+  promptsFor: '',
   appInstalled: false,
   analyticsConnected: false,
+}
+
+/** One key per website however it is typed: "https://www.LTM.com/" -> "ltm.com". */
+export function siteKey(url: string): string {
+  return url
+    .trim()
+    .toLowerCase()
+    .replace(/^[a-z]+:\/\//, '')
+    .replace(/^www\./, '')
+    .split(/[/?#]/)[0]
+}
+
+/** The saved prompts were written for the website currently in the wizard. */
+export function promptsMatchSite(
+  state: Pick<WizardState, 'prompts' | 'promptsFor' | 'siteUrl'>,
+): boolean {
+  return state.prompts.length > 0 && state.promptsFor === siteKey(state.siteUrl)
 }
 
 /** sessionStorage key for the wizard's progress (cleared on sign-out and after launch). */
@@ -68,14 +88,20 @@ export const WIZARD_STORAGE_KEY = 'signalor.onboarding.wizard'
  */
 export const useOnboardingWizardStore = create<WizardState & WizardActions>()(
   persist(
-    set => ({
+    (set, get) => ({
       ...initialState,
       setStep: step => set({ step }),
       setCompanyName: companyName => set({ companyName }),
       setPlatform: platform => set({ platform }),
-      setSiteUrl: siteUrl => set({ siteUrl }),
+      // A different website makes the earlier prompts wrong: drop them so new ones are written.
+      setSiteUrl: siteUrl =>
+        set(
+          siteKey(siteUrl) === siteKey(get().siteUrl)
+            ? { siteUrl }
+            : { siteUrl, prompts: [], promptsFor: '' },
+        ),
       setOrgId: orgId => set({ orgId }),
-      setPrompts: prompts => set({ prompts }),
+      setPrompts: prompts => set({ prompts, promptsFor: siteKey(get().siteUrl) }),
       setAppInstalled: appInstalled => set({ appInstalled }),
       setAnalyticsConnected: analyticsConnected => set({ analyticsConnected }),
       reset: () => set(initialState),
