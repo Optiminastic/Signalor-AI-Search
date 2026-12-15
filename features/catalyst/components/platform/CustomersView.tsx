@@ -85,9 +85,13 @@ interface ResultsProps {
 
 /** Loading, error, empty or the table: exactly one of them. */
 function Results({ result, onOpen }: ResultsProps): JSX.Element {
-  const { data, isLoading, isError } = result
+  const { data, isLoading, isError, errorMessage } = result
   if (isLoading) return <Note>Loading customers…</Note>
-  if (isError || !data) return <Note>Couldn&apos;t load customers. Try again.</Note>
+  if (isError || !data) {
+    return (
+      <Note>{`Couldn't load customers${errorMessage ? `: ${errorMessage}` : ''}. Try again.`}</Note>
+    )
+  }
   if (data.brands.length === 0) return <Note>No brands match.</Note>
   return <CustomerTable brands={data.brands} onOpen={onOpen} />
 }
