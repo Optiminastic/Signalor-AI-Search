@@ -1,6 +1,7 @@
 import { z } from 'zod'
 
 import { apiGet, apiPost } from './client'
+import { promptHeaders } from './onboarding-profile'
 import { recommendationSchema } from './recommendations'
 
 /**
@@ -103,7 +104,7 @@ export async function generatePrompts(
   const data = await apiPost<unknown>(
     '/api/analyzer/generate-prompts/',
     { brand_name: input.brandName, brand_url: input.brandUrl, org_id: input.orgId ?? undefined },
-    { headers: onboardingToken ? { 'X-Onboarding-Token': onboardingToken } : undefined },
+    { headers: await promptHeaders(onboardingToken) },
   )
   return generatePromptsSchema.parse(data).prompts
 }

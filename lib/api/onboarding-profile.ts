@@ -2,6 +2,7 @@ import { z } from 'zod'
 
 import { brandProfileSchema, type BrandProfile } from './brand-profile'
 import { apiPost } from './client'
+import { authHeaders } from './organizations'
 
 const draftSchema = z.object({
   slug: z.string(),
@@ -24,7 +25,16 @@ export async function draftBrandProfile(orgId: number): Promise<BrandProfileDraf
   const raw = await apiPost<unknown>(
     '/api/analyzer/onboarding/brand-profile/',
     { org_id: orgId },
-    { signal: AbortSignal.timeout(DRAFT_TIMEOUT_MS) },
+    // The backend only drafts for the brand's verified owner, so send the sign-in token.
+    { headers: await authHeaders(), signal: AbortSignal.timeout(DRAFT_TIMEOUT_MS) },
   )
   return draftSchema.parse(raw)
+}
+
+/** Onboarding token plus sign-in token: the backend grounds prompts in the approved profile. */
+export async function promptHeaders(onboardingToken?: string): Promise<Record<string, string>> {
+  const token: Record<string, string> = onboardingToken
+    ? { 'X-Onboarding-Token': onboardingToken }
+    : {}
+  return { ...(await authHeaders()), ...token }
 }
