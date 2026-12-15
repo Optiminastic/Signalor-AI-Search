@@ -19,6 +19,8 @@ export function usePlatformBrands(query = ''): {
   data: PlatformBrands | undefined
   isLoading: boolean
   isError: boolean
+  /** Why loading failed, in words, for the page to show. */
+  errorMessage: string
 } {
   const { data: session } = useSession()
   const email = session?.user?.email ?? ''
@@ -28,7 +30,12 @@ export function usePlatformBrands(query = ''): {
     enabled: Boolean(email),
     staleTime: 60_000,
   })
-  return { data: result.data, isLoading: result.isLoading, isError: result.isError }
+  return {
+    data: result.data,
+    isLoading: result.isLoading,
+    isError: result.isError,
+    errorMessage: result.error instanceof Error ? result.error.message : '',
+  }
 }
 
 /** Whether the signed-in user is a platform viewer (Signalor staff). */

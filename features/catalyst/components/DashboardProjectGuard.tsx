@@ -59,9 +59,10 @@ function needsOnboarding(p: ActiveProject): boolean {
  * and are left alone once there.
  */
 function guardTarget(p: ActiveProject, isViewer: boolean, pathname: string): string | null {
-  if (!needsOnboarding(p)) return null
-  if (!isViewer) return routes.onboarding
-  return pathname === routes.customers ? null : routes.customers
+  // The customer list explains itself to anyone who isn't staff, and shows its own
+  // error if the staff check fails, so it never sends anyone to brand setup.
+  if (pathname === routes.customers || !needsOnboarding(p)) return null
+  return isViewer ? routes.customers : routes.onboarding
 }
 
 export function DashboardProjectGuard({ children }: { children: ReactNode }): JSX.Element {
