@@ -1,6 +1,10 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
-import { consentUpdate, reportLeadConversion } from '@/features/site/lib/google-ads'
+import {
+  consentBootstrapScript,
+  consentUpdate,
+  reportLeadConversion,
+} from '@/features/site/lib/google-ads'
 
 describe('reportLeadConversion', () => {
   afterEach(() => vi.unstubAllGlobals())
@@ -39,5 +43,58 @@ describe('consentUpdate', () => {
       analytics_storage: 'denied',
     })
     expect(consentUpdate({ marketing: false, analytics: true }).analytics_storage).toBe('granted')
+  })
+})
+
+interface FakeWindow {
+  dataLayer?: unknown[][]
+  gtag?: (...args: unknown[]) => void
+  localStorage: { getItem: (key: string) => string | null }
+}
+
+function runBootstrap(saved: string | null): unknown[][] {
+  const w: FakeWindow = { localStorage: { getItem: () => saved } }
+  // The script is a self-calling function over `window`; give it the fake one.
+  new Function('window', consentBootstrapScript())(w)
+  return (w.dataLayer ?? []).map(args => Array.from(args))
+}
+
+describe('consentBootstrapScript', () => {
+  it('denies everything by default before any tag, then starts gtag once', () => {
+    const calls = runBootstrap(null)
+    expect(calls.map(c => c.slice(0, 2))).toEqual([
+      ['consent', 'default'],
+      ['js', expect.any(Date)],
+    ])
+    expect(calls[0][2]).toMatchObject({
+      ad_storage: 'denied',
+      analytics_storage: 'denied',
+      wait_for_update: 500,
+    })
+  })
+
+  it("applies a returning visitor's saved choice before the first hit", () => {
+    const saved = JSON.stringify({
+      analytics: true,
+      marketing: false,
+      decidedAt: '2026-12-01T00:00:00Z',
+    })
+    const calls = runBootstrap(saved)
+    expect(calls.map(c => c.slice(0, 2))).toEqual([
+      ['consent', 'default'],
+      ['consent', 'update'],
+      ['js', expect.any(Date)],
+    ])
+    expect(calls[1][2]).toEqual({
+      ad_storage: 'denied',
+      ad_user_data: 'denied',
+      ad_personalization: 'denied',
+      analytics_storage: 'granted',
+    })
+  })
+
+  it('ignores an undecided or unreadable saved choice', () => {
+    expect(runBootstrap(JSON.stringify({ analytics: true, decidedAt: null }))).toHaveLength(2)
+    expect(runBootstrap('{not json')).toHaveLength(2)
   })
 })

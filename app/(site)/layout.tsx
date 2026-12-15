@@ -9,6 +9,7 @@ import { QueryProvider } from '@/components/providers/query-provider'
 import { Amplitude } from '@/features/site/amplitude'
 import { AffiliateCapture } from '@/features/site/components/analytics/affiliate-capture'
 import { AhrefsAnalytics } from '@/features/site/components/analytics/ahrefs-analytics'
+import { ConsentModeDefaults } from '@/features/site/components/analytics/consent-mode-defaults'
 import { ClarityInit } from '@/features/site/components/analytics/clarity'
 import { GitBookWidget } from '@/features/site/components/analytics/gitbook-widget'
 import { GoogleAdsTag } from '@/features/site/components/analytics/google-ads'
@@ -63,6 +64,8 @@ export default function SiteLayout({ children }: { children: React.ReactNode }):
         href="/blog/rss.xml"
       />
       <link rel="sitemap" type="application/xml" title="Sitemap" href="/sitemap.xml" />
+      {/* First, so Google sees consent defaults before any tag. */}
+      <ConsentModeDefaults />
       <GoogleTagManagerNoScript />
       <JsonLd id="ld-organization" data={organizationJsonLd()} />
       <JsonLd id="ld-website" data={websiteJsonLd()} />

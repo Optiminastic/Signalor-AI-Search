@@ -1,6 +1,14 @@
 'use client'
 
-import { useCallback, useEffect, useId, useRef, useState, type RefObject } from 'react'
+import {
+  useCallback,
+  useEffect,
+  useId,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type RefObject,
+} from 'react'
 
 import { useToolsPanelOpen } from '@/features/catalyst/components/agent-page/AgentUiContext'
 import { useBufferReturn } from '@/features/catalyst/components/agent-page/social/useBufferReturn'
@@ -18,8 +26,12 @@ interface ConnectToolsButtonProps {
 
 const TRIGGER =
   'grid h-8 w-8 place-items-center rounded-md border border-[var(--cat-border)] text-[var(--cat-ink-2)] hover:bg-[var(--cat-hover)]'
+// Room the menu needs above the + button before it opens upwards; otherwise it opens below.
+const MIN_ROOM_ABOVE = 440
+const POPOVER_UP = 'bottom-10 max-h-[calc(100dvh-140px)]'
+const POPOVER_DOWN = 'top-10 max-h-[min(560px,70dvh)]'
 const POPOVER =
-  'absolute bottom-10 left-0 z-30 max-h-[calc(100dvh-140px)] w-[min(360px,calc(100vw-48px))] overflow-y-auto rounded-xl border border-[var(--cat-card-border)] bg-[var(--cat-card)] p-3 shadow-[0_12px_32px_rgba(16,24,40,.14)]'
+  'absolute left-0 z-30 w-[min(360px,calc(100vw-48px))] overflow-y-auto rounded-xl border border-[var(--cat-card-border)] bg-[var(--cat-card)] p-3 shadow-[0_12px_32px_rgba(16,24,40,.14)]'
 
 const NOTICE_OK = 'mb-2 rounded-md bg-emerald-600/10 px-2.5 py-1.5 text-[12px] text-emerald-700'
 const NOTICE_ERROR = 'mb-2 rounded-md bg-[#e04a3d]/10 px-2.5 py-1.5 text-[12px] text-primary-ink'
@@ -76,6 +88,44 @@ function useSignInNotice(setOpen: (open: boolean) => void): FinderReturn | null 
   return notice
 }
 
+/** Whether the menu opens above the button: when it fits there, or above is the roomier side. */
+function useOpensUp(ref: RefObject<HTMLElement | null>, open: boolean): boolean {
+  const [up, setUp] = useState(true)
+  useLayoutEffect(() => {
+    if (!open || !ref.current) return
+    const box = ref.current.getBoundingClientRect()
+    // Up when it fits above, or when there is still more room above than below.
+    setUp(box.top >= MIN_ROOM_ABOVE || box.top > window.innerHeight - box.bottom)
+  }, [ref, open])
+  return up
+}
+
+interface ToolsPopoverProps {
+  id: string
+  orgSlug: string
+  notice: FinderReturn | null
+  opensUp: boolean
+}
+
+function ToolsPopover({ id, orgSlug, notice, opensUp }: ToolsPopoverProps): JSX.Element {
+  return (
+    <div
+      id={id}
+      role="dialog"
+      aria-label="Connect tools"
+      className={`${POPOVER} ${opensUp ? POPOVER_UP : POPOVER_DOWN}`}
+    >
+      <p className="mb-2 text-[13px] font-semibold text-[var(--cat-ink)]">Connect tools</p>
+      {notice && (
+        <p role="status" className={notice.ok ? NOTICE_OK : NOTICE_ERROR}>
+          {notice.message}
+        </p>
+      )}
+      <ConnectToolsPanel orgSlug={orgSlug} />
+    </div>
+  )
+}
+
 /** The "+" next to the message box: connect Gmail, Hunter, Apollo or Buffer for this brand. */
 export function ConnectToolsButton({ orgSlug }: ConnectToolsButtonProps): JSX.Element {
   const [open, setOpen] = useToolsPanelOpen()
@@ -84,6 +134,7 @@ export function ConnectToolsButton({ orgSlug }: ConnectToolsButtonProps): JSX.El
   const close = useCallback(() => setOpen(false), [setOpen])
   const notice = useSignInNotice(setOpen)
   useDismiss(wrapper, open, close)
+  const opensUp = useOpensUp(wrapper, open)
   return (
     <div ref={wrapper} className="relative">
       <button
@@ -100,17 +151,7 @@ export function ConnectToolsButton({ orgSlug }: ConnectToolsButtonProps): JSX.El
       >
         {open ? <X size={15} strokeWidth={2.2} /> : <Plus size={16} strokeWidth={2.2} />}
       </button>
-      {open && (
-        <div id={panelId} role="dialog" aria-label="Connect tools" className={POPOVER}>
-          <p className="mb-2 text-[13px] font-semibold text-[var(--cat-ink)]">Connect tools</p>
-          {notice && (
-            <p role="status" className={notice.ok ? NOTICE_OK : NOTICE_ERROR}>
-              {notice.message}
-            </p>
-          )}
-          <ConnectToolsPanel orgSlug={orgSlug} />
-        </div>
-      )}
+      {open && <ToolsPopover id={panelId} orgSlug={orgSlug} notice={notice} opensUp={opensUp} />}
     </div>
   )
 }

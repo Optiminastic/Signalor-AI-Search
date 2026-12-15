@@ -1,3 +1,5 @@
+import { CONSENT_STORAGE_KEY } from '@/features/site/lib/stores/consent-store'
+
 /** Google Ads account (conversion ID) for signalor.ai. */
 export const GOOGLE_ADS_ID = 'AW-18595040266'
 
@@ -41,4 +43,39 @@ export function consentUpdate(choice: {
 export function reportLeadConversion(): void {
   if (typeof window === 'undefined') return
   window.gtag?.('event', 'conversion', { ...LEAD_CONVERSION })
+}
+
+/** How long tags wait for a consent update before sending, in ms (Google's recommended range). */
+const CONSENT_WAIT_MS = 500
+
+/**
+ * The first script on every page. It runs before GTM, GA and the Ads tag, so
+ * Google always sees a consent default before any hit:
+ * 1. defines `dataLayer` and `gtag` once, and the single `gtag('js')`;
+ * 2. sets every consent type to denied by default;
+ * 3. applies a choice saved on an earlier visit straight away, so a returning
+ *    visitor's first page view is already sent with their consent.
+ * Only `window.*` globals are used, so it can be tested with a fake window.
+ */
+export function consentBootstrapScript(): string {
+  const denied = JSON.stringify({
+    ...consentUpdate({ marketing: false, analytics: false }),
+    wait_for_update: CONSENT_WAIT_MS,
+  })
+  return `(function(w){
+  w.dataLayer = w.dataLayer || [];
+  w.gtag = w.gtag || function(){ w.dataLayer.push(arguments); };
+  w.gtag('consent', 'default', ${denied});
+  try {
+    var saved = JSON.parse(w.localStorage.getItem(${JSON.stringify(CONSENT_STORAGE_KEY)}) || 'null');
+    if (saved && saved.decidedAt) {
+      var ads = saved.marketing ? 'granted' : 'denied';
+      w.gtag('consent', 'update', {
+        ad_storage: ads, ad_user_data: ads, ad_personalization: ads,
+        analytics_storage: saved.analytics ? 'granted' : 'denied'
+      });
+    }
+  } catch (e) {}
+  w.gtag('js', new Date());
+})(window);`
 }

@@ -20,7 +20,7 @@ export function GoogleAdsTag(): JSX.Element | null {
   const hydrated = useConsentStore(s => s.hydrated)
   const initial = useRef<string | null>(null)
 
-  // Later consent changes; the first state is applied by the inline script below.
+  // Later consent changes; the first state is applied by ConsentModeDefaults at page start.
   useEffect(() => {
     if (!hydrated) return
     const update = JSON.stringify(consentUpdate({ marketing, analytics }))
@@ -36,15 +36,7 @@ export function GoogleAdsTag(): JSX.Element | null {
   return (
     <>
       <Script id="google-ads" strategy="afterInteractive">
-        {`
-          window.dataLayer = window.dataLayer || [];
-          function gtag(){dataLayer.push(arguments);}
-          window.gtag = window.gtag || gtag;
-          gtag('consent', 'default', ${JSON.stringify(consentUpdate({ marketing: false, analytics: false }))});
-          gtag('consent', 'update', ${JSON.stringify(consentUpdate({ marketing, analytics }))});
-          gtag('js', new Date());
-          gtag('config', '${GOOGLE_ADS_ID}');
-        `}
+        {`window.gtag('config', '${GOOGLE_ADS_ID}');`}
       </Script>
       <Script
         src={`https://www.googletagmanager.com/gtag/js?id=${GOOGLE_ADS_ID}`}
