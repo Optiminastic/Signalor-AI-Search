@@ -3,7 +3,10 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import {
   consentBootstrapScript,
   consentUpdate,
+  FRESH_SIGN_UP_MS,
+  isFreshSignUp,
   reportLeadConversion,
+  reportSignUpConversion,
 } from '@/features/site/lib/google-ads'
 
 describe('reportLeadConversion', () => {
@@ -96,5 +99,29 @@ describe('consentBootstrapScript', () => {
   it('ignores an undecided or unreadable saved choice', () => {
     expect(runBootstrap(JSON.stringify({ analytics: true, decidedAt: null }))).toHaveLength(2)
     expect(runBootstrap('{not json')).toHaveLength(2)
+  })
+})
+
+describe('sign-up conversion', () => {
+  afterEach(() => vi.unstubAllGlobals())
+
+  it('sends the Sign-up conversion with its own label', () => {
+    const gtag = vi.fn()
+    vi.stubGlobal('window', { gtag })
+    reportSignUpConversion()
+    expect(gtag).toHaveBeenCalledWith('event', 'conversion', {
+      send_to: 'AW-18595040266/BRbUCJqX7swdEIqY56JF',
+      value: 1,
+      currency: 'INR',
+    })
+  })
+
+  it('counts only accounts created within the last hour', () => {
+    const now = Date.parse('2026-12-15T12:00:00Z')
+    expect(isFreshSignUp('2026-12-15T11:59:00Z', now)).toBe(true)
+    expect(isFreshSignUp(new Date(now - FRESH_SIGN_UP_MS - 1), now)).toBe(false)
+    expect(isFreshSignUp('2026-12-15T12:05:00Z', now)).toBe(false)
+    expect(isFreshSignUp(undefined, now)).toBe(false)
+    expect(isFreshSignUp('not a date', now)).toBe(false)
   })
 })

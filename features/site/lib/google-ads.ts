@@ -3,6 +3,43 @@ import { CONSENT_STORAGE_KEY } from '@/features/site/lib/stores/consent-store'
 /** Google Ads account (conversion ID) for signalor.ai. */
 export const GOOGLE_ADS_ID = 'AW-18595040266'
 
+/** The "Sign-up" conversion action in Google Ads: a new account was created. */
+const SIGN_UP_CONVERSION = {
+  send_to: `${GOOGLE_ADS_ID}/BRbUCJqX7swdEIqY56JF`,
+  value: 1.0,
+  currency: 'INR',
+} as const
+
+/** An account this young reaching onboarding has just signed up (not an old one adding a brand). */
+export const FRESH_SIGN_UP_MS = 60 * 60 * 1000
+
+/** Where we remember a user's sign-up was reported, so a reload never counts it twice. */
+export function signUpReportedKey(userId: string): string {
+  return `signalor-signup-reported:${userId}`
+}
+
+/** True when an account created at `createdAt` is a new sign-up as of `now`. */
+export function isFreshSignUp(createdAt: string | Date | null | undefined, now: number): boolean {
+  if (!createdAt) return false
+  const at = new Date(createdAt).getTime()
+  if (Number.isNaN(at)) return false
+  return now - at >= 0 && now - at <= FRESH_SIGN_UP_MS
+}
+
+/** True once gtag.js has loaded the Google Ads tag, so a conversion sent now is not dropped. */
+export function adsTagReady(): boolean {
+  if (typeof window === 'undefined') return false
+  const loaded = (window as unknown as { google_tag_manager?: Record<string, unknown> })
+    .google_tag_manager
+  return Boolean(loaded?.[GOOGLE_ADS_ID])
+}
+
+/** Reports one "Sign-up" conversion. Never pass personal data here. */
+export function reportSignUpConversion(): void {
+  if (typeof window === 'undefined') return
+  window.gtag?.('event', 'conversion', { ...SIGN_UP_CONVERSION })
+}
+
 /** The "Submit lead form" conversion action in Google Ads. */
 const LEAD_CONVERSION = {
   send_to: `${GOOGLE_ADS_ID}/WsBPCLDJ08cdEIqY56JF`,
