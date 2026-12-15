@@ -48,7 +48,7 @@ export function UrlStep(): JSX.Element {
       }
       setOrgId(result.orgId ?? null)
       setSiteUrl(value.trim())
-      setStep('install')
+      setStep('profile')
     } catch {
       setError('Failed. Please try again.')
     } finally {

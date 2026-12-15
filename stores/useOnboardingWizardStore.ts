@@ -5,6 +5,7 @@ export type WizardStep =
   | 'company'
   | 'platform'
   | 'url'
+  | 'profile'
   | 'install'
   | 'prompts'
   | 'analytics'
@@ -16,6 +17,7 @@ export const WIZARD_STEP_ORDER: WizardStep[] = [
   'company',
   'platform',
   'url',
+  'profile',
   'install',
   'prompts',
   'analytics',

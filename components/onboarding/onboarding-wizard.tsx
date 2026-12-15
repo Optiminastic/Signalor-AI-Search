@@ -18,6 +18,7 @@ import { CompanyStep } from './company-step'
 import { InstallStep } from './install-step'
 import { LaunchStep } from './launch-step'
 import { PlatformStep } from './platform-step'
+import { ProfileStep } from './profile-step'
 import { PromptsStep } from './prompts-step'
 import { UrlStep } from './url-step'
 
@@ -25,6 +26,7 @@ const STEP_HEADER: Record<WizardStep, { title: string; description: string }> = 
   company: { title: 'Brand details', description: 'Tell us about your brand.' },
   platform: { title: "Where's your site built?", description: 'Pick your platform to connect.' },
   url: { title: 'Your website', description: 'Enter your site URL to start analysis.' },
+  profile: { title: 'Brand profile', description: 'Check what we found about your brand.' },
   install: { title: 'Connect your site', description: 'Install SignalorAI to enable auto-fixes.' },
   prompts: { title: 'Prompts to track', description: "We'll watch how AI answers these." },
   analytics: { title: 'Connect analytics', description: 'Measure AI-driven traffic (optional).' },
@@ -35,6 +37,7 @@ const STEP_COMPONENTS: Record<WizardStep, () => JSX.Element> = {
   company: CompanyStep,
   platform: PlatformStep,
   url: UrlStep,
+  profile: ProfileStep,
   install: InstallStep,
   prompts: PromptsStep,
   analytics: AnalyticsStep,

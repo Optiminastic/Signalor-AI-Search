@@ -10,7 +10,7 @@ const MAX_PROMPTS = 15
 
 /** Step 5: review/edit the prompts we'll track across AI engines. */
 export function PromptsStep(): JSX.Element {
-  const { companyName, siteUrl, prompts, promptsFor, setPrompts, setStep } =
+  const { companyName, siteUrl, orgId, prompts, promptsFor, setPrompts, setStep } =
     useOnboardingWizardStore()
   // Prompts saved for another website (an earlier brand in this tab) are rewritten.
   const fresh = promptsMatchSite({ prompts, promptsFor, siteUrl })
@@ -21,7 +21,7 @@ export function PromptsStep(): JSX.Element {
   useEffect(() => {
     if (fresh) return
     let active = true
-    void suggestPrompts({ brandName: companyName, brandUrl: siteUrl }).then(suggested => {
+    void suggestPrompts({ brandName: companyName, brandUrl: siteUrl, orgId }).then(suggested => {
       if (active) {
         setPrompts(suggested)
         setLoading(false)

@@ -178,6 +178,7 @@ const STUB_PROMPTS = [
 export async function suggestPrompts(input: {
   brandName: string
   brandUrl: string
+  orgId?: number | null
 }): Promise<string[]> {
   if (USE_STUBS) {
     await delay(STUB_DELAY_MS)
