@@ -7,6 +7,7 @@ import {
   TextInput,
 } from '@/features/site/components/growth-lead/growth-lead-inputs'
 import { useGrowthLeadForm } from '@/features/site/components/growth-lead/use-growth-lead-form'
+import { HoneypotField } from '@/features/site/components/contact-sales/enterprise-lead-fields'
 import { Button } from '@/features/site/components/ui/button'
 import { SignalorLoader } from '@/features/site/components/ui/signalor-loader'
 
@@ -49,19 +50,21 @@ interface GrowthLeadFormProps {
 }
 
 export function GrowthLeadForm({ onSuccess }: GrowthLeadFormProps): JSX.Element {
-  const { form, formError, onSubmit, onFirstInteraction, onSubmitClick } =
+  const { form, formRef, formError, onSubmit, onFirstInteraction, onSubmitClick } =
     useGrowthLeadForm(onSuccess)
   const { register, formState } = form
   const { errors, isSubmitting } = formState
 
   return (
     <form
+      ref={formRef}
       onSubmit={onSubmit}
       onFocus={onFirstInteraction}
       noValidate
-      className="space-y-5"
+      className="relative space-y-5"
       aria-busy={isSubmitting}
     >
+      <HoneypotField />
       <fieldset disabled={isSubmitting} className="grid grid-cols-1 gap-5 sm:grid-cols-2">
         {TEXT_FIELDS.map(config => (
           <TextInput
