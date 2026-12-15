@@ -8,6 +8,7 @@ import {
 } from '@/features/site/components/growth-lead/growth-lead-field'
 import { ChevronDown } from '@/features/site/components/icons'
 import {
+  GROWTH_LEAD_LIMITS,
   GROWTH_SERVICES,
   type GrowthLeadField as FieldName,
 } from '@/features/site/lib/api/growth-lead'
@@ -20,6 +21,7 @@ interface TextFieldConfig {
   placeholder: string
   type: 'text' | 'email' | 'url'
   autoComplete: string
+  maxLength: number
 }
 
 export const TEXT_FIELDS: readonly TextFieldConfig[] = [
@@ -29,6 +31,7 @@ export const TEXT_FIELDS: readonly TextFieldConfig[] = [
     placeholder: 'Jane Cooper',
     type: 'text',
     autoComplete: 'name',
+    maxLength: GROWTH_LEAD_LIMITS.fullName,
   },
   {
     name: 'email',
@@ -36,6 +39,7 @@ export const TEXT_FIELDS: readonly TextFieldConfig[] = [
     placeholder: 'jane@acme.com',
     type: 'email',
     autoComplete: 'email',
+    maxLength: GROWTH_LEAD_LIMITS.email,
   },
   {
     name: 'company_name',
@@ -43,6 +47,7 @@ export const TEXT_FIELDS: readonly TextFieldConfig[] = [
     placeholder: 'Acme',
     type: 'text',
     autoComplete: 'organization',
+    maxLength: GROWTH_LEAD_LIMITS.companyName,
   },
   {
     name: 'website',
@@ -50,6 +55,7 @@ export const TEXT_FIELDS: readonly TextFieldConfig[] = [
     placeholder: 'acme.com',
     type: 'url',
     autoComplete: 'url',
+    maxLength: GROWTH_LEAD_LIMITS.website,
   },
 ]
 
@@ -64,14 +70,18 @@ interface TextInputProps {
 }
 
 export function TextInput({ config, registration, error }: TextInputProps): JSX.Element {
-  const { name, label, placeholder, type, autoComplete } = config
+  const { name, label, placeholder, type, autoComplete, maxLength } = config
+  const isFreeText = type === 'text'
   return (
     <GrowthLeadField id={name} label={label} error={error}>
       <input
         id={name}
         type={type}
-        inputMode={type === 'text' ? undefined : type}
+        inputMode={isFreeText ? undefined : type}
         autoComplete={autoComplete}
+        autoCapitalize={isFreeText ? undefined : 'off'}
+        spellCheck={isFreeText ? undefined : false}
+        maxLength={maxLength}
         placeholder={placeholder}
         aria-invalid={Boolean(error)}
         aria-describedby={describedBy(name, error)}
@@ -124,6 +134,7 @@ export function GoalsTextarea({ registration, error }: FieldInputProps): JSX.Ele
       <textarea
         id="goals"
         rows={4}
+        maxLength={GROWTH_LEAD_LIMITS.goals}
         placeholder="e.g. We want to show up in ChatGPT and Google AI Overviews when people compare tools in our category."
         aria-invalid={Boolean(error)}
         aria-describedby={describedBy('goals', error)}
