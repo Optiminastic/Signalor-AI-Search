@@ -118,7 +118,7 @@ describe('overview-site-audit', () => {
     expect(siteAuditLeaders(OV, [], none)[0]).toMatchObject({ name: 'Rival', value: 40 })
   })
 
-  it('shows the live visibility on the AI visibility pillar so ring and tile agree', () => {
+  it('leaves AI visibility out of the pillar rings', () => {
     const ov = siteAuditOverviewSchema.parse({
       signalor: {
         pillars: [
@@ -127,8 +127,7 @@ describe('overview-site-audit', () => {
         ],
       },
     })
-    expect(siteAuditPillars(ov, 13.3).map(p => p.value)).toEqual([87, 13.3])
-    expect(siteAuditPillars(ov).map(p => p.value)).toEqual([87, 8])
+    expect(siteAuditPillars(ov).map(p => p.key)).toEqual(['content'])
   })
 
   it('draws the brand first and colours leaders like their chart series', () => {

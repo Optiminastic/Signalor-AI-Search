@@ -56,16 +56,17 @@ const TREND: CompetitorTrend = {
 describe('LeaderboardCard', () => {
   const html = renderToStaticMarkup(<LeaderboardCard trend={TREND} />)
 
-  it('ranks the brands with their value and the change since last time', () => {
+  it('ranks the brands with their visibility and share of voice', () => {
     expect(html.indexOf('Profound')).toBeLessThan(html.indexOf('Signalor'))
     expect(html).toContain('24.3%')
-    expect(html).toContain('>+0.4 pts<')
-    expect(html).toContain('>-0.5 pts<')
+    // share of voice: each brand's part of 24.3 + 21.2 + 11.4 + 3 = 59.9
+    expect(html).toContain('>40.6%<')
+    expect(html).toContain('>35.4%<')
+    expect(html).toContain('>5%<')
   })
 
-  it('marks your brand and brands new to the ranking', () => {
+  it('marks your brand', () => {
     expect(html).toContain('You')
-    expect(html).toContain('>new<')
   })
 
   it('draws each meter in the brand colour, the leader full', () => {
@@ -80,8 +81,8 @@ describe('LeaderboardCard', () => {
   it('names every column so the numbers explain themselves', () => {
     expect(html).toContain('>Brand<')
     expect(html).toContain('Visibility')
-    expect(html).toContain('Change')
-    expect(html).toContain('percentage points')
+    expect(html).toContain('SOV')
+    expect(html).toContain('Share of voice')
   })
 
   it('shows an empty state before the first analysis', () => {

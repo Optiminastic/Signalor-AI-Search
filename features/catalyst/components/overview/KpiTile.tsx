@@ -108,6 +108,9 @@ export function KpiTile({ kpi, integrationsHref }: KpiTileProps): JSX.Element {
           <Value kpi={kpi} integrationsHref={integrationsHref} />
           <Relative kpi={kpi} />
         </div>
+        {kpi.detail && (
+          <p className="-mt-1.5 text-[12.5px] leading-snug text-[var(--cat-ink-3)]">{kpi.detail}</p>
+        )}
       </div>
       <div className="mt-auto flex min-h-10 items-center border-t border-[var(--cat-border)] px-4 py-2.5">
         <Footer kpi={kpi} />

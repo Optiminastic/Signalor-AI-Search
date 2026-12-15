@@ -2,7 +2,6 @@ import { TickBar } from '@/features/catalyst/components/brands/BrandBits'
 import { BrandFavicon } from '@/features/catalyst/components/competitors/BrandFavicon'
 import { DataState } from '@/features/catalyst/components/DataState'
 import { InfoTip } from '@/features/catalyst/components/overview/InfoTip'
-import { PointsChange } from '@/features/catalyst/components/overview/PointsChange'
 import type { LeaderEntry } from '@/features/catalyst/overview-metrics'
 import type { CompetitorTrend } from '@/hooks/useCompetitorTrend'
 
@@ -23,8 +22,8 @@ const COL = {
 } as const
 const VISIBILITY_HELP =
   'AI visibility: the share of AI answers (ChatGPT, Gemini, Claude and others) that name this brand, in your latest analysis.'
-const CHANGE_HELP =
-  'How much AI visibility moved since the analysis before, in percentage points. +1.8 pts means 19.4% became 21.2%.'
+const SOV_HELP =
+  'Share of voice: this brand’s part of all brand mentions in the same answers (you and your competitors together make 100%).'
 
 /** The column names above the rows: what each number is. */
 function ColumnHeadings(): JSX.Element {
@@ -39,12 +38,17 @@ function ColumnHeadings(): JSX.Element {
         <InfoTip text={VISIBILITY_HELP} align="end" />
       </span>
       <span className={`${COL.change} inline-flex items-center justify-end gap-1`}>
-        Change
-        <InfoTip text={CHANGE_HELP} align="end" />
+        SOV
+        <InfoTip text={SOV_HELP} align="end" />
       </span>
     </div>
   )
 }
+/** A brand's share of all brand mentions among the leaders, to one decimal. */
+export function shareOfVoice(value: number, total: number): number {
+  return total > 0 ? Math.round((value / total) * 1000) / 10 : 0
+}
+
 /** How close a brand is to the leader, as a 0-100 meter value. */
 function share(value: number, top: number): number {
   return top > 0 ? Math.round((value / top) * 100) : 0
@@ -61,15 +65,14 @@ function Name({ entry }: { entry: LeaderEntry }): JSX.Element {
   )
 }
 
-function LeaderRow({
-  entry,
-  rank,
-  top,
-}: {
+interface LeaderRowProps {
   entry: LeaderEntry
   rank: number
-  top: number
-}): JSX.Element {
+  /** The leader's visibility (meter scale) and the sum of everyone's (for share of voice). */
+  scale: { top: number; total: number }
+}
+
+function LeaderRow({ entry, rank, scale }: LeaderRowProps): JSX.Element {
   return (
     <li className="flex items-center gap-2.5 px-2.5 py-2 text-[13px]">
       <span className={`${COL.rank} text-[12px] text-[var(--cat-ink-3)] tabular-nums`}>{rank}</span>
@@ -77,7 +80,7 @@ function LeaderRow({
       <Name entry={entry} />
       <span className={COL.meter}>
         <TickBar
-          value={share(entry.value, top)}
+          value={share(entry.value, scale.top)}
           ticks={TICKS}
           showValue={false}
           color={entry.color}
@@ -86,16 +89,21 @@ function LeaderRow({
       <span className={`${COL.value} font-semibold text-[var(--cat-ink)] tabular-nums`}>
         {entry.value}%
       </span>
-      <span className={`${COL.change} text-[12px] font-medium tabular-nums`}>
-        <PointsChange value={entry.value} previous={entry.previous} />
+      <span
+        className={`${COL.change} text-[12.5px] font-medium text-[var(--cat-ink-2)] tabular-nums`}
+      >
+        {shareOfVoice(entry.value, scale.total)}%
       </span>
     </li>
   )
 }
 
-/** Everyone in the latest analysis, ranked by visibility, with the change since the one before. */
+/** Everyone in the latest analysis, ranked by visibility, with each one's share of voice. */
 export function LeaderboardCard({ trend }: { trend: CompetitorTrend }): JSX.Element {
-  const top = trend.leaders[0]?.value ?? 0
+  const scale = {
+    top: trend.leaders[0]?.value ?? 0,
+    total: trend.leaders.reduce((sum, l) => sum + l.value, 0),
+  }
   return (
     <section
       aria-labelledby="overview-leaderboard-heading"
@@ -122,7 +130,7 @@ export function LeaderboardCard({ trend }: { trend: CompetitorTrend }): JSX.Elem
         <ColumnHeadings />
         <ol className="flex flex-col gap-0.5 pt-1">
           {trend.leaders.slice(0, SHOWN).map((entry, i) => (
-            <LeaderRow key={entry.key} entry={entry} rank={i + 1} top={top} />
+            <LeaderRow key={entry.key} entry={entry} rank={i + 1} scale={scale} />
           ))}
         </ol>
       </DataState>

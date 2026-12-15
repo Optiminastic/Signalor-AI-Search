@@ -1,6 +1,12 @@
-import { QueryClient, defaultShouldDehydrateQuery, isServer } from '@tanstack/react-query'
+import {
+  MutationCache,
+  QueryClient,
+  defaultShouldDehydrateQuery,
+  isServer,
+} from '@tanstack/react-query'
 
 import { ApiError } from '@/lib/api/client'
+import { isUnauthenticated, redirectToSignIn } from '@/lib/auth-redirect'
 
 /**
  * Retry transport failures, never the server's considered answer.
@@ -17,6 +23,14 @@ function shouldRetry(failureCount: number, error: unknown): boolean {
 
 function makeQueryClient(): QueryClient {
   return new QueryClient({
+    // A user action (save, pause, delete...) refused because the login is missing
+    // or expired goes to sign-in instead of leaving an error on the page.
+    // Background reads are left alone so a page can't bounce the user by itself.
+    mutationCache: new MutationCache({
+      onError: error => {
+        if (isUnauthenticated(error)) redirectToSignIn()
+      },
+    }),
     defaultOptions: {
       queries: {
         staleTime: 60 * 1000,

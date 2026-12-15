@@ -1,12 +1,13 @@
 'use client'
 
 import Link from 'next/link'
-import { useEffect } from 'react'
+import { useEffect, useState } from 'react'
 
 import { OnboardingStepper } from '@/components/auth/onboarding-stepper'
 import { usePersistPendingAccountType } from '@/components/auth/use-persist-pending-account-type'
 import { routes } from '@/lib/routes'
 import {
+  hasWizardProgress,
   useOnboardingWizardStore,
   WIZARD_STEP_ORDER,
   type WizardStep,
@@ -40,18 +41,36 @@ const STEP_COMPONENTS: Record<WizardStep, () => JSX.Element> = {
   launch: LaunchStep,
 }
 
-/** Post-signup product onboarding wizard (company → … → launch). */
-export function OnboardingWizard(): JSX.Element {
+interface OnboardingWizardProps {
+  /** An existing user adding another brand: same steps, a way back to Brands instead of sign-in. */
+  newBrand?: boolean
+}
+
+/** Restores this tab's saved wizard progress after mount (or starts clean); true once done. */
+function useWizardHydration(): boolean {
+  const [hydrated, setHydrated] = useState(false)
+  useEffect(() => {
+    // Saved progress in this tab: resume it. None: start clean, as before.
+    if (!hasWizardProgress()) {
+      useOnboardingWizardStore.getState().reset()
+      setHydrated(true)
+      return
+    }
+    void Promise.resolve(useOnboardingWizardStore.persist.rehydrate()).then(() => setHydrated(true))
+  }, [])
+  return hydrated
+}
+
+/** Post-signup product onboarding wizard (company → … → launch), also used for each new brand. */
+export function OnboardingWizard({ newBrand = false }: OnboardingWizardProps): JSX.Element {
   const step = useOnboardingWizardStore(s => s.step)
-  const reset = useOnboardingWizardStore(s => s.reset)
 
   // Persist the account type carried through a Google OAuth redirect (if any).
   usePersistPendingAccountType()
 
-  // Start clean on mount so a refresh doesn't strand the user mid-flow.
-  useEffect(() => {
-    reset()
-  }, [reset])
+  const hydrated = useWizardHydration()
+
+  if (!hydrated) return <div className="min-h-[420px]" aria-busy="true" />
 
   const stepIndex = Math.max(0, WIZARD_STEP_ORDER.indexOf(step))
   const { title, description } = STEP_HEADER[step]
@@ -75,15 +94,31 @@ export function OnboardingWizard(): JSX.Element {
         <StepComponent />
       </div>
 
+      <WizardFooter newBrand={newBrand} />
+    </div>
+  )
+}
+
+const FOOTER_LINK =
+  'text-foreground hover:decoration-foreground font-medium underline decoration-neutral-300 underline-offset-2'
+
+function WizardFooter({ newBrand }: OnboardingWizardProps): JSX.Element {
+  if (newBrand) {
+    return (
       <p className="mt-6 text-center text-xs text-neutral-500">
-        Different account?{' '}
-        <Link
-          href={routes.signIn}
-          className="text-foreground hover:decoration-foreground font-medium underline decoration-neutral-300 underline-offset-2"
-        >
-          Sign in
+        Changed your mind?{' '}
+        <Link href={routes.brands} className={FOOTER_LINK}>
+          Back to brands
         </Link>
       </p>
-    </div>
+    )
+  }
+  return (
+    <p className="mt-6 text-center text-xs text-neutral-500">
+      Different account?{' '}
+      <Link href={routes.signIn} className={FOOTER_LINK}>
+        Sign in
+      </Link>
+    </p>
   )
 }
