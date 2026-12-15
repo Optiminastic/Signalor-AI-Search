@@ -1,0 +1,89 @@
+import type { BrandProfile, BrandProfileSections } from '@/lib/api/brand-profile'
+
+/** The brand profile as the onboarding form edits it: plain text per field. */
+export interface ProfileValues {
+  summary: string
+  category: string
+  products: string
+  buyers: string
+  markets: string
+  differentiators: string
+  /** One per line: "Name" or "Name, website". */
+  competitors: string
+}
+
+export const EMPTY_PROFILE: ProfileValues = {
+  summary: '',
+  category: '',
+  products: '',
+  buyers: '',
+  markets: '',
+  differentiators: '',
+  competitors: '',
+}
+
+function text(value: unknown): string {
+  return typeof value === 'string' ? value : ''
+}
+
+function list(value: unknown): string[] {
+  return Array.isArray(value) ? value.filter((v): v is string => typeof v === 'string') : []
+}
+
+/** Split a field into items: one per line, or comma-separated on one line. */
+export function items(value: string, byComma = false): string[] {
+  const parts = byComma ? value.split(/[\n,]/) : value.split('\n')
+  return parts.map(p => p.trim()).filter(Boolean)
+}
+
+function competitorLines(profile: BrandProfile): string {
+  return profile.competitors
+    .map(c => [text(c.name), text(c.url)].filter(Boolean).join(', '))
+    .filter(Boolean)
+    .join('\n')
+}
+
+/** The saved profile as form values. */
+export function toValues(profile: BrandProfile): ProfileValues {
+  const { identity, positioning, audience, canonical_facts: facts } = profile
+  return {
+    summary: text(identity.short_description),
+    category: text(positioning.category) || text(identity.industry),
+    products: list(facts.products).join('\n'),
+    buyers: text(audience.primary_segment),
+    markets: list(audience.target_markets).join(', '),
+    differentiators: list(positioning.differentiators).join('\n'),
+    competitors: competitorLines(profile),
+  }
+}
+
+function competitors(value: string): Record<string, string>[] {
+  return items(value).map(line => {
+    const [name, ...rest] = line.split(',')
+    return { name: name.trim(), url: rest.join(',').trim() }
+  })
+}
+
+/** The form's edits as profile sections, keeping every field the form doesn't show. */
+export function toSections(values: ProfileValues, profile: BrandProfile): BrandProfileSections {
+  return {
+    identity: { ...profile.identity, short_description: values.summary.trim() },
+    positioning: {
+      ...profile.positioning,
+      category: values.category.trim(),
+      differentiators: items(values.differentiators),
+    },
+    audience: {
+      ...profile.audience,
+      primary_segment: values.buyers.trim(),
+      target_markets: items(values.markets, true),
+    },
+    canonical_facts: { ...profile.canonical_facts, products: items(values.products) },
+    competitors: competitors(values.competitors),
+  }
+}
+
+/** Pages the profile was drafted from. */
+export function profileSources(profile: BrandProfile): string[] {
+  return list((profile.sources as Record<string, unknown>).onboarding)
+}

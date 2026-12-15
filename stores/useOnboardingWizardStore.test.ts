@@ -15,6 +15,8 @@ vi.hoisted(() => {
 import {
   clearWizardProgress,
   hasWizardProgress,
+  promptsMatchSite,
+  siteKey,
   useOnboardingWizardStore,
   WIZARD_STORAGE_KEY,
 } from '@/stores/useOnboardingWizardStore'
@@ -41,5 +43,40 @@ describe('onboarding wizard progress', () => {
     useOnboardingWizardStore.getState().setStep('prompts')
     clearWizardProgress()
     expect(hasWizardProgress()).toBe(false)
+  })
+})
+
+describe('prompts belong to one website', () => {
+  afterEach(() => {
+    useOnboardingWizardStore.getState().reset()
+    sessionStorage.clear()
+  })
+
+  it('reads one key per website however it is typed', () => {
+    expect(siteKey('https://www.LTM.com/about?x=1')).toBe('ltm.com')
+    expect(siteKey('ltm.com')).toBe('ltm.com')
+  })
+
+  it('drops the prompts when the website changes', () => {
+    const store = useOnboardingWizardStore.getState()
+    store.setSiteUrl('https://signalor.ai')
+    store.setPrompts(['best AI visibility tools'])
+    useOnboardingWizardStore.getState().setSiteUrl('https://www.ltm.com')
+    expect(useOnboardingWizardStore.getState().prompts).toEqual([])
+  })
+
+  it('keeps them when only the spelling of the same website changes', () => {
+    const store = useOnboardingWizardStore.getState()
+    store.setSiteUrl('ltm.com')
+    store.setPrompts(['q'])
+    useOnboardingWizardStore.getState().setSiteUrl('https://www.ltm.com/')
+    expect(useOnboardingWizardStore.getState().prompts).toEqual(['q'])
+  })
+
+  it('treats prompts saved before this check as another site', () => {
+    expect(promptsMatchSite({ prompts: ['q'], promptsFor: '', siteUrl: 'ltm.com' })).toBe(false)
+    expect(
+      promptsMatchSite({ prompts: ['q'], promptsFor: 'ltm.com', siteUrl: 'https://ltm.com' }),
+    ).toBe(true)
   })
 })

@@ -1,6 +1,11 @@
 'use client'
 
-import { IconHelpCircleFilled, IconMoonFilled, IconSunFilled } from '@tabler/icons-react'
+import {
+  IconHelpCircleFilled,
+  IconMoonFilled,
+  IconSunFilled,
+  IconUsersGroup,
+} from '@tabler/icons-react'
 import Link from 'next/link'
 
 import { useCatalystTheme } from '@/features/catalyst/components/CatalystThemeProvider'
@@ -19,8 +24,10 @@ import {
   SIGNALS_NAV,
   SOCIAL_NAV,
 } from '@/features/catalyst/constants'
+import { useIsPlatformViewer } from '@/hooks/usePlatformViewer'
 import { useTaskCount } from '@/hooks/useTaskCount'
 import { X } from '@/lib/icons'
+import { routes } from '@/lib/routes'
 
 const FOOTER_ROW =
   'flex w-full items-center gap-2.5 rounded-lg px-2.5 py-[7px] text-[13px] font-medium text-[var(--cat-ink-2)] transition-colors hover:bg-[var(--cat-hover)] hover:text-[var(--cat-ink)]'
@@ -59,6 +66,21 @@ interface SidebarContentProps {
  * collapsible groups, so every page is one glance away. Overview and Actions sit
  * on top, unlabelled.
  */
+/** Signalor staff only: the list of every customer's brands. */
+function StaffNav({ collapsed }: { collapsed: boolean }): JSX.Element | null {
+  if (!useIsPlatformViewer()) return null
+  return (
+    <NavSection label="Signalor staff" collapsed={collapsed}>
+      <NavItem
+        icon={IconUsersGroup}
+        label="All customers"
+        href={routes.customers}
+        collapsed={collapsed}
+      />
+    </NavSection>
+  )
+}
+
 function SidebarNav({ collapsed }: { collapsed: boolean }): JSX.Element {
   const taskCount = useTaskCount()
   // Real open-task count on the Actions item (hidden when 0), not a hardcoded badge.
@@ -88,6 +110,7 @@ function SidebarNav({ collapsed }: { collapsed: boolean }): JSX.Element {
         <NavItem {...INTEGRATIONS_NAV} collapsed={collapsed} />
         <NavItem {...SOCIAL_NAV} collapsed={collapsed} />
       </NavSection>
+      <StaffNav collapsed={collapsed} />
     </nav>
   )
 }

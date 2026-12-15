@@ -89,6 +89,8 @@ export async function startAnalysis(input: StartAnalysisInput): Promise<StartAna
 export interface GeneratePromptsInput {
   brandName: string
   brandUrl: string
+  /** The brand created in onboarding: its approved profile grounds the prompts. */
+  orgId?: number | null
 }
 
 const generatePromptsSchema = z.object({ prompts: z.array(z.string()) })
@@ -100,7 +102,7 @@ export async function generatePrompts(
 ): Promise<string[]> {
   const data = await apiPost<unknown>(
     '/api/analyzer/generate-prompts/',
-    { brand_name: input.brandName, brand_url: input.brandUrl },
+    { brand_name: input.brandName, brand_url: input.brandUrl, org_id: input.orgId ?? undefined },
     { headers: onboardingToken ? { 'X-Onboarding-Token': onboardingToken } : undefined },
   )
   return generatePromptsSchema.parse(data).prompts

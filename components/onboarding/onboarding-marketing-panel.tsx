@@ -10,6 +10,8 @@ const GEO_FACTS: Record<WizardStep, string> = {
   platform:
     'Adding schema.org markup makes a page up to 30% more likely to be cited by AI answer engines.',
   url: 'Crawlers like GPTBot and PerplexityBot read your site directly — one blocked URL can erase you from the answer.',
+  profile:
+    'AI engines describe a brand from what its own site and the web say about it. A clear profile keeps that description right.',
   install:
     'Clean, fast-loading HTML gets pulled into AI answers far more often than heavy client-rendered pages.',
   prompts:

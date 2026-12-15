@@ -76,7 +76,7 @@ export function InstallStep(): JSX.Element {
       <div className="flex gap-2">
         <button
           type="button"
-          onClick={() => setStep('url')}
+          onClick={() => setStep('profile')}
           className="shadow-input text-foreground flex h-10 flex-1 items-center justify-center gap-1.5 rounded-md border border-neutral-200 bg-white text-[13px] font-medium transition hover:bg-neutral-50"
         >
           <ArrowLeft className="h-4 w-4" />

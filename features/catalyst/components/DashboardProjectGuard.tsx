@@ -1,10 +1,11 @@
 'use client'
 
-import { useRouter } from 'next/navigation'
+import { usePathname, useRouter } from 'next/navigation'
 import { useEffect, type ReactNode } from 'react'
 
 import { VercelSpinner } from '@/features/catalyst/components/VercelSpinner'
 import { useActiveProject, type ActiveProject } from '@/hooks/useActiveProject'
+import { usePlatformBrands } from '@/hooks/usePlatformViewer'
 import { useSession } from '@/lib/auth-client'
 import { routes } from '@/lib/routes'
 
@@ -52,19 +53,34 @@ function needsOnboarding(p: ActiveProject): boolean {
  * progress. Only redirects on a *confirmed* empty fetch, so a transient backend
  * error never bounces a real user out.
  */
+/**
+ * Where to send the user, or null to stay. Signalor staff (platform viewers) own
+ * no brands of their own, so instead of onboarding they go to the customer list,
+ * and are left alone once there.
+ */
+function guardTarget(p: ActiveProject, isViewer: boolean, pathname: string): string | null {
+  // The customer list explains itself to anyone who isn't staff, and shows its own
+  // error if the staff check fails, so it never sends anyone to brand setup.
+  if (pathname === routes.customers || !needsOnboarding(p)) return null
+  return isViewer ? routes.customers : routes.onboarding
+}
+
 export function DashboardProjectGuard({ children }: { children: ReactNode }): JSX.Element {
   const router = useRouter()
+  const pathname = usePathname()
   const { isPending } = useSession()
   const project = useActiveProject()
-  const redirect = needsOnboarding(project)
+  const platform = usePlatformBrands()
+  const target = guardTarget(project, platform.data?.viewer ?? false, pathname)
 
   useEffect(() => {
-    if (redirect) router.replace(routes.onboarding)
-  }, [redirect, router])
+    if (target) router.replace(target)
+  }, [target, router])
 
   // Middleware guards auth; if we somehow have no email, defer to the page.
   if (!project.email) return isPending ? <GuardSpinner /> : <>{children}</>
-  // Hold the dashboard back until we know a launched project exists (or redirect).
-  if (project.isLoading || redirect) return <GuardSpinner />
+  // Hold the dashboard back until we know a launched project exists (or redirect),
+  // and until we know whether this is a staff account (so staff never bounce).
+  if (project.isLoading || platform.isLoading || target) return <GuardSpinner />
   return <>{children}</>
 }

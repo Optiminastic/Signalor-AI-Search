@@ -1,6 +1,13 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
-import { consentUpdate, reportLeadConversion } from '@/features/site/lib/google-ads'
+import {
+  consentBootstrapScript,
+  consentUpdate,
+  FRESH_SIGN_UP_MS,
+  isFreshSignUp,
+  reportLeadConversion,
+  reportSignUpConversion,
+} from '@/features/site/lib/google-ads'
 
 describe('reportLeadConversion', () => {
   afterEach(() => vi.unstubAllGlobals())
@@ -39,5 +46,82 @@ describe('consentUpdate', () => {
       analytics_storage: 'denied',
     })
     expect(consentUpdate({ marketing: false, analytics: true }).analytics_storage).toBe('granted')
+  })
+})
+
+interface FakeWindow {
+  dataLayer?: unknown[][]
+  gtag?: (...args: unknown[]) => void
+  localStorage: { getItem: (key: string) => string | null }
+}
+
+function runBootstrap(saved: string | null): unknown[][] {
+  const w: FakeWindow = { localStorage: { getItem: () => saved } }
+  // The script is a self-calling function over `window`; give it the fake one.
+  new Function('window', consentBootstrapScript())(w)
+  return (w.dataLayer ?? []).map(args => Array.from(args))
+}
+
+describe('consentBootstrapScript', () => {
+  it('denies everything by default before any tag, then starts gtag once', () => {
+    const calls = runBootstrap(null)
+    expect(calls.map(c => c.slice(0, 2))).toEqual([
+      ['consent', 'default'],
+      ['js', expect.any(Date)],
+    ])
+    expect(calls[0][2]).toMatchObject({
+      ad_storage: 'denied',
+      analytics_storage: 'denied',
+      wait_for_update: 500,
+    })
+  })
+
+  it("applies a returning visitor's saved choice before the first hit", () => {
+    const saved = JSON.stringify({
+      analytics: true,
+      marketing: false,
+      decidedAt: '2026-12-01T00:00:00Z',
+    })
+    const calls = runBootstrap(saved)
+    expect(calls.map(c => c.slice(0, 2))).toEqual([
+      ['consent', 'default'],
+      ['consent', 'update'],
+      ['js', expect.any(Date)],
+    ])
+    expect(calls[1][2]).toEqual({
+      ad_storage: 'denied',
+      ad_user_data: 'denied',
+      ad_personalization: 'denied',
+      analytics_storage: 'granted',
+    })
+  })
+
+  it('ignores an undecided or unreadable saved choice', () => {
+    expect(runBootstrap(JSON.stringify({ analytics: true, decidedAt: null }))).toHaveLength(2)
+    expect(runBootstrap('{not json')).toHaveLength(2)
+  })
+})
+
+describe('sign-up conversion', () => {
+  afterEach(() => vi.unstubAllGlobals())
+
+  it('sends the Sign-up conversion with its own label', () => {
+    const gtag = vi.fn()
+    vi.stubGlobal('window', { gtag })
+    reportSignUpConversion()
+    expect(gtag).toHaveBeenCalledWith('event', 'conversion', {
+      send_to: 'AW-18595040266/BRbUCJqX7swdEIqY56JF',
+      value: 1,
+      currency: 'INR',
+    })
+  })
+
+  it('counts only accounts created within the last hour', () => {
+    const now = Date.parse('2026-12-15T12:00:00Z')
+    expect(isFreshSignUp('2026-12-15T11:59:00Z', now)).toBe(true)
+    expect(isFreshSignUp(new Date(now - FRESH_SIGN_UP_MS - 1), now)).toBe(false)
+    expect(isFreshSignUp('2026-12-15T12:05:00Z', now)).toBe(false)
+    expect(isFreshSignUp(undefined, now)).toBe(false)
+    expect(isFreshSignUp('not a date', now)).toBe(false)
   })
 })

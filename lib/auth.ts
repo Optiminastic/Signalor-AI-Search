@@ -4,6 +4,7 @@ import { Pool } from 'pg'
 
 import { sendOtpEmail } from '@/lib/email'
 import { env } from '@/lib/env'
+import { staffPasswordOnly } from '@/lib/staff-password'
 
 // better-auth talks to Postgres directly via a pg Pool (Kysely under the hood),
 // using the same `user`/`session`/`account`/`verification` tables as before —
@@ -44,6 +45,8 @@ export const auth = betterAuth({
     requireEmailVerification: false,
     minPasswordLength: 8,
   },
+  // Passwords only for listed staff accounts; see lib/staff-password.ts.
+  hooks: { before: staffPasswordOnly(env.STAFF_PASSWORD_EMAILS) },
   // Allow account self-deletion (immediate, no email step) — the Profile
   // danger zone calls authClient.deleteUser() then the backend hard-delete.
   user: {
