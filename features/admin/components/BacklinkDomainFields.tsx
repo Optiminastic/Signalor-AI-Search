@@ -165,11 +165,12 @@ export function BacklinkDomainFields({
           id={id('spam_score')}
           name={id('spam_score')}
           defaultValue={d.spam_score}
-          type="number"
+          type="text"
           required
-          min={0}
-          max={100}
-          placeholder="0–100"
+          inputMode="numeric"
+          pattern="(100|[1-9]?[0-9])|[Nn]/?[Aa]"
+          title="A number from 0 to 100, or N/A if unknown"
+          placeholder="0–100 or N/A"
           className="field tabular-nums"
         />
       </div>

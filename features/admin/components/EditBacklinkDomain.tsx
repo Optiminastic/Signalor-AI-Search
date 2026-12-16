@@ -52,7 +52,7 @@ export function EditBacklinkDomain({
     domain_type: d.domain_type ?? '',
     domain_authority: str(d.domain_authority),
     domain_rank: str(d.domain_rank),
-    spam_score: str(d.spam_score),
+    spam_score: d.spam_score === null ? 'N/A' : str(d.spam_score),
     monthly_traffic: str(d.monthly_traffic),
     country: d.country || undefined,
     lead_time_days: str(d.lead_time_days),
