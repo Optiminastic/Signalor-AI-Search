@@ -2,6 +2,7 @@ import { TickBar } from '@/features/catalyst/components/brands/BrandBits'
 import { BrandFavicon } from '@/features/catalyst/components/competitors/BrandFavicon'
 import { DataState } from '@/features/catalyst/components/DataState'
 import { InfoTip } from '@/features/catalyst/components/overview/InfoTip'
+import { ManageCompetitorsLink } from '@/features/catalyst/components/overview/ManageCompetitorsLink'
 import type { LeaderEntry } from '@/features/catalyst/overview-metrics'
 import type { CompetitorTrend } from '@/hooks/useCompetitorTrend'
 
@@ -98,17 +99,10 @@ function LeaderRow({ entry, rank, scale }: LeaderRowProps): JSX.Element {
   )
 }
 
-/** Everyone in the latest analysis, ranked by visibility, with each one's share of voice. */
-export function LeaderboardCard({ trend }: { trend: CompetitorTrend }): JSX.Element {
-  const scale = {
-    top: trend.leaders[0]?.value ?? 0,
-    total: trend.leaders.reduce((sum, l) => sum + l.value, 0),
-  }
+/** The card's title, subtitle and the link to edit competitors. */
+function LeaderboardHeading(): JSX.Element {
   return (
-    <section
-      aria-labelledby="overview-leaderboard-heading"
-      className="@container flex min-w-0 flex-col gap-4 rounded-2xl border border-[var(--cat-card-border)] bg-[var(--cat-card)] p-5"
-    >
+    <div className="flex items-start justify-between gap-3">
       <div>
         <h2
           id="overview-leaderboard-heading"
@@ -120,6 +114,23 @@ export function LeaderboardCard({ trend }: { trend: CompetitorTrend }): JSX.Elem
           Who AI names most often, in your latest analysis
         </p>
       </div>
+      <ManageCompetitorsLink />
+    </div>
+  )
+}
+
+/** Everyone in the latest analysis, ranked by visibility, with each one's share of voice. */
+export function LeaderboardCard({ trend }: { trend: CompetitorTrend }): JSX.Element {
+  const scale = {
+    top: trend.leaders[0]?.value ?? 0,
+    total: trend.leaders.reduce((sum, l) => sum + l.value, 0),
+  }
+  return (
+    <section
+      aria-labelledby="overview-leaderboard-heading"
+      className="@container flex min-w-0 flex-col gap-4 rounded-2xl border border-[var(--cat-card-border)] bg-[var(--cat-card)] p-5"
+    >
+      <LeaderboardHeading />
       <DataState
         isLoading={trend.isLoading}
         isError={trend.isError}
