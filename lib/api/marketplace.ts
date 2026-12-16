@@ -28,7 +28,7 @@ const browseSchema = z.object({
   results: z.array(listingSchema).default([]),
   total: z.number().default(0),
   page: z.number().default(1),
-  page_size: z.number().default(25),
+  page_size: z.number().default(50),
   niches: z.array(z.string()).default([]),
   balance: z.number().default(0),
 })
