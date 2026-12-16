@@ -31,7 +31,7 @@ export function CustomerRow({ brand, onOpen }: CustomerRowProps): JSX.Element {
         <button
           type="button"
           onClick={() => onOpen(brand)}
-          className="inline-flex h-[30px] items-center gap-1.5 rounded-md border border-[var(--cat-control-border)] px-2.5 text-[12.5px] font-medium text-[var(--cat-ink)] transition-colors hover:bg-[var(--cat-hover)]"
+          className="inline-flex h-[30px] cursor-pointer items-center gap-1.5 rounded-md border border-[var(--cat-control-border)] px-2.5 text-[12.5px] font-medium text-[var(--cat-ink)] transition-colors hover:border-[#e04a3d]/40 hover:bg-[#e04a3d]/[0.06] hover:text-[#e04a3d]"
         >
           <Eye size={14} aria-hidden />
           Open
