@@ -14,6 +14,8 @@ interface StatProps {
 const pct = (part: number, whole: number): number =>
   whole > 0 ? Math.round((part / whole) * 100) : 0
 
+const pages = (n: number): string => `${n.toLocaleString('en-US')} ${n === 1 ? 'page' : 'pages'}`
+
 function Stat({ label, value, pct: share }: StatProps): JSX.Element {
   return (
     <div className="min-w-0 rounded-xl border border-[var(--cat-card-border)] px-3 py-2.5">
@@ -29,16 +31,28 @@ function Stat({ label, value, pct: share }: StatProps): JSX.Element {
 }
 
 /**
- * All citations in the period, split by whose page was cited. The three parts add
- * up to the total, so the numbers here and on Trends can't disagree.
+ * All citations in the period, split by whose page was cited; each card also says
+ * how many pages those citations land on. The three parts add up to the total.
  */
 export function CitedUrlsSummary({ summary: s }: CitedUrlsSummaryProps): JSX.Element {
   return (
     <div className="grid grid-cols-2 gap-2 md:grid-cols-4">
-      <Stat label={`Citations · ${s.urls} pages`} value={s.citations} />
-      <Stat label="Your site" value={s.owned} pct={pct(s.owned, s.citations)} />
-      <Stat label="Competitors' sites" value={s.competitor} pct={pct(s.competitor, s.citations)} />
-      <Stat label="Other sites" value={s.third_party} pct={pct(s.third_party, s.citations)} />
+      <Stat label={`Citations · ${pages(s.urls)}`} value={s.citations} />
+      <Stat
+        label={`Your site · ${pages(s.pages.owned)}`}
+        value={s.owned}
+        pct={pct(s.owned, s.citations)}
+      />
+      <Stat
+        label={`Competitors' sites · ${pages(s.pages.competitor)}`}
+        value={s.competitor}
+        pct={pct(s.competitor, s.citations)}
+      />
+      <Stat
+        label={`Other sites · ${pages(s.pages.third_party)}`}
+        value={s.third_party}
+        pct={pct(s.third_party, s.citations)}
+      />
     </div>
   )
 }

@@ -34,6 +34,8 @@ interface FiltersProps {
 
 const HELP =
   'Every page the AI engines linked to when answering your tracked prompts, compared with the period before. New: not cited before. Lost: cited before, not now.'
+const n = (value: number): string => value.toLocaleString('en-US')
+
 /** Rows shown before "Show all". */
 const FIRST_ROWS = 25
 const PERIODS = [
@@ -69,7 +71,7 @@ function Header({ data, days, onDays }: HeaderProps): JSX.Element {
         </h2>
         <p className="mt-0.5 text-[12.5px] text-[var(--cat-ink-3)]">
           {s
-            ? `${s.urls} pages on ${s.domains} sites cited ${s.citations} times in AI answers to your prompts`
+            ? `${n(s.urls)} pages on ${n(s.domains)} sites cited ${n(s.citations)} times in AI answers to your prompts`
             : 'Pages AI engines cite when answering your prompts'}
         </p>
       </div>
@@ -111,6 +113,12 @@ function Results({ data }: { data: CitedUrls }): JSX.Element {
     <>
       <CitedUrlsSummary summary={data.summary} />
       <Filters data={data} kind={kind} status={status} onKind={setKind} onStatus={setStatus} />
+      {data.total_rows > data.urls.length && (
+        <p className="text-[12px] text-[var(--cat-ink-3)]">
+          Listing the {n(data.urls.length)} most cited of {n(data.total_rows)} pages; the filters
+          count these.
+        </p>
+      )}
       <div className="overflow-x-auto">
         <CitedUrlsTable
           rows={showAll ? rows : rows.slice(0, FIRST_ROWS)}

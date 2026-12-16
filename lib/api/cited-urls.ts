@@ -28,9 +28,13 @@ const citedUrlsSchema = z.object({
     owned: z.number(),
     competitor: z.number(),
     third_party: z.number(),
+    /** Cited pages by whose page it is (the numbers above count citations). */
+    pages: z.object({ owned: z.number(), competitor: z.number(), third_party: z.number() }),
     urls: z.number(),
     domains: z.number(),
   }),
+  /** Pages cited now or lost since the period before; `urls` lists the first 500. */
+  total_rows: z.number(),
   urls: z.array(citedUrlSchema),
 })
 
