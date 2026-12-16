@@ -4,21 +4,24 @@ import { useEffect, useState } from 'react'
 
 import { ArrowLeft, ArrowRight, Loader2, Pencil, Plus, X } from '@/lib/icons'
 import { suggestPrompts } from '@/services/onboarding.service'
-import { useOnboardingWizardStore } from '@/stores/useOnboardingWizardStore'
+import { promptsMatchSite, useOnboardingWizardStore } from '@/stores/useOnboardingWizardStore'
 
 const MAX_PROMPTS = 15
 
 /** Step 5: review/edit the prompts we'll track across AI engines. */
 export function PromptsStep(): JSX.Element {
-  const { companyName, siteUrl, prompts, setPrompts, setStep } = useOnboardingWizardStore()
-  const [loading, setLoading] = useState(prompts.length === 0)
+  const { companyName, siteUrl, orgId, prompts, promptsFor, setPrompts, setStep } =
+    useOnboardingWizardStore()
+  // Prompts saved for another website (an earlier brand in this tab) are rewritten.
+  const fresh = promptsMatchSite({ prompts, promptsFor, siteUrl })
+  const [loading, setLoading] = useState(!fresh)
   const [editingIdx, setEditingIdx] = useState<number | null>(null)
   const [editText, setEditText] = useState('')
 
   useEffect(() => {
-    if (prompts.length > 0) return
+    if (fresh) return
     let active = true
-    void suggestPrompts({ brandName: companyName, brandUrl: siteUrl }).then(suggested => {
+    void suggestPrompts({ brandName: companyName, brandUrl: siteUrl, orgId }).then(suggested => {
       if (active) {
         setPrompts(suggested)
         setLoading(false)

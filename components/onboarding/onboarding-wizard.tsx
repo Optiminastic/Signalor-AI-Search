@@ -3,6 +3,7 @@
 import Link from 'next/link'
 import { useEffect, useState } from 'react'
 
+import { AuthShell } from '@/components/auth/auth-shell'
 import { OnboardingStepper } from '@/components/auth/onboarding-stepper'
 import { usePersistPendingAccountType } from '@/components/auth/use-persist-pending-account-type'
 import { routes } from '@/lib/routes'
@@ -17,7 +18,9 @@ import { AnalyticsStep } from './analytics-step'
 import { CompanyStep } from './company-step'
 import { InstallStep } from './install-step'
 import { LaunchStep } from './launch-step'
+import { OnboardingMarketingPanel } from './onboarding-marketing-panel'
 import { PlatformStep } from './platform-step'
+import { ProfileStep } from './profile-step'
 import { PromptsStep } from './prompts-step'
 import { UrlStep } from './url-step'
 
@@ -25,6 +28,7 @@ const STEP_HEADER: Record<WizardStep, { title: string; description: string }> = 
   company: { title: 'Brand details', description: 'Tell us about your brand.' },
   platform: { title: "Where's your site built?", description: 'Pick your platform to connect.' },
   url: { title: 'Your website', description: 'Enter your site URL to start analysis.' },
+  profile: { title: 'Brand profile', description: 'Check what we found about your brand.' },
   install: { title: 'Connect your site', description: 'Install SignalorAI to enable auto-fixes.' },
   prompts: { title: 'Prompts to track', description: "We'll watch how AI answers these." },
   analytics: { title: 'Connect analytics', description: 'Measure AI-driven traffic (optional).' },
@@ -35,6 +39,7 @@ const STEP_COMPONENTS: Record<WizardStep, () => JSX.Element> = {
   company: CompanyStep,
   platform: PlatformStep,
   url: UrlStep,
+  profile: ProfileStep,
   install: InstallStep,
   prompts: PromptsStep,
   analytics: AnalyticsStep,
@@ -61,17 +66,12 @@ function useWizardHydration(): boolean {
   return hydrated
 }
 
-/** Post-signup product onboarding wizard (company → … → launch), also used for each new brand. */
-export function OnboardingWizard({ newBrand = false }: OnboardingWizardProps): JSX.Element {
-  const step = useOnboardingWizardStore(s => s.step)
+const NARROW_CONTENT_CLASS = 'w-[420px]'
+/** The brand profile has seven fields, so it gets the whole screen instead of the 420px column. */
+const WIDE_CONTENT_CLASS = 'w-full max-w-[1200px]'
+const WIDE_STEPS: readonly WizardStep[] = ['profile']
 
-  // Persist the account type carried through a Google OAuth redirect (if any).
-  usePersistPendingAccountType()
-
-  const hydrated = useWizardHydration()
-
-  if (!hydrated) return <div className="min-h-[420px]" aria-busy="true" />
-
+function WizardBody({ step, newBrand }: { step: WizardStep; newBrand: boolean }): JSX.Element {
   const stepIndex = Math.max(0, WIZARD_STEP_ORDER.indexOf(step))
   const { title, description } = STEP_HEADER[step]
   const StepComponent = STEP_COMPONENTS[step]
@@ -96,6 +96,31 @@ export function OnboardingWizard({ newBrand = false }: OnboardingWizardProps): J
 
       <WizardFooter newBrand={newBrand} />
     </div>
+  )
+}
+
+/** Post-signup product onboarding wizard (company → … → launch), also used for each new brand. */
+export function OnboardingWizard({ newBrand = false }: OnboardingWizardProps): JSX.Element {
+  const step = useOnboardingWizardStore(s => s.step)
+
+  // Persist the account type carried through a Google OAuth redirect (if any).
+  usePersistPendingAccountType()
+
+  const hydrated = useWizardHydration()
+  const wide = hydrated && WIDE_STEPS.includes(step)
+
+  return (
+    <AuthShell
+      wide={wide}
+      contentClassName={wide ? WIDE_CONTENT_CLASS : NARROW_CONTENT_CLASS}
+      rightPanel={<OnboardingMarketingPanel />}
+    >
+      {hydrated ? (
+        <WizardBody step={step} newBrand={newBrand} />
+      ) : (
+        <div className="min-h-[420px]" aria-busy="true" />
+      )}
+    </AuthShell>
   )
 }
 
