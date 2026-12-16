@@ -44,16 +44,16 @@ function Row({
         <button
           type="button"
           onClick={() => onOrder(listing)}
-          className="h-[30px] rounded-lg border border-[var(--cat-card-border)] px-3 text-[12.5px] font-semibold text-[var(--cat-ink)] hover:bg-[var(--cat-hover)]"
+          className="h-[30px] cursor-pointer rounded-lg border border-[var(--cat-card-border)] px-3 text-[12.5px] font-semibold whitespace-nowrap text-[var(--cat-ink)] hover:bg-[var(--cat-hover)]"
         >
-          Order
+          Buy now
         </button>
       </td>
     </tr>
   )
 }
 
-/** The catalogue: one row per site, price in credits, an Order button. */
+/** The catalogue: one row per site, price in credits, a Buy now button. */
 export function MarketplaceTable({ rows, onOrder }: MarketplaceTableProps): JSX.Element {
   return (
     <div className="overflow-x-auto">
@@ -66,7 +66,7 @@ export function MarketplaceTable({ rows, onOrder }: MarketplaceTableProps): JSX.
             <th className={HEAD}>Turnaround</th>
             <th className={`${HEAD} text-right`}>Price</th>
             <th className={HEAD}>
-              <span className="sr-only">Order</span>
+              <span className="sr-only">Buy</span>
             </th>
           </tr>
         </thead>

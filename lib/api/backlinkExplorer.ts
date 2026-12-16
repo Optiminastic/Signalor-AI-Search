@@ -10,9 +10,6 @@ import { listingSchema } from './marketplace'
  * every answer is cached a day server-side. Authority is DataForSEO's 0-100 rank.
  */
 
-/** The Overview's first daily load makes ~30 DataForSEO calls; the default 10s is too short. */
-const COMPARE_TIMEOUT_MS = 90_000
-
 export type ExplorerSection = 'backlinks' | 'anchors' | 'domains' | 'pages'
 
 const domainSchema = z.object({
@@ -104,6 +101,12 @@ export type ExplorerPage<S extends ExplorerSection> = Omit<z.infer<typeof pageMe
 /** Filters and paging, exactly as the page address carries them. */
 export type ExplorerParams = Record<string, string>
 
+/**
+ * Backlink pages ask DataForSEO for fresh data the first time, which can take
+ * well over the default 10 seconds; the server caches it for a day after that.
+ */
+const SLOW_REQUEST_MS = 90_000
+
 export async function getExplorerPage<S extends ExplorerSection>(
   slug: string,
   section: S,
@@ -112,6 +115,7 @@ export async function getExplorerPage<S extends ExplorerSection>(
   const body = pageMeta.parse(
     await apiGet<unknown>(`/api/analyzer/runs/s/${slug}/backlinks/explore/${section}/`, {
       params,
+      signal: AbortSignal.timeout(SLOW_REQUEST_MS),
     }),
   )
   const rows = z.array(ROW[section]).parse(body.rows) as RowBySection[S][]
@@ -166,8 +170,7 @@ export async function getBacklinkCompare(
   return compareSchema.parse(
     await apiGet<unknown>(`/api/analyzer/runs/s/${slug}/backlinks/compare/`, {
       params: { domains: domains.join(',') || undefined },
-      // The first load of the day fetches every compared domain live; later loads are cached.
-      signal: AbortSignal.timeout(COMPARE_TIMEOUT_MS),
+      signal: AbortSignal.timeout(SLOW_REQUEST_MS),
     }),
   )
 }

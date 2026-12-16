@@ -6,7 +6,6 @@ import { Card } from '@/features/catalyst/components/Card'
 import { CardHead } from '@/features/catalyst/components/CardHead'
 import { DataState } from '@/features/catalyst/components/DataState'
 import { GaSnapshotCard } from '@/features/catalyst/components/insights/GaSnapshotCard'
-import { TopDomainsCard } from '@/features/catalyst/components/insights/TopDomainsCard'
 import { TopEnginesCard } from '@/features/catalyst/components/insights/TopEnginesCard'
 import { sliceRecent, trendState } from '@/features/catalyst/components/insights/trend-series'
 import { TrendChart, TrendLegend } from '@/features/catalyst/components/insights/TrendChart'
@@ -14,6 +13,7 @@ import {
   TrendRangeTabs,
   type TrendRange,
 } from '@/features/catalyst/components/insights/TrendRangeTabs'
+import { CitedDomainsCard } from '@/features/catalyst/components/monitoring/CitedDomainsCard'
 import { TaskStatCard } from '@/features/catalyst/components/tasks/TaskStatCard'
 import { useActiveProject } from '@/hooks/useActiveProject'
 import { useInsights, type InsightsData } from '@/hooks/useInsights'
@@ -62,11 +62,12 @@ function Body({ data }: { data: InsightsData }): JSX.Element {
         ))}
       </div>
       <TrendCard data={data} />
-      <div className="grid grid-cols-1 gap-2 md:grid-cols-2 xl:grid-cols-3">
+      <div className="grid grid-cols-1 gap-2 md:grid-cols-2">
         <TopEnginesCard sources={data.engines} />
-        <TopDomainsCard domains={data.domains} />
         <GaSnapshotCard />
       </div>
+      {/* Every cited site with its type; replaces a top-10 list that repeated it. */}
+      <CitedDomainsCard />
     </div>
   )
 }

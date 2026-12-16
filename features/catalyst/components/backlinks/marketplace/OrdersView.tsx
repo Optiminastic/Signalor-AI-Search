@@ -94,7 +94,7 @@ export function OrdersView({ slug, orders, isLoading, isError }: OrdersViewProps
       isError={isError}
       isEmpty={!orders || orders.length === 0}
       emptyTitle="No orders yet"
-      emptyHint="Order a placement from Browse. It appears here until the article is live."
+      emptyHint="Buy a placement from Browse. It appears here until the article is live."
     >
       <ul>
         {(orders ?? []).map(o => (

@@ -1,8 +1,8 @@
 import { TickBar } from '@/features/catalyst/components/brands/BrandBits'
 import { BrandFavicon } from '@/features/catalyst/components/competitors/BrandFavicon'
+import { ChangeStatusBadge } from '@/features/catalyst/components/overview/ChangeStatusBadge'
 import { overviewColor } from '@/features/catalyst/constants'
-import type { ChangeRow, ChangeStatus } from '@/features/catalyst/overview-citation-changes'
-import { ArrowDownRight, ArrowUpRight, Minus, Sparkles } from '@/lib/icons'
+import type { ChangeRow } from '@/features/catalyst/overview-citation-changes'
 
 /** Rows shown per tab. */
 export const CHANGES_SHOWN = 8
@@ -14,29 +14,6 @@ const OTHERS = '#a1a1aa'
 const TH = 'px-3 py-2.5 text-left text-[11.5px] font-medium text-[var(--cat-ink-3)]'
 const TD = 'px-3 py-2.5'
 
-/** Status badges: icon + word + tint, never colour alone. */
-const STATUS: Record<ChangeStatus, { label: string; icon: typeof Minus; className: string }> = {
-  new: {
-    label: 'New',
-    icon: Sparkles,
-    className: 'bg-[#e8f0fe] text-[#2756b8] dark:bg-[#1e2a44] dark:text-[#8fb3ff]',
-  },
-  increased: {
-    label: 'Increased',
-    icon: ArrowUpRight,
-    className: 'bg-[#e7f6ec] text-[#15803d] dark:bg-[#15291d] dark:text-[#4ade80]',
-  },
-  decreased: {
-    label: 'Decreased',
-    icon: ArrowDownRight,
-    className: 'bg-[#fdecea] text-[#c13b2f] dark:bg-[#2e1816] dark:text-[#f87171]',
-  },
-  stable: {
-    label: 'Stable',
-    icon: Minus,
-    className: 'bg-[var(--cat-hover)] text-[var(--cat-ink-2)]',
-  },
-}
 const UP = 'text-[#15803d] dark:text-[#4ade80]'
 const DOWN = 'text-[#c13b2f] dark:text-[#f87171]'
 
@@ -120,18 +97,6 @@ function ChangeCell({ row }: { row: ChangeRow }): JSX.Element {
   )
 }
 
-function StatusBadge({ status }: { status: ChangeStatus }): JSX.Element {
-  const { label, icon: Icon, className } = STATUS[status]
-  return (
-    <span
-      className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11.5px] font-medium ${className}`}
-    >
-      <Icon size={12} strokeWidth={2.4} />
-      {label}
-    </span>
-  )
-}
-
 interface RowProps {
   row: ChangeRow
   rank: number
@@ -150,7 +115,9 @@ function Row({ row, rank, top, hasPrevious }: RowProps): JSX.Element {
         <ShareCell row={row} top={top} />
       </td>
       <td className={`${TD} text-right`}>{hasPrevious && <ChangeCell row={row} />}</td>
-      <td className={`${TD} text-right`}>{hasPrevious && <StatusBadge status={row.status} />}</td>
+      <td className={`${TD} text-right`}>
+        {hasPrevious && <ChangeStatusBadge status={row.status} />}
+      </td>
     </tr>
   )
 }

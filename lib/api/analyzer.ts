@@ -221,6 +221,8 @@ export const citationsSchema = z.object({
   total_citations: z.number(),
   brand_citations: z.number(),
   competitor_citations: z.number(),
+  /** Every cited site; `domains` lists only the top 40. Missing from older backends. */
+  total_domains: z.number().optional(),
   domains: z
     .array(
       z.object({

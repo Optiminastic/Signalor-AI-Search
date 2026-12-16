@@ -317,7 +317,7 @@ export async function refreshBacklinkMetricsAction(vendor: string): Promise<Refr
 
 export type DomainFormState = FormState & { added?: string }
 
-const OPTIONAL_FIELDS = ['retail', 'lead_time_days', 'sku', 'country', 'title'] as const
+const OPTIONAL_FIELDS = ['lead_time_days', 'sku', 'country', 'title'] as const
 
 /** One domain's fields from a form; ``prefix`` picks a row in the vendor form. */
 function domainPayload(form: FormData, prefix = ''): Record<string, unknown> {

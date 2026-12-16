@@ -1,8 +1,13 @@
 import { renderToStaticMarkup } from 'react-dom/server'
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 
 import { LeaderboardCard } from '@/features/catalyst/components/overview/LeaderboardCard'
 import type { CompetitorTrend } from '@/hooks/useCompetitorTrend'
+
+// The link needs the app router; this render-only test checks the rows.
+vi.mock('@/features/catalyst/components/overview/ManageCompetitorsLink', () => ({
+  ManageCompetitorsLink: () => null,
+}))
 
 const TREND: CompetitorTrend = {
   series: [],

@@ -19,6 +19,7 @@ const ACCOUNT_LOCAL_KEYS = [
   'signalor.onboarding.dismissed',
   'signalor.onboarding.open',
   'signalor.onboarding.position',
+  'signalor.notifications.seen', // useNotifications (last time the bell was opened)
 ] as const
 
 const ACCOUNT_SESSION_KEYS = [

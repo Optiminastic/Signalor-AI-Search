@@ -156,7 +156,7 @@ export function OrderSheet(props: OrderSheetProps): JSX.Element {
   const form = useOrderForm(props)
   return (
     <CenterDialog
-      label={`Order a placement on ${listing.domain}`}
+      label={`Buy a placement on ${listing.domain}`}
       header={<Title listing={listing} />}
       onClose={onClose}
     >
@@ -203,7 +203,7 @@ function OrderFooter({ form, price, onClose }: OrderFooterProps): JSX.Element {
           </span>
         ) : (
           <PrimaryButton icon={ShoppingBag} onClick={form.submit} disabled={form.pending}>
-            {form.pending ? 'Placing order…' : `Order for ${formatCredits(price)}`}
+            {form.pending ? 'Buying…' : `Buy now for ${formatCredits(price)}`}
           </PrimaryButton>
         )}
       </div>

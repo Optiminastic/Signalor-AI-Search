@@ -68,15 +68,21 @@ async function parseError(res: Response): Promise<{ message: string; body: unkno
 }
 
 /**
- * While a platform viewer is viewing a customer, send the viewer's login, the
- * view-as header and the customer's email. The backend enforces read-only.
+ * Send the signed-in user's login token on every call, so actions the backend
+ * only allows for a confirmed login (adding a comparison domain, for example)
+ * work. Without it they were refused as "not signed in" and the page sent the
+ * user to sign in again and again.
+ *
+ * While a platform viewer is viewing a customer, also send the view-as header
+ * and the customer's email. The backend enforces read-only.
  */
 async function withViewAs(cfg: RequestConfig): Promise<RequestConfig> {
   const owner = cfg.ownAccount ? null : getViewAsOwner()
-  if (!owner) return cfg
   const token = await getAuthToken()
-  const headers: Record<string, string> = { ...cfg.headers, [VIEW_AS_HEADER]: owner }
+  const headers: Record<string, string> = { ...cfg.headers }
   if (token) headers.Authorization = `Bearer ${token}`
+  if (!owner) return { ...cfg, headers }
+  headers[VIEW_AS_HEADER] = owner
   return { ...asOwner(cfg, owner), headers }
 }
 

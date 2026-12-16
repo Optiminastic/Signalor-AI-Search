@@ -57,7 +57,7 @@ const COPY: KpiCopy[] = [
   {
     key: 'sov',
     label: 'Share of voice',
-    help: 'Your brand\u2019s mentions as a share of all mentions of you and your tracked competitors in this period. The same number sits beside each brand in the Leaderboard.',
+    help: 'Your share of all brand mentions in the tracked AI answers this period: you and your tracked competitors together make 100%. Same number as your row in the Leaderboard.',
     unit: '%',
     changeUnit: 'pts',
     comparedWith: VS_PERIOD,
@@ -106,7 +106,7 @@ export function answersDetail(answers: OverviewKpis['answers']): string | undefi
     : `${base}, ${answers.naming_cited} with a citation`
 }
 
-function toValues(k: OverviewKpis | undefined, loading: boolean): KpiData[] {
+export function toValues(k: OverviewKpis | undefined, loading: boolean): KpiData[] {
   const metric = (m: OverviewKpis['ai_visibility'] | undefined): KpiData =>
     data(m?.value ?? null, m?.previous ?? null, loading)
   const traffic: KpiData =
@@ -115,7 +115,8 @@ function toValues(k: OverviewKpis | undefined, loading: boolean): KpiData[] {
       : data(k?.ai_traffic.value ?? null, null, loading)
   return [
     { ...metric(k?.ai_visibility), detail: loading ? undefined : answersDetail(k?.answers) },
-    metric(k?.share_of_voice),
+    // Same number as your row in the Leaderboard (older backends only sent share_of_voice).
+    metric(k?.competitive_share_of_voice ?? k?.share_of_voice),
     metric(k?.citation_share),
     metric(k?.sentiment),
     traffic,

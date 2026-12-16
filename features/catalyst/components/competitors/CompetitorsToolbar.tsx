@@ -1,5 +1,5 @@
-import { PrimaryButton } from '@/features/catalyst/components/PrimaryButton'
-import { ChevronDown, Plus, Search } from '@/lib/icons'
+import { AddCompetitorMenu } from '@/features/catalyst/components/competitors/AddCompetitorMenu'
+import { ChevronDown, Search } from '@/lib/icons'
 
 const DROP =
   'inline-flex h-[34px] items-center gap-1.5 rounded-md border border-[var(--cat-border)] bg-background-primary-default px-3 text-[13px] font-medium text-[var(--cat-ink)] transition-colors hover:bg-background-secondary-default'
@@ -25,7 +25,7 @@ export function CompetitorsToolbar(): JSX.Element {
         All scores
         <ChevronDown size={14} className="text-[var(--cat-ink-3)]" />
       </button>
-      <PrimaryButton icon={Plus} iconOnly aria-label="Add competitor" />
+      <AddCompetitorMenu />
     </div>
   )
 }
