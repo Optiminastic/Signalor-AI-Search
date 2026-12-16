@@ -3,6 +3,7 @@ import {
   IconCalendarFilled,
   IconClipboardListFilled,
   IconLayoutGridFilled,
+  IconFileTextFilled,
   IconLinkFilled,
   IconMessagesFilled,
   IconRadarFilled,
@@ -164,6 +165,7 @@ export const ACTIONS_NAV: NavEntry = {
 // sidebar for now; their pages still exist. Add them back here to show them.
 export const OPTIMIZATION_NAV: NavEntry[] = [
   { icon: IconLinkFilled, label: 'Backlinks', href: 'backlinks' },
+  { icon: IconFileTextFilled, label: 'Content', href: 'content' },
 ]
 
 // Integrations stands alone at the top level (it's the connect-your-stack hub,

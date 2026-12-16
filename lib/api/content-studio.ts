@@ -1,0 +1,220 @@
+import { z } from 'zod'
+
+import { apiDelete, apiGet, apiPatch, apiPost } from './client'
+
+/**
+ * Content > Articles: article templates (a brand's saved setup) and the articles
+ * written from them. Settings mirror the backend's ArticleSettings exactly; the
+ * backend validates them again and fills any missing value with its default.
+ */
+
+export const ARTICLE_TYPES = [
+  'blog_post',
+  'guide',
+  'how_to',
+  'listicle',
+  'comparison',
+  'case_study',
+  'news',
+] as const
+export const TONES = [
+  'professional',
+  'friendly',
+  'conversational',
+  'authoritative',
+  'playful',
+] as const
+export const LENGTHS = ['short', 'medium', 'long'] as const
+export const POINTS_OF_VIEW = ['we', 'you', 'neutral'] as const
+export const LANGUAGES: Record<string, string> = {
+  en: 'English',
+  es: 'Spanish',
+  fr: 'French',
+  de: 'German',
+  it: 'Italian',
+  pt: 'Portuguese',
+  nl: 'Dutch',
+  hi: 'Hindi',
+  ja: 'Japanese',
+  ar: 'Arabic',
+}
+
+const requiredLinkSchema = z.object({ url: z.string(), anchor: z.string().default('') })
+export type RequiredLink = z.infer<typeof requiredLinkSchema>
+
+export const articleSettingsSchema = z.object({
+  content: z.object({
+    article_type: z.enum(ARTICLE_TYPES).default('blog_post'),
+    tone: z.enum(TONES).default('professional'),
+    length: z.enum(LENGTHS).default('medium'),
+    audience: z.string().default(''),
+    language: z.string().default('en'),
+    point_of_view: z.enum(POINTS_OF_VIEW).default('we'),
+  }),
+  knowledge: z.object({ notes: z.string().default('') }),
+  formatting: z.object({
+    tables: z.boolean().default(true),
+    quotes: z.boolean().default(true),
+    lists: z.boolean().default(true),
+  }),
+  structure: z.object({
+    key_takeaways: z.boolean().default(true),
+    conclusion: z.boolean().default(true),
+    faqs: z.boolean().default(true),
+    cta_url: z.string().default(''),
+    cta_text: z.string().default(''),
+  }),
+  linking: z.object({
+    internal_links: z.boolean().default(true),
+    required_links: z.array(requiredLinkSchema).default([]),
+    external_links: z.boolean().default(true),
+  }),
+  images: z.object({
+    featured_image: z.boolean().default(true),
+    in_article: z.number().default(2),
+    style: z.string().default('photographic'),
+  }),
+  translate: z.object({ languages: z.array(z.string()).default([]) }),
+  videos: z.object({ youtube: z.boolean().default(false) }),
+})
+export type ArticleSettings = z.infer<typeof articleSettingsSchema>
+
+const templateSchema = z.object({
+  id: z.number(),
+  name: z.string(),
+  settings: articleSettingsSchema,
+  updated_at: z.string(),
+})
+export type ArticleTemplate = z.infer<typeof templateSchema>
+
+const templatesSchema = z.object({
+  templates: z.array(templateSchema).default([]),
+  defaults: articleSettingsSchema,
+})
+export type ArticleTemplates = z.infer<typeof templatesSchema>
+
+export const ARTICLE_STATUSES = ['queued', 'generating', 'ready', 'published', 'failed'] as const
+export type ArticleStatus = (typeof ARTICLE_STATUSES)[number]
+
+const funnelSchema = z
+  .object({ awareness: z.number(), evaluation: z.number(), decision: z.number() })
+  .partial()
+  .default({})
+export type Funnel = z.infer<typeof funnelSchema>
+
+const summarySchema = z.object({
+  id: z.number(),
+  topic: z.string(),
+  title: z.string().default(''),
+  status: z.enum(ARTICLE_STATUSES),
+  check_passed: z.boolean().nullable().default(null),
+  keyword: z.string().default(''),
+  search_volume: z.number().nullable().default(null),
+  keyword_difficulty: z.number().nullable().default(null),
+  funnel: funnelSchema,
+  language: z.string().default('en'),
+  template_id: z.number().nullable().default(null),
+  translation_of: z.number().nullable().default(null),
+  is_article: z.boolean().default(false),
+  created_at: z.string(),
+  updated_at: z.string(),
+})
+export type ArticleSummary = z.infer<typeof summarySchema>
+
+const imageBriefSchema = z.object({
+  placement: z.string().default(''),
+  alt_text: z.string().default(''),
+  prompt: z.string().default(''),
+})
+export type ImageBrief = z.infer<typeof imageBriefSchema>
+
+const videoSchema = z.object({
+  id: z.string(),
+  title: z.string().default(''),
+  channel: z.string().default(''),
+})
+
+const detailSchema = summarySchema.extend({
+  meta_description: z.string().default(''),
+  markdown: z.string().default(''),
+  check_issues: z.array(z.string()).default([]),
+  include_faq: z.boolean().default(true),
+  author: z
+    .object({ name: z.string(), bio: z.string().default('') })
+    .nullable()
+    .default(null),
+  error: z.string().default(''),
+  extras: z
+    .object({
+      image_briefs: z.array(imageBriefSchema).default([]),
+      video: videoSchema.nullable().default(null),
+      links: z.array(z.string()).default([]),
+      word_count: z.number().default(0),
+    })
+    .partial()
+    .default({}),
+  translations: z
+    .array(z.object({ id: z.number(), language: z.string(), status: z.enum(ARTICLE_STATUSES) }))
+    .default([]),
+})
+export type ArticleDetail = z.infer<typeof detailSchema>
+
+export interface NewArticle {
+  topic: string
+  keyword?: string
+  template_id?: number | null
+  settings: ArticleSettings
+}
+
+const contentBase = (slug: string): string => `/api/analyzer/runs/s/${slug}/content/`
+
+export async function getTemplates(slug: string): Promise<ArticleTemplates> {
+  return templatesSchema.parse(await apiGet<unknown>(`${contentBase(slug)}templates/`))
+}
+
+export async function createTemplate(
+  slug: string,
+  body: { name: string; settings: ArticleSettings },
+): Promise<ArticleTemplate> {
+  return templateSchema.parse(await apiPost<unknown>(`${contentBase(slug)}templates/`, body))
+}
+
+export async function updateTemplate(
+  slug: string,
+  id: number,
+  body: { name?: string; settings?: ArticleSettings },
+): Promise<ArticleTemplate> {
+  return templateSchema.parse(await apiPatch<unknown>(`${contentBase(slug)}templates/${id}/`, body))
+}
+
+export async function deleteTemplate(slug: string, id: number): Promise<void> {
+  await apiDelete<unknown>(`${contentBase(slug)}templates/${id}/`)
+}
+
+const draftsSchema = z.object({ drafts: z.array(summarySchema).default([]) })
+
+/** Articles written from a setup; plain Content page drafts are left out. */
+export async function getArticles(slug: string): Promise<ArticleSummary[]> {
+  const { drafts } = draftsSchema.parse(await apiGet<unknown>(`${contentBase(slug)}drafts/`))
+  return drafts.filter(d => d.is_article)
+}
+
+export async function getArticle(slug: string, id: number): Promise<ArticleDetail> {
+  return detailSchema.parse(await apiGet<unknown>(`${contentBase(slug)}drafts/${id}/`))
+}
+
+export async function createArticle(slug: string, body: NewArticle): Promise<ArticleDetail> {
+  return detailSchema.parse(await apiPost<unknown>(`${contentBase(slug)}drafts/`, body))
+}
+
+export async function saveArticle(
+  slug: string,
+  id: number,
+  body: { title?: string; markdown?: string },
+): Promise<ArticleDetail> {
+  return detailSchema.parse(await apiPatch<unknown>(`${contentBase(slug)}drafts/${id}/`, body))
+}
+
+export async function deleteArticle(slug: string, id: number): Promise<void> {
+  await apiDelete<unknown>(`${contentBase(slug)}drafts/${id}/`)
+}

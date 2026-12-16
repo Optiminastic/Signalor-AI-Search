@@ -1,0 +1,51 @@
+'use client'
+
+import { useState } from 'react'
+
+import { useActiveRunSlug } from '@/features/catalyst/components/backlinks/hooks/useActiveRunSlug'
+import { useTemplates } from '@/hooks/useContentStudio'
+import type { ArticleTemplate, ArticleTemplates } from '@/lib/api/content-studio'
+
+import type { ContentDialog } from './ContentDialogs'
+import type { ContentTab } from './ContentHome'
+
+export interface ContentPage {
+  slug: string | null
+  tab: ContentTab
+  openId: number | null
+  dialog: ContentDialog
+  templates: ArticleTemplates | undefined
+  templatesLoading: boolean
+  templatesError: boolean
+  setTab: (tab: ContentTab) => void
+  open: (id: number | null) => void
+  setDialog: (dialog: ContentDialog) => void
+  closeDialog: (openArticleId?: number) => void
+  editTemplate: (template: ArticleTemplate) => void
+}
+
+/** State for the Content page: tab, open article and open pop-up. */
+export function useContentPage(): ContentPage {
+  const { slug } = useActiveRunSlug()
+  const [tab, setTab] = useState<ContentTab>('articles')
+  const [openId, open] = useState<number | null>(null)
+  const [dialog, setDialog] = useState<ContentDialog>(null)
+  const templates = useTemplates(slug)
+  return {
+    slug,
+    tab,
+    openId,
+    dialog,
+    templates: templates.data,
+    templatesLoading: templates.isLoading,
+    templatesError: templates.isError,
+    setTab,
+    open,
+    setDialog,
+    closeDialog: id => {
+      setDialog(null)
+      if (id) open(id)
+    },
+    editTemplate: template => setDialog({ kind: 'template', template }),
+  }
+}
