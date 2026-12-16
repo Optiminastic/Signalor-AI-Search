@@ -58,7 +58,6 @@ export function EditBacklinkDomain({
     lead_time_days: str(d.lead_time_days),
     wholesale: str(d.wholesale),
     currency: d.currency,
-    retail: str(d.retail),
     niche_tags: d.niche_tags.join(', '),
     sku: d.sku || undefined,
   }
