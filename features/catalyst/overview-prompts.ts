@@ -3,6 +3,7 @@
  * named the brand for it, its visibility and average position. Pure: no React.
  */
 import type { TrackedPrompt } from '@/features/catalyst/prompt-tracker-data'
+import { rankedPosition } from '@/features/catalyst/rank-position'
 
 /** Whether one engine named the brand for a prompt; 'none' when it hasn't answered yet. */
 export type EngineHit = 'named' | 'missed' | 'none'
@@ -48,7 +49,7 @@ export function promptPerformance(prompts: TrackedPrompt[]): PromptPerformance {
     id: p.id,
     prompt: p.prompt,
     visibility: p.visibility,
-    avgPosition: p.avgPosition,
+    avgPosition: rankedPosition(p.avgPosition),
     hits: hitsFor(p, engines),
   }))
   entries.sort(
@@ -84,7 +85,10 @@ export function promptBuckets(prompts: PromptEntry[]): PromptBuckets {
 
 /** Your average position over prompts that name you, one decimal; null when none do. */
 export function averagePosition(prompts: PromptEntry[]): number | null {
-  const placed = prompts.flatMap(p => (p.avgPosition === null ? [] : [p.avgPosition]))
+  const placed = prompts.flatMap(p => {
+    const position = rankedPosition(p.avgPosition)
+    return position === null ? [] : [position]
+  })
   if (placed.length === 0) return null
   return Math.round((placed.reduce((sum, v) => sum + v, 0) / placed.length) * 10) / 10
 }

@@ -5,13 +5,17 @@ import type { EngineEntry } from '@/features/catalyst/overview-engines'
 
 const TICKS = 16
 
+function rankNote({ rank, of }: EngineEntry): string {
+  return rank === null || of === null ? '' : `, rank ${rank} of ${of}`
+}
+
 /** One engine: your visibility as a tick meter, the percentage, and your rank there. */
 function EngineRow({ entry }: { entry: EngineEntry }): JSX.Element {
   const name = engineLabel(entry.engine)
   return (
     <li
       className="flex items-center gap-2.5 text-[12px]"
-      aria-label={`${name}: ${entry.value}% of answers name you, rank ${entry.rank} of ${entry.of}`}
+      aria-label={`${name}: ${entry.value}% of answers name you${rankNote(entry)}`}
     >
       <EngineLogo name={entry.engine} size={14} />
       <span className="w-[76px] shrink-0 truncate text-[var(--cat-ink-2)]">{name}</span>
@@ -20,7 +24,7 @@ function EngineRow({ entry }: { entry: EngineEntry }): JSX.Element {
         {entry.value}%
       </span>
       <span className="w-[26px] shrink-0 text-right text-[11px] text-[var(--cat-ink-3)] tabular-nums">
-        #{entry.rank}
+        {entry.rank === null ? '-' : `#${entry.rank}`}
       </span>
     </li>
   )
