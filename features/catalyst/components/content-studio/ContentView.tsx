@@ -18,7 +18,7 @@ interface NewButtonProps {
 }
 
 function NewButton({ tab, disabled, onOpen }: NewButtonProps): JSX.Element {
-  const isArticles = tab === 'articles'
+  const isArticles = tab !== 'templates'
   return (
     <PrimaryButton
       icon={Plus}

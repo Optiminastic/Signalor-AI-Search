@@ -134,6 +134,43 @@ const videoSchema = z.object({
   channel: z.string().default(''),
 })
 
+export const PLATFORMS = ['wordpress', 'shopify', 'github'] as const
+export type Platform = (typeof PLATFORMS)[number]
+export const PUBLISH_MODES = ['draft', 'live', 'scheduled'] as const
+export type PublishMode = (typeof PUBLISH_MODES)[number]
+
+export const publicationSchema = z.object({
+  id: z.number(),
+  draft_id: z.number(),
+  title: z.string().default(''),
+  platform: z.enum(PLATFORMS),
+  mode: z.enum(PUBLISH_MODES),
+  status: z.enum(['queued', 'sending', 'done', 'failed', 'unknown']),
+  publish_at: z.string().nullable().default(null),
+  url: z.string().default(''),
+  edit_url: z.string().default(''),
+  error: z.string().default(''),
+  live_ok: z.boolean().nullable().default(null),
+  checked_at: z.string().nullable().default(null),
+  created_at: z.string(),
+})
+export type Publication = z.infer<typeof publicationSchema>
+
+const targetSchema = z.object({
+  platform: z.enum(PLATFORMS),
+  label: z.string(),
+  connected: z.boolean(),
+  name: z.string().default(''),
+  can_schedule: z.boolean(),
+})
+export type PublishTarget = z.infer<typeof targetSchema>
+
+export interface PublishRequest {
+  platform: Platform
+  mode: PublishMode
+  publish_at?: string
+}
+
 const detailSchema = summarySchema.extend({
   meta_description: z.string().default(''),
   markdown: z.string().default(''),
@@ -156,6 +193,7 @@ const detailSchema = summarySchema.extend({
   translations: z
     .array(z.object({ id: z.number(), language: z.string(), status: z.enum(ARTICLE_STATUSES) }))
     .default([]),
+  publications: z.array(publicationSchema).default([]),
 })
 export type ArticleDetail = z.infer<typeof detailSchema>
 
@@ -217,4 +255,34 @@ export async function saveArticle(
 
 export async function deleteArticle(slug: string, id: number): Promise<void> {
   await apiDelete<unknown>(`${contentBase(slug)}drafts/${id}/`)
+}
+
+export async function getPublishTargets(slug: string): Promise<PublishTarget[]> {
+  const data = z
+    .object({ targets: z.array(targetSchema) })
+    .parse(await apiGet<unknown>(`${contentBase(slug)}publish/targets/`))
+  return data.targets
+}
+
+export async function getPublications(slug: string): Promise<Publication[]> {
+  const data = z
+    .object({ publications: z.array(publicationSchema).default([]) })
+    .parse(await apiGet<unknown>(`${contentBase(slug)}publications/`))
+  return data.publications
+}
+
+export async function publishArticle(
+  slug: string,
+  id: number,
+  body: PublishRequest,
+): Promise<Publication> {
+  return publicationSchema.parse(
+    await apiPost<unknown>(`${contentBase(slug)}drafts/${id}/publications/`, body),
+  )
+}
+
+export async function checkPublication(slug: string, id: number): Promise<Publication> {
+  return publicationSchema.parse(
+    await apiPost<unknown>(`${contentBase(slug)}publications/${id}/check/`),
+  )
 }

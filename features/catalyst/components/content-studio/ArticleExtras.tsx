@@ -3,9 +3,11 @@ import type { ReactNode } from 'react'
 import { Card } from '@/features/catalyst/components/Card'
 import { LANGUAGES, type ArticleDetail } from '@/lib/api/content-studio'
 
+import { ArticleOutputs } from './ArticleOutputs'
 import { StatusChip } from './StatusChip'
 
 interface ArticleExtrasProps {
+  slug: string
   article: ArticleDetail
   onOpen: (id: number) => void
 }
@@ -37,7 +39,7 @@ function Briefs({ article }: { article: ArticleDetail }): JSX.Element | null {
   )
 }
 
-function Translations({ article, onOpen }: ArticleExtrasProps): JSX.Element | null {
+function Translations({ article, onOpen }: Omit<ArticleExtrasProps, 'slug'>): JSX.Element | null {
   if (!article.translations.length) return null
   return (
     <Box title="Translations">
@@ -60,11 +62,12 @@ function Translations({ article, onOpen }: ArticleExtrasProps): JSX.Element | nu
 }
 
 /** Side column: meta description, image briefs, video and translations. */
-export function ArticleExtras({ article, onOpen }: ArticleExtrasProps): JSX.Element {
+export function ArticleExtras({ slug, article, onOpen }: ArticleExtrasProps): JSX.Element {
   const words = article.extras.word_count
   const video = article.extras.video
   return (
     <div className="flex flex-col gap-3">
+      <ArticleOutputs slug={slug} article={article} />
       <Box title="Meta description">
         <p className="text-[13px] text-[var(--cat-ink-2)]">{article.meta_description || '—'}</p>
         {words ? (

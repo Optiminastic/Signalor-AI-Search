@@ -4,13 +4,17 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 
 import { ApiError } from '@/lib/api/client'
 import {
+  checkPublication,
   createArticle,
   createTemplate,
   deleteArticle,
   deleteTemplate,
   getArticle,
   getArticles,
+  getPublications,
+  getPublishTargets,
   getTemplates,
+  publishArticle,
   saveArticle,
   updateTemplate,
   type ArticleDetail,
@@ -19,12 +23,16 @@ import {
   type ArticleTemplate,
   type ArticleTemplates,
   type NewArticle,
+  type Publication,
+  type PublishRequest,
+  type PublishTarget,
 } from '@/lib/api/content-studio'
 
 const KEY = ['catalyst', 'content-studio'] as const
 const POLL_MS = 4000
 
-const busy = (status: string): boolean => status === 'queued' || status === 'generating'
+const busy = (status: string): boolean =>
+  status === 'queued' || status === 'generating' || status === 'sending'
 
 export function useArticles(slug: string | null) {
   return useQuery<ArticleSummary[]>({
@@ -42,7 +50,11 @@ export function useArticle(slug: string | null, id: number | null) {
     queryFn: () => getArticle(slug as string, id as number),
     refetchInterval: q => {
       const d = q.state.data
-      const pending = d && (busy(d.status) || d.translations.some(t => busy(t.status)))
+      const pending =
+        d &&
+        (busy(d.status) ||
+          d.translations.some(t => busy(t.status)) ||
+          d.publications.some(p => busy(p.status)))
       return pending ? POLL_MS : false
     },
   })
@@ -104,6 +116,39 @@ export function useDeleteTemplate(slug: string | null) {
   const refresh = useRefresh()
   return useMutation<void, unknown, number>({
     mutationFn: id => deleteTemplate(slug as string, id),
+    onSuccess: refresh,
+  })
+}
+
+export function usePublishTargets(slug: string | null) {
+  return useQuery<PublishTarget[]>({
+    queryKey: [...KEY, 'targets', slug ?? ''],
+    enabled: Boolean(slug),
+    queryFn: () => getPublishTargets(slug as string),
+  })
+}
+
+export function usePublications(slug: string | null) {
+  return useQuery<Publication[]>({
+    queryKey: [...KEY, 'publications', slug ?? ''],
+    enabled: Boolean(slug),
+    queryFn: () => getPublications(slug as string),
+    refetchInterval: q => (q.state.data?.some(p => busy(p.status)) ? POLL_MS : false),
+  })
+}
+
+export function usePublish(slug: string | null, articleId: number) {
+  const refresh = useRefresh()
+  return useMutation<Publication, unknown, PublishRequest>({
+    mutationFn: body => publishArticle(slug as string, articleId, body),
+    onSuccess: refresh,
+  })
+}
+
+export function useCheckLive(slug: string | null) {
+  const refresh = useRefresh()
+  return useMutation<Publication, unknown, number>({
+    mutationFn: id => checkPublication(slug as string, id),
     onSuccess: refresh,
   })
 }

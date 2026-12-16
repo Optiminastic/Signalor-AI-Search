@@ -4,13 +4,15 @@ import { Segmented } from '@/features/catalyst/components/backlinks/profile/Segm
 import type { ArticleTemplate } from '@/lib/api/content-studio'
 
 import { ArticlesPanel } from './ArticlesPanel'
+import { PublicationsPanel } from './PublicationsPanel'
 import { TemplatesPanel } from './TemplatesPanel'
 
-export type ContentTab = 'articles' | 'templates'
+export type ContentTab = 'articles' | 'templates' | 'publications'
 
 const TABS: { value: ContentTab; label: string }[] = [
   { value: 'articles', label: 'Articles' },
   { value: 'templates', label: 'Templates' },
+  { value: 'publications', label: 'Publications' },
 ]
 
 interface ContentHomeProps {
@@ -22,7 +24,21 @@ interface ContentHomeProps {
   onEditTemplate: (template: ArticleTemplate) => void
 }
 
-/** The Articles / Templates switch and the chosen list. */
+function Panel(props: ContentHomeProps): JSX.Element {
+  if (props.tab === 'articles') return <ArticlesPanel slug={props.slug} onOpen={props.onOpen} />
+  if (props.tab === 'publications') return <PublicationsPanel slug={props.slug} />
+  return (
+    <TemplatesPanel
+      slug={props.slug}
+      templates={props.templates.list}
+      isLoading={props.templates.isLoading}
+      isError={props.templates.isError}
+      onEdit={props.onEditTemplate}
+    />
+  )
+}
+
+/** The Articles / Templates / Publications switch and the chosen list. */
 export function ContentHome(props: ContentHomeProps): JSX.Element {
   return (
     <>
@@ -34,17 +50,7 @@ export function ContentHome(props: ContentHomeProps): JSX.Element {
           options={TABS}
         />
       </div>
-      {props.tab === 'articles' ? (
-        <ArticlesPanel slug={props.slug} onOpen={props.onOpen} />
-      ) : (
-        <TemplatesPanel
-          slug={props.slug}
-          templates={props.templates.list}
-          isLoading={props.templates.isLoading}
-          isError={props.templates.isError}
-          onEdit={props.onEditTemplate}
-        />
-      )}
+      <Panel {...props} />
     </>
   )
 }

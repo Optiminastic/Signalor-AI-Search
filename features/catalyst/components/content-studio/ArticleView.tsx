@@ -1,10 +1,11 @@
 'use client'
 
 import { DataState } from '@/features/catalyst/components/DataState'
-import { useArticle, useDeleteArticle } from '@/hooks/useContentStudio'
+import { useArticle } from '@/hooks/useContentStudio'
 import type { ArticleDetail } from '@/lib/api/content-studio'
-import { AlertTriangle, ArrowLeft, Loader2, Trash2 } from '@/lib/icons'
+import { AlertTriangle, ArrowLeft, Loader2 } from '@/lib/icons'
 
+import { ArticleActions } from './ArticleActions'
 import { ArticleBody } from './ArticleBody'
 import { ArticleExtras } from './ArticleExtras'
 import { KeywordRow } from './KeywordRow'
@@ -54,7 +55,6 @@ function Writing(): JSX.Element {
 /** One article: keyword row, checks, the text and its extras. */
 export function ArticleView({ slug, id, onBack, onOpen }: ArticleViewProps): JSX.Element {
   const { data: article, isLoading, isError } = useArticle(slug, id)
-  const remove = useDeleteArticle(slug)
   const busy = article?.status === 'queued' || article?.status === 'generating'
   return (
     <div className="flex flex-col gap-4">
@@ -66,15 +66,7 @@ export function ArticleView({ slug, id, onBack, onOpen }: ArticleViewProps): JSX
         >
           <ArrowLeft size={14} /> All articles
         </button>
-        {article && !busy ? (
-          <button
-            type="button"
-            onClick={() => remove.mutate(article.id, { onSuccess: onBack })}
-            className="inline-flex h-[34px] cursor-pointer items-center gap-1.5 rounded-md px-3 text-[13px] font-medium text-[var(--cat-ink-3)] hover:bg-[var(--cat-hover)] hover:text-[#e04a3d]"
-          >
-            <Trash2 size={14} /> Delete
-          </button>
-        ) : null}
+        {article ? <ArticleActions slug={slug} article={article} onDeleted={onBack} /> : null}
       </div>
       <DataState isLoading={isLoading} isError={isError} isEmpty={!article}>
         {article ? <Loaded slug={slug} article={article} busy={busy} onOpen={onOpen} /> : null}
@@ -112,7 +104,7 @@ function Loaded({ slug, article, busy, onOpen }: LoadedProps): JSX.Element {
           <Issues article={article} />
           <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_300px]">
             <ArticleBody key={article.updated_at} slug={slug} article={article} />
-            <ArticleExtras article={article} onOpen={onOpen} />
+            <ArticleExtras slug={slug} article={article} onOpen={onOpen} />
           </div>
         </>
       )}
