@@ -76,6 +76,7 @@ export const queryKeys = {
       ['agent-mode', orgSlug, 'community-replies', platform] as const,
     community: (orgSlug: string, platform: string) =>
       ['agent-mode', orgSlug, 'community', platform] as const,
+    businessProfile: (orgSlug: string) => ['agent-mode', orgSlug, 'business-profile'] as const,
     action: (orgSlug: string, actionId: string) =>
       ['agent-mode', orgSlug, 'actions', actionId] as const,
   },

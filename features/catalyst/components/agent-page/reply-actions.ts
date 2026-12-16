@@ -36,6 +36,7 @@ export const TAB_LABELS: Record<BoardTab, string> = {
   tracking: 'Tracking',
   social: 'Social',
   prompts: 'Prompts',
+  business: 'Google Business',
   approvals: 'Approvals',
   indexing: 'Indexing',
   runs: 'Runs',
