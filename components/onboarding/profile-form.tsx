@@ -3,13 +3,18 @@
 import { ONBOARDING_INPUT_CLASS } from '@/components/onboarding/input-class'
 import { cn } from '@/lib/utils'
 
+import { CompetitorList } from './competitor-list'
 import type { ProfileValues } from './profile-fields'
 
+type FieldKey = Exclude<keyof ProfileValues, 'competitors'>
+
 interface FieldSpec {
-  key: keyof ProfileValues
+  key: FieldKey
   label: string
   hint: string
   rows?: number
+  /** Takes the full width of the fields column instead of half. */
+  wide?: boolean
 }
 
 const FIELDS: FieldSpec[] = [
@@ -18,21 +23,52 @@ const FIELDS: FieldSpec[] = [
     label: 'What you do',
     hint: '2-3 sentences: what you sell and to whom.',
     rows: 3,
+    wide: true,
   },
   { key: 'category', label: 'Category', hint: 'For example "IT services and consulting".' },
-  { key: 'products', label: 'Products and services', hint: 'One per line.', rows: 3 },
   { key: 'buyers', label: 'Who buys', hint: 'For example "CIOs at large banks".' },
-  { key: 'markets', label: 'Markets', hint: 'Countries or regions, separated by commas.' },
-  { key: 'differentiators', label: 'What sets you apart', hint: 'One per line.', rows: 2 },
+  { key: 'products', label: 'Products and services', hint: 'One per line.', rows: 3 },
+  { key: 'differentiators', label: 'What sets you apart', hint: 'One per line.', rows: 3 },
   {
-    key: 'competitors',
-    label: 'Direct competitors',
-    hint: 'One per line: name, website.',
-    rows: 3,
+    key: 'markets',
+    label: 'Markets',
+    hint: 'Countries or regions, separated by commas.',
+    wide: true,
   },
 ]
 
-const TEXTAREA_CLASS = 'h-auto py-2 leading-relaxed resize-y'
+const TEXTAREA_CLASS = 'h-auto py-2 leading-relaxed resize-none'
+
+interface ProfileFieldProps {
+  spec: FieldSpec
+  value: string
+  disabled: boolean
+  onChange: (value: string) => void
+}
+
+function ProfileField({ spec, value, disabled, onChange }: ProfileFieldProps): JSX.Element {
+  const { key, label, hint, rows, wide } = spec
+  const id = `profile-${key}`
+  const props = {
+    id,
+    value,
+    disabled,
+    placeholder: hint,
+    onChange: (e: { target: { value: string } }): void => onChange(e.target.value),
+  }
+  return (
+    <div className={cn('space-y-1', wide && 'sm:col-span-2')}>
+      <label htmlFor={id} className="text-foreground text-xs font-medium">
+        {label}
+      </label>
+      {rows ? (
+        <textarea rows={rows} {...props} className={cn(ONBOARDING_INPUT_CLASS, TEXTAREA_CLASS)} />
+      ) : (
+        <input {...props} className={ONBOARDING_INPUT_CLASS} />
+      )}
+    </div>
+  )
+}
 
 interface ProfileFormProps {
   values: ProfileValues
@@ -40,37 +76,28 @@ interface ProfileFormProps {
   disabled: boolean
 }
 
-/** Editable brand profile: one labelled field per fact, empty when we found nothing. */
+/** Editable brand profile: the facts on the left, competitors with their logos on the right. */
 export function ProfileForm({ values, onChange, disabled }: ProfileFormProps): JSX.Element {
   return (
-    <div className="space-y-3">
-      {FIELDS.map(({ key, label, hint, rows }) => {
-        const id = `profile-${key}`
-        const props = {
-          id,
-          value: values[key],
-          disabled,
-          placeholder: hint,
-          onChange: (e: { target: { value: string } }): void =>
-            onChange({ ...values, [key]: e.target.value }),
-        }
-        return (
-          <div key={key} className="space-y-1">
-            <label htmlFor={id} className="text-foreground text-xs font-medium">
-              {label}
-            </label>
-            {rows ? (
-              <textarea
-                rows={rows}
-                {...props}
-                className={cn(ONBOARDING_INPUT_CLASS, TEXTAREA_CLASS)}
-              />
-            ) : (
-              <input {...props} className={ONBOARDING_INPUT_CLASS} />
-            )}
-          </div>
-        )
-      })}
+    <div className="grid gap-3 lg:grid-cols-5">
+      <div className="grid content-start gap-3 sm:grid-cols-2 lg:col-span-3">
+        {FIELDS.map(spec => (
+          <ProfileField
+            key={spec.key}
+            spec={spec}
+            value={values[spec.key]}
+            disabled={disabled}
+            onChange={value => onChange({ ...values, [spec.key]: value })}
+          />
+        ))}
+      </div>
+      <div className="lg:col-span-2">
+        <CompetitorList
+          value={values.competitors}
+          disabled={disabled}
+          onChange={competitors => onChange({ ...values, competitors })}
+        />
+      </div>
     </div>
   )
 }

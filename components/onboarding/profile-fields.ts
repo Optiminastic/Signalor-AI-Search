@@ -22,6 +22,13 @@ export const EMPTY_PROFILE: ProfileValues = {
   competitors: '',
 }
 
+/** How many of the profile's fields have something in them (for the completeness meter). */
+export function filledFieldCount(values: ProfileValues): number {
+  return Object.values(values).filter(v => v.trim() !== '').length
+}
+
+export const PROFILE_FIELD_COUNT = Object.keys(EMPTY_PROFILE).length
+
 function text(value: unknown): string {
   return typeof value === 'string' ? value : ''
 }
