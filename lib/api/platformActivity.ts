@@ -22,15 +22,38 @@ const activityEventSchema = z.object({
   brand: activityBrandSchema.nullable(),
 })
 
-const activitySchema = z.object({ events: z.array(activityEventSchema) })
+const activitySchema = z.object({
+  events: z.array(activityEventSchema),
+  page: z.number().optional(),
+  page_size: z.number().optional(),
+  total: z.number().optional(),
+})
 
 export type ActivityEvent = z.infer<typeof activityEventSchema>
 export type ActivityKind = ActivityEvent['kind']
 
-export async function getPlatformActivity(): Promise<ActivityEvent[]> {
-  const body = await apiGet<unknown>('/api/analyzer/platform/activity/', {
+/** Page sizes the full Activity page offers (the backend accepts only these). */
+export const ACTIVITY_PAGE_SIZES = [25, 50, 100] as const
+export type ActivityPageSize = (typeof ACTIVITY_PAGE_SIZES)[number]
+
+export interface ActivityPaging {
+  page: number
+  pageSize: ActivityPageSize
+}
+
+export interface ActivityPage {
+  events: ActivityEvent[]
+  /** Events available to page through (capped by the backend). */
+  total: number
+}
+
+/** The latest events; pass paging for one page of the full list. */
+export async function getPlatformActivity(paging?: ActivityPaging): Promise<ActivityPage> {
+  const query = paging ? `?page=${paging.page}&page_size=${paging.pageSize}` : ''
+  const body = await apiGet<unknown>(`/api/analyzer/platform/activity/${query}`, {
     headers: await authHeaders(),
     ownAccount: true,
   })
-  return activitySchema.parse(body).events
+  const parsed = activitySchema.parse(body)
+  return { events: parsed.events, total: parsed.total ?? parsed.events.length }
 }

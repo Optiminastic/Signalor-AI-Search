@@ -8,14 +8,15 @@ import { CustomerSections } from '@/features/catalyst/components/CustomerSection
 import { NavItem } from '@/features/catalyst/components/NavItem'
 import { useActiveProject } from '@/hooks/useActiveProject'
 import { useViewAsActions, useViewAsOwner } from '@/hooks/usePlatformViewer'
-import { X } from '@/lib/icons'
+import { ChevronLeft, X } from '@/lib/icons'
 import { routes } from '@/lib/routes'
 
 import { ActivityFeed } from './ActivityFeed'
 
 const EASE: Transition['ease'] = [0.22, 1, 0.36, 1]
-const ROW =
-  'flex w-full items-center gap-2.5 rounded-lg px-2.5 py-[7px] text-[13.5px] font-medium text-[var(--cat-ink-2)] transition-colors hover:bg-[var(--cat-hover)] hover:text-[var(--cat-ink)]'
+// A real control, not a plain menu row: card, border and a back arrow when a brand is open.
+const BACK =
+  'flex w-full items-center gap-2 rounded-lg border border-[var(--cat-control-border)] bg-[var(--cat-card)] px-2.5 py-[7px] text-[13.5px] font-semibold text-[var(--cat-ink)] shadow-[0_1px_2px_rgba(16,24,40,0.05)] transition-colors hover:border-[#e04a3d]/40 hover:text-[#e04a3d]'
 
 /** "All customers": a link on the list, or leaves the viewed account when one is open. */
 function AllCustomersRow({
@@ -41,11 +42,32 @@ function AllCustomersRow({
       type="button"
       onClick={exit}
       title="All customers"
-      className={`${ROW} ${collapsed ? 'w-9 justify-center px-0' : ''}`}
+      className={`${BACK} ${collapsed ? 'w-9 justify-center px-0' : ''}`}
     >
-      <IconUsersGroup size={18} className="shrink-0 text-[var(--cat-ink-3)]" />
-      {!collapsed && 'All customers'}
+      {collapsed ? (
+        <IconUsersGroup size={18} className="shrink-0" />
+      ) : (
+        <>
+          <ChevronLeft size={16} className="shrink-0" />
+          <IconUsersGroup size={17} className="shrink-0" />
+          All customers
+        </>
+      )}
     </button>
+  )
+}
+
+function BrandLabel({ name, owner }: { name: string; owner: string }): JSX.Element {
+  return (
+    <span className="min-w-0 leading-tight">
+      <span className="block text-[10px] font-semibold tracking-[0.08em] text-[#e04a3d] uppercase">
+        Viewing
+      </span>
+      <span className="block truncate text-[13.5px] font-semibold text-[var(--cat-ink)]">
+        {name}
+      </span>
+      <span className="block truncate text-[11.5px] text-[var(--cat-ink-3)]">{owner}</span>
+    </span>
   )
 }
 
@@ -55,35 +77,30 @@ function BrandRow({ owner, collapsed }: { owner: string; collapsed: boolean }): 
   const { exit } = useViewAsActions()
   const name = activeOrg?.name ?? 'Loading…'
   const avatar = (
-    <span className="grid h-6 w-6 shrink-0 place-items-center rounded-md bg-[var(--cat-ink)] text-[11px] font-bold text-[var(--cat-card)]">
+    <span className="grid h-7 w-7 shrink-0 place-items-center rounded-lg bg-[#e04a3d] text-[12px] font-bold text-white">
       {name.charAt(0).toUpperCase()}
     </span>
   )
   if (collapsed)
     return (
-      <div title={`${name} · ${owner}`} className="my-1 grid w-9 place-items-center">
+      <div title={`${name} · ${owner}`} className="mt-3 mb-1 grid w-9 place-items-center">
         {avatar}
       </div>
     )
   return (
-    <div className="my-1 flex items-center gap-2 rounded-lg bg-[var(--cat-card)] px-2 py-1.5 ring-1 ring-[var(--cat-ink)]">
+    <div className="mt-3 mb-1.5 flex items-center gap-2.5 rounded-xl bg-[#e04a3d]/[0.07] px-2.5 py-2 ring-1 ring-[#e04a3d]/25">
       <Link
         href={orgSlug ? `/dashboard/${orgSlug}` : routes.customers}
         className="flex min-w-0 flex-1 items-center gap-2"
       >
         {avatar}
-        <span className="min-w-0 leading-tight">
-          <span className="block truncate text-[13px] font-semibold text-[var(--cat-ink)]">
-            {name}
-          </span>
-          <span className="block truncate text-[11.5px] text-[var(--cat-ink-3)]">{owner}</span>
-        </span>
+        <BrandLabel name={name} owner={owner} />
       </Link>
       <button
         type="button"
         onClick={exit}
         aria-label="Close this brand"
-        className="grid h-6 w-6 shrink-0 place-items-center rounded-md text-[var(--cat-ink-3)] transition-colors hover:bg-[var(--cat-hover)] hover:text-[var(--cat-ink)]"
+        className="grid h-7 w-7 shrink-0 place-items-center rounded-md text-[var(--cat-ink-3)] transition-colors hover:bg-[#e04a3d]/10 hover:text-[#e04a3d]"
       >
         <X size={14} />
       </button>
@@ -113,7 +130,7 @@ function BrandPanel({
         animate={{ opacity: 1, height: 'auto' }}
         exit={{ opacity: 0, height: 0 }}
         transition={unfold}
-        className={`overflow-hidden ${collapsed ? '' : 'ml-3 border-l border-[var(--cat-border)] pl-1.5'}`}
+        className={`overflow-hidden ${collapsed ? '' : 'ml-[22px] border-l border-[#e04a3d]/20 pl-2'}`}
       >
         <CustomerSections collapsed={collapsed} />
       </motion.div>

@@ -1,29 +1,42 @@
 'use client'
 
+import { useState } from 'react'
+
 import { Card } from '@/features/catalyst/components/Card'
 import { usePlatformActivity } from '@/hooks/usePlatformActivity'
 import { useIsPlatformViewer, useViewAsActions } from '@/hooks/usePlatformViewer'
+import type { ActivityPaging } from '@/lib/api/platformActivity'
 
 import { ActivityItem } from './ActivityItem'
+import { ActivityPager } from './ActivityPager'
 
 function Note({ children }: { children: string }): JSX.Element {
   return <p className="px-4 py-8 text-center text-[13px] text-[var(--cat-ink-3)]">{children}</p>
 }
 
 function Events(): JSX.Element {
-  const { events, isLoading, isError } = usePlatformActivity()
+  const [paging, setPaging] = useState<ActivityPaging>({ page: 1, pageSize: 25 })
+  const { events, total, isLoading, isError } = usePlatformActivity(paging)
   const { open } = useViewAsActions()
   if (isLoading) return <Note>Loading activity…</Note>
   if (isError) return <Note>Couldn&apos;t load activity. Try again.</Note>
   if (events.length === 0) return <Note>Nothing has happened yet.</Note>
   return (
-    <div className="flex flex-col divide-y divide-[var(--cat-border)] p-2">
-      {events.map(event => (
-        <div key={`${event.kind}-${event.at}-${event.email}`} className="py-1">
-          <ActivityItem event={event} onOpen={open} wide />
-        </div>
-      ))}
-    </div>
+    <>
+      <div className="flex flex-col divide-y divide-[var(--cat-border)] p-2">
+        {events.map(event => (
+          <div key={`${event.kind}-${event.at}-${event.email}`} className="py-1">
+            <ActivityItem event={event} onOpen={open} wide />
+          </div>
+        ))}
+      </div>
+      <ActivityPager
+        page={paging.page}
+        pageSize={paging.pageSize}
+        total={total}
+        onChange={(page, pageSize) => setPaging({ page, pageSize })}
+      />
+    </>
   )
 }
 

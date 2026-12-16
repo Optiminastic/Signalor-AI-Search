@@ -14,7 +14,9 @@ import { useUiStore } from '@/stores/useUiStore'
 // takes `flex-1`, so justify-between would split any overflow across the top and
 // bottom edges and clip the logo/brand switcher off the top. Default start
 // alignment keeps them pinned; only the nav scrolls.
-const BASE = 'flex-none flex-col overflow-y-auto bg-[var(--cat-canvas)]'
+// The sidebar still scrolls on short screens, just without a visible scrollbar.
+const BASE =
+  'flex-none flex-col overflow-y-auto bg-[var(--cat-canvas)] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden'
 
 export function Sidebar(): JSX.Element {
   const collapsed = useUiStore(s => s.collapsed)
