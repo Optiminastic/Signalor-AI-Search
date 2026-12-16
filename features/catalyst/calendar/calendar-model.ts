@@ -9,7 +9,7 @@ import type { CalendarTask } from '@/lib/api/agent-mode-calendar'
 
 export const ALL_CHANNELS = 'all'
 const MINUTE_MS = 60 * 1000
-const DAY_MS = 24 * 60 * MINUTE_MS
+export const DAY_MS = 24 * 60 * MINUTE_MS
 const DAYS_PER_WEEK = 7
 const MONDAY_INDEX = 1
 
@@ -101,6 +101,8 @@ export interface CalendarDay {
   routines: string[]
   dayOfMonth: number
   inPlan: boolean
+  /** Inside the range on screen (the month or week shown); outside days are only padding. */
+  inView: boolean
   isToday: boolean
   isPast: boolean
   tasks: CalendarTask[]
@@ -108,17 +110,17 @@ export interface CalendarDay {
 
 export type CalendarWeek = CalendarDay[]
 
-function toUtc(iso: string): number {
+export function toUtc(iso: string): number {
   const [year, month, day] = iso.split('-').map(Number)
   return Date.UTC(year, month - 1, day)
 }
 
-function toIso(time: number): string {
+export function toIso(time: number): string {
   return new Date(time).toISOString().slice(0, 10)
 }
 
 /** The Monday on or before `iso`. */
-function mondayOf(time: number): number {
+export function mondayOf(time: number): number {
   const weekday = new Date(time).getUTCDay()
   const back = (weekday - MONDAY_INDEX + DAYS_PER_WEEK) % DAYS_PER_WEEK
   return time - back * DAY_MS
@@ -140,6 +142,39 @@ export interface WeeksInput {
   today: string
   /** The agent's own recurring routines that are switched on, with their weekday (Monday = 0). */
   routines?: { title: string; weekday: number }[]
+  /** The range on screen; defaults to the whole plan. */
+  from?: string
+  to?: string
+}
+
+interface DayInput {
+  time: number
+  offset: number
+  start: number
+  end: number
+  todayTime: number
+  view: [number, number]
+  tasksByDay: Map<string, CalendarTask[]>
+  routines: { title: string; weekday: number }[]
+}
+
+function dayOf(d: DayInput): CalendarDay {
+  const iso = toIso(d.time)
+  const inPlan = d.time >= d.start && d.time <= d.end
+  return {
+    iso,
+    dayOfMonth: new Date(d.time).getUTCDate(),
+    inPlan,
+    inView: d.time >= d.view[0] && d.time <= d.view[1],
+    isToday: d.time === d.todayTime,
+    isPast: d.time < d.todayTime,
+    tasks: d.tasksByDay.get(iso) ?? [],
+    // Recurring work shows on its weekday, from today on, while the plan runs.
+    routines:
+      inPlan && d.time >= d.todayTime
+        ? d.routines.filter(r => r.weekday === d.offset).map(r => r.title)
+        : [],
+  }
 }
 
 /** The plan as whole Monday-to-Sunday weeks; days outside the plan are marked `inPlan: false`. */
@@ -147,28 +182,14 @@ export function calendarWeeks(input: WeeksInput): CalendarWeek[] {
   const { startsOn, endsOn, tasks, today, routines = [] } = input
   const start = toUtc(startsOn)
   const end = toUtc(endsOn)
-  const todayTime = toUtc(today)
-  const tasksByDay = byDay(tasks)
+  const view: [number, number] = [toUtc(input.from ?? startsOn), toUtc(input.to ?? endsOn)]
+  const base = { start, end, todayTime: toUtc(today), view, tasksByDay: byDay(tasks), routines }
   const weeks: CalendarWeek[] = []
-  for (let monday = mondayOf(start); monday <= end; monday += DAYS_PER_WEEK * DAY_MS) {
+  for (let monday = mondayOf(view[0]); monday <= view[1]; monday += DAYS_PER_WEEK * DAY_MS) {
     weeks.push(
-      Array.from({ length: DAYS_PER_WEEK }, (_, offset) => {
-        const time = monday + offset * DAY_MS
-        const iso = toIso(time)
-        return {
-          iso,
-          dayOfMonth: new Date(time).getUTCDate(),
-          inPlan: time >= start && time <= end,
-          isToday: time === todayTime,
-          isPast: time < todayTime,
-          tasks: tasksByDay.get(iso) ?? [],
-          // Recurring work shows on its weekday, from today on, while the plan runs.
-          routines:
-            time >= todayTime && time >= start && time <= end
-              ? routines.filter(r => r.weekday === offset).map(r => r.title)
-              : [],
-        }
-      }),
+      Array.from({ length: DAYS_PER_WEEK }, (_, offset) =>
+        dayOf({ ...base, time: monday + offset * DAY_MS, offset }),
+      ),
     )
   }
   return weeks
@@ -184,7 +205,7 @@ export interface TypeOption {
   count: number
 }
 
-const TYPE_ORDER: TaskType[] = ['content', 'outreach', 'social', 'fixes', 'other']
+export const TYPE_ORDER: TaskType[] = ['content', 'outreach', 'social', 'fixes', 'other']
 
 /** "All" plus one option per task type present in the plan, in a fixed order. */
 export function typeOptions(tasks: CalendarTask[]): TypeOption[] {

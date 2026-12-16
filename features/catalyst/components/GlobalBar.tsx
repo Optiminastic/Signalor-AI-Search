@@ -3,6 +3,7 @@
 import Link from 'next/link'
 
 import { AgentChatTrigger } from '@/features/catalyst/components/agent-chat/AgentChatTrigger'
+import { CalendarTopbarLink } from '@/features/catalyst/components/CalendarTopbarLink'
 import { ICON_TILE } from '@/features/catalyst/components/control-styles'
 import { FeedbackPopover } from '@/features/catalyst/components/FeedbackPopover'
 import { GlobalSearch } from '@/features/catalyst/components/GlobalSearch'
@@ -38,6 +39,7 @@ export function GlobalBar(): JSX.Element {
           </>
         )}
         {/* Agent sits with the app-level chrome (theme/help/bell), not the page actions. */}
+        <CalendarTopbarLink />
         <AgentChatTrigger />
         <LiveVisitorsChip />
         <ThemeToggleButton />

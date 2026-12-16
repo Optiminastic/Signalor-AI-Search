@@ -5,6 +5,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { loadErrorMessage } from '@/features/catalyst/agent-approvals'
 import { setPlanTaskStatus, type PlanTaskChoice } from '@/lib/api/agent-mode-approvals'
 import { getPlanCalendar, type PlanCalendar } from '@/lib/api/agent-mode-calendar'
+import { AgentModeError } from '@/lib/api/agent-mode-request'
 import { listRoutines } from '@/lib/api/agent-mode-runs'
 import { queryKeys } from '@/lib/query-keys'
 
@@ -16,6 +17,8 @@ export interface PlanCalendarState {
   isLoading: boolean
   /** A readable reason the plan couldn't load or a change failed; null when all is well. */
   error: string | null
+  /** The brand's Growth Agent hasn't started yet (no program), so there's no plan to show. */
+  notStarted: boolean
   setStatus: (taskId: number, status: PlanTaskChoice) => void
   busyTaskId: number | null
 }
@@ -43,11 +46,14 @@ export function usePlanCalendar(orgSlug: string): PlanCalendarState {
       void queryClient.invalidateQueries({ queryKey: queryKeys.agentMode.planActions(orgSlug) })
     },
   })
-  const failed = change.error ?? plan.error
+  // No program yet answers 404: not an error, the agent simply hasn't started.
+  const notStarted = plan.error instanceof AgentModeError && plan.error.status === 404
+  const failed = change.error ?? (notStarted ? null : plan.error)
   return {
     plan: plan.data ?? null,
     isLoading: plan.isLoading,
     error: failed ? loadErrorMessage(failed) : null,
+    notStarted,
     setStatus: (taskId, status) => change.mutate({ taskId, status }),
     busyTaskId: change.isPending ? (change.variables?.taskId ?? null) : null,
   }

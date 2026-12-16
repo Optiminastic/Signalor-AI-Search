@@ -4,7 +4,6 @@ import { NavItem } from '@/features/catalyst/components/NavItem'
 import { NavSection } from '@/features/catalyst/components/NavSection'
 import {
   ACTIONS_NAV,
-  CALENDAR_NAV,
   INTEGRATIONS_NAV,
   MAIN_NAV,
   OPTIMIZATION_NAV,
@@ -16,8 +15,8 @@ import { useTaskCount } from '@/hooks/useTaskCount'
 
 /**
  * A brand's pages as labelled sections (Monitor / Optimize / Connect) rather than
- * collapsible groups, so every page is one glance away. Overview and Actions sit
- * on top, unlabelled.
+ * collapsible groups, so every page is one glance away. Overview, Plan and Actions
+ * sit on top, unlabelled; Calendar lives in the top bar.
  */
 export function CustomerSections({ collapsed }: { collapsed: boolean }): JSX.Element {
   const taskCount = useTaskCount()
@@ -28,7 +27,6 @@ export function CustomerSections({ collapsed }: { collapsed: boolean }): JSX.Ele
       <NavSection collapsed={collapsed}>
         <NavItem {...MAIN_NAV[0]} collapsed={collapsed} />
         <NavItem {...PLAN_NAV} collapsed={collapsed} />
-        <NavItem {...CALENDAR_NAV} collapsed={collapsed} />
         <NavItem {...actionsNav} collapsed={collapsed} />
       </NavSection>
       <NavSection label="Monitor" collapsed={collapsed}>
