@@ -2,6 +2,7 @@
 
 import {
   IconBugFilled,
+  IconChessFilled,
   IconCoinPoundFilled,
   IconEyeFilled,
   IconMessageFilled,
@@ -15,10 +16,10 @@ import type { ComponentType } from 'react'
 import { AiMentionsView } from '@/features/catalyst/components/ai-mentions/AiMentionsView'
 import { AnalyticsView } from '@/features/catalyst/components/analytics/AnalyticsView'
 import { BrandProfileView } from '@/features/catalyst/components/brand-profile/BrandProfileView'
+import { CitedUrlsView } from '@/features/catalyst/components/cited-urls/CitedUrlsView'
 import { CompetitorsView } from '@/features/catalyst/components/competitors/CompetitorsView'
 import { CrawlerLogsView } from '@/features/catalyst/components/crawlers/CrawlerLogsView'
 import { InsightsView } from '@/features/catalyst/components/insights/InsightsView'
-import { MarketIntelView } from '@/features/catalyst/components/monitoring/MarketIntelView'
 import { OutcomesActionsView } from '@/features/catalyst/components/outcomes/OutcomesActionsView'
 import { OutcomesBacklinksView } from '@/features/catalyst/components/outcomes/OutcomesBacklinksView'
 import { PromptTrackerView } from '@/features/catalyst/components/prompt-tracker/PromptTrackerView'
@@ -59,10 +60,10 @@ const GROUPS: MonitoringGroup[] = [
     label: 'Visibility',
     icon: IconEyeFilled,
     views: [
+      // The pages AI cites, page by page (pre-launch audit #05). Old ?view=intel
+      // links (the retired Market Intel view) land here.
+      { key: 'cited-urls', label: 'Cited URLs', View: CitedUrlsView },
       { key: 'insights', label: 'Trends', View: InsightsView },
-      { key: 'competitors', label: 'Competitors', View: CompetitorsView },
-      // Moved off Actions: it is evidence to read, not work to start.
-      { key: 'intel', label: 'Market Intel', View: MarketIntelView },
     ],
   },
   {
@@ -86,6 +87,13 @@ const GROUPS: MonitoringGroup[] = [
     ],
   },
   {
+    // Its own tab (audit #06), no longer under Visibility.
+    key: 'competitors',
+    label: 'Competitors',
+    icon: IconChessFilled,
+    views: [{ key: 'competitors', label: 'Competitors', View: CompetitorsView }],
+  },
+  {
     // What each action caused: the Signals epic (ranking-be/.planning/epics/signals.md).
     key: 'outcomes',
     label: 'Outcomes',
@@ -103,20 +111,28 @@ interface Selection {
   view: MonitoringView
 }
 
+/** The group holding a sub-view with this key, e.g. 'insights' -> Visibility. */
+function findView(key: string | null): Selection | null {
+  for (const group of GROUPS) {
+    const view = group.views.find(v => v.key === key)
+    if (view) return { group, view }
+  }
+  return null
+}
+
 /**
- * Resolve `?tab=` + `?view=`. Old single-level links (`?tab=insights`) still
- * work: an unknown tab is looked up among the sub-views before falling back.
+ * Resolve `?tab=` + `?view=`. Old links still work: an unknown tab is looked up
+ * among the sub-views (`?tab=insights`), and a sub-view that moved to another
+ * group is followed there (`?tab=visibility&view=competitors`).
  */
-function resolve(tab: string | null, view: string | null): Selection {
+export function resolve(tab: string | null, view: string | null): Selection {
   const group = GROUPS.find(g => g.key === tab)
   if (group) {
-    return { group, view: group.views.find(v => v.key === view) ?? group.views[0] }
+    const inGroup = group.views.find(v => v.key === view)
+    if (inGroup) return { group, view: inGroup }
+    return findView(view) ?? { group, view: group.views[0] }
   }
-  for (const candidate of GROUPS) {
-    const legacy = candidate.views.find(v => v.key === tab)
-    if (legacy) return { group: candidate, view: legacy }
-  }
-  return { group: GROUPS[0], view: GROUPS[0].views[0] }
+  return findView(tab) ?? { group: GROUPS[0], view: GROUPS[0].views[0] }
 }
 
 function GroupTabs({ active }: { active: MonitoringGroup }): JSX.Element {
