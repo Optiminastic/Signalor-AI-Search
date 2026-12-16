@@ -1,5 +1,44 @@
+import { CONSENT_STORAGE_KEY } from '@/features/site/lib/stores/consent-store'
+
 /** Google Ads account (conversion ID) for signalor.ai. */
 export const GOOGLE_ADS_ID = 'AW-18595040266'
+
+/** The "Sign-up" conversion action in Google Ads: a new account was created. */
+const SIGN_UP_CONVERSION = {
+  send_to: `${GOOGLE_ADS_ID}/BRbUCJqX7swdEIqY56JF`,
+  value: 1.0,
+  currency: 'INR',
+} as const
+
+/** An account this young reaching onboarding has just signed up (not an old one adding a brand). */
+export const FRESH_SIGN_UP_MS = 60 * 60 * 1000
+
+/** Where we remember a user's sign-up was reported, so a reload never counts it twice. */
+export function signUpReportedKey(userId: string): string {
+  return `signalor-signup-reported:${userId}`
+}
+
+/** True when an account created at `createdAt` is a new sign-up as of `now`. */
+export function isFreshSignUp(createdAt: string | Date | null | undefined, now: number): boolean {
+  if (!createdAt) return false
+  const at = new Date(createdAt).getTime()
+  if (Number.isNaN(at)) return false
+  return now - at >= 0 && now - at <= FRESH_SIGN_UP_MS
+}
+
+/** True once gtag.js has loaded the Google Ads tag, so a conversion sent now is not dropped. */
+export function adsTagReady(): boolean {
+  if (typeof window === 'undefined') return false
+  const loaded = (window as unknown as { google_tag_manager?: Record<string, unknown> })
+    .google_tag_manager
+  return Boolean(loaded?.[GOOGLE_ADS_ID])
+}
+
+/** Reports one "Sign-up" conversion. Never pass personal data here. */
+export function reportSignUpConversion(): void {
+  if (typeof window === 'undefined') return
+  window.gtag?.('event', 'conversion', { ...SIGN_UP_CONVERSION })
+}
 
 /** The "Submit lead form" conversion action in Google Ads. */
 const LEAD_CONVERSION = {
@@ -41,4 +80,39 @@ export function consentUpdate(choice: {
 export function reportLeadConversion(): void {
   if (typeof window === 'undefined') return
   window.gtag?.('event', 'conversion', { ...LEAD_CONVERSION })
+}
+
+/** How long tags wait for a consent update before sending, in ms (Google's recommended range). */
+const CONSENT_WAIT_MS = 500
+
+/**
+ * The first script on every page. It runs before GTM, GA and the Ads tag, so
+ * Google always sees a consent default before any hit:
+ * 1. defines `dataLayer` and `gtag` once, and the single `gtag('js')`;
+ * 2. sets every consent type to denied by default;
+ * 3. applies a choice saved on an earlier visit straight away, so a returning
+ *    visitor's first page view is already sent with their consent.
+ * Only `window.*` globals are used, so it can be tested with a fake window.
+ */
+export function consentBootstrapScript(): string {
+  const denied = JSON.stringify({
+    ...consentUpdate({ marketing: false, analytics: false }),
+    wait_for_update: CONSENT_WAIT_MS,
+  })
+  return `(function(w){
+  w.dataLayer = w.dataLayer || [];
+  w.gtag = w.gtag || function(){ w.dataLayer.push(arguments); };
+  w.gtag('consent', 'default', ${denied});
+  try {
+    var saved = JSON.parse(w.localStorage.getItem(${JSON.stringify(CONSENT_STORAGE_KEY)}) || 'null');
+    if (saved && saved.decidedAt) {
+      var ads = saved.marketing ? 'granted' : 'denied';
+      w.gtag('consent', 'update', {
+        ad_storage: ads, ad_user_data: ads, ad_personalization: ads,
+        analytics_storage: saved.analytics ? 'granted' : 'denied'
+      });
+    }
+  } catch (e) {}
+  w.gtag('js', new Date());
+})(window);`
 }

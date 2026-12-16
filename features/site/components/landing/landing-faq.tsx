@@ -49,6 +49,8 @@ type LandingFaqProps = {
   // spread is a build break, not a runtime bug, which is exactly how it failed.
   // Nothing here mutates `items`; it is only mapped over.
   items?: readonly { question: string; answer: string }[]
+  /** Extra classes for the section, e.g. to drop the grey fill over a page backdrop. */
+  className?: string
 }
 
 export function LandingFaq({
@@ -57,13 +59,17 @@ export function LandingFaq({
   heading = 'FAQs',
   description = 'Get answers to the most common questions about AI search and SignalorAI.',
   items = DEFAULT_FAQ_ITEMS,
+  className,
 }: LandingFaqProps) {
   const [openIndex, setOpenIndex] = useState<number | null>(null)
 
   return (
     <section
       id={sectionId}
-      className="bg-muted relative border-t border-black/8 px-6 py-20 sm:py-24 lg:px-12"
+      className={cn(
+        'bg-muted relative border-t border-black/8 px-6 py-20 sm:py-24 lg:px-12',
+        className,
+      )}
       aria-labelledby={headingId}
     >
       <CornerDiamonds top />
