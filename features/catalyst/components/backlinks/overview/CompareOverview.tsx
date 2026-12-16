@@ -125,13 +125,19 @@ interface BodyProps {
 }
 
 function Body({ data, nav, slug, onPick, onOrder }: BodyProps): JSX.Element {
-  const picked = data.rows.filter(r => !r.is_brand).map(r => r.domain)
+  // A competitor whose numbers failed still counts as picked, so its slot doesn't vanish.
+  const picked = [...data.rows.filter(r => !r.is_brand).map(r => r.domain), ...data.unavailable]
   return (
     <div className="flex flex-col gap-4">
       <Card className="!p-0">
         <CompareBar slug={slug} domains={data.domains} picked={picked} onPick={onPick} />
         <div className="pt-3">
           <CompareTable rows={data.rows} nav={nav} />
+          {data.unavailable.length > 0 && (
+            <p className="px-4 py-3 text-[12px] text-[var(--cat-ink-3)]">
+              Couldn&apos;t load numbers for {data.unavailable.join(', ')} right now.
+            </p>
+          )}
         </div>
       </Card>
       <Trends data={data} />
@@ -149,6 +155,7 @@ function Body({ data, nav, slug, onPick, onOrder }: BodyProps): JSX.Element {
             rows={data.rows}
             nav={nav}
             onOrder={onOrder}
+            unavailable={data.gap_unavailable}
           />
         </Section>
       </div>

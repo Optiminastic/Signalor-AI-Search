@@ -10,6 +10,9 @@ import { listingSchema } from './marketplace'
  * every answer is cached a day server-side. Authority is DataForSEO's 0-100 rank.
  */
 
+/** The Overview's first daily load makes ~30 DataForSEO calls; the default 10s is too short. */
+const COMPARE_TIMEOUT_MS = 90_000
+
 export type ExplorerSection = 'backlinks' | 'anchors' | 'domains' | 'pages'
 
 const domainSchema = z.object({
@@ -129,7 +132,8 @@ const compareRow = domainSchema.extend({
   history: z.array(
     z.object({ month: z.string(), referring_domains: z.number(), authority: z.number() }),
   ),
-  bands: countsSchema,
+  // null when DataForSEO refused the band counts; the rest of the row still shows.
+  bands: countsSchema.nullable(),
   updated_at: z.string(),
 })
 
@@ -145,6 +149,10 @@ const compareSchema = z.object({
   rows: z.array(compareRow),
   gap: z.array(gapRow),
   gap_targets: z.array(z.string()),
+  /** The link-gap lookup failed (not "no gaps"). */
+  gap_unavailable: z.boolean().optional().default(false),
+  /** Competitors whose numbers couldn't be fetched; they're left out of the rows. */
+  unavailable: z.array(z.string()).optional().default([]),
 })
 
 export type CompareRow = z.infer<typeof compareRow>
@@ -158,6 +166,8 @@ export async function getBacklinkCompare(
   return compareSchema.parse(
     await apiGet<unknown>(`/api/analyzer/runs/s/${slug}/backlinks/compare/`, {
       params: { domains: domains.join(',') || undefined },
+      // The first load of the day fetches every compared domain live; later loads are cached.
+      signal: AbortSignal.timeout(COMPARE_TIMEOUT_MS),
     }),
   )
 }

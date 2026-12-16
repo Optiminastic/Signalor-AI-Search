@@ -34,9 +34,7 @@ export function BandsTable({ rows, nav }: { rows: CompareRow[]; nav: BacklinkNav
                   key={r.domain}
                   className={`px-3 py-2.5 text-right tabular-nums ${r.is_brand ? 'bg-[var(--cat-hover)]' : ''}`}
                 >
-                  <NavLink href={nav.href({ tab: 'domains', domain: r.domain, filters: { band } })}>
-                    {formatCount(r.bands[band] ?? 0)}
-                  </NavLink>
+                  <BandCount row={r} band={band} nav={nav} />
                 </td>
               ))}
             </tr>
@@ -44,5 +42,27 @@ export function BandsTable({ rows, nav }: { rows: CompareRow[]; nav: BacklinkNav
         </tbody>
       </table>
     </div>
+  )
+}
+
+interface BandCountProps {
+  row: CompareRow
+  band: string
+  nav: BacklinkNav
+}
+
+/** One count, linking to that range's domains; a dash when the counts couldn't load. */
+function BandCount({ row, band, nav }: BandCountProps): JSX.Element {
+  if (!row.bands) {
+    return (
+      <span className="text-[var(--cat-ink-3)]" title="Couldn't load these counts">
+        –
+      </span>
+    )
+  }
+  return (
+    <NavLink href={nav.href({ tab: 'domains', domain: row.domain, filters: { band } })}>
+      {formatCount(row.bands[band] ?? 0)}
+    </NavLink>
   )
 }

@@ -20,6 +20,8 @@ interface GapTableProps {
   rows: CompareRow[]
   nav: BacklinkNav
   onOrder: (listing: Listing) => void
+  /** The lookup failed, as opposed to finding no gaps. */
+  unavailable?: boolean
 }
 
 function SiteCell({ domain }: { domain: string }): JSX.Element {
@@ -73,9 +75,20 @@ function GapLine({
 }
 
 /** Sites linking to your competitors but not to you, with an order button when we sell them. */
-export function GapTable({ gap, targets, rows, nav, onOrder }: GapTableProps): JSX.Element {
+export function GapTable({
+  gap,
+  targets,
+  rows,
+  nav,
+  onOrder,
+  unavailable = false,
+}: GapTableProps): JSX.Element {
   if (gap.length === 0)
-    return <p className="px-4 py-6 text-[13px] text-[var(--cat-ink-3)]">No link gaps found yet.</p>
+    return (
+      <p className="px-4 py-6 text-[13px] text-[var(--cat-ink-3)]">
+        {unavailable ? "Couldn't load link opportunities right now." : 'No link gaps found yet.'}
+      </p>
+    )
   return (
     <div className="overflow-x-auto">
       <table className="w-full border-collapse text-[13px]">
