@@ -72,17 +72,20 @@ export function TaskDetailDialog(props: TaskDetailDialogProps): JSX.Element | nu
   // Only ever rendered from a click, so this is a pure SSR guard.
   if (typeof document === 'undefined') return null
   return createPortal(
-    <div
-      role="presentation"
-      className="cat-scrim fixed inset-0 z-50 grid place-items-center bg-black/40 p-4"
-      onClick={onClose}
-    >
+    <div className="cat-scrim fixed inset-0 z-50 grid place-items-center bg-black/40 p-4">
+      {/* Clicking outside closes it; Escape does the same from the keyboard (useDialogKeys). */}
+      <button
+        type="button"
+        tabIndex={-1}
+        aria-label="Close"
+        onClick={onClose}
+        className="absolute inset-0 cursor-default"
+      />
       <div
         role="dialog"
         aria-modal="true"
         aria-label={task.title}
-        onClick={e => e.stopPropagation()}
-        className="cat-rise flex max-h-[92vh] w-[min(1100px,100%)] flex-col overflow-hidden rounded-2xl border border-[var(--cat-card-border)] bg-[var(--cat-card)] shadow-2xl"
+        className="cat-rise relative flex max-h-[92vh] w-[min(1100px,100%)] flex-col overflow-hidden rounded-2xl border border-[var(--cat-card-border)] bg-[var(--cat-card)] shadow-2xl"
       >
         <TopBar task={task} onClose={onClose} />
         <TaskDetailBody
