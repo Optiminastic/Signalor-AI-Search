@@ -1,8 +1,8 @@
 import type { ReactNode } from 'react'
 
-/** Sheet-square field (DESIGN.md 6d) with a quiet hover and a brand-red focus ring. */
+/** Same field look as the Talk to sales form: rounded, quiet hover, brand-red focus ring. */
 export const GROWTH_FIELD_CLASS =
-  'block w-full rounded-none border border-black/10 bg-white px-3.5 py-2.5 text-[14px] text-foreground placeholder:text-muted-foreground/70 outline-none transition-[border-color,box-shadow] duration-150 hover:border-black/20 focus:border-primary focus:ring-3 focus:ring-primary/10 aria-invalid:border-destructive aria-invalid:focus:ring-destructive/10 disabled:cursor-not-allowed disabled:opacity-60'
+  'block w-full rounded-lg border border-black/10 bg-white px-3.5 py-2.5 text-[14px] text-foreground shadow-[0_1px_2px_rgba(16,24,40,0.04)] placeholder:text-neutral-400 outline-none transition-[border-color,box-shadow] duration-150 hover:border-black/20 focus:border-primary focus:ring-3 focus:ring-primary/10 aria-invalid:border-destructive aria-invalid:focus:ring-destructive/10 disabled:cursor-not-allowed disabled:opacity-60'
 
 interface GrowthLeadFieldProps {
   id: string
@@ -20,10 +20,10 @@ export function GrowthLeadField({
   children,
 }: GrowthLeadFieldProps): JSX.Element {
   return (
-    <div className="space-y-1.5">
+    <div className="min-w-0 space-y-1.5">
       <label
         htmlFor={id}
-        className="text-foreground flex items-baseline justify-between text-[13px] font-medium"
+        className="text-foreground flex items-baseline justify-between text-[13.5px] font-medium"
       >
         {label}
         {optional ? (
@@ -32,7 +32,7 @@ export function GrowthLeadField({
       </label>
       {children}
       {error ? (
-        <p id={`${id}-error`} role="alert" className="text-destructive text-[12.5px]">
+        <p id={`${id}-error`} role="alert" className="text-destructive text-[12px] leading-tight">
           {error}
         </p>
       ) : null}

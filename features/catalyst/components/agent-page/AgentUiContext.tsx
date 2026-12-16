@@ -23,6 +23,8 @@ interface AgentUiProviderProps {
   orgSlug: string
   /** The tab to open first, e.g. from a link like `/agent-mode?tab=approvals`. */
   initialTab?: BoardTab
+  /** Called after the board panel closes, e.g. to drop a ?tab= link from the URL. */
+  onPanelClosed?: () => void
   children: ReactNode
 }
 
@@ -30,6 +32,7 @@ interface AgentUiProviderProps {
 export function AgentUiProvider({
   orgSlug,
   initialTab,
+  onPanelClosed,
   children,
 }: AgentUiProviderProps): JSX.Element {
   const [tab, setRawTab] = useState<BoardTab>(
@@ -38,7 +41,10 @@ export function AgentUiProvider({
   const [toolsOpen, setToolsOpen] = useState(false)
   // A link such as ?tab=approvals arrives with the panel already open.
   const [panelOpen, setPanelOpen] = useState(Boolean(initialTab && !HIDDEN_TABS.has(initialTab)))
-  const closePanel = useCallback(() => setPanelOpen(false), [])
+  const closePanel = useCallback(() => {
+    setPanelOpen(false)
+    onPanelClosed?.()
+  }, [onPanelClosed])
   // A tab taken off the board can't be opened by a chip, a link or anything else.
   const setTab = useCallback((next: BoardTab) => {
     if (HIDDEN_TABS.has(next)) return

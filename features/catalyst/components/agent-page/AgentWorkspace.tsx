@@ -69,6 +69,8 @@ function AgentMain({ orgSlug, brandName, chatId, agentHref, chats }: AgentMainPr
     onStarted: id => window.history.pushState(null, '', `${agentHref}/${id}`),
   })
   if (program.error) return <ProgramNotice message={program.error} />
+  // Opened from a ?tab= link with no chat: closing the panel returns to the home screen.
+  const opensHomeOnClose = Boolean(linkedTab) && !chatId && chat.messages.length === 0
   if (!linkedTab && !chatId && !chat.thinking && chat.messages.length === 0) {
     return (
       <AgentHome
@@ -81,7 +83,13 @@ function AgentMain({ orgSlug, brandName, chatId, agentHref, chats }: AgentMainPr
     )
   }
   return (
-    <AgentUiProvider orgSlug={orgSlug} initialTab={linkedTab}>
+    <AgentUiProvider
+      orgSlug={orgSlug}
+      initialTab={linkedTab}
+      onPanelClosed={
+        opensHomeOnClose ? () => window.history.replaceState(null, '', agentHref) : undefined
+      }
+    >
       <div className="flex min-h-0 flex-1 gap-3 px-4 pb-4">
         <AgentChatPanel orgSlug={orgSlug} brandName={brandName} chat={chat} />
         <AgentCanvas orgSlug={orgSlug} />

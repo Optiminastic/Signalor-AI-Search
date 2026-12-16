@@ -2,6 +2,10 @@ import { describe, expect, it } from 'vitest'
 
 import {
   dayWord,
+  taskSubline,
+  groupByDay,
+  splitTitle,
+  timeAgo,
   needsYou,
   openFixes,
   upcoming,
@@ -75,5 +79,62 @@ describe('upcoming', () => {
     expect(dayWord('2026-12-14', '2026-12-14')).toBe('Today')
     expect(dayWord('2026-12-15', '2026-12-14')).toBe('Tomorrow')
     expect(dayWord('2026-12-18', '2026-12-14')).toBe('Fri 18 Dec')
+  })
+})
+
+describe('splitTitle', () => {
+  it('splits a lead from the subject, and keeps a plain title whole', () => {
+    expect(splitTitle('Article on site.com: How do AI tools rank')).toEqual({
+      lead: 'Article on site.com',
+      subject: 'How do AI tools rank',
+    })
+    expect(splitTitle('Publish an answer-first page on: GEO for agencies').lead).toBe(
+      'Publish an answer-first page',
+    )
+    expect(splitTitle('Add 3 pages to your sitemap')).toEqual({
+      lead: '',
+      subject: 'Add 3 pages to your sitemap',
+    })
+  })
+})
+
+describe('groupByDay', () => {
+  it('puts working tasks under Now, then one heading per day', () => {
+    const groups = groupByDay(
+      [
+        task(1, { working: true }),
+        task(2, { scheduledFor: '2026-12-15' }),
+        task(3, { scheduledFor: '2026-12-15' }),
+        task(4, { scheduledFor: '2026-12-18' }),
+      ],
+      '2026-12-14',
+    )
+    expect(groups.map(g => [g.label, g.tasks.map(t => t.id)])).toEqual([
+      ['Now', [1]],
+      ['Tomorrow', [2, 3]],
+      ['Fri 18 Dec', [4]],
+    ])
+  })
+})
+
+describe('timeAgo', () => {
+  const now = Date.parse('2026-12-14T12:00:00Z')
+  it('reads like a person would say it', () => {
+    expect(timeAgo('2026-12-14T11:59:30Z', now)).toBe('Just now')
+    expect(timeAgo('2026-12-14T11:48:00Z', now)).toBe('12m ago')
+    expect(timeAgo('2026-12-14T06:00:00Z', now)).toBe('6h ago')
+    expect(timeAgo('2026-12-13T06:00:00Z', now)).toBe('Yesterday')
+    expect(timeAgo('2026-12-10T12:00:00Z', now)).toBe('4d ago')
+    expect(timeAgo('2026-11-30T12:00:00Z', now)).toBe('30 Nov')
+    expect(timeAgo('not a date', now)).toBe('')
+  })
+})
+
+describe('taskSubline', () => {
+  it('prefers the lead, and never repeats the type chip', () => {
+    expect(taskSubline('Post on LinkedIn', 'Social post', 'Social media')).toBe('Post on LinkedIn')
+    expect(taskSubline('', 'Satellite article', 'Content')).toBe('Satellite article')
+    expect(taskSubline('', 'Outreach', 'Outreach')).toBe('')
+    expect(taskSubline('', 'Website fix', 'Website fixes')).toBe('')
   })
 })

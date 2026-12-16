@@ -1,61 +1,90 @@
-import { ArrowRight } from 'lucide-react'
-import Link from 'next/link'
+'use client'
+
+import {
+  Activity,
+  CircleCheck,
+  CircleDot,
+  CircleX,
+  TriangleAlert,
+  type LucideIcon,
+} from 'lucide-react'
+import { useState } from 'react'
 
 import { describeActivity, type ActivityLine } from '@/features/catalyst/agent-activity-log'
-import { formatWhen } from '@/features/catalyst/agent-runs'
+import { splitTitle, timeAgo } from '@/features/catalyst/components/agent-page/home/home-model'
+import { HomePanel, HomePanelEmpty } from '@/features/catalyst/components/agent-page/home/HomePanel'
 import type { ActivityEntry } from '@/lib/api/agent-mode-activity'
 
-const DOT: Record<ActivityLine['tone'], string> = {
-  neutral: 'bg-[var(--cat-ink-3)]',
-  success: 'bg-success',
-  attention: 'bg-warning',
-  danger: 'bg-destructive',
+const TONE_ICON: Record<ActivityLine['tone'], { icon: LucideIcon; className: string }> = {
+  neutral: { icon: CircleDot, className: 'text-[var(--cat-ink-3)]' },
+  success: { icon: CircleCheck, className: 'text-success' },
+  attention: { icon: TriangleAlert, className: 'text-warning' },
+  danger: { icon: CircleX, className: 'text-destructive' },
 }
 
 interface HomeActivityProps {
   entries: ActivityEntry[]
-  activityHref: string
+  onOpenActivity: () => void
 }
 
-function ActivityRow({ entry }: { entry: ActivityEntry }): JSX.Element {
+interface ActivityRowProps {
+  entry: ActivityEntry
+  onOpen: () => void
+  now: number
+}
+
+function ActivityRow({ entry, onOpen, now }: ActivityRowProps): JSX.Element {
   const line = describeActivity(entry)
+  const { lead, subject } = splitTitle(line.title)
+  const tone = TONE_ICON[line.tone]
+  const Icon = tone.icon
   return (
-    <li className="flex items-start gap-3 px-4 py-2.5">
-      <span aria-hidden className={`mt-[7px] size-2 shrink-0 rounded-full ${DOT[line.tone]}`} />
+    <button
+      type="button"
+      onClick={onOpen}
+      className="flex w-full items-center gap-3 px-4 py-2 text-left transition-colors hover:bg-[var(--cat-hover)] focus-visible:bg-[var(--cat-hover)] focus-visible:outline-none"
+    >
+      <Icon
+        size={16}
+        strokeWidth={1.9}
+        aria-hidden="true"
+        className={`shrink-0 ${tone.className}`}
+      />
       <span className="min-w-0 flex-1">
-        <span className="block truncate text-[13px] text-[var(--cat-ink)]">{line.title}</span>
-        <span className="block text-[11.5px] text-[var(--cat-ink-3)]">
-          {formatWhen(entry.createdAt)}
-        </span>
+        <span className="block truncate text-[13px] text-[var(--cat-ink)]">{lead || subject}</span>
+        {lead && (
+          <span className="block truncate text-[11.5px] text-[var(--cat-ink-3)]">{subject}</span>
+        )}
       </span>
-    </li>
+      <time
+        dateTime={entry.createdAt}
+        className="shrink-0 text-[11.5px] text-[var(--cat-ink-3)] tabular-nums"
+      >
+        {timeAgo(entry.createdAt, now)}
+      </time>
+    </button>
   )
 }
 
 /** The agent's latest actions, in the Activity log's own words. */
-export function HomeActivity({ entries, activityHref }: HomeActivityProps): JSX.Element {
+export function HomeActivity({ entries, onOpenActivity }: HomeActivityProps): JSX.Element {
+  // Read once per mount: relative times don't need to tick while the page is open.
+  const [now] = useState(() => Date.now())
   return (
-    <section className="flex flex-col rounded-xl border border-[var(--cat-border)] bg-[var(--cat-content)]/85">
-      <header className="flex items-center justify-between px-4 pt-3.5 pb-2">
-        <h2 className="text-[13.5px] font-semibold text-[var(--cat-ink)]">Recent activity</h2>
-        <Link
-          href={activityHref}
-          className="flex items-center gap-1 text-[12px] font-medium text-[var(--cat-ink-2)] hover:text-[var(--cat-ink)]"
-        >
-          See all <ArrowRight size={12} strokeWidth={2.2} aria-hidden="true" />
-        </Link>
-      </header>
+    <HomePanel
+      title="Recent activity"
+      icon={Activity}
+      link={{ label: 'See all', onClick: onOpenActivity }}
+    >
       {entries.length === 0 ? (
-        <p className="px-4 pb-4 text-[12.5px] text-[var(--cat-ink-3)]">
-          Nothing yet. The agent logs everything it does here.
-        </p>
+        <HomePanelEmpty>Nothing yet. Everything the agent does shows up here.</HomePanelEmpty>
       ) : (
-        <ul className="divide-y divide-[var(--cat-border)]">
+        <div className="py-1.5">
           {entries.map(entry => (
-            <ActivityRow key={entry.id} entry={entry} />
+            <ActivityRow key={entry.id} entry={entry} onOpen={onOpenActivity} now={now} />
           ))}
-        </ul>
+        </div>
       )}
-    </section>
+    </HomePanel>
   )
 }
