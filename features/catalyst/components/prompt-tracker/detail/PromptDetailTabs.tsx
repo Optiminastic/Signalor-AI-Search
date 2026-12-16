@@ -1,10 +1,10 @@
 'use client'
 
 import { BRAND } from '@/features/catalyst/constants'
-import { BarChart3, Layers, LayoutGrid, Quote, Timer } from '@/lib/icons'
+import { BarChart3, LayoutGrid, Zap } from '@/lib/icons'
 import type { LucideIcon } from '@/lib/icons'
 
-export type PromptDetailTab = 'overview' | 'models' | 'history' | 'citations' | 'answers'
+export type PromptDetailTab = 'overview' | 'performance' | 'action'
 
 interface TabDef {
   value: PromptDetailTab
@@ -13,11 +13,9 @@ interface TabDef {
 }
 
 const TABS: TabDef[] = [
-  { value: 'answers', label: 'Responses', icon: Layers },
   { value: 'overview', label: 'Overview', icon: LayoutGrid },
-  { value: 'models', label: 'Models', icon: BarChart3 },
-  { value: 'history', label: 'History', icon: Timer },
-  { value: 'citations', label: 'Citations', icon: Quote },
+  { value: 'performance', label: 'Performance', icon: BarChart3 },
+  { value: 'action', label: 'Action', icon: Zap },
 ]
 
 interface PromptDetailTabsProps {
@@ -26,7 +24,7 @@ interface PromptDetailTabsProps {
   onChange: (tab: PromptDetailTab) => void
 }
 
-/** Underline tabs pinned under the sheet header — matches BacklinksTabs. */
+/** Underline tabs under the page header, matching BacklinksTabs. */
 export function PromptDetailTabs({ active, counts, onChange }: PromptDetailTabsProps): JSX.Element {
   return (
     <div

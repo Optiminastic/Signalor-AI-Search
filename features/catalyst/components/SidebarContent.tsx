@@ -5,6 +5,7 @@ import Link from 'next/link'
 
 import { useCatalystTheme } from '@/features/catalyst/components/CatalystThemeProvider'
 import { CustomerSections } from '@/features/catalyst/components/CustomerSections'
+import { OnboardingDock } from '@/features/catalyst/components/onboarding/OnboardingDock'
 import { StaffSidebarNav } from '@/features/catalyst/components/platform/StaffSidebarNav'
 import { SidebarLogo } from '@/features/catalyst/components/SidebarLogo'
 import { SidebarUser } from '@/features/catalyst/components/SidebarUser'
@@ -86,6 +87,7 @@ export function SidebarContent({ collapsed, onClose }: SidebarContentProps): JSX
       {/* mt-auto pins the footer to the bottom when the sidebar has room; when
           content is taller than the panel the whole sidebar scrolls instead. */}
       <div className="mt-auto shrink-0 pt-2">
+        <OnboardingDock collapsed={collapsed} />
         <SidebarFooter collapsed={collapsed} />
         <SidebarUser collapsed={collapsed} />
       </div>

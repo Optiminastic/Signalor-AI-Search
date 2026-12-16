@@ -46,3 +46,67 @@ function fit(bubbles: Bubble[], width: number, height: number): Bubble[] {
   const offsetY = (height - (maxY - minY) * scale) / 2 - minY * scale
   return bubbles.map(b => ({ x: b.x * scale + offsetX, y: b.y * scale + offsetY, r: b.r * scale }))
 }
+
+/** A name tag's box, px from the bubbles' top-left corner. */
+export interface TagBox {
+  x: number
+  y: number
+  w: number
+  h: number
+}
+
+/** Space kept between two tags that had to be pulled apart. */
+const TAG_GAP = 4
+
+interface Bounds {
+  width: number
+  height: number
+}
+
+const clampBox = (t: TagBox, { width, height }: Bounds): TagBox => ({
+  ...t,
+  x: Math.max(0, Math.min(t.x, width - t.w)),
+  y: Math.max(0, Math.min(t.y, height - t.h)),
+})
+
+const touches = (a: TagBox, b: TagBox): boolean =>
+  a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h
+
+/**
+ * Where `tag` fits among `placed`: pushed below the tag it hits, or, once there is no room below,
+ * up past each one it hits. Never turns around, so it can't bounce between two tags.
+ */
+function settle(tag: TagBox, placed: TagBox[], bounds: Bounds): TagBox {
+  let box = clampBox(tag, bounds)
+  let goingUp = false
+  for (let attempt = 0; attempt <= placed.length * 2; attempt++) {
+    const hit = placed.find(p => touches(box, p))
+    if (!hit) return box
+    const below = hit.y + hit.h + TAG_GAP
+    if (!goingUp && below + box.h <= bounds.height) {
+      box = { ...box, y: below }
+      continue
+    }
+    goingUp = true
+    const above = hit.y - box.h - TAG_GAP
+    if (above < 0) return { ...box, y: 0 } // no room at all: keep it in the box
+    box = { ...box, y: above }
+  }
+  return box
+}
+
+/**
+ * Keeps name tags from sitting on top of each other (and inside the box). Tags are settled top to
+ * bottom; each moves just far enough to clear the ones already placed. Returns them in input order.
+ */
+export function separateTags(tags: TagBox[], width: number, height: number): TagBox[] {
+  const order = tags.map((_, i) => i).sort((a, b) => (tags[a]?.y ?? 0) - (tags[b]?.y ?? 0))
+  const placed: TagBox[] = []
+  const result: TagBox[] = new Array(tags.length)
+  for (const i of order) {
+    const box = settle(tags[i] as TagBox, placed, { width, height })
+    placed.push(box)
+    result[i] = box
+  }
+  return result
+}

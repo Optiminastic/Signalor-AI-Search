@@ -9,6 +9,7 @@ import {
   boardPanelId,
   type BoardTab,
 } from '@/features/catalyst/components/agent-page/BoardTabs'
+import { BusinessProfilePanel } from '@/features/catalyst/components/agent-page/business/BusinessProfilePanel'
 import { GuestPostsPanel } from '@/features/catalyst/components/agent-page/guest-posts/GuestPostsPanel'
 import { IndexingPanel } from '@/features/catalyst/components/agent-page/indexing/IndexingPanel'
 import { KeywordsPanel } from '@/features/catalyst/components/agent-page/keywords/KeywordsPanel'
@@ -32,6 +33,7 @@ const HEADINGS: Record<BoardTab, string> = {
   indexing: 'Indexing on Google',
   articles: 'Articles on signalor.ai sites',
   social: 'Social presence',
+  business: 'Google Business Profile',
   prompts: 'Prompt presence',
   guest: 'Guest posts',
   keywords: 'Keywords on Google',
@@ -48,18 +50,28 @@ interface BoardPanelProps extends AgentCanvasProps {
   approvals: AgentApprovals
 }
 
+type PanelProps = Pick<BoardPanelProps, 'orgSlug' | 'approvals'>
+
+/** One panel per tab. Typed over every tab, so a new tab without a panel fails to compile. */
+const PANELS: Record<BoardTab, (props: PanelProps) => JSX.Element> = {
+  articles: ({ orgSlug, approvals }) => <ArticlesPanel orgSlug={orgSlug} approvals={approvals} />,
+  guest: ({ orgSlug }) => <GuestPostsPanel orgSlug={orgSlug} />,
+  keywords: ({ orgSlug }) => <KeywordsPanel orgSlug={orgSlug} />,
+  social: ({ orgSlug, approvals }) => <SocialPanel orgSlug={orgSlug} approvals={approvals} />,
+  prompts: ({ orgSlug }) => <PromptPresencePanel orgSlug={orgSlug} />,
+  business: ({ orgSlug }) => <BusinessProfilePanel orgSlug={orgSlug} />,
+  approvals: ({ orgSlug, approvals }) => (
+    <AgentApprovalsPanel orgSlug={orgSlug} approvals={approvals} />
+  ),
+  indexing: ({ orgSlug }) => <IndexingPanel orgSlug={orgSlug} />,
+  tracking: ({ orgSlug }) => <RankTrackingPanel orgSlug={orgSlug} />,
+  runs: ({ orgSlug }) => <RunsPanel orgSlug={orgSlug} />,
+  activity: ({ orgSlug }) => <AgentLog orgSlug={orgSlug} />,
+}
+
 /** The open tab's content. */
 function BoardPanel({ tab, orgSlug, approvals }: BoardPanelProps): JSX.Element {
-  if (tab === 'articles') return <ArticlesPanel orgSlug={orgSlug} approvals={approvals} />
-  if (tab === 'guest') return <GuestPostsPanel orgSlug={orgSlug} />
-  if (tab === 'keywords') return <KeywordsPanel orgSlug={orgSlug} />
-  if (tab === 'social') return <SocialPanel orgSlug={orgSlug} approvals={approvals} />
-  if (tab === 'prompts') return <PromptPresencePanel orgSlug={orgSlug} />
-  if (tab === 'approvals') return <AgentApprovalsPanel orgSlug={orgSlug} approvals={approvals} />
-  if (tab === 'indexing') return <IndexingPanel orgSlug={orgSlug} />
-  if (tab === 'tracking') return <RankTrackingPanel orgSlug={orgSlug} />
-  if (tab === 'runs') return <RunsPanel orgSlug={orgSlug} />
-  return <AgentLog orgSlug={orgSlug} />
+  return PANELS[tab]({ orgSlug, approvals })
 }
 
 function SheetHeader(): JSX.Element {

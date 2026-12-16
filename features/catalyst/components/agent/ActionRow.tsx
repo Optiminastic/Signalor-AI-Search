@@ -1,8 +1,9 @@
 'use client'
 
 import { TransitionLink } from '@/components/TransitionLink'
-import { ActionCtaButton } from '@/features/catalyst/components/agent/ActionCtaButton'
+import { ActionRowCta, ctaWidth } from '@/features/catalyst/components/agent/ActionRowCta'
 import { PriorityPill } from '@/features/catalyst/components/agent/PriorityPill'
+import { SowChip } from '@/features/catalyst/components/agent/SowChip'
 import { TaskTypeIcon } from '@/features/catalyst/components/agent/TaskTypeIcon'
 import { formatEffort, TASK_TYPE_LABEL, taskTypeOf } from '@/features/catalyst/tasks-data'
 import { useBrandPath } from '@/hooks/useBrandPath'
@@ -10,7 +11,7 @@ import type { AgentAction } from '@/lib/api/agent'
 
 /** One plan task. The whole row links to the task's detail page (stretched
  * title link); the CTA sits above the overlay and keeps its own click. */
-export function ActionRow({ action }: { action: AgentAction }): JSX.Element {
+export function ActionRow({ action, group }: { action: AgentAction; group: string }): JSX.Element {
   const type = taskTypeOf(action)
   const brandPath = useBrandPath()
   return (
@@ -37,14 +38,15 @@ export function ActionRow({ action }: { action: AgentAction }): JSX.Element {
           </p>
         )}
       </div>
-      <div className="flex w-[68px] shrink-0 justify-end">
+      <div className="flex w-[108px] shrink-0 items-center justify-end gap-1.5">
+        {action.in_sow && <SowChip />}
         <PriorityPill priority={action.priority} />
       </div>
       <span className="hidden w-[56px] shrink-0 text-right text-[11px] text-[var(--cat-ink-3)] lg:block">
         {formatEffort(action.effort)}
       </span>
-      <div className="relative flex w-[104px] shrink-0 items-center justify-end">
-        <ActionCtaButton action={action} />
+      <div className={`relative flex ${ctaWidth(group)} shrink-0 items-center justify-end gap-2`}>
+        <ActionRowCta action={action} group={group} />
       </div>
     </div>
   )

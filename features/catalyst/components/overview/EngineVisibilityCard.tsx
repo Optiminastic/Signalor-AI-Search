@@ -1,9 +1,7 @@
 'use client'
 
-import { useState } from 'react'
-
 import { DataState } from '@/features/catalyst/components/DataState'
-import { EnginePie } from '@/features/catalyst/components/overview/EnginePie'
+import { EngineBars } from '@/features/catalyst/components/overview/EngineBars'
 import { InfoTip } from '@/features/catalyst/components/overview/InfoTip'
 import { OverviewStat } from '@/features/catalyst/components/overview/OverviewStat'
 import { engineLabel } from '@/features/catalyst/engine-logos'
@@ -11,7 +9,7 @@ import { engineSummary, type EngineEntry } from '@/features/catalyst/overview-en
 import type { CompetitorTrend } from '@/hooks/useCompetitorTrend'
 
 const HELP =
-  'The share of each AI engine’s answers that name you, in your latest analysis. Each wedge is an engine: wider and reaching further out where you are named more. #1 means no tracked competitor is named more often on that engine.'
+  'The share of each AI engine’s answers that name you, in your latest analysis. Each row is an engine, with the bar filled to your share. #1 means no tracked competitor is named more often on that engine.'
 const UP = 'text-[#15803d] dark:text-[#4ade80]'
 const DOWN = 'text-[#c13b2f] dark:text-[#f87171]'
 
@@ -45,22 +43,8 @@ function BottomStats({ engines }: { engines: EngineEntry[] }): JSX.Element {
   )
 }
 
-/** Every engine's numbers for screen readers; the pie is a picture of the same. */
-function EngineList({ engines }: { engines: EngineEntry[] }): JSX.Element {
-  return (
-    <ul className="sr-only">
-      {engines.map(e => (
-        <li key={e.engine}>
-          {engineLabel(e.engine)}: {e.value}%, rank {e.rank} of {e.of}
-        </li>
-      ))}
-    </ul>
-  )
-}
-
-/** Your visibility on each AI engine: the editorial pie and three headline numbers. */
+/** Your visibility on each AI engine: one bar per engine and three headline numbers. */
 export function EngineVisibilityCard({ trend }: { trend: CompetitorTrend }): JSX.Element {
-  const [active, setActive] = useState<number | null>(null)
   return (
     <section
       aria-labelledby="overview-engines-heading"
@@ -80,8 +64,7 @@ export function EngineVisibilityCard({ trend }: { trend: CompetitorTrend }): JSX
         emptyTitle="No engine results yet"
         emptyHint="Engine results appear after your first analysis."
       >
-        <EnginePie engines={trend.engines} active={active} onActive={setActive} />
-        <EngineList engines={trend.engines} />
+        <EngineBars engines={trend.engines} />
         <BottomStats engines={trend.engines} />
       </DataState>
     </section>
