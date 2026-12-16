@@ -1,9 +1,10 @@
 'use client'
 
-import { useQuery, useQueryClient } from '@tanstack/react-query'
+import { keepPreviousData, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useRouter } from 'next/navigation'
 import { useCallback, useSyncExternalStore } from 'react'
 
+import type { Paging } from '@/lib/api/paging'
 import { getPlatformBrands, type PlatformBrands } from '@/lib/api/platform'
 import { useSession } from '@/lib/auth-client'
 import { routes } from '@/lib/routes'
@@ -15,7 +16,10 @@ export function useViewAsOwner(): string | null {
 }
 
 /** All customers' brands for a platform viewer (`viewer: false` for anyone else). */
-export function usePlatformBrands(query = ''): {
+export function usePlatformBrands(
+  query = '',
+  paging?: Paging,
+): {
   data: PlatformBrands | undefined
   isLoading: boolean
   isError: boolean
@@ -25,8 +29,9 @@ export function usePlatformBrands(query = ''): {
   const { data: session } = useSession()
   const email = session?.user?.email ?? ''
   const result = useQuery({
-    queryKey: ['platform', 'brands', email, query],
-    queryFn: () => getPlatformBrands(query),
+    queryKey: ['platform', 'brands', email, query, paging?.page ?? 0, paging?.pageSize ?? 0],
+    queryFn: () => getPlatformBrands(query, paging),
+    placeholderData: paging ? keepPreviousData : undefined,
     enabled: Boolean(email),
     staleTime: 60_000,
   })

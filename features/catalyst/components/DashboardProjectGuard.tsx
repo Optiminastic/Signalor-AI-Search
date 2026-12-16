@@ -61,7 +61,7 @@ function needsOnboarding(p: ActiveProject): boolean {
 function guardTarget(p: ActiveProject, isViewer: boolean, pathname: string): string | null {
   // The customer list explains itself to anyone who isn't staff, and shows its own
   // error if the staff check fails, so it never sends anyone to brand setup.
-  if (pathname === routes.customers || !needsOnboarding(p)) return null
+  if (pathname.startsWith(routes.customers) || !needsOnboarding(p)) return null
   return isViewer ? routes.customers : routes.onboarding
 }
 

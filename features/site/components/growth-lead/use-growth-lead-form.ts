@@ -1,7 +1,7 @@
 'use client'
 
 import { zodResolver } from '@hookform/resolvers/zod'
-import { useCallback, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState, type RefObject } from 'react'
 import { useForm, type FieldErrors, type UseFormReturn } from 'react-hook-form'
 
 import {
@@ -14,6 +14,7 @@ import {
 } from '@/features/site/lib/api/growth-lead'
 import { reportLeadConversion } from '@/features/site/lib/google-ads'
 import { trackGtmEvent } from '@/features/site/lib/gtm-event'
+import { MIN_FILL_MS } from '@/features/site/lib/lead-checks'
 
 /** Shared `form_id` so GTM/GA can filter every event of this form. */
 const FORM_ID = 'growth_lead'
@@ -34,10 +35,15 @@ const DEFAULT_VALUES: Partial<GrowthLeadInput> = {
   goals: '',
 }
 
+const TOO_FAST_ERROR = 'Please take a moment to check your details, then send again.'
+/** Name of the hidden honeypot input rendered by `HoneypotField`. */
+const HONEYPOT_NAME = 'company_url'
+
 type GrowthLeadForm = UseFormReturn<GrowthLeadInput, unknown, GrowthLeadPayload>
 
 interface UseGrowthLeadForm {
   form: GrowthLeadForm
+  formRef: RefObject<HTMLFormElement | null>
   formError: string
   onSubmit: (e?: React.BaseSyntheticEvent) => Promise<void>
   onFirstInteraction: () => void
@@ -67,6 +73,27 @@ function useStartTracking(): () => void {
   }, [])
 }
 
+/** Milliseconds since the form mounted; the backend drops faster submissions. */
+function useElapsedMs(): () => number {
+  const openedAt = useRef(0)
+  useEffect(() => {
+    openedAt.current = Date.now()
+  }, [])
+  return useCallback(() => Date.now() - openedAt.current, [])
+}
+
+function readHoneypot(formEl: HTMLFormElement | null): string {
+  if (!formEl) return ''
+  const value = new FormData(formEl).get(HONEYPOT_NAME)
+  return typeof value === 'string' ? value : ''
+}
+
+function applyServerErrors(form: GrowthLeadForm, error: GrowthLeadError): void {
+  for (const [field, message] of Object.entries(error.fieldErrors)) {
+    form.setError(field as GrowthLeadField, { type: 'server', message })
+  }
+}
+
 function trackSubmitClick(): void {
   trackGtmEvent(LEAD_FORM_EVENTS.submitClick, { form_id: FORM_ID })
 }
@@ -85,24 +112,29 @@ export function useGrowthLeadForm(onSuccess: () => void): UseGrowthLeadForm {
     mode: 'onTouched',
   })
   const [formError, setFormError] = useState('')
+  const formRef = useRef<HTMLFormElement>(null)
+  const elapsedMs = useElapsedMs()
   const onFirstInteraction = useStartTracking()
 
   const onSubmit = form.handleSubmit(async values => {
     setFormError('')
+    const elapsed = elapsedMs()
+    if (elapsed < MIN_FILL_MS) return setFormError(TOO_FAST_ERROR)
     try {
-      await submitGrowthLead(values)
+      await submitGrowthLead(values, {
+        honeypot: readHoneypot(formRef.current),
+        elapsedMs: elapsed,
+      })
       trackGtmEvent(LEAD_FORM_EVENTS.success, { form_id: FORM_ID, service: values.service })
       reportLeadConversion()
       onSuccess()
     } catch (err) {
       const error = toError(err)
-      for (const [field, message] of Object.entries(error.fieldErrors)) {
-        form.setError(field as GrowthLeadField, { type: 'server', message })
-      }
+      applyServerErrors(form, error)
       trackGtmEvent(LEAD_FORM_EVENTS.submitError, { form_id: FORM_ID })
       setFormError(error.message)
     }
   }, trackInvalid)
 
-  return { form, formError, onSubmit, onFirstInteraction, onSubmitClick: trackSubmitClick }
+  return { form, formRef, formError, onSubmit, onFirstInteraction, onSubmitClick: trackSubmitClick }
 }

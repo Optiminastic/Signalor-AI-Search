@@ -2,6 +2,16 @@
 // (apps/accounts/enterprise.py) so a person sees what to fix before submitting;
 // the backend still enforces every rule, since bots post to the API directly.
 
+import {
+  countLinks,
+  hasLetter,
+  isValidWebsite,
+  looksLikeSpamText,
+  MIN_FILL_MS,
+} from './lead-checks'
+
+export { isValidWebsite, MIN_FILL_MS }
+
 export const TEAM_SIZES = ['1-10', '11-50', '51-200', '201-1000', '1000+'] as const
 
 export const LEAD_LIMITS = {
@@ -10,9 +20,6 @@ export const LEAD_LIMITS = {
   maxPrompts: 100_000,
   maxBrands: 10_000,
 } as const
-
-/** Nobody reads and fills the form in under three seconds (matches the backend). */
-export const MIN_FILL_MS = 3000
 
 export type LeadFields = {
   brand_name: string
@@ -25,34 +32,16 @@ export type LeadFields = {
 
 export type LeadErrors = Partial<Record<keyof LeadFields, string>>
 
-const LINK_RE = /(https?:\/\/|www\.|\[url|<\s*a\s)/gi
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/
-const DOMAIN_RE = /^([a-z0-9-]+\.)+[a-z]{2,}$/i
-
-function countLinks(text: string): number {
-  return text.match(LINK_RE)?.length ?? 0
-}
 
 function brandNameError(raw: string): string | undefined {
   const value = raw.trim()
   if (value.length < 2) return 'Enter your brand or company name.'
   if (value.length > LEAD_LIMITS.brandName) return 'Keep the brand name under 100 characters.'
-  if (countLinks(value) > 0 || /[<>{}]/.test(value) || !/\p{L}/u.test(value)) {
+  if (looksLikeSpamText(value) || !hasLetter(value)) {
     return 'Enter your brand or company name.'
   }
   return undefined
-}
-
-export function isValidWebsite(raw: string): boolean {
-  const value = raw.trim()
-  if (!value) return false
-  try {
-    const url = new URL(value.includes('://') ? value : `https://${value}`)
-    const isHttp = url.protocol === 'http:' || url.protocol === 'https:'
-    return isHttp && DOMAIN_RE.test(url.hostname)
-  } catch {
-    return false
-  }
 }
 
 function countError(raw: string, max: number): string | undefined {

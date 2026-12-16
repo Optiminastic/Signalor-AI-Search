@@ -1482,6 +1482,108 @@
   color: transparent;
   animation: cat-agent-shimmer 1.6s linear infinite;
 }
+/* Calendar agent visuals: a radar-like "signal core" (a sweep that lights up the
+   sites it finds), a flowing connector in the task flow, and a live waveform. */
+@keyframes cat-signal-sweep {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@keyframes cat-flow-stream {
+  from {
+    background-position: 0 0;
+  }
+  to {
+    background-position: 0 16px;
+  }
+}
+@keyframes cat-dot-bounce {
+  0%,
+  80%,
+  100% {
+    transform: translateY(0);
+    opacity: 0.45;
+  }
+  40% {
+    transform: translateY(-3px);
+    opacity: 1;
+  }
+}
+@keyframes cat-pop {
+  0% {
+    transform: scale(0.4);
+  }
+  70% {
+    transform: scale(1.15);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+.cat-signal-spin-slow {
+  animation: cat-signal-sweep 3.2s linear infinite;
+}
+.cat-flow-stream {
+  background-image: linear-gradient(to bottom, #e04a3d 0 50%, transparent 50% 100%);
+  background-size: 100% 8px;
+  animation: cat-flow-stream 0.8s linear infinite;
+}
+.cat-dot-bounce {
+  animation: cat-dot-bounce 1.2s ease-in-out infinite;
+}
+.cat-pop {
+  animation: cat-pop 0.35s ease-out both;
+}
+/* The Signalor mark at work: a brightness wave runs through its own curved lines,
+   innermost first, like a signal going out. Each line swells a touch as the wave
+   passes, then dims slowly back, so the whole mark always stays visible. */
+@keyframes cat-logo-signal {
+  0% {
+    opacity: 0.4;
+    transform: scale(1);
+  }
+  18% {
+    opacity: 1;
+    transform: scale(1.045);
+  }
+  100% {
+    opacity: 0.4;
+    transform: scale(1);
+  }
+}
+.cat-logo-signal {
+  transform-box: view-box;
+  transform-origin: 485px 575px;
+  animation: cat-logo-signal 3.2s cubic-bezier(0.3, 0.5, 0.4, 1) infinite both;
+}
+/* A slow, soft sheen that drifts across a working chip. */
+@keyframes cat-chip-sheen {
+  0% {
+    transform: translateX(-100%);
+  }
+  60%,
+  100% {
+    transform: translateX(100%);
+  }
+}
+.cat-chip-sheen {
+  background: linear-gradient(100deg, transparent 20%, rgb(224 74 61 / 0.1) 50%, transparent 80%);
+  animation: cat-chip-sheen 4s ease-in-out infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .cat-logo-signal,
+  .cat-chip-sheen {
+    animation: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cat-signal-spin-slow,
+  .cat-flow-stream,
+  .cat-dot-bounce,
+  .cat-pop {
+    animation: none;
+  }
+}
 @media (prefers-reduced-motion: reduce) {
   .cat-agent-dock,
   .cat-agent-canvas,
