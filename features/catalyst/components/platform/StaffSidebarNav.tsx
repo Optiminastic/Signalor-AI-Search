@@ -16,7 +16,7 @@ import { ActivityFeed } from './ActivityFeed'
 const EASE: Transition['ease'] = [0.22, 1, 0.36, 1]
 // A real control, not a plain menu row: card, border and a back arrow when a brand is open.
 const BACK =
-  'flex w-full items-center gap-2 rounded-lg border border-[var(--cat-control-border)] bg-[var(--cat-card)] px-2.5 py-[7px] text-[13.5px] font-semibold text-[var(--cat-ink)] shadow-[0_1px_2px_rgba(16,24,40,0.05)] transition-colors hover:border-[#e04a3d]/40 hover:text-[#e04a3d]'
+  'flex w-full cursor-pointer items-center gap-2 rounded-lg border border-[var(--cat-control-border)] bg-[var(--cat-card)] px-2.5 py-[7px] text-[13.5px] font-semibold text-[var(--cat-ink)] shadow-[0_1px_2px_rgba(16,24,40,0.05)] transition-colors hover:border-[#e04a3d]/40 hover:text-[#e04a3d]'
 
 /** "All customers": a link on the list, or leaves the viewed account when one is open. */
 function AllCustomersRow({
@@ -100,7 +100,7 @@ function BrandRow({ owner, collapsed }: { owner: string; collapsed: boolean }): 
         type="button"
         onClick={exit}
         aria-label="Close this brand"
-        className="grid h-7 w-7 shrink-0 place-items-center rounded-md text-[var(--cat-ink-3)] transition-colors hover:bg-[#e04a3d]/10 hover:text-[#e04a3d]"
+        className="grid h-7 w-7 shrink-0 cursor-pointer place-items-center rounded-md text-[var(--cat-ink-3)] transition-colors hover:bg-[#e04a3d]/10 hover:text-[#e04a3d]"
       >
         <X size={14} />
       </button>

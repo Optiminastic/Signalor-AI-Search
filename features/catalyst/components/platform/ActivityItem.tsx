@@ -48,7 +48,7 @@ export function ActivityItem({ event, onOpen, wide = false }: ActivityItemProps)
       type="button"
       onClick={() => onOpen(brand.owner_email, slug)}
       title={`Open ${brand.name}`}
-      className={`${ROW} transition-colors hover:bg-[var(--cat-hover)]`}
+      className={`${ROW} cursor-pointer transition-colors hover:bg-[var(--cat-hover)]`}
     >
       {body}
     </button>

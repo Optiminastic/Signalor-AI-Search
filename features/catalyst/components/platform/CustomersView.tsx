@@ -5,10 +5,12 @@ import { useDeferredValue, useState } from 'react'
 import { Card } from '@/features/catalyst/components/Card'
 import { SEARCH_FIELD } from '@/features/catalyst/components/control-styles'
 import { usePlatformBrands, useViewAsActions } from '@/hooks/usePlatformViewer'
+import type { Paging } from '@/lib/api/paging'
 import type { PlatformBrand } from '@/lib/api/platform'
 import { Search } from '@/lib/icons'
 
 import { CustomerRow } from './CustomerRow'
+import { ListPager } from './ListPager'
 
 const HEAD = 'px-4 py-2.5 text-left font-medium'
 
@@ -81,10 +83,12 @@ function SearchBox({ value, onChange }: SearchBoxProps): JSX.Element {
 interface ResultsProps {
   result: ReturnType<typeof usePlatformBrands>
   onOpen: (brand: PlatformBrand) => void
+  paging: Paging
+  onPaging: (paging: Paging) => void
 }
 
 /** Loading, error, empty or the table: exactly one of them. */
-function Results({ result, onOpen }: ResultsProps): JSX.Element {
+function Results({ result, onOpen, paging, onPaging }: ResultsProps): JSX.Element {
   const { data, isLoading, isError, errorMessage } = result
   if (isLoading) return <Note>Loading customers…</Note>
   if (isError || !data) {
@@ -93,13 +97,30 @@ function Results({ result, onOpen }: ResultsProps): JSX.Element {
     )
   }
   if (data.brands.length === 0) return <Note>No brands match.</Note>
-  return <CustomerTable brands={data.brands} onOpen={onOpen} />
+  return (
+    <>
+      <CustomerTable brands={data.brands} onOpen={onOpen} />
+      <ListPager
+        label="Customer pages"
+        page={paging.page}
+        pageSize={paging.pageSize}
+        total={data.total ?? data.brands.length}
+        onChange={(page, pageSize) => onPaging({ page, pageSize })}
+      />
+    </>
+  )
 }
 
 /** Signalor staff only: every customer's brand, each opened read-only. */
 export function CustomersView(): JSX.Element {
   const [query, setQuery] = useState('')
-  const result = usePlatformBrands(useDeferredValue(query))
+  const [paging, setPaging] = useState<Paging>({ page: 1, pageSize: 25 })
+  const result = usePlatformBrands(useDeferredValue(query), paging)
+  // A new search starts again from the first page.
+  const search = (value: string): void => {
+    setQuery(value)
+    setPaging(p => ({ ...p, page: 1 }))
+  }
   const { open } = useViewAsActions()
   const onOpen = (b: PlatformBrand): void => open(b.owner_email, b.slug || String(b.id))
 
@@ -115,9 +136,9 @@ export function CustomersView(): JSX.Element {
           read-only.
         </p>
       </div>
-      <SearchBox value={query} onChange={setQuery} />
+      <SearchBox value={query} onChange={search} />
       <Card className="!p-0">
-        <Results result={result} onOpen={onOpen} />
+        <Results result={result} onOpen={onOpen} paging={paging} onPaging={setPaging} />
       </Card>
     </div>
   )

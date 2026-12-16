@@ -3,18 +3,15 @@
 import { keepPreviousData, useQuery } from '@tanstack/react-query'
 
 import { useIsPlatformViewer } from '@/hooks/usePlatformViewer'
-import {
-  getPlatformActivity,
-  type ActivityEvent,
-  type ActivityPaging,
-} from '@/lib/api/platformActivity'
+import type { Paging } from '@/lib/api/paging'
+import { getPlatformActivity, type ActivityEvent } from '@/lib/api/platformActivity'
 
 /**
  * The staff activity feed, refreshed every 30 seconds while it's on screen. With
  * paging, one page of the full list (the previous page stays shown while the next
  * one loads).
  */
-export function usePlatformActivity(paging?: ActivityPaging): {
+export function usePlatformActivity(paging?: Paging): {
   events: ActivityEvent[]
   total: number
   isLoading: boolean

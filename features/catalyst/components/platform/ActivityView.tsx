@@ -5,17 +5,17 @@ import { useState } from 'react'
 import { Card } from '@/features/catalyst/components/Card'
 import { usePlatformActivity } from '@/hooks/usePlatformActivity'
 import { useIsPlatformViewer, useViewAsActions } from '@/hooks/usePlatformViewer'
-import type { ActivityPaging } from '@/lib/api/platformActivity'
+import type { Paging } from '@/lib/api/paging'
 
 import { ActivityItem } from './ActivityItem'
-import { ActivityPager } from './ActivityPager'
+import { ListPager } from './ListPager'
 
 function Note({ children }: { children: string }): JSX.Element {
   return <p className="px-4 py-8 text-center text-[13px] text-[var(--cat-ink-3)]">{children}</p>
 }
 
 function Events(): JSX.Element {
-  const [paging, setPaging] = useState<ActivityPaging>({ page: 1, pageSize: 25 })
+  const [paging, setPaging] = useState<Paging>({ page: 1, pageSize: 25 })
   const { events, total, isLoading, isError } = usePlatformActivity(paging)
   const { open } = useViewAsActions()
   if (isLoading) return <Note>Loading activity…</Note>
@@ -30,7 +30,8 @@ function Events(): JSX.Element {
           </div>
         ))}
       </div>
-      <ActivityPager
+      <ListPager
+        label="Activity pages"
         page={paging.page}
         pageSize={paging.pageSize}
         total={total}
