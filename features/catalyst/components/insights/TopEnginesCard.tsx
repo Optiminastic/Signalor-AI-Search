@@ -40,6 +40,7 @@ function EngineRow({ source }: { source: TopSources['sources'][number] }): JSX.E
         title={`Sentiment ${Math.round(source.sentiment)} out of 100`}
       >
         {Math.round(source.sentiment)}
+        <span className="text-[10.5px] font-normal text-[var(--cat-ink-3)]">/100</span>
       </span>
     </div>
   )
@@ -51,7 +52,7 @@ function ColumnHeads(): JSX.Element {
     <div className="flex items-center gap-2.5 pb-1.5 text-[11px] font-medium text-[var(--cat-ink-3)]">
       <span className="flex-1">Engine · mentions</span>
       <span className="w-[72px] shrink-0">Weekly trend</span>
-      <span className="w-[64px] shrink-0 text-right">Sentiment /100</span>
+      <span className="w-[64px] shrink-0 text-right whitespace-nowrap">Sentiment</span>
     </div>
   )
 }
