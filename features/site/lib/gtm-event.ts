@@ -14,13 +14,14 @@ declare global {
 }
 
 /**
- * Sends a marketing event to Google Tag Manager and Google Analytics.
+ * Sends a marketing event to Google Analytics.
  *
- * - GTM: pushes `{ event, ...params }` onto `window.dataLayer`, so a GTM
- *   "Custom Event" trigger with the same event name can fire tags. The array
- *   is created if GTM has not loaded yet; GTM replays queued entries on load.
- * - GA4: also calls `gtag('event', ...)` when the consent-gated GA script is
- *   present, so the event shows up in GA without extra GTM setup.
+ * - Pushes `{ event, ...params }` onto `window.dataLayer`, the standard shape a
+ *   tag manager reads, should one be added to the site again. No GTM container
+ *   is loaded today: it loaded the Google Ads tag a second time, which sent
+ *   every conversion twice.
+ * - Calls `gtag('event', ...)` so the event reaches GA4 (when the visitor has
+ *   accepted analytics) without extra setup.
  *
  * Never pass personal data (names, emails) in `params`.
  */

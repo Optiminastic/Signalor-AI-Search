@@ -2,6 +2,7 @@
 
 import { awaitingCount } from '@/features/catalyst/agent-approvals'
 import { localToday } from '@/features/catalyst/calendar/calendar-model'
+import { useAgentUi } from '@/features/catalyst/components/agent-page/AgentUiContext'
 import {
   needsYou,
   openFixes,
@@ -15,6 +16,7 @@ import { useAgentActivity } from '@/hooks/useAgentActivity'
 import { useAgentApprovals } from '@/hooks/useAgentApprovals'
 import { useAgentStatus } from '@/hooks/useAgentStatus'
 import { usePlanCalendar } from '@/hooks/usePlanCalendar'
+import type { CalendarTask } from '@/lib/api/agent-mode-calendar'
 
 const UPCOMING_SHOWN = 5
 const ACTIVITY_SHOWN = 5
@@ -23,45 +25,56 @@ interface HomeOverviewProps {
   orgSlug: string
 }
 
-function links(orgSlug: string): { board: (tab: string) => string; calendar: string } {
-  const agent = `/dashboard/${orgSlug}/agent-mode`
-  return { board: tab => `${agent}?tab=${tab}`, calendar: `/dashboard/${orgSlug}/calendar` }
+function calendarHref(orgSlug: string): string {
+  return `/dashboard/${orgSlug}/calendar`
 }
 
-/** The brand at a glance under the composer: what needs the owner, what is next, what just happened. */
-export function HomeOverview({ orgSlug }: HomeOverviewProps): JSX.Element {
+/** What needs the owner, counted from approvals, the plan and connected tools. */
+function useNeeds(orgSlug: string, tasks: CalendarTask[]): NeedItem[] {
   const approvals = useAgentApprovals(orgSlug)
-  const tasks = usePlanCalendar(orgSlug).plan?.tasks ?? []
   const status = useAgentStatus(orgSlug)
-  const activity = useAgentActivity(orgSlug)
-  const today = localToday()
-  const href = links(orgSlug)
-  const items = needsYou({
+  return needsYou({
     draftsToReview: awaitingCount(approvals.pending),
     sitesMissingContact: approvals.needsContact.length,
     websiteFixes: openFixes(tasks),
     // Until the status loads, assume tools are connected rather than flash a prompt.
     toolsConnected: status ? status.connected.length : 1,
   })
-  const hrefFor = (item: NeedItem): string =>
-    'tab' in item.target ? href.board(item.target.tab) : href.calendar
+}
+
+export function HomeOverview({ orgSlug }: HomeOverviewProps): JSX.Element {
+  const tasks = usePlanCalendar(orgSlug).plan?.tasks ?? []
+  const items = useNeeds(orgSlug, tasks)
+  const activity = useAgentActivity(orgSlug)
+  const { setTab, setToolsOpen } = useAgentUi()
+  const today = localToday()
+  const calendar = calendarHref(orgSlug)
+  const open = (item: NeedItem): void => {
+    if ('tab' in item.target) return setTab(item.target.tab)
+    window.scrollTo({ top: 0, behavior: 'smooth' })
+    setToolsOpen(true)
+  }
   return (
     <div className="cat-stagger flex w-full flex-col gap-3">
       <section aria-label="Needs you" className="flex flex-col gap-2">
         <h2 className="text-[11px] font-semibold tracking-wider text-[var(--cat-ink-3)] uppercase">
           Needs you
         </h2>
-        <HomeNeedsYou items={items} hrefFor={hrefFor} />
+        <HomeNeedsYou
+          items={items}
+          hrefFor={item => ('calendar' in item.target ? calendar : null)}
+          onOpen={open}
+        />
       </section>
       <div className="grid gap-3 md:grid-cols-2">
         <HomeUpcoming
           tasks={upcoming(tasks, today, UPCOMING_SHOWN)}
           today={today}
-          calendarHref={href.calendar}
+          calendarHref={calendar}
         />
         <HomeActivity
           entries={activity.entries.slice(0, ACTIVITY_SHOWN)}
-          activityHref={href.board('activity')}
+          onOpenActivity={() => setTab('activity')}
         />
       </div>
     </div>

@@ -9,14 +9,11 @@ import { QueryProvider } from '@/components/providers/query-provider'
 import { Amplitude } from '@/features/site/amplitude'
 import { AffiliateCapture } from '@/features/site/components/analytics/affiliate-capture'
 import { AhrefsAnalytics } from '@/features/site/components/analytics/ahrefs-analytics'
+import { ConsentModeDefaults } from '@/features/site/components/analytics/consent-mode-defaults'
 import { ClarityInit } from '@/features/site/components/analytics/clarity'
 import { GitBookWidget } from '@/features/site/components/analytics/gitbook-widget'
 import { GoogleAdsTag } from '@/features/site/components/analytics/google-ads'
 import { GoogleAnalytics } from '@/features/site/components/analytics/google-analytics'
-import {
-  GoogleTagManager,
-  GoogleTagManagerNoScript,
-} from '@/features/site/components/analytics/google-tag-manager'
 import { ReferralCapture } from '@/features/site/components/analytics/referral-capture'
 import { CookieConsentBanner } from '@/features/site/components/cookies/cookie-consent'
 import { ChunkReloadGuard } from '@/features/site/components/system/chunk-reload-guard'
@@ -63,12 +60,12 @@ export default function SiteLayout({ children }: { children: React.ReactNode }):
         href="/blog/rss.xml"
       />
       <link rel="sitemap" type="application/xml" title="Sitemap" href="/sitemap.xml" />
-      <GoogleTagManagerNoScript />
+      {/* First, so Google sees consent defaults before any tag. */}
+      <ConsentModeDefaults />
       <JsonLd id="ld-organization" data={organizationJsonLd()} />
       <JsonLd id="ld-website" data={websiteJsonLd()} />
       <JsonLd id="ld-software" data={softwareApplicationJsonLd()} />
       <JsonLd id="ld-sitenav" data={siteNavigationJsonLd()} />
-      <GoogleTagManager />
       <ChunkReloadGuard />
       <Amplitude />
       <ClarityInit />
