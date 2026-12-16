@@ -1,13 +1,21 @@
 'use client'
 
-import { useEffect, useState } from 'react'
+import { useEffect, useState, type ReactNode } from 'react'
 
 import { reviewBrandProfile, updateBrandProfile } from '@/lib/api/brand-profile'
 import { useSession } from '@/lib/auth-client'
 import { ArrowLeft, ArrowRight, Loader2 } from '@/lib/icons'
 import { siteKey, useOnboardingWizardStore } from '@/stores/useOnboardingWizardStore'
 
-import { EMPTY_PROFILE, profileSources, toSections, type ProfileValues } from './profile-fields'
+import { BrandHeader } from './brand-header'
+import {
+  EMPTY_PROFILE,
+  filledFieldCount,
+  PROFILE_FIELD_COUNT,
+  profileSources,
+  toSections,
+  type ProfileValues,
+} from './profile-fields'
 import { ProfileForm } from './profile-form'
 import { useProfileDraft } from './use-profile-draft'
 
@@ -27,27 +35,68 @@ function Reading({ site }: { site: string }): JSX.Element {
   )
 }
 
-function Sources({ urls }: { urls: string[] }): JSX.Element | null {
-  if (urls.length === 0) {
-    return (
-      <p className="rounded-md border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-800">
-        We couldn&apos;t read your site, so the profile is empty. Fill it in: prompts and every
-        analysis use it.
-      </p>
-    )
-  }
+interface StepActionsProps {
+  ready: boolean
+  reading: boolean
+  saving: boolean
+  onBack: () => void
+  onSave: () => void
+  onSkip: () => void
+}
+
+function StepActions({
+  ready,
+  reading,
+  saving,
+  onBack,
+  onSave,
+  onSkip,
+}: StepActionsProps): JSX.Element {
   return (
-    <p className="text-[11px] leading-relaxed text-neutral-400">
-      Written only from {urls.length} sources:{' '}
-      {urls.map(u => siteKey(u) + new URL(u).pathname.replace(/\/$/, '')).join(', ')}. Anything we
-      couldn&apos;t find is left empty.
-    </p>
+    <div className="flex gap-2 lg:w-[360px]">
+      <button type="button" onClick={onBack} className={BACK_CLASS}>
+        <ArrowLeft className="h-4 w-4" />
+        Back
+      </button>
+      {ready ? (
+        <button type="button" onClick={onSave} disabled={saving} className={NEXT_CLASS}>
+          {saving ? <Loader2 className="h-4 w-4 animate-spin" /> : 'Looks right'}
+          {!saving && <ArrowRight className="h-4 w-4" />}
+        </button>
+      ) : (
+        <button type="button" onClick={onSkip} disabled={reading} className={NEXT_CLASS}>
+          Skip for now
+          <ArrowRight className="h-4 w-4" />
+        </button>
+      )}
+    </div>
+  )
+}
+
+interface ReadyProfileProps {
+  header: ReactNode
+  actions: ReactNode
+  form: ReactNode
+  error: string
+}
+
+/** Desktop: brand header with the actions beside it, the form below. Mobile: actions last. */
+function ReadyProfile({ header, actions, form, error }: ReadyProfileProps): JSX.Element {
+  return (
+    <div className="flex flex-col gap-3 lg:grid lg:grid-cols-[1fr_auto] lg:items-center">
+      {header}
+      <div className="order-last lg:order-none">{actions}</div>
+      <div className="space-y-2 lg:col-span-2">
+        {form}
+        {error && <p className="text-destructive text-xs font-medium">{error}</p>}
+      </div>
+    </div>
   )
 }
 
 /** Step 4: the brand profile, drafted from the site and Google, checked by the owner. */
 export function ProfileStep(): JSX.Element {
-  const { orgId, siteUrl, setStep, setPrompts } = useOnboardingWizardStore()
+  const { orgId, siteUrl, companyName, setStep, setPrompts } = useOnboardingWizardStore()
   const { data: session } = useSession()
   const draft = useProfileDraft(orgId)
   const [values, setValues] = useState<ProfileValues>(EMPTY_PROFILE)
@@ -75,44 +124,47 @@ export function ProfileStep(): JSX.Element {
     }
   }
 
+  const actions = (
+    <StepActions
+      ready={draft.status === 'ready'}
+      reading={draft.status === 'reading'}
+      saving={saving}
+      onBack={() => setStep('url')}
+      onSave={save}
+      onSkip={() => setStep('install')}
+    />
+  )
+
+  if (draft.status === 'ready') {
+    return (
+      <ReadyProfile
+        header={
+          <BrandHeader
+            name={companyName}
+            site={siteKey(siteUrl)}
+            sources={profileSources(draft.profile)}
+            filled={filledFieldCount(values)}
+            total={PROFILE_FIELD_COUNT}
+          />
+        }
+        actions={actions}
+        form={<ProfileForm values={values} onChange={setValues} disabled={saving} />}
+        error={error}
+      />
+    )
+  }
+
   return (
     <div className="space-y-4">
-      {draft.status === 'reading' && <Reading site={siteKey(siteUrl)} />}
-      {draft.status === 'failed' && (
+      {draft.status === 'reading' ? (
+        <Reading site={siteKey(siteUrl)} />
+      ) : (
         <p className="rounded-md border border-neutral-200 bg-white px-3 py-4 text-center text-xs text-neutral-500">
           We couldn&apos;t build the profile right now. Skip this step; it&apos;s filled in after
           your first analysis and you can edit it under Brand profile.
         </p>
       )}
-      {draft.status === 'ready' && (
-        <>
-          <Sources urls={profileSources(draft.profile)} />
-          <ProfileForm values={values} onChange={setValues} disabled={saving} />
-        </>
-      )}
-      {error && <p className="text-destructive text-xs font-medium">{error}</p>}
-      <div className="flex gap-2">
-        <button type="button" onClick={() => setStep('url')} className={BACK_CLASS}>
-          <ArrowLeft className="h-4 w-4" />
-          Back
-        </button>
-        {draft.status === 'ready' ? (
-          <button type="button" onClick={save} disabled={saving} className={NEXT_CLASS}>
-            {saving ? <Loader2 className="h-4 w-4 animate-spin" /> : 'Looks right'}
-            {!saving && <ArrowRight className="h-4 w-4" />}
-          </button>
-        ) : (
-          <button
-            type="button"
-            onClick={() => setStep('install')}
-            disabled={draft.status === 'reading'}
-            className={NEXT_CLASS}
-          >
-            Skip for now
-            <ArrowRight className="h-4 w-4" />
-          </button>
-        )}
-      </div>
+      {actions}
     </div>
   )
 }

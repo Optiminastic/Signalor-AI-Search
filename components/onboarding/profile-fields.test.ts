@@ -2,7 +2,15 @@ import { describe, expect, it } from 'vitest'
 
 import { brandProfileSchema } from '@/lib/api/brand-profile'
 
-import { items, profileSources, toSections, toValues } from './profile-fields'
+import {
+  EMPTY_PROFILE,
+  filledFieldCount,
+  items,
+  PROFILE_FIELD_COUNT,
+  profileSources,
+  toSections,
+  toValues,
+} from './profile-fields'
 
 const PROFILE = brandProfileSchema.parse({
   identity: { name: 'LTM', url: 'https://ltm.com', short_description: 'IT services.' },
@@ -39,5 +47,14 @@ describe('onboarding brand profile fields', () => {
   it('splits items and lists the sources', () => {
     expect(items('a, b\nc', true)).toEqual(['a', 'b', 'c'])
     expect(profileSources(PROFILE)).toEqual(['https://ltm.com', 'https://ltm.com/about'])
+  })
+})
+
+describe('profile completeness', () => {
+  it('counts only the fields with something in them', () => {
+    expect(PROFILE_FIELD_COUNT).toBe(7)
+    expect(filledFieldCount(EMPTY_PROFILE)).toBe(0)
+    expect(filledFieldCount({ ...EMPTY_PROFILE, summary: ' x ', markets: '   ' })).toBe(1)
+    expect(filledFieldCount(toValues(PROFILE))).toBe(PROFILE_FIELD_COUNT)
   })
 })
