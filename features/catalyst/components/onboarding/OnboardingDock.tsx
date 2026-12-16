@@ -4,7 +4,9 @@ import Link from 'next/link'
 import { useState } from 'react'
 
 import { TickBar } from '@/features/catalyst/components/brands/BrandBits'
+import { MoreSetup } from '@/features/catalyst/components/onboarding/MoreSetup'
 import { useActiveProject } from '@/hooks/useActiveProject'
+import { useFirstWins } from '@/hooks/useFirstWins'
 import { useMounted } from '@/hooks/useMounted'
 import { useOnboardingSteps, type OnboardingStep } from '@/hooks/useOnboardingSteps'
 import { Check, ChevronDown, ChevronRight, ListChecks, PartyPopper } from '@/lib/icons'
@@ -112,7 +114,9 @@ function AllDone({ onDismiss }: { onDismiss: () => void }): JSX.Element {
 }
 
 interface DockProps {
+  title: string
   steps: OnboardingStep[]
+  more: OnboardingStep[]
   completed: number
   total: number
   allDone: boolean
@@ -122,13 +126,14 @@ interface DockProps {
 }
 
 interface DockHeaderProps {
+  title: string
   completed: number
   total: number
   open: boolean
   onToggle: () => void
 }
 
-function DockHeader({ completed, total, open, onToggle }: DockHeaderProps): JSX.Element {
+function DockHeader({ title, completed, total, open, onToggle }: DockHeaderProps): JSX.Element {
   return (
     <button
       type="button"
@@ -139,7 +144,7 @@ function DockHeader({ completed, total, open, onToggle }: DockHeaderProps): JSX.
       <span className="text-primary-ink grid h-6 w-6 shrink-0 place-items-center rounded-full bg-[#e04a3d]/10">
         <ListChecks size={14} />
       </span>
-      <span className="flex-1 truncate">Getting started</span>
+      <span className="flex-1 truncate">{title}</span>
       <span className="rounded-full bg-[var(--cat-hover)] px-2 py-0.5 text-[11px] text-[var(--cat-ink-2)] tabular-nums">
         {completed}/{total}
       </span>
@@ -151,9 +156,22 @@ function DockHeader({ completed, total, open, onToggle }: DockHeaderProps): JSX.
   )
 }
 
+function StepList({ steps }: { steps: OnboardingStep[] }): JSX.Element {
+  const activeId = steps.find(s => !s.done)?.id
+  return (
+    <div className="max-h-[40vh] space-y-0.5 overflow-y-auto border-t border-[var(--cat-card-border)] p-1.5">
+      {steps.map(s => (
+        <StepRow key={s.id} step={s} active={s.id === activeId} />
+      ))}
+    </div>
+  )
+}
+
 /** The checklist, docked in the sidebar: a header row that opens the steps right beneath it. */
 function ExpandedDock({
+  title,
   steps,
+  more,
   completed,
   total,
   allDone,
@@ -161,10 +179,15 @@ function ExpandedDock({
   onToggle,
   onDismiss,
 }: DockProps): JSX.Element {
-  const activeId = steps.find(s => !s.done)?.id
   return (
     <div className="mb-2 rounded-xl border border-[var(--cat-card-border)] bg-[var(--cat-card)]">
-      <DockHeader completed={completed} total={total} open={open} onToggle={onToggle} />
+      <DockHeader
+        title={title}
+        completed={completed}
+        total={total}
+        open={open}
+        onToggle={onToggle}
+      />
       <div className="px-3 pb-2.5">
         <TickBar
           value={(completed / total) * 100}
@@ -172,32 +195,25 @@ function ExpandedDock({
           showValue={false}
         />
       </div>
-      {open &&
-        (allDone ? (
-          <AllDone onDismiss={onDismiss} />
-        ) : (
-          <div className="max-h-[40vh] space-y-0.5 overflow-y-auto border-t border-[var(--cat-card-border)] p-1.5">
-            {steps.map(s => (
-              <StepRow key={s.id} step={s} active={s.id === activeId} />
-            ))}
-          </div>
-        ))}
+      {open && (allDone ? <AllDone onDismiss={onDismiss} /> : <StepList steps={steps} />)}
+      {open && more.length > 0 && <MoreSetup steps={more} />}
     </div>
   )
 }
 
 /** On the narrow rail there is no room for a list: one button to the next step, with the count. */
 function RailDock({
+  title,
   steps,
   completed,
   total,
-}: Omit<DockProps, 'open' | 'onToggle' | 'onDismiss' | 'allDone'>): JSX.Element {
+}: Omit<DockProps, 'more' | 'open' | 'onToggle' | 'onDismiss' | 'allDone'>): JSX.Element {
   const next = steps.find(s => !s.done)
   return (
     <Link
       href={next?.href ?? '#'}
-      aria-label={`Getting started, ${completed} of ${total} done`}
-      title={`Getting started ${completed}/${total}`}
+      aria-label={`${title}, ${completed} of ${total} done`}
+      title={`${title} ${completed}/${total}`}
       className="text-primary-ink relative mb-2 grid h-9 w-9 place-items-center rounded-lg bg-[#e04a3d]/10 transition-colors hover:bg-[#e04a3d]/20"
     >
       <ListChecks size={17} />
@@ -212,14 +228,23 @@ function RailDock({
 export function OnboardingDock({ collapsed }: { collapsed: boolean }): JSX.Element | null {
   const mounted = useMounted()
   const { orgSlug } = useActiveProject()
-  const { steps, completed, total, allDone } = useOnboardingSteps()
+  const setup = useOnboardingSteps()
+  const firstWins = useFirstWins()
+  // While a quick win is open the dock guides through those; setup steps fold under "More setup".
+  const focused = !firstWins.allDone
+  const { completed, total, allDone } = focused ? { ...firstWins, allDone: false } : setup
+  const steps = focused ? firstWins.wins : setup.steps
+  const title = focused ? 'First 3 wins' : 'Getting started'
+  const more = focused ? setup.steps : []
   const { open, dismissed, toggle, dismiss } = useOnboardingVisibility()
   if (!mounted || !orgSlug || dismissed) return null
 
-  if (collapsed) return <RailDock steps={steps} completed={completed} total={total} />
+  if (collapsed) return <RailDock title={title} steps={steps} completed={completed} total={total} />
   return (
     <ExpandedDock
+      title={title}
       steps={steps}
+      more={more}
       completed={completed}
       total={total}
       allDone={allDone}

@@ -5,6 +5,7 @@ import { CardHead } from '@/features/catalyst/components/CardHead'
 import { DataState } from '@/features/catalyst/components/DataState'
 import { GREEN, NEG, YELLOW } from '@/features/catalyst/constants'
 import { useCrawlerAccess, type EngineGroup } from '@/hooks/useCrawlerAccess'
+import { useMarkBotChecked } from '@/hooks/useMarkBotChecked'
 import type { CrawlerAccessStatus } from '@/lib/api/crawler'
 
 interface StatusStyle {
@@ -114,6 +115,7 @@ function Headline({
  */
 export function CrawlerAccessCard({ slug }: { slug: string | undefined }): JSX.Element {
   const { data, isLoading, isError } = useCrawlerAccess(slug)
+  useMarkBotChecked(slug, Boolean(data && data.groups.length > 0))
 
   return (
     <Card>
