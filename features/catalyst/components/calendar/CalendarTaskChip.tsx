@@ -4,25 +4,44 @@ import type { CalendarTask } from '@/lib/api/agent-mode-calendar'
 
 interface CalendarTaskChipProps {
   task: CalendarTask
+  /** Show the whole title over several lines (the week has room); else cut it to one line. */
+  wrap?: boolean
+  /** Opens the task's details. */
+  onOpen: (taskId: number) => void
 }
 
-/** One task inside a day cell: a channel-coloured dot and the title. Skipped tasks are struck through. */
-export function CalendarTaskChip({ task }: CalendarTaskChipProps): JSX.Element {
-  const channel = channelMeta(task.channel)
+/** A soft tint of the chip's own colour, so every channel reads the same on light and dark. */
+function tint(color: string): string {
+  return `color-mix(in srgb, ${color} 11%, transparent)`
+}
+
+/** One task inside a day cell: a channel-tinted pill with a dot and the title; pressing it opens the task. */
+export function CalendarTaskChip({
+  task,
+  wrap = false,
+  onOpen,
+}: CalendarTaskChipProps): JSX.Element {
+  const color = task.working ? BRAND : channelMeta(task.channel).color
   const skipped = task.status === 'skipped'
+  const state = task.working ? 'the agent is working on it now' : statusMeta(task.status).label
   return (
-    <span
-      title={`${typeLine(task.channel)}: ${task.title} (${task.working ? 'the agent is working on it now' : statusMeta(task.status).label})`}
-      className="flex min-w-0 items-center gap-1.5 rounded-md bg-[var(--cat-hover)] px-1.5 py-1 text-[11.5px] leading-tight text-[var(--cat-ink)]"
+    <button
+      type="button"
+      onClick={() => onOpen(task.id)}
+      title={`${typeLine(task.channel)}: ${task.title} (${state})`}
+      className={`flex min-w-0 gap-1.5 rounded-lg ${wrap ? 'items-start' : 'items-center'} relative z-10 w-full px-2 py-[5px] text-left text-[11px] leading-tight font-medium text-[var(--cat-ink)] transition-[filter] hover:brightness-95 focus-visible:ring-2 focus-visible:ring-[#e04a3d] focus-visible:outline-none dark:hover:brightness-125`}
+      style={{ backgroundColor: tint(color) }}
     >
       <span
         aria-hidden
-        className={`size-1.5 shrink-0 rounded-full ${task.working ? 'animate-pulse ring-2 ring-[#e04a3d]/30' : ''}`}
-        style={{ backgroundColor: task.working ? BRAND : channel.color }}
+        className={`size-1.5 shrink-0 rounded-full ${wrap ? 'mt-[3px]' : ''} ${task.working ? 'animate-pulse' : ''}`}
+        style={{ backgroundColor: color }}
       />
-      <span className={`truncate ${skipped ? 'text-[var(--cat-ink-3)] line-through' : ''}`}>
+      <span
+        className={`${wrap ? '[overflow-wrap:anywhere]' : 'truncate'} ${skipped ? 'text-[var(--cat-ink-3)] line-through' : ''}`}
+      >
         {task.title}
       </span>
-    </span>
+    </button>
   )
 }
