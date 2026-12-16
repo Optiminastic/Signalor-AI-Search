@@ -26,7 +26,7 @@ const INITIAL_FORM: LeadForm = {
   brands_count: '',
   current_investment: '',
   support_level: '',
-  preferred_currency: 'GBP',
+  preferred_currency: 'INR',
   team_size: '',
 }
 
