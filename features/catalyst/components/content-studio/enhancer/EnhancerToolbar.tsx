@@ -6,6 +6,7 @@ import { Download, Sparkles } from '@/lib/icons'
 
 import { scoreWithApplied, sectionsCsv } from './section-math'
 import type { PageSectionsState } from './usePageSections'
+import { WireframeUpload } from './WireframeUpload'
 
 interface EnhancerToolbarProps {
   state: PageSectionsState
@@ -94,7 +95,7 @@ function AuditActions({ audit, applied, onApplyAll, canApply }: AuditActionsProp
   )
 }
 
-/** Page picker, scan, score, CSV export and Apply All, above the sections. */
+/** Page picker, scan, score, CSV export, Apply All and the wireframe upload, above the sections. */
 export function EnhancerToolbar({
   state,
   onApplyAll,
@@ -116,6 +117,7 @@ export function EnhancerToolbar({
           canApply={canApply}
         />
       )}
+      <WireframeUpload />
     </div>
   )
 }

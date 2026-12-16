@@ -26,6 +26,8 @@ interface RequestOptions {
 
 interface RequestConfig extends RequestOptions {
   body?: unknown
+  /** Read the response as a file instead of JSON. */
+  asBlob?: boolean
 }
 
 function buildUrl(path: string, params?: RequestOptions['params']): string {
@@ -86,16 +88,23 @@ async function withViewAs(cfg: RequestConfig): Promise<RequestConfig> {
   return { ...asOwner(cfg, owner), headers }
 }
 
+function serializeBody(body: unknown): BodyInit | undefined {
+  if (body === undefined || body === null) return undefined
+  return body instanceof FormData ? body : JSON.stringify(body)
+}
+
 async function request<T>(method: string, path: string, rawCfg: RequestConfig = {}): Promise<T> {
-  const { params, headers, signal, body } = await withViewAs(rawCfg)
+  const { params, headers, signal, body, asBlob } = await withViewAs(rawCfg)
+  const isForm = body instanceof FormData
   let res: Response
   try {
     res = await fetch(buildUrl(path, params), {
       method,
-      headers: { 'Content-Type': 'application/json', ...headers },
+      // A form sets its own multipart boundary; forcing JSON here would break the upload.
+      headers: isForm ? headers : { 'Content-Type': 'application/json', ...headers },
       // Send better-auth session cookies to the backend when same-site.
       credentials: 'include',
-      body: body !== undefined && body !== null ? JSON.stringify(body) : undefined,
+      body: serializeBody(body),
       // Fail fast (esp. for server-side fetches to an unreachable backend).
       signal: signal ?? AbortSignal.timeout(10_000),
     })
@@ -107,6 +116,7 @@ async function request<T>(method: string, path: string, rawCfg: RequestConfig = 
     throw new ApiError(message, res.status, body)
   }
   if (res.status === 204) return undefined as T
+  if (asBlob) return (await res.blob()) as T
   return res.json() as Promise<T>
 }
 
@@ -124,4 +134,13 @@ export function apiPatch<T>(path: string, body?: unknown, opts: RequestOptions =
 
 export function apiDelete<T>(path: string, body?: unknown, opts: RequestOptions = {}): Promise<T> {
   return request<T>('DELETE', path, { ...opts, body })
+}
+
+/** POST a form (a file upload) and read the answer back as a file. */
+export function apiPostFormForBlob(
+  path: string,
+  form: FormData,
+  opts: RequestOptions = {},
+): Promise<Blob> {
+  return request<Blob>('POST', path, { ...opts, body: form, asBlob: true })
 }
