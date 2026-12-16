@@ -104,8 +104,8 @@ export function BulkImportDomains({
         <span className="text-ink font-medium">
           Site, Link type, Domain type, DA, DR, Spam score, Organic traffic, Niches
         </span>{' '}
-        and <span className="text-ink font-medium">Our cost</span>. Country, Customer price and
-        Delivery days are optional. The template&apos;s Help sheet explains each column.
+        and <span className="text-ink font-medium">Our cost</span>. Country and Delivery days are
+        optional. The template&apos;s Help sheet explains each column.
       </p>
 
       <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
@@ -148,8 +148,8 @@ export function BulkImportDomains({
           />
         </div>
         <p className="text-ink-3 col-span-2 text-[12px] md:col-span-4">
-          Rows without a customer price are saved but not shown to customers until they&apos;re
-          priced, and have no margin until then.
+          Customer price is set automatically: our cost plus a 30% commission. A Customer price
+          column in an older sheet is ignored.
         </p>
         <div className="col-span-2 flex flex-wrap items-center gap-3 md:col-span-4">
           <button type="button" onClick={read} disabled={reading} className="btn btn-solid">

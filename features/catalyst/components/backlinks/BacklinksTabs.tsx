@@ -14,11 +14,11 @@ import type { BacklinkNav } from './explorer/useBacklinkNav'
 const TABS: { value: BacklinkTab; label: string; icon: LucideIcon }[] = [
   { value: 'overview', label: 'Overview', icon: BarChart3 },
   { value: 'backlinks', label: 'Backlinks', icon: Link2 },
+  { value: 'marketplace', label: 'Marketplace', icon: Store },
   { value: 'anchors', label: 'Anchors', icon: Quote },
   { value: 'domains', label: 'Referring domains', icon: Globe },
   { value: 'pages', label: 'Indexed pages', icon: FileText },
   { value: 'gaps', label: 'Citation Gaps', icon: Link2 },
-  { value: 'marketplace', label: 'Marketplace', icon: Store },
 ]
 
 /** The Backlinks tabs, as links: switching tab keeps the chosen domain, drops filters. */

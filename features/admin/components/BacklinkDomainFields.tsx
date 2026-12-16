@@ -49,7 +49,6 @@ export type DomainDefaults = Partial<
     | 'lead_time_days'
     | 'wholesale'
     | 'currency'
-    | 'retail'
     | 'niche_tags'
     | 'sku',
     string
@@ -166,11 +165,12 @@ export function BacklinkDomainFields({
           id={id('spam_score')}
           name={id('spam_score')}
           defaultValue={d.spam_score}
-          type="number"
+          type="text"
           required
-          min={0}
-          max={100}
-          placeholder="0–100"
+          inputMode="numeric"
+          pattern="(100|[1-9]?[0-9])|[Nn]/?[Aa]"
+          title="A number from 0 to 100, or N/A if unknown"
+          placeholder="0–100 or N/A"
           className="field tabular-nums"
         />
       </div>
@@ -254,23 +254,7 @@ export function BacklinkDomainFields({
           ))}
         </select>
       </div>
-      <div>
-        <label htmlFor={id('retail')} className={labelCls}>
-          Customer price {opt}
-        </label>
-        <input
-          id={id('retail')}
-          name={id('retail')}
-          defaultValue={d.retail}
-          type="number"
-          min={0}
-          step="0.01"
-          inputMode="decimal"
-          placeholder="150.00"
-          className="field tabular-nums"
-        />
-      </div>
-      <div className="col-span-2 md:col-span-3">
+      <div className="col-span-2 md:col-span-4">
         <label htmlFor={id('niche_tags')} className={labelCls}>
           Niches
         </label>
@@ -305,8 +289,7 @@ export function BacklinkDomainFields({
         </div>
       ) : null}
       <p className="text-ink-3 col-span-2 text-[12px] md:col-span-6">
-        Without a customer price the domain is saved but not shown to customers until it&apos;s
-        priced.
+        Customers pay our cost plus a 30% commission. The customer price is set automatically.
       </p>
     </div>
   )
