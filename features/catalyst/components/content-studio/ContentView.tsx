@@ -9,7 +9,8 @@ import { ContentDialogs, type ContentDialog } from './ContentDialogs'
 import { ContentHome, type ContentTab } from './ContentHome'
 import { useContentPage, type ContentPage } from './useContentPage'
 
-const SUBTITLE = "Write articles from your brand's facts, in the format and voice you choose."
+const SUBTITLE =
+  "Write articles from your brand's facts, and improve your own pages in your brand's voice."
 
 interface NewButtonProps {
   tab: ContentTab
@@ -72,7 +73,7 @@ export function ContentView(): JSX.Element {
       <DashHeader
         title="Content"
         subtitle={SUBTITLE}
-        action={page.openId ? undefined : newButton}
+        action={page.openId || page.tab === 'enhancer' ? undefined : newButton}
       />
       <Body page={page} />
       {dialog && slug && templates ? (
