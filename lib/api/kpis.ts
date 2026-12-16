@@ -28,6 +28,8 @@ export const overviewKpisSchema = z.object({
     })
     .optional(),
   share_of_voice: kpiSchema,
+  /** The brand's mentions / all brand mentions (it plus tracked competitors): the Leaderboard's SOV. */
+  competitive_share_of_voice: kpiSchema.optional(),
   citation_share: kpiSchema,
   sentiment: kpiSchema,
   ai_traffic: z.object({
