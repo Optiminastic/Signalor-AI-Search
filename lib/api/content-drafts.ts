@@ -48,6 +48,8 @@ export const draftSchema = draftSummarySchema.extend({
   /** The writer produced FAQs, so the switch can bring them back. */
   has_faq: z.boolean().default(false),
   published_at: z.string().nullable().default(null),
+  /** Where the page was sent as a draft in the brand's WordPress; empty until it was sent. */
+  cms_edit_url: z.string().default(''),
   /** The brand's byline from Brand Profile; null until someone sets it. */
   author: z
     .object({ name: z.string(), bio: z.string().default('') })
@@ -257,5 +259,15 @@ export async function publishDraft(
     email: email(userEmail),
     url,
   })
+  return draftSchema.parse(data)
+}
+
+/** Send a finished page to the brand's connected WordPress as a draft post. */
+export async function pushDraftToWordpress(
+  slug: string,
+  userEmail: string,
+  id: number,
+): Promise<ContentDraft> {
+  const data = await apiPost<unknown>(`${base(slug)}${id}/wordpress/`, { email: email(userEmail) })
   return draftSchema.parse(data)
 }
