@@ -1,8 +1,13 @@
-import { ArrowRight } from 'lucide-react'
+import { CalendarDays } from 'lucide-react'
 import Link from 'next/link'
 
-import { channelMeta, typeLine } from '@/features/catalyst/calendar/calendar-model'
-import { dayWord } from '@/features/catalyst/components/agent-page/home/home-model'
+import { channelMeta, TYPE_LABEL, taskType } from '@/features/catalyst/calendar/calendar-model'
+import {
+  groupByDay,
+  splitTitle,
+  taskSubline,
+} from '@/features/catalyst/components/agent-page/home/home-model'
+import { HomePanel, HomePanelEmpty } from '@/features/catalyst/components/agent-page/home/HomePanel'
 import type { CalendarTask } from '@/lib/api/agent-mode-calendar'
 
 interface HomeUpcomingProps {
@@ -11,43 +16,62 @@ interface HomeUpcomingProps {
   calendarHref: string
 }
 
-/** The next tasks on the Calendar, what the agent is on right now first. */
-export function HomeUpcoming({ tasks, today, calendarHref }: HomeUpcomingProps): JSX.Element {
+const ROW =
+  'flex items-center gap-3 px-4 py-2 transition-colors hover:bg-[var(--cat-hover)] focus-visible:bg-[var(--cat-hover)] focus-visible:outline-none'
+
+function TaskRow({ task, href }: { task: CalendarTask; href: string }): JSX.Element {
+  const { lead, subject } = splitTitle(task.title)
+  const meta = channelMeta(task.channel)
+  const type = TYPE_LABEL[taskType(task.channel)]
+  const subline = taskSubline(lead, meta.label, type)
   return (
-    <section className="flex flex-col rounded-xl border border-[var(--cat-border)] bg-[var(--cat-content)]/85">
-      <header className="flex items-center justify-between px-4 pt-3.5 pb-2">
-        <h2 className="text-[13.5px] font-semibold text-[var(--cat-ink)]">Coming up</h2>
-        <Link
-          href={calendarHref}
-          className="flex items-center gap-1 text-[12px] font-medium text-[var(--cat-ink-2)] hover:text-[var(--cat-ink)]"
-        >
-          Calendar <ArrowRight size={12} strokeWidth={2.2} aria-hidden="true" />
-        </Link>
-      </header>
-      {tasks.length === 0 ? (
-        <p className="px-4 pb-4 text-[12.5px] text-[var(--cat-ink-3)]">Nothing scheduled yet.</p>
+    <Link href={href} className={ROW}>
+      <span
+        aria-hidden
+        className={`h-8 w-[3px] shrink-0 rounded-full ${task.working ? 'animate-pulse' : ''}`}
+        style={{ backgroundColor: meta.color }}
+      />
+      <span className="min-w-0 flex-1">
+        <span className="block truncate text-[13px] text-[var(--cat-ink)]">{subject}</span>
+        {subline && (
+          <span className="block truncate text-[11.5px] text-[var(--cat-ink-3)]">{subline}</span>
+        )}
+      </span>
+      <span className="shrink-0 rounded-full border border-[var(--cat-border)] px-2 py-0.5 text-[10.5px] font-medium text-[var(--cat-ink-2)]">
+        {type}
+      </span>
+    </Link>
+  )
+}
+
+/** The next tasks on the Calendar under day headings, what the agent is on now first. */
+export function HomeUpcoming({ tasks, today, calendarHref }: HomeUpcomingProps): JSX.Element {
+  const groups = groupByDay(tasks, today)
+  return (
+    <HomePanel
+      title="Coming up"
+      icon={CalendarDays}
+      link={{ label: 'Calendar', href: calendarHref }}
+    >
+      {groups.length === 0 ? (
+        <HomePanelEmpty>Nothing scheduled yet. The next plan fills this in.</HomePanelEmpty>
       ) : (
-        <ul className="divide-y divide-[var(--cat-border)]">
-          {tasks.map(task => (
-            <li key={task.id} className="flex items-start gap-3 px-4 py-2.5">
-              <span
-                aria-hidden
-                className={`mt-[7px] size-2 shrink-0 rounded-full ${task.working ? 'animate-pulse' : ''}`}
-                style={{ backgroundColor: channelMeta(task.channel).color }}
-              />
-              <span className="min-w-0 flex-1">
-                <span className="block truncate text-[13px] text-[var(--cat-ink)]">
-                  {task.title}
-                </span>
-                <span className="block text-[11.5px] text-[var(--cat-ink-3)]">
-                  {task.working ? 'Working on it now' : dayWord(task.scheduledFor, today)} ·{' '}
-                  {typeLine(task.channel)}
-                </span>
-              </span>
-            </li>
+        <div className="py-1.5">
+          {groups.map(group => (
+            <div key={group.day}>
+              <p className="flex items-center gap-1.5 px-4 pt-2 pb-1 text-[10.5px] font-semibold tracking-wider text-[var(--cat-ink-3)] uppercase">
+                {group.day === 'now' && (
+                  <span aria-hidden className="size-1.5 animate-pulse rounded-full bg-[#e04a3d]" />
+                )}
+                {group.label}
+              </p>
+              {group.tasks.map(task => (
+                <TaskRow key={task.id} task={task} href={calendarHref} />
+              ))}
+            </div>
           ))}
-        </ul>
+        </div>
       )}
-    </section>
+    </HomePanel>
   )
 }

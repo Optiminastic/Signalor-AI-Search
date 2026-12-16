@@ -25,6 +25,10 @@ export const env = createEnv({
     // NEXT_PUBLIC_ name would hand that capability to every browser. Unset =
     // crawler reporting stays dormant.
     SIGNALOR_CRAWLER_INGEST_TOKEN: z.string().optional(),
+    // Comma-separated staff emails allowed to sign up / sign in with a password
+    // (accounts with no inbox, e.g. the read-only platform viewer). Empty = nobody:
+    // everyone else signs in with an emailed code or Google, as before.
+    STAFF_PASSWORD_EMAILS: z.string().optional(),
   },
   client: {
     NEXT_PUBLIC_APP_URL: z.string().url(),
@@ -53,6 +57,7 @@ export const env = createEnv({
     RESEND_API_KEY: process.env.RESEND_API_KEY,
     FROM_EMAIL: process.env.FROM_EMAIL,
     SIGNALOR_CRAWLER_INGEST_TOKEN: process.env.SIGNALOR_CRAWLER_INGEST_TOKEN,
+    STAFF_PASSWORD_EMAILS: process.env.STAFF_PASSWORD_EMAILS,
     NEXT_PUBLIC_APP_URL: process.env.NEXT_PUBLIC_APP_URL,
     NEXT_PUBLIC_API_URL: process.env.NEXT_PUBLIC_API_URL,
     NEXT_PUBLIC_USE_STUBS: process.env.NEXT_PUBLIC_USE_STUBS,

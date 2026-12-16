@@ -12,7 +12,9 @@ import { create } from 'zustand'
  * tracker should run until the user has either Accepted or Rejected.
  */
 
-const STORAGE_KEY = 'signalor-consent-v1'
+/** Where the choice is saved; the consent-mode bootstrap reads it before React loads. */
+export const CONSENT_STORAGE_KEY = 'signalor-consent-v1'
+const STORAGE_KEY = CONSENT_STORAGE_KEY
 
 export interface ConsentState {
   necessary: true // always true, can't be toggled

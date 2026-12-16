@@ -2,6 +2,7 @@ import type { ReactNode } from 'react'
 
 import { AgentChatPanel } from '@/features/catalyst/components/agent-chat/AgentChatPanel'
 import { GlobalBar } from '@/features/catalyst/components/GlobalBar'
+import { ViewAsBanner } from '@/features/catalyst/components/platform/ViewAsBanner'
 import { Sidebar } from '@/features/catalyst/components/Sidebar'
 
 // BoardUI layout: only the sidebar is a floating card. The main content is
@@ -31,7 +32,8 @@ export function CatalystShell({ children }: CatalystShellProps): JSX.Element {
             `relative` keeps absolutely positioned descendants (sr-only labels, tooltips)
             inside this scroll; without it they anchor to the page and make the whole
             window scroll too (a second scrollbar). */}
-        <div className="relative -mx-3 mt-3 flex min-h-0 min-w-0 flex-1 flex-col overflow-y-auto px-3 pb-3">
+        <div className="relative -mx-3 mt-3 flex min-h-0 min-w-0 flex-1 flex-col overflow-y-auto px-3 pb-3 [scrollbar-color:var(--cat-border)_transparent] [scrollbar-width:thin]">
+          <ViewAsBanner />
           {children}
         </div>
       </main>

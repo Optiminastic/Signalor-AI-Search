@@ -16,7 +16,7 @@ interface MarketingShellProps {
  */
 export function MarketingShell({ children }: MarketingShellProps): JSX.Element {
   return (
-    <div className="min-h-screen bg-[#fafafa] font-sans">
+    <div className="min-h-screen overflow-x-clip bg-[#fafafa] font-sans">
       <LandingNav />
       {children}
       <HomeCta />
