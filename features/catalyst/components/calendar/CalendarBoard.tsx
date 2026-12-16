@@ -1,30 +1,28 @@
 'use client'
 
-import { useMemo, useState } from 'react'
+import { useState } from 'react'
 
+import { eventFilters, viewTitle } from '@/features/catalyst/calendar/calendar-view-model'
 import {
-  ALL_CHANNELS,
-  calendarWeeks,
-  filterByType,
-  localToday,
-  typeOptions,
-  type CalendarWeek,
-} from '@/features/catalyst/calendar/calendar-model'
+  useCalendarBoard,
+  type CalendarBoardState,
+} from '@/features/catalyst/calendar/useCalendarBoard'
+import { AgentStatusChip } from '@/features/catalyst/components/calendar/AgentStatusChip'
+import { AgentWorkingTasks } from '@/features/catalyst/components/calendar/AgentWorkingTasks'
 import { CalendarDayPanel } from '@/features/catalyst/components/calendar/CalendarDayPanel'
+import { FilterPills } from '@/features/catalyst/components/calendar/CalendarFilterPills'
 import { CalendarGrid } from '@/features/catalyst/components/calendar/CalendarGrid'
+import { CalendarHeader } from '@/features/catalyst/components/calendar/CalendarHeader'
+import { CalendarList } from '@/features/catalyst/components/calendar/CalendarList'
 import type { FlowLinks } from '@/features/catalyst/components/calendar/FlowNextStep'
-import { TaskFlowSheet } from '@/features/catalyst/components/calendar/TaskFlowSheet'
-import { WorkingNow } from '@/features/catalyst/components/calendar/WorkingNow'
-import { Card } from '@/features/catalyst/components/Card'
-import { Segmented } from '@/features/catalyst/components/overview/Segmented'
+import { TaskDetailDialog } from '@/features/catalyst/components/calendar/task-detail/TaskDetailDialog'
 import type { PlanTaskChoice } from '@/lib/api/agent-mode-approvals'
-import type { PlanCalendar } from '@/lib/api/agent-mode-calendar'
+import type { CalendarTask, PlanCalendar } from '@/lib/api/agent-mode-calendar'
 
 interface CalendarBoardProps {
   orgSlug: string
   plan: PlanCalendar
   actions: {
-    agentHref: string
     busyTaskId: number | null
     onSetStatus: (taskId: number, status: PlanTaskChoice) => void
   }
@@ -33,55 +31,97 @@ interface CalendarBoardProps {
   routines: { title: string; weekday: number }[]
 }
 
-/** The day to open first: today when it is in the plan, else the plan's first day with work. */
-function firstDay(weeks: CalendarWeek[]): string | null {
-  const days = weeks.flat().filter(d => d.inPlan)
-  return (days.find(d => d.isToday) ?? days.find(d => d.tasks.length > 0) ?? days[0])?.iso ?? null
+interface BodyProps {
+  board: CalendarBoardState
+  title: string
+  onOpen: (taskId: number) => void
 }
 
-/** The plan as weeks, for the chosen task type, with the agent's routines on their weekday. */
-function useWeeks({ plan, routines }: CalendarBoardProps, type: string): CalendarWeek[] {
-  return useMemo(
-    () =>
-      calendarWeeks({
-        ...plan,
-        tasks: filterByType(plan.tasks, type),
-        today: localToday(),
-        routines,
-      }),
-    [plan, type, routines],
+/** The grid (or agenda) with the selected day beside it on wide screens and below it on narrow ones. */
+function BoardBody({ board, title, onOpen }: BodyProps): JSX.Element {
+  if (board.mode === 'list')
+    return <CalendarList weeks={board.weeks} title={title} onOpen={onOpen} />
+  const showPanel = board.panelOpen && board.selected !== null
+  return (
+    <div
+      className={`grid items-start gap-4 ${showPanel ? 'xl:grid-cols-[minmax(0,1fr)_320px]' : ''}`}
+    >
+      <CalendarGrid
+        weeks={board.weeks}
+        selectedDay={board.panelOpen ? (board.selected?.iso ?? null) : null}
+        onSelectDay={board.selectDay}
+        onOpenTask={onOpen}
+        compact={board.mode === 'month'}
+      />
+      {showPanel && board.selected && (
+        <CalendarDayPanel day={board.selected} onOpen={onOpen} onClose={board.closePanel} />
+      )}
+    </div>
   )
 }
 
-/** The type filter, the month grid and the selected day's details. */
-export function CalendarBoard(props: CalendarBoardProps): JSX.Element {
-  const { orgSlug, plan, actions, links } = props
-  const [channel, setChannel] = useState(ALL_CHANNELS)
-  const [picked, setPicked] = useState<string | null>(null)
-  const weeks = useWeeks(props, channel)
-  const [openTaskId, setOpenTaskId] = useState<number | null>(null)
-  const working = plan.tasks.filter(t => t.working)
-  const dayActions = { ...actions, onOpen: setOpenTaskId }
-  const selected = picked ?? firstDay(weeks)
-  const selectedTasks = weeks.flat().find(d => d.iso === selected)?.tasks ?? []
+interface FiltersAndAgentProps {
+  board: ReturnType<typeof useCalendarBoard>
+  options: ReturnType<typeof eventFilters>
+  working: CalendarTask[]
+  onOpenTask: (id: number) => void
+}
+
+/** Event filters with the agent's status beside them, then one card per task it is working on. */
+function FiltersAndAgent({
+  board,
+  options,
+  working,
+  onOpenTask,
+}: FiltersAndAgentProps): JSX.Element {
   return (
     <>
-      <WorkingNow tasks={working} onOpen={setOpenTaskId} />
-      <Segmented
-        label="Filter by type"
-        options={typeOptions(plan.tasks)}
-        value={channel}
-        onChange={setChannel}
+      <AgentWorkingTasks
+        working={working}
+        onOpen={task => {
+          board.showTask(task)
+          onOpenTask(task.id)
+        }}
       />
-      <Card className="gap-4">
-        <CalendarGrid weeks={weeks} selectedDay={selected} onSelectDay={setPicked} />
-        {selected && <CalendarDayPanel iso={selected} tasks={selectedTasks} actions={dayActions} />}
-      </Card>
-      {openTaskId !== null && (
-        <TaskFlowSheet
+      <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
+        <FilterPills options={options} value={board.filter} onChange={board.setFilter} />
+        <AgentStatusChip count={working.length} />
+      </div>
+    </>
+  )
+}
+
+/** The Calendar: header, filters and agent status, then the month, week or list with the day's activities. */
+export function CalendarBoard(props: CalendarBoardProps): JSX.Element {
+  const { orgSlug, plan, actions, links } = props
+  const board = useCalendarBoard(props)
+  const [openTaskId, setOpenTaskId] = useState<number | null>(null)
+  const title = viewTitle(board.mode, board.cursor)
+  const openTask = plan.tasks.find(t => t.id === openTaskId) ?? null
+  return (
+    <>
+      <CalendarHeader
+        today={board.today}
+        title={title}
+        controls={{
+          ...board,
+          onMode: board.setMode,
+          onStep: board.step,
+          onToday: board.goToday,
+        }}
+      />
+      <FiltersAndAgent
+        board={board}
+        options={eventFilters(plan.tasks)}
+        working={plan.tasks.filter(t => t.working)}
+        onOpenTask={setOpenTaskId}
+      />
+      <BoardBody board={board} title={title} onOpen={setOpenTaskId} />
+      {openTask && (
+        <TaskDetailDialog
           {...{ orgSlug, links }}
-          taskId={openTaskId}
-          busy={actions.busyTaskId === openTaskId}
+          task={openTask}
+          busy={actions.busyTaskId === openTask.id}
           onSetStatus={actions.onSetStatus}
           onClose={() => setOpenTaskId(null)}
         />
