@@ -35,11 +35,23 @@ function EngineRow({ source }: { source: TopSources['sources'][number] }): JSX.E
         <Sparkline points={source.spark} color={sentimentColor(source.sentiment)} className="h-7" />
       </div>
       <span
-        className="w-9 shrink-0 text-right text-[12px] font-semibold tabular-nums"
+        className="w-[64px] shrink-0 text-right text-[12px] font-semibold tabular-nums"
         style={{ color: sentimentColor(source.sentiment) }}
+        title={`Sentiment ${Math.round(source.sentiment)} out of 100`}
       >
         {Math.round(source.sentiment)}
       </span>
+    </div>
+  )
+}
+
+/** Names each column, so the number on the right reads as a sentiment score. */
+function ColumnHeads(): JSX.Element {
+  return (
+    <div className="flex items-center gap-2.5 pb-1.5 text-[11px] font-medium text-[var(--cat-ink-3)]">
+      <span className="flex-1">Engine · mentions</span>
+      <span className="w-[72px] shrink-0">Weekly trend</span>
+      <span className="w-[64px] shrink-0 text-right">Sentiment /100</span>
     </div>
   )
 }
@@ -53,7 +65,12 @@ export function TopEnginesCard({ sources }: { sources: TopSources['sources'] }):
         {sources.length === 0 ? (
           <p className="py-3 text-[12px] text-[var(--cat-ink-3)]">No engine data yet.</p>
         ) : (
-          sources.map(source => <EngineRow key={source.engine} source={source} />)
+          <>
+            <ColumnHeads />
+            {sources.map(source => (
+              <EngineRow key={source.engine} source={source} />
+            ))}
+          </>
         )}
       </div>
     </Card>

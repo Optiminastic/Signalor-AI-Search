@@ -117,7 +117,7 @@ function Header({ data }: { data: MarketCitations }): JSX.Element {
   )
 }
 
-/** Signals > Market Intel: every domain cited in the brand's AI answers, most cited first. */
+/** Signals > Visibility > Trends: every domain cited in the brand's AI answers, most cited first. */
 export function CitedDomainsCard(): JSX.Element {
   const { slug } = useActiveProject()
   const { data, isLoading, isError } = useMarketCitations(slug)
