@@ -12,6 +12,7 @@ import {
   DEMO_PROMPTS,
   DEMO_SENTIMENT,
 } from '@/features/catalyst/overview-demo-sections'
+import { engineBreakdownFromAnswers, type EngineEntry } from '@/features/catalyst/overview-engines'
 import { analysisLabels } from '@/features/catalyst/overview-metrics'
 import { promptPerformance, type PromptPerformance } from '@/features/catalyst/overview-prompts'
 import { sentimentBreakdown, type SentimentBreakdown } from '@/features/catalyst/overview-sentiment'
@@ -121,6 +122,12 @@ interface SiteAuditSources {
   leaderboard: VisibilityLeader[]
 }
 
+/** Engines from the answers Prompt performance shows; the snapshot's while there are none. */
+function enginesFor(answers: PromptPerformance, snapshot: EngineEntry[]): EngineEntry[] {
+  if (answers.engines.length === 0) return snapshot
+  return engineBreakdownFromAnswers(answers, snapshot)
+}
+
 /**
  * The Site Audit's numbers under the same cards (runs made by the Site Audit engine).
  * Visibility and the leaderboard come from the live prompt answers when there are any,
@@ -136,6 +143,7 @@ function siteAuditData(
   const series = siteAuditSeries(points)
   const kpis = siteAuditKpis(base.kpis, ov)
   const visibility = kpis.find(k => k.key === 'visibility')
+  const prompts = livePromptsFirst(base.prompts, siteAuditPrompts(ov))
   return {
     ...base,
     kpis,
@@ -144,12 +152,12 @@ function siteAuditData(
       labels: analysisLabels(points.map(p => p.date).filter(Boolean)),
       yMax: siteAuditYMax(series),
       leaders: siteAuditLeaders(ov, series, leaderboard),
-      engines: siteAuditEngines(ov),
+      engines: enginesFor(prompts.data, siteAuditEngines(ov)),
       analyses: points.length,
       totalAnalyses: points.length,
       ...ready,
     },
-    prompts: livePromptsFirst(base.prompts, siteAuditPrompts(ov)),
+    prompts,
     pillars: siteAuditPillars(ov),
     changes: { ...siteAuditChanges(ov), ...ready },
   }

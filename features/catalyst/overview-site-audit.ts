@@ -6,7 +6,7 @@
 import { domainOf } from '@/features/catalyst/competitors-data'
 import { overviewColor } from '@/features/catalyst/constants'
 import type { ChangeRow } from '@/features/catalyst/overview-citation-changes'
-import type { EngineEntry } from '@/features/catalyst/overview-engines'
+import { engineKey, type EngineEntry } from '@/features/catalyst/overview-engines'
 import type { SiteErrors } from '@/features/catalyst/overview-errors'
 import { niceMax, type LeaderEntry, type PlayerSeries } from '@/features/catalyst/overview-metrics'
 import type {
@@ -14,6 +14,7 @@ import type {
   PromptEntry,
   PromptPerformance,
 } from '@/features/catalyst/overview-prompts'
+import { rankedPosition } from '@/features/catalyst/rank-position'
 import type { Kpi } from '@/hooks/useOverviewKpis'
 import type { SiteAuditPoint } from '@/hooks/useSiteAuditHistory'
 import type { VisibilityLeader } from '@/lib/api/kpis'
@@ -28,10 +29,7 @@ const TOP_ERRORS = 6
 type Leader = SiteAuditOverview['leaderboard'][number]
 type PromptRow = NonNullable<SiteAuditOverview['prompt_performance']>['top'][number]
 
-/** "ChatGPT" -> "chatgpt": the engine keys the Overview's logos and labels use. */
-export function engineKey(engine: string): string {
-  return engine.toLowerCase().replace(/\s+/g, '')
-}
+export { engineKey }
 
 const playerKey = (name: string): string => name.toLowerCase()
 
@@ -176,7 +174,7 @@ export function siteAuditPrompts(ov: SiteAuditOverview): PromptPerformance {
       id: i,
       prompt: r.prompt ?? '',
       visibility: r.visibility,
-      avgPosition: r.position,
+      avgPosition: rankedPosition(r.position),
       hits: hitsFor(r, engines),
     }))
     .sort((a, b) => b.visibility - a.visibility || (a.avgPosition ?? 99) - (b.avgPosition ?? 99))
