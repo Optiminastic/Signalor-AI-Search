@@ -57,7 +57,7 @@ const COPY: KpiCopy[] = [
   {
     key: 'sov',
     label: 'Share of voice',
-    help: 'Share of tracked AI answers in this period that mention your brand. Counts your brand only; competitors are compared in the Leaderboard.',
+    help: 'Your brand\u2019s mentions as a share of all mentions of you and your tracked competitors in this period. The same number sits beside each brand in the Leaderboard.',
     unit: '%',
     changeUnit: 'pts',
     comparedWith: VS_PERIOD,

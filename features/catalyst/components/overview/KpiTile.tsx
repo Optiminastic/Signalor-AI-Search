@@ -16,11 +16,24 @@ const COUNT = new Intl.NumberFormat()
 const UP = 'text-[#15803d] dark:text-[#4ade80]'
 const DOWN = 'text-[#c13b2f] dark:text-[#f87171]'
 
-/** 38 → "38", 4.25 → "4.3", 1234 visits → "1,234". */
-export function formatKpi(value: number, unit: Kpi['unit']): string {
-  if (unit === '') return COUNT.format(Math.round(value))
-  return value < 10 ? value.toFixed(1).replace(/\.0$/, '') : String(Math.round(value))
+interface FormatOptions {
+  /** Keep one decimal at any size: 27.9 stays "27.9" instead of "28". */
+  decimal?: boolean
 }
+
+/** 38 → "38", 4.25 → "4.3", 1234 visits → "1,234"; with `decimal`, 27.9 → "27.9". */
+export function formatKpi(
+  value: number,
+  unit: Kpi['unit'],
+  { decimal }: FormatOptions = {},
+): string {
+  if (unit === '') return COUNT.format(Math.round(value))
+  if (decimal || value < 10) return value.toFixed(1).replace(/\.0$/, '')
+  return String(Math.round(value))
+}
+
+/** Share of voice is shown to one decimal, as it is on the leaderboard beside it. */
+const DECIMAL_KPIS: ReadonlySet<Kpi['key']> = new Set(['sov'])
 
 /** The absolute change, e.g. "3.2 pts" or "120 visits" (no sign). */
 export function formatChange(diff: number, changeUnit: Kpi['changeUnit']): string {
@@ -50,7 +63,7 @@ function Value({ kpi, integrationsHref }: KpiTileProps): JSX.Element {
     return <span className="text-[13px] text-[var(--cat-ink-3)]">No data yet</span>
   return (
     <span className="text-[24px] leading-none font-semibold tracking-tight text-[var(--cat-ink)] tabular-nums">
-      {formatKpi(kpi.value, kpi.unit)}
+      {formatKpi(kpi.value, kpi.unit, { decimal: DECIMAL_KPIS.has(kpi.key) })}
       {kpi.unit}
     </span>
   )

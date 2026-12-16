@@ -77,6 +77,13 @@ describe('formatting', () => {
     expect(formatKpi(1234.4, '')).toBe(new Intl.NumberFormat().format(1234))
   })
 
+  it('keeps one decimal when asked, so a share matches the leaderboard row', () => {
+    expect(formatKpi(27.9, '%', { decimal: true })).toBe('27.9')
+    expect(formatKpi(47.5, '%', { decimal: true })).toBe('47.5')
+    expect(formatKpi(50, '%', { decimal: true })).toBe('50')
+    expect(formatKpi(5.04, '%', { decimal: true })).toBe('5')
+  })
+
   it('writes the absolute change in points or visits, without a sign', () => {
     expect(formatChange(-3.24, 'pts')).toBe('3.2 pts')
     expect(formatChange(1200, 'visits')).toBe(`${new Intl.NumberFormat().format(1200)} visits`)
