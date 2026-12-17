@@ -9,6 +9,7 @@ import { ArticleActions } from './ArticleActions'
 import { ArticleBody } from './ArticleBody'
 import { ArticleExtras } from './ArticleExtras'
 import { KeywordRow } from './KeywordRow'
+import { ProposedEditPanel } from './ProposedEditPanel'
 import { StatusChip } from './StatusChip'
 
 interface ArticleViewProps {
@@ -101,6 +102,7 @@ function Loaded({ slug, article, busy, onOpen }: LoadedProps): JSX.Element {
             difficulty={article.keyword_difficulty}
             funnel={article.funnel}
           />
+          <ProposedEditPanel slug={slug} article={article} />
           <Issues article={article} />
           <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_300px]">
             <ArticleBody key={article.updated_at} slug={slug} article={article} />

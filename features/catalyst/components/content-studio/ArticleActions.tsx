@@ -7,6 +7,7 @@ import { useDeleteArticle } from '@/hooks/useContentStudio'
 import type { ArticleDetail } from '@/lib/api/content-studio'
 import { Send, Trash2 } from '@/lib/icons'
 
+import { EditWithAgent } from './EditWithAgent'
 import { PublishDialog } from './PublishDialog'
 
 interface ArticleActionsProps {
@@ -36,6 +37,7 @@ export function ArticleActions({
       >
         <Trash2 size={14} /> Delete
       </button>
+      {finished ? <EditWithAgent articleId={article.id} /> : null}
       {finished ? (
         <PrimaryButton icon={Send} onClick={() => setPublishing(true)}>
           Publish

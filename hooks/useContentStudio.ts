@@ -8,6 +8,7 @@ import {
   connectBlog,
   createArticle,
   createTemplate,
+  decideProposedEdit,
   deleteArticle,
   deleteTemplate,
   disconnectBlog,
@@ -181,4 +182,13 @@ export function studioErrorMessage(error: unknown): string {
     if (typeof detail === 'string' && detail) return detail
   }
   return 'Something went wrong. Try again.'
+}
+
+/** Keep or discard the Agent's pending edit; refreshes the article either way. */
+export function useDecideProposedEdit(slug: string | null, articleId: number) {
+  const refresh = useRefresh()
+  return useMutation<ArticleDetail, unknown, { id: string; keep: boolean }>({
+    mutationFn: edit => decideProposedEdit(slug as string, articleId, edit),
+    onSettled: refresh,
+  })
 }

@@ -42,8 +42,19 @@ const chatMessageSchema = z
 const chatEnvelope = z.object({ messages: z.array(chatMessageSchema) })
 
 const chatSummarySchema = z
-  .object({ id: z.string(), title: z.string(), updated_at: z.string() })
-  .transform(c => ({ id: c.id, title: c.title || 'Untitled chat', updatedAt: c.updated_at }))
+  .object({
+    id: z.string(),
+    title: z.string(),
+    updated_at: z.string(),
+    article_id: z.number().nullable().catch(null).default(null),
+  })
+  .transform(c => ({
+    id: c.id,
+    title: c.title || 'Untitled chat',
+    updatedAt: c.updated_at,
+    /** The Content Studio article this chat edits ("Edit with Agent"), if any. */
+    articleId: c.article_id,
+  }))
 
 const chatListEnvelope = z.object({ conversations: z.array(chatSummarySchema) })
 const startedEnvelope = z.object({
@@ -99,4 +110,17 @@ export async function sendChat({
   const path = programPath(orgSlug, 'chats', encodeURIComponent(chatId))
   const options = { method: 'POST' as const, body: { message, ...turn } }
   return (await agentModeRequest(path, chatEnvelope, options)).messages
+}
+
+const articleChatEnvelope = z.object({ conversation: chatSummarySchema })
+
+/** The chat that edits this article: its latest one, or a new one when `fresh`. */
+export async function openArticleChat(
+  orgSlug: string,
+  articleId: number,
+  fresh = false,
+): Promise<AgentChatSummary> {
+  const options = { method: 'POST' as const, body: { article_id: articleId, fresh } }
+  const path = programPath(orgSlug, 'chats/article')
+  return (await agentModeRequest(path, articleChatEnvelope, options)).conversation
 }

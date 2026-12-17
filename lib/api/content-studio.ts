@@ -183,6 +183,20 @@ export interface PublishRequest {
   publish_at?: string
 }
 
+/** The Agent's edit waiting for the owner to keep or discard ("Edit with Agent"). */
+const proposedEditSchema = z.object({
+  id: z.string(),
+  instruction: z.string().default(''),
+  summary: z.string().default(''),
+  title: z.string(),
+  meta_description: z.string().default(''),
+  markdown: z.string(),
+  check_passed: z.boolean().nullable().default(null),
+  check_issues: z.array(z.string()).default([]),
+  created_at: z.string().default(''),
+})
+export type ProposedEdit = z.infer<typeof proposedEditSchema>
+
 const detailSchema = summarySchema.extend({
   meta_description: z.string().default(''),
   markdown: z.string().default(''),
@@ -199,6 +213,7 @@ const detailSchema = summarySchema.extend({
       video: videoSchema.nullable().default(null),
       links: z.array(z.string()).default([]),
       word_count: z.number().default(0),
+      proposed_edit: proposedEditSchema,
     })
     .partial()
     .default({}),
@@ -208,6 +223,20 @@ const detailSchema = summarySchema.extend({
   publications: z.array(publicationSchema).default([]),
 })
 export type ArticleDetail = z.infer<typeof detailSchema>
+
+/** Keep or discard the Agent's pending edit of the article, named by its id. */
+export async function decideProposedEdit(
+  slug: string,
+  articleId: number,
+  edit: { id: string; keep: boolean },
+): Promise<ArticleDetail> {
+  const body = { id: edit.id, decision: edit.keep ? 'keep' : 'discard' }
+  const data = await apiPost<unknown>(
+    `${contentBase(slug)}drafts/${articleId}/proposed-edit/`,
+    body,
+  )
+  return detailSchema.parse(data)
+}
 
 export interface NewArticle {
   topic: string
