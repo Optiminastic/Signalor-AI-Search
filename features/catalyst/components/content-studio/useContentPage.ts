@@ -1,5 +1,6 @@
 'use client'
 
+import { useSearchParams } from 'next/navigation'
 import { useState } from 'react'
 
 import { useActiveRunSlug } from '@/features/catalyst/components/backlinks/hooks/useActiveRunSlug'
@@ -28,7 +29,10 @@ export interface ContentPage {
 export function useContentPage(): ContentPage {
   const { slug } = useActiveRunSlug()
   const [tab, setTab] = useState<ContentTab>('articles')
-  const [openId, open] = useState<number | null>(null)
+  const linked = Number(useSearchParams().get('article'))
+  const [openId, open] = useState<number | null>(
+    Number.isInteger(linked) && linked > 0 ? linked : null,
+  )
   const [dialog, setDialog] = useState<ContentDialog>(null)
   const templates = useTemplates(slug)
   return {

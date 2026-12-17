@@ -201,7 +201,10 @@ export interface NewArticle {
   topic: string
   keyword?: string
   template_id?: number | null
-  settings: ArticleSettings
+  /** Omitted: the template's settings as they are. */
+  settings?: ArticleSettings
+  /** YYYY-MM-DD: plan it for that day; it's written the day before. */
+  scheduled_for?: string
 }
 
 const contentBase = (slug: string): string => `/api/analyzer/runs/s/${slug}/content/`
