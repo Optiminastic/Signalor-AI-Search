@@ -3,7 +3,7 @@
 import { useSearchParams } from 'next/navigation'
 import { useState } from 'react'
 
-import { useActiveRunSlug } from '@/features/catalyst/components/backlinks/hooks/useActiveRunSlug'
+import { useActiveProject } from '@/hooks/useActiveProject'
 import { useTemplates } from '@/hooks/useContentStudio'
 import type { ArticleTemplate, ArticleTemplates } from '@/lib/api/content-studio'
 
@@ -27,7 +27,8 @@ export interface ContentPage {
 
 /** State for the Content page: tab, open article and open pop-up. */
 export function useContentPage(): ContentPage {
-  const { slug } = useActiveRunSlug()
+  // The brand in the address bar, never the one last picked in the switcher.
+  const slug = useActiveProject().slug ?? null
   const linked = Number(useSearchParams().get('article'))
   // Page enhancer first; a link to an article (e.g. from the Calendar) lands on Articles.
   const [tab, setTab] = useState<ContentTab>(linked > 0 ? 'articles' : 'enhancer')

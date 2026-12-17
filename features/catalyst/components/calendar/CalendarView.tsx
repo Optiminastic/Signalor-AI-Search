@@ -3,7 +3,6 @@
 import { withArticles } from '@/features/catalyst/calendar/article-events'
 import { localToday } from '@/features/catalyst/calendar/calendar-model'
 import { viewTitle } from '@/features/catalyst/calendar/calendar-view-model'
-import { useActiveRunSlug } from '@/features/catalyst/components/backlinks/hooks/useActiveRunSlug'
 import { AgentNotStarted } from '@/features/catalyst/components/calendar/AgentNotStarted'
 import { CalendarArticleActions } from '@/features/catalyst/components/calendar/CalendarArticleActions'
 import { CalendarBoard } from '@/features/catalyst/components/calendar/CalendarBoard'
@@ -90,10 +89,15 @@ function BoardArea({ data, orgSlug, runSlug }: BoardAreaRenderProps): JSX.Elemen
   )
 }
 
+/** The brand in the address bar: its org slug (Agent plan) and newest run slug (articles). */
+function useBrandSlugs(): { orgSlug: string; runSlug: string | null } {
+  const project = useActiveProject()
+  return { orgSlug: project.orgSlug ?? '', runSlug: project.slug ?? null }
+}
+
 /** The Calendar tab: the Growth Agent's month plan and the brand's own articles, day by day. */
 export function CalendarView(): JSX.Element {
-  const orgSlug = useActiveProject().orgSlug ?? ''
-  const runSlug = useActiveRunSlug().slug
+  const { orgSlug, runSlug } = useBrandSlugs()
   const brandPath = useBrandPath()
   const today = localToday()
   const data = useCalendarData({ orgSlug, runSlug, today })

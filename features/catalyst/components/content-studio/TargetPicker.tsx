@@ -3,7 +3,7 @@
 import Link from 'next/link'
 import { useState } from 'react'
 
-import { useActiveRunSlug } from '@/features/catalyst/components/backlinks/hooks/useActiveRunSlug'
+import { useActiveProject } from '@/hooks/useActiveProject'
 import { useBrandPath } from '@/hooks/useBrandPath'
 import type { KeyedPlatform, Platform, PublishTarget } from '@/lib/api/content-studio'
 
@@ -79,7 +79,7 @@ function TargetRow({ target, selected, onSelect, onConnect }: RowProps): JSX.Ele
 /** The platforms to choose from. Webflow, Wix, HubSpot and Ghost connect right here with a key;
  *  the others link to Integrations. */
 export function TargetPicker({ targets, value, onChange }: TargetPickerProps): JSX.Element {
-  const slug = useActiveRunSlug().slug
+  const slug = useActiveProject().slug ?? null
   const [connecting, setConnecting] = useState<KeyedPlatform | null>(null)
   const open = targets.find(t => t.platform === connecting)
   const done = (connected: boolean): void => {
