@@ -7,6 +7,7 @@ import { engineLabel } from '@/features/catalyst/engine-logos'
 import type { PromptEngineResult, TrackedPrompt } from '@/features/catalyst/prompt-tracker-data'
 import { rankedPosition } from '@/features/catalyst/rank-position'
 import type { StatCard } from '@/features/catalyst/tasks-data'
+import { useRefreshOnAnswers } from '@/hooks/useRefreshOnAnswers'
 import { getPrompts, type PromptResult, type PromptTrack } from '@/lib/api/prompts'
 import { Crosshair, Eye, Gauge, MessageSquareText, Quote, Zap } from '@/lib/icons'
 import { queryKeys } from '@/lib/query-keys'
@@ -130,5 +131,6 @@ export function usePrompts(slug: string | undefined): UsePromptsResult {
     refetchInterval: q =>
       (q.state.data as PromptTrackerData | undefined)?.hasPending ? PENDING_REFETCH_MS : false,
   })
+  useRefreshOnAnswers(slug, query.data?.hasPending)
   return { data: query.data, isLoading: query.isLoading, isError: query.isError }
 }
