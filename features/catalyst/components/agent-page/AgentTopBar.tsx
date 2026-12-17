@@ -23,7 +23,7 @@ const CHIP =
 export function AgentTopBar(props: AgentTopBarProps): JSX.Element {
   const { orgSlug, dashboardHref, agentHref, chats, activeChatId, onReplayIntro } = props
   return (
-    <header className="relative z-30 flex items-center justify-between px-5 py-4">
+    <header className="sticky top-0 z-30 flex items-center justify-between bg-[var(--cat-canvas)]/70 px-5 py-4 backdrop-blur-md">
       <Link href={agentHref} className="flex items-center gap-2">
         <SignalorMark className="text-primary-ink h-6 w-6" />
         <span className="text-[14px] font-semibold text-[var(--cat-ink)]">Agent mode</span>
