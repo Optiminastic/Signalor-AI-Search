@@ -217,6 +217,9 @@ export interface NewArticle {
   settings?: ArticleSettings
   /** YYYY-MM-DD: plan it for that day; it's written the day before. */
   scheduled_for?: string
+  /** One of the brand's open prompt gaps to answer, and the prompts ticked from it. */
+  gap_id?: number | null
+  prompts?: string[]
 }
 
 const contentBase = (slug: string): string => `/api/analyzer/runs/s/${slug}/content/`

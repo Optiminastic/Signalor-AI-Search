@@ -3,7 +3,6 @@ import {
   IconCalendarFilled,
   IconClipboardListFilled,
   IconLayoutGridFilled,
-  IconFileTextFilled,
   IconLinkFilled,
   IconPencilFilled,
   IconMessagesFilled,
@@ -165,9 +164,8 @@ export const ACTIONS_NAV: NavEntry = {
 // Shopping ('shopping') is hidden from the sidebar for now; its page still
 // exists. Add it back here to show it.
 export const OPTIMIZATION_NAV: NavEntry[] = [
-  { icon: IconPencilFilled, label: 'Content', href: 'optimisation' },
+  { icon: IconPencilFilled, label: 'Content', href: 'content', alsoMatch: ['optimisation'] },
   { icon: IconLinkFilled, label: 'Backlinks', href: 'backlinks' },
-  { icon: IconFileTextFilled, label: 'Content', href: 'content' },
 ]
 
 // Integrations stands alone at the top level (it's the connect-your-stack hub,
