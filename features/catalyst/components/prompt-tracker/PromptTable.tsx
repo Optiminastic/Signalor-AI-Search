@@ -3,6 +3,8 @@
 import { useMemo, useState } from 'react'
 
 import { TickBar } from '@/features/catalyst/components/brands/BrandBits'
+import { needsDraftPage } from '@/features/catalyst/components/prompt-tracker/draft-page-cta'
+import { DraftPageButton } from '@/features/catalyst/components/prompt-tracker/DraftPageButton'
 import {
   PromptTag,
   sentimentColor,
@@ -98,6 +100,7 @@ function RowActions({ item, busy, onRecheck, onRemove, onOpen }: RowActionsProps
     'grid h-7 w-7 place-items-center rounded-md text-[var(--cat-ink-3)] transition-colors hover:bg-[var(--cat-hover)] hover:text-[var(--cat-ink)] disabled:opacity-40'
   return (
     <span className="flex items-center justify-end gap-0.5">
+      {needsDraftPage(item) && <DraftPageButton prompt={item.prompt} />}
       <button
         type="button"
         onClick={() => onRecheck(item.id)}
