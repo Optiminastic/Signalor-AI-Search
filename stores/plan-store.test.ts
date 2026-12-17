@@ -4,6 +4,14 @@ import { SAMPLE_DELIVERABLES } from '@/features/catalyst/plan/plan-sample'
 import * as api from '@/lib/api/plan'
 import { usePlanStore } from '@/stores/usePlanStore'
 
+// Node has no localStorage; this stands in so the remembered email can be tested.
+const storage = new Map<string, string>()
+vi.stubGlobal('localStorage', {
+  getItem: (key: string) => storage.get(key) ?? null,
+  setItem: (key: string, value: string) => void storage.set(key, value),
+  removeItem: (key: string) => void storage.delete(key),
+})
+
 vi.mock('@/lib/api/plan', () => ({
   getPlan: vi.fn(),
   sharePlanDeliverable: vi.fn().mockResolvedValue(undefined),
@@ -16,7 +24,8 @@ const get = (id: string) => usePlanStore.getState().deliverables.find(d => d.id 
 
 describe('usePlanStore', () => {
   beforeEach(() => {
-    usePlanStore.setState({ slug: null }) // no brand: adds stay local unless a test loads one
+    storage.clear()
+    usePlanStore.setState({ slug: null, clientEmail: '' }) // no brand: adds stay local unless a test loads one
     usePlanStore.getState().replaceAll(SAMPLE_DELIVERABLES)
   })
 
@@ -46,7 +55,34 @@ describe('usePlanStore', () => {
   it('share calls the API for the loaded brand', () => {
     usePlanStore.getState().load('run-slug', SAMPLE_DELIVERABLES)
     usePlanStore.getState().share('sample-5', NOW)
-    expect(api.sharePlanDeliverable).toHaveBeenCalledWith('run-slug', 'sample-5')
+    expect(api.sharePlanDeliverable).toHaveBeenCalledWith('run-slug', 'sample-5', '')
+  })
+
+  it('share sends the client email so the client is told', () => {
+    usePlanStore.getState().load('run-slug', SAMPLE_DELIVERABLES)
+    usePlanStore.getState().setClientEmail('client@acme.com')
+    usePlanStore.getState().share('sample-5', NOW)
+    expect(api.sharePlanDeliverable).toHaveBeenLastCalledWith(
+      'run-slug',
+      'sample-5',
+      'client@acme.com',
+    )
+  })
+
+  it('share leaves out an email that is not an address', () => {
+    usePlanStore.getState().load('run-slug', SAMPLE_DELIVERABLES)
+    usePlanStore.getState().setClientEmail('not-an-email')
+    usePlanStore.getState().share('sample-5', NOW)
+    expect(api.sharePlanDeliverable).toHaveBeenLastCalledWith('run-slug', 'sample-5', '')
+  })
+
+  it('remembers the email for the brand and loads it back with the plan', () => {
+    usePlanStore.getState().load('run-slug', SAMPLE_DELIVERABLES)
+    usePlanStore.getState().setClientEmail('client@acme.com')
+    usePlanStore.getState().load('other-brand', SAMPLE_DELIVERABLES)
+    expect(usePlanStore.getState().clientEmail).toBe('')
+    usePlanStore.getState().load('run-slug', SAMPLE_DELIVERABLES)
+    expect(usePlanStore.getState().clientEmail).toBe('client@acme.com')
   })
 
   it('adds imported rows, waiting on the client when they were already shared', () => {
