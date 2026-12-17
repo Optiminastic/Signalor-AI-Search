@@ -50,6 +50,8 @@ const auditSchema = z.object({
   check_issues: z.array(z.string()).default([]),
   /** Actions no rewrite could fix without facts the brand hasn't given. */
   needs_facts: z.array(z.object({ action_id: z.number(), missing: z.string() })).default([]),
+  /** False on scans saved before actions were matched to sections. */
+  actions_linked: z.boolean().default(false),
 })
 export type PageSectionAudit = z.infer<typeof auditSchema>
 
