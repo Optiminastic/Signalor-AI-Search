@@ -32,6 +32,7 @@ const audit = (sections: PageSection[]): PageSectionAudit => ({
   sections,
   check_passed: true,
   check_issues: [],
+  actions_linked: true,
   needs_facts: [{ action_id: 2, missing: 'fabric weight' }],
 })
 
@@ -49,5 +50,10 @@ describe('leftoverActions', () => {
   it('does not count a section with no kept rewrite as fixing anything', () => {
     const left = leftoverActions(audit([section([1], 0)]), findings)
     expect(left.map(l => l.finding.action_id)).toEqual([1, 2, 3])
+  })
+
+  it('reads every action as unmatched on a scan saved before actions were linked', () => {
+    const old = { ...audit([section([])]), actions_linked: false, needs_facts: [] }
+    expect(leftoverActions(old, findings).map(l => l.missing)).toEqual(['', '', ''])
   })
 })

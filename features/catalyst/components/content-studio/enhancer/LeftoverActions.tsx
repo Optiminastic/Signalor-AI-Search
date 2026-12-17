@@ -67,13 +67,24 @@ function FactForm({ missing }: { missing: string }): JSX.Element {
   )
 }
 
-function LeftoverRow({
-  item,
-  onMarkDone,
-}: {
+interface LeftoverRowProps {
   item: Leftover
   onMarkDone: () => void
-}): JSX.Element {
+  linked: boolean
+}
+
+function rowNote(missing: string, linked: boolean): string {
+  if (!linked) return 'Scan the page again and the agent will fix this in the right section.'
+  if (missing) return `The agent won't make these up. Needs: ${missing}.`
+  return "This scan didn't fix it. Scan again, or mark it done if you've fixed it."
+}
+
+function heading(items: Leftover[], linked: boolean): string {
+  if (!linked) return 'Actions on this page · scan again to fix them'
+  return items.some(i => i.missing) ? 'Needs your facts' : 'Not fixed by this scan'
+}
+
+function LeftoverRow({ item, onMarkDone, linked }: LeftoverRowProps): JSX.Element {
   const { finding, missing } = item
   return (
     <li className="px-4 py-3">
@@ -83,12 +94,8 @@ function LeftoverRow({
           Mark done
         </button>
       </div>
-      <p className="mt-0.5 text-[12px] text-[var(--cat-ink-2)]">
-        {missing
-          ? `The agent won't make these up. Needs: ${missing}.`
-          : "This scan didn't fix it. Scan again, or mark it done if you've fixed it."}
-      </p>
-      {missing && <FactForm missing={missing} />}
+      <p className="mt-0.5 text-[12px] text-[var(--cat-ink-2)]">{rowNote(missing, linked)}</p>
+      {linked && missing && <FactForm missing={missing} />}
     </li>
   )
 }
@@ -101,17 +108,18 @@ export function LeftoverActions({
 }: LeftoverActionsProps): JSX.Element | null {
   const items = leftoverActions(audit, findings)
   if (items.length === 0) return null
-  const needFacts = items.some(i => i.missing)
+  const linked = audit.actions_linked
   return (
     <>
       <li className="bg-[var(--cat-hover)] px-4 py-2 text-[11px] font-semibold tracking-wide text-[var(--cat-ink-3)] uppercase">
-        {needFacts ? 'Needs your facts' : 'Not fixed by this scan'}
+        {heading(items, linked)}
       </li>
       {items.map(i => (
         <LeftoverRow
           key={i.finding.action_id}
           item={i}
           onMarkDone={() => onMarkDone([i.finding.action_id])}
+          linked={linked}
         />
       ))}
     </>

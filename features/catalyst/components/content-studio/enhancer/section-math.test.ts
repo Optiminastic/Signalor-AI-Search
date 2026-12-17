@@ -30,6 +30,7 @@ const AUDIT: PageSectionAudit = {
   sections: [section(0), section(1, { targets_present: 1, edits: [] })],
   check_passed: true,
   check_issues: [],
+  actions_linked: true,
   needs_facts: [],
 }
 
