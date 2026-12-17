@@ -36,6 +36,8 @@ const sectionSchema = z.object({
   targets_total: z.number(),
   targets_present: z.number(),
   added: z.object({ primary: z.number(), local: z.number(), link: z.number() }),
+  /** Open Actions (ids) this section's rewrite fixes. */
+  fixes: z.array(z.number()).default([]),
 })
 export type PageSection = z.infer<typeof sectionSchema>
 
@@ -46,6 +48,8 @@ const auditSchema = z.object({
   sections: z.array(sectionSchema),
   check_passed: z.boolean(),
   check_issues: z.array(z.string()).default([]),
+  /** Actions no rewrite could fix without facts the brand hasn't given. */
+  needs_facts: z.array(z.object({ action_id: z.number(), missing: z.string() })).default([]),
 })
 export type PageSectionAudit = z.infer<typeof auditSchema>
 
@@ -110,4 +114,9 @@ export async function getPageFindings(
 ): Promise<PageFinding[]> {
   const data = await apiGet<unknown>(base(slug), { params: { email: email(userEmail), url } })
   return z.object({ findings: z.array(pageFindingSchema).default([]) }).parse(data).findings
+}
+
+/** Save facts the agent asked for; the next scan and its fact check use them. */
+export async function saveOwnerFact(slug: string, userEmail: string, text: string): Promise<void> {
+  await apiPost<unknown>(`${base(slug)}facts/`, { email: email(userEmail), text })
 }

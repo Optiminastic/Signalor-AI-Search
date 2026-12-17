@@ -9,6 +9,8 @@ import { queryKeys } from '@/lib/query-keys'
 
 export interface PageFindingsState {
   findings: PageFinding[]
+  /** The open actions among these ids (a section's fixes), in the page's order. */
+  openOf: (ids: number[]) => PageFinding[]
   markDone: (actionIds: number[]) => void
   marking: boolean
   error: string
@@ -32,9 +34,15 @@ export function usePageFindings(url: string): PageFindingsState {
       void queryClient.invalidateQueries({ queryKey: queryKeys.catalyst.agentPlan(slug ?? '') })
     },
   })
+  const findings = query.data ?? []
+  const openOf = (ids: number[]): PageFinding[] => findings.filter(f => ids.includes(f.action_id))
   return {
-    findings: query.data ?? [],
-    markDone: ids => done.mutate(ids),
+    findings,
+    openOf,
+    markDone: ids => {
+      const open = openOf(ids).map(f => f.action_id)
+      if (open.length > 0) done.mutate(open)
+    },
     marking: done.isPending,
     error: done.isError ? "Couldn't mark them done. Try again." : '',
   }

@@ -36,6 +36,7 @@ function action(overrides: Partial<AgentAction>): AgentAction {
     kind: 'open',
     in_sow: false,
     page_url: '',
+    rewrite_ready: false,
     ...overrides,
   }
 }
@@ -60,15 +61,21 @@ describe('ActionRowCta', () => {
 
   it('sends an existing-page Content action to the Page Enhancer', () => {
     const html = render(action({}), 'Content')
-    expect(html).toContain('Open Page Enhancer')
-    expect(html).toContain('href="/dashboard/bandra/content"')
+    expect(html).toContain('Fix with agent')
+    expect(html).toContain('href="/dashboard/bandra/content?fix=7"')
   })
 
   it('opens the Page Enhancer on the page the action was found on', () => {
     const html = render(action({ page_url: 'https://bandra.example/menu' }), 'Content')
     expect(html).toContain(
-      'href="/dashboard/bandra/content?page=https%3A%2F%2Fbandra.example%2Fmenu"',
+      'href="/dashboard/bandra/content?page=https%3A%2F%2Fbandra.example%2Fmenu&amp;fix=7"',
     )
+  })
+
+  it('says Review rewrite when a rewrite for the action is already waiting', () => {
+    const html = render(action({ rewrite_ready: true }), 'Content')
+    expect(html).toContain('Review rewrite')
+    expect(html).not.toContain('Fix with agent')
   })
 
   it('offers the GitHub auto-fix and a locked DFY option on auto-fixable On-site actions', () => {
@@ -87,7 +94,7 @@ describe('ActionRowCta', () => {
 
   it('shows the status instead of a button once the task is done', () => {
     const html = render(action({ status: 'completed' }), 'Content')
-    expect(html).not.toContain('Open Page Enhancer')
+    expect(html).not.toContain('Fix with agent')
   })
 
   it('tags only actions on the Plan as SOW, in both row styles', () => {

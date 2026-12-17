@@ -1,4 +1,6 @@
-import type { PageSection } from '@/lib/api/content-sections'
+import type { ReactNode } from 'react'
+
+import type { PageFinding, PageSection } from '@/lib/api/content-sections'
 
 import { hasGap } from './section-math'
 
@@ -8,6 +10,10 @@ interface SectionListProps {
   selected: number
   onSelect: (index: number) => void
   pageLabel: string
+  /** The open actions among a section's fixes. */
+  actionsOf: (section: PageSection) => PageFinding[]
+  /** Rows after the sections: actions no section fixes. */
+  footer?: ReactNode
 }
 
 interface SectionRowProps {
@@ -15,6 +21,15 @@ interface SectionRowProps {
   applied: boolean
   selected: boolean
   onSelect: () => void
+  actions: PageFinding[]
+}
+
+function ActionTag(): JSX.Element {
+  return (
+    <span className="rounded bg-[#4f46e5]/10 px-1.5 py-0.5 text-[10px] font-semibold text-[#4f46e5] dark:text-[#a5b4fc]">
+      Action
+    </span>
+  )
 }
 
 function Badge({ gap, done }: { gap: boolean; done: boolean }): JSX.Element | null {
@@ -33,7 +48,27 @@ function Badge({ gap, done }: { gap: boolean; done: boolean }): JSX.Element | nu
   )
 }
 
-function SectionRow({ section, applied, selected, onSelect }: SectionRowProps): JSX.Element {
+function ActionLines({ actions }: { actions: PageFinding[] }): JSX.Element {
+  return (
+    <>
+      {actions.map(a => (
+        <span key={a.action_id} className="mt-1 block text-[12px] text-[var(--cat-ink-2)]">
+          <span className="font-semibold text-[#4f46e5] dark:text-[#a5b4fc]">Action:</span>{' '}
+          {a.title}
+        </span>
+      ))}
+    </>
+  )
+}
+
+function SectionRow({
+  section,
+  applied,
+  selected,
+  onSelect,
+  actions,
+}: SectionRowProps): JSX.Element {
+  const open = applied ? [] : actions
   return (
     <button
       type="button"
@@ -47,7 +82,10 @@ function SectionRow({ section, applied, selected, onSelect }: SectionRowProps): 
         <span className="text-[13px] font-semibold text-[var(--cat-ink)]">
           {section.code} · {section.heading}
         </span>
-        <Badge gap={hasGap(section, applied)} done={applied} />
+        <span className="flex shrink-0 items-center gap-1">
+          {open.length > 0 && <ActionTag />}
+          <Badge gap={hasGap(section, applied)} done={applied} />
+        </span>
       </span>
       <span className="mt-0.5 block font-mono text-[11px] text-[#4f46e5] dark:text-[#a5b4fc]">
         Format: {section.format_label}
@@ -55,13 +93,14 @@ function SectionRow({ section, applied, selected, onSelect }: SectionRowProps): 
       {section.gap && !applied && (
         <span className="mt-1 block text-[12px] text-[var(--cat-ink-2)]">{section.gap}</span>
       )}
+      <ActionLines actions={open} />
     </button>
   )
 }
 
 /** Left column: the page's sections in order, with format and what each is missing. */
 export function SectionList(props: SectionListProps): JSX.Element {
-  const { sections, applied, selected, onSelect, pageLabel } = props
+  const { sections, applied, selected, onSelect, pageLabel, actionsOf, footer } = props
   return (
     <div className="overflow-hidden rounded-xl border border-[var(--cat-card-border)] bg-[var(--cat-card)]">
       <div className="flex items-center justify-between gap-2 border-b border-[var(--cat-border-soft)] bg-[var(--cat-hover)] px-3.5 py-2">
@@ -78,9 +117,11 @@ export function SectionList(props: SectionListProps): JSX.Element {
               applied={applied.has(s.index)}
               selected={s.index === selected}
               onSelect={() => onSelect(s.index)}
+              actions={actionsOf(s)}
             />
           </li>
         ))}
+        {footer}
       </ul>
     </div>
   )

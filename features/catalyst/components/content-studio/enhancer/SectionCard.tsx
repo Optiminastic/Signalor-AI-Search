@@ -4,7 +4,7 @@ import { useState } from 'react'
 import { toast } from 'sonner'
 
 import { PrimaryButton } from '@/features/catalyst/components/PrimaryButton'
-import type { PageSection } from '@/lib/api/content-sections'
+import type { PageFinding, PageSection } from '@/lib/api/content-sections'
 import { Check, Copy } from '@/lib/icons'
 
 import { addedSummary } from './section-math'
@@ -23,6 +23,9 @@ interface SectionCardProps {
   applied: boolean
   onApplied: () => void
   applier: SectionApply
+  /** Open actions this rewrite fixes; applying it marks them done. */
+  fixing: PageFinding[]
+  onMarkDone: (ids: number[]) => void
 }
 
 type CardActionsProps = Pick<SectionCardProps, 'section' | 'applied' | 'onApplied' | 'applier'>
@@ -69,9 +72,35 @@ function CardActions({ section, applied, onApplied, applier }: CardActionsProps)
   )
 }
 
+function FixesStrip({
+  fixing,
+  onMarkDone,
+}: Pick<SectionCardProps, 'fixing' | 'onMarkDone'>): JSX.Element {
+  return (
+    <div className="flex items-start justify-between gap-3 border-b border-[var(--cat-border-soft)] bg-[#4f46e5]/5 px-4 py-2 text-[12px]">
+      <p className="text-[var(--cat-ink-2)]">
+        <span className="font-semibold text-[#4f46e5] dark:text-[#a5b4fc]">Fixes:</span>{' '}
+        {fixing.map(f => f.title).join(' · ')}
+        <span className="text-[var(--cat-ink-3)]">
+          {' '}
+          Applying marks {fixing.length > 1 ? 'them' : 'it'} done.
+        </span>
+      </p>
+      <button
+        type="button"
+        onClick={() => onMarkDone(fixing.map(f => f.action_id))}
+        title="Already fixed it another way"
+        className="shrink-0 cursor-pointer font-medium text-[var(--cat-ink-3)] hover:text-[var(--cat-ink)]"
+      >
+        Mark done
+      </button>
+    </div>
+  )
+}
+
 /** Right column: one section's guardrail and its rewrite with the added phrases highlighted. */
 export function SectionCard(props: SectionCardProps): JSX.Element {
-  const { section } = props
+  const { section, applied, fixing, onMarkDone } = props
   return (
     <article className="overflow-hidden rounded-xl border border-[#e04a3d] bg-[var(--cat-card)] shadow-[0_0_0_1px_#e04a3d]">
       <header className="flex items-center justify-between gap-2 border-b border-[var(--cat-border-soft)] px-4 py-2.5">
@@ -85,6 +114,7 @@ export function SectionCard(props: SectionCardProps): JSX.Element {
       <p className="border-b border-[var(--cat-border-soft)] bg-[var(--cat-hover)] px-4 py-2 text-[12px] text-[var(--cat-ink-2)]">
         <span className="font-semibold text-[var(--cat-ink)]">Guardrail:</span> {section.guardrail}
       </p>
+      {!applied && fixing.length > 0 && <FixesStrip fixing={fixing} onMarkDone={onMarkDone} />}
       <SectionContent section={section} />
       {section.edits.length > 0 && (
         <footer className="flex items-center justify-between gap-2 border-t border-[var(--cat-border-soft)] px-4 py-2.5">
