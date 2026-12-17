@@ -2,11 +2,13 @@
 
 import type { ArticleTemplate, ArticleTemplates } from '@/lib/api/content-studio'
 
+import { ExportDialog } from './ExportDialog'
 import { NewArticleDialog } from './NewArticleDialog'
 import { TemplateDialog } from './TemplateDialog'
 
 export type ContentDialog =
   | { kind: 'article' }
+  | { kind: 'export' }
   | { kind: 'template'; template: ArticleTemplate | null }
   | null
 
@@ -24,6 +26,7 @@ export function ContentDialogs({
   templates,
   onClose,
 }: ContentDialogsProps): JSX.Element {
+  if (dialog.kind === 'export') return <ExportDialog slug={slug} onClose={() => onClose()} />
   if (dialog.kind === 'article') {
     return (
       <NewArticleDialog

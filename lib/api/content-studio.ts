@@ -142,9 +142,10 @@ export const PLATFORMS = [
   'wix',
   'hubspot',
   'ghost',
+  'webhook',
 ] as const
 /** Blogs connected with the owner's own key, from the publish window. */
-export const KEYED_PLATFORMS = ['webflow', 'wix', 'hubspot', 'ghost'] as const
+export const KEYED_PLATFORMS = ['webflow', 'wix', 'hubspot', 'ghost', 'webhook'] as const
 export type KeyedPlatform = (typeof KEYED_PLATFORMS)[number]
 export type Platform = (typeof PLATFORMS)[number]
 export const PUBLISH_MODES = ['draft', 'live', 'scheduled'] as const
@@ -303,15 +304,21 @@ export async function checkPublication(slug: string, id: number): Promise<Public
 
 export interface BlogConnection {
   platform: KeyedPlatform
-  /** The owner's own key for that platform; sent once, never returned. */
+  /** The owner's own key for that platform; sent once, never returned. Empty for a webhook. */
   key: string
-  /** Wix: the site ID or its dashboard address. Ghost: the site's address. */
+  /** Wix: the site ID or its dashboard address. Ghost: the site's address. Webhook: its https address. */
   site?: string
   /** Which blog, when the account has several. */
   choice?: string
 }
 
-const connectedSchema = z.object({ platform: z.string(), name: z.string(), key_hint: z.string() })
+const connectedSchema = z.object({
+  platform: z.string(),
+  name: z.string(),
+  key_hint: z.string(),
+  /** A webhook's signing secret, returned once when it's connected. */
+  secret: z.string().optional(),
+})
 export type ConnectedBlog = z.infer<typeof connectedSchema>
 
 /** Checking a key reads the platform (a Webflow site's collections), so allow longer than usual. */
@@ -326,4 +333,15 @@ export async function connectBlog(slug: string, body: BlogConnection): Promise<C
 
 export async function disconnectBlog(slug: string, platform: KeyedPlatform): Promise<void> {
   await apiDelete<unknown>(`${contentBase(slug)}publish/connect/${platform}/`)
+}
+
+const exportSchema = z.object({ filename: z.string(), content: z.string(), count: z.number() })
+export type ArticleExport = z.infer<typeof exportSchema>
+
+/** Finished articles among `ids` as one WordPress import file (Squarespace and others import it). */
+export async function exportArticles(slug: string, ids: number[]): Promise<ArticleExport> {
+  const data = await apiGet<unknown>(`${contentBase(slug)}export/`, {
+    params: { ids: ids.join(',') },
+  })
+  return exportSchema.parse(data)
 }

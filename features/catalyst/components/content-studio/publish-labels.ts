@@ -8,6 +8,7 @@ export const PLATFORM_LABEL: Record<Platform, string> = {
   wix: 'Wix',
   hubspot: 'HubSpot',
   ghost: 'Ghost',
+  webhook: 'Webhook',
 }
 
 export const MODE_LABEL: Record<PublishMode, string> = {

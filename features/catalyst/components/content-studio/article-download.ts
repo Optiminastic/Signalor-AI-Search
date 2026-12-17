@@ -30,11 +30,15 @@ export function articlePage(title: string, description: string, markdown: string
 
 /** Save `text` as a file in the browser. */
 export function downloadArticle(title: string, ext: 'md' | 'html', text: string): void {
-  const type = ext === 'md' ? 'text/markdown' : 'text/html'
+  downloadFile(`${slugify(title)}.${ext}`, ext === 'md' ? 'text/markdown' : 'text/html', text)
+}
+
+/** Save `text` under `filename` in the browser. */
+export function downloadFile(filename: string, type: string, text: string): void {
   const url = URL.createObjectURL(new Blob([text], { type: `${type};charset=utf-8` }))
   const a = document.createElement('a')
   a.href = url
-  a.download = `${slugify(title)}.${ext}`
+  a.download = filename
   a.click()
   URL.revokeObjectURL(url)
 }

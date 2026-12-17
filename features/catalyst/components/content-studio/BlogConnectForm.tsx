@@ -10,6 +10,7 @@ import { Field } from './Field'
 import { PLATFORM_LABEL } from './publish-labels'
 import { SelectField } from './SelectField'
 import { INPUT } from './settings-patch'
+import { WebhookSecret } from './WebhookSecret'
 
 interface BlogConnectFormProps {
   slug: string
@@ -53,15 +54,17 @@ function Inputs({
           />
         </Field>
       ) : null}
-      <Field label={help.keyLabel} hint={help.keyHint}>
-        <input
-          type="password"
-          autoComplete="off"
-          className={INPUT}
-          value={value.key}
-          onChange={e => onChange({ ...value, key: e.target.value })}
-        />
-      </Field>
+      {help.keyLabel ? (
+        <Field label={help.keyLabel} hint={help.keyHint}>
+          <input
+            type="password"
+            autoComplete="off"
+            className={INPUT}
+            value={value.key}
+            onChange={e => onChange({ ...value, key: e.target.value })}
+          />
+        </Field>
+      ) : null}
     </>
   )
 }
@@ -87,6 +90,7 @@ function ChoicePicker({
 }
 
 interface ConnectForm {
+  secret: string
   connect: ReturnType<typeof useConnectBlog>
   disconnect: ReturnType<typeof useDisconnectBlog>
   values: Values
@@ -101,18 +105,19 @@ function useConnectForm({ slug, platform, onDone }: BlogConnectFormProps): Conne
   const connect = useConnectBlog(slug)
   const disconnect = useDisconnectBlog(slug)
   const [values, setValues] = useState<Values>({ key: '', site: '', choice: '' })
+  const [secret, setSecret] = useState('')
   const choices = choicesFrom(connect.error)
   const submit = (): void => {
     const choice = values.choice || choices[0]?.id || ''
     connect.mutate(
       { platform, key: values.key.trim(), site: values.site.trim(), choice },
-      { onSuccess: () => onDone(true) },
+      { onSuccess: saved => (saved.secret ? setSecret(saved.secret) : onDone(true)) },
     )
   }
   const remove = (): void => disconnect.mutate(platform, { onSuccess: () => onDone(false) })
   const failed = connect.isError && !choices.length ? studioErrorMessage(connect.error) : ''
   const error = failed || (disconnect.isError ? studioErrorMessage(disconnect.error) : '')
-  return { connect, disconnect, values, setValues, choices, submit, remove, error }
+  return { secret, connect, disconnect, values, setValues, choices, submit, remove, error }
 }
 
 function mainLabel(f: ConnectForm): string {
@@ -150,8 +155,11 @@ function Buttons({ f, connected, ready, onCancel }: ButtonsProps): JSX.Element {
 export function BlogConnectForm(props: BlogConnectFormProps): JSX.Element {
   const f = useConnectForm(props)
   const label = PLATFORM_LABEL[props.platform]
-  const needsSite = Boolean(BLOG_HELP[props.platform].site)
-  const ready = Boolean(f.values.key.trim()) && (!needsSite || Boolean(f.values.site.trim()))
+  const help = BLOG_HELP[props.platform]
+  const ready =
+    (!help.keyLabel || Boolean(f.values.key.trim())) &&
+    (!help.site || Boolean(f.values.site.trim()))
+  if (f.secret) return <WebhookSecret secret={f.secret} onDone={() => props.onDone(true)} />
   return (
     <div className="flex flex-col gap-3 rounded-lg border border-[var(--cat-border)] bg-[var(--cat-hover)]/40 p-3">
       <p className="text-[13px] font-semibold text-[var(--cat-ink)]">Connect {label}</p>
@@ -171,8 +179,10 @@ export function BlogConnectForm(props: BlogConnectFormProps): JSX.Element {
         onCancel={() => props.onDone(props.connected)}
       />
       <p className="text-[11.5px] text-[var(--cat-ink-3)]">
-        The key is checked with {label} and stored encrypted. Articles go as drafts unless you
-        choose otherwise.
+        {help.keyLabel
+          ? `The key is checked with ${label} and stored encrypted.`
+          : 'We make a signing secret for it and send a test request.'}{' '}
+        Articles go as drafts unless you choose otherwise.
       </p>
     </div>
   )

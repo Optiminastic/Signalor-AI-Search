@@ -2,7 +2,7 @@
 
 import { DashHeader } from '@/features/catalyst/components/dash/DashStat'
 import { PrimaryButton } from '@/features/catalyst/components/PrimaryButton'
-import { Plus } from '@/lib/icons'
+import { Download, Plus } from '@/lib/icons'
 
 import { ArticleView } from './ArticleView'
 import { ContentDialogs, type ContentDialog } from './ContentDialogs'
@@ -18,18 +18,34 @@ interface NewButtonProps {
   onOpen: (dialog: ContentDialog) => void
 }
 
+const GHOST =
+  'inline-flex h-[34px] cursor-pointer items-center gap-1.5 rounded-md border border-[var(--cat-control-border)] ' +
+  'px-3 text-[13px] font-semibold text-[var(--cat-ink-2)] hover:bg-[var(--cat-hover)] disabled:opacity-50'
+
 function NewButton({ tab, disabled, onOpen }: NewButtonProps): JSX.Element {
   const isArticles = tab !== 'templates'
   return (
-    <PrimaryButton
-      icon={Plus}
-      disabled={disabled}
-      onClick={() =>
-        onOpen(isArticles ? { kind: 'article' } : { kind: 'template', template: null })
-      }
-    >
-      {isArticles ? 'New article' : 'New template'}
-    </PrimaryButton>
+    <div className="flex items-center gap-2">
+      {isArticles ? (
+        <button
+          type="button"
+          className={GHOST}
+          disabled={disabled}
+          onClick={() => onOpen({ kind: 'export' })}
+        >
+          <Download size={15} /> Export
+        </button>
+      ) : null}
+      <PrimaryButton
+        icon={Plus}
+        disabled={disabled}
+        onClick={() =>
+          onOpen(isArticles ? { kind: 'article' } : { kind: 'template', template: null })
+        }
+      >
+        {isArticles ? 'New article' : 'New template'}
+      </PrimaryButton>
+    </div>
   )
 }
 

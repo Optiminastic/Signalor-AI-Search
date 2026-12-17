@@ -4,6 +4,7 @@ import { ApiError } from '@/lib/api/client'
 import { KEYED_PLATFORMS, type KeyedPlatform, type Platform } from '@/lib/api/content-studio'
 
 export interface BlogHelp {
+  /** Empty when there's no key to paste (a webhook's secret is made for you). */
   keyLabel: string
   /** Where the owner makes the key, and what it needs. */
   keyHint: string
@@ -42,6 +43,15 @@ export const BLOG_HELP: Record<KeyedPlatform, BlogHelp> = {
       label: 'Site address',
       placeholder: 'https://yourblog.com',
       hint: 'The address your Ghost site runs at.',
+    },
+  },
+  webhook: {
+    keyLabel: '',
+    keyHint: '',
+    site: {
+      label: 'Webhook address',
+      placeholder: 'https://yoursite.com/api/signalor',
+      hint: 'We send it a signed test request now; it must answer with a 2xx status.',
     },
   },
 }
