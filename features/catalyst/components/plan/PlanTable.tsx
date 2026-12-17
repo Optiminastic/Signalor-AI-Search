@@ -5,6 +5,8 @@ import { PlanRow, type RowActions } from '@/features/catalyst/components/plan/Pl
 import type { PickupWindow } from '@/features/catalyst/plan/plan-forecast'
 import { bulkCounts, pageCount, pageRows } from '@/features/catalyst/plan/plan-table'
 import type { Deliverable, PillarLags } from '@/features/catalyst/plan/plan-types'
+import { sowLineOf } from '@/features/catalyst/plan/sow-line'
+import { useSowActivities } from '@/hooks/useSowActivities'
 
 export interface TableSelection {
   selected: ReadonlySet<string>
@@ -30,6 +32,8 @@ const COLUMNS: { label: string; width: string }[] = [
   { label: 'Deliverable', width: '' },
   { label: 'Pillar', width: 'w-[96px]' },
   { label: 'Owner', width: 'w-[120px]' },
+  { label: 'Monthly qty', width: 'w-[168px]' },
+  { label: 'Prep SLA', width: 'w-[120px]' },
   { label: 'Shared', width: 'w-[96px]' },
   { label: 'Live', width: 'w-[116px]' },
   { label: 'Impact', width: 'w-[120px]' },
@@ -94,6 +98,35 @@ const EMPTY = (
   </p>
 )
 
+interface RowsProps {
+  visible: Deliverable[]
+  lags: PillarLags
+  pickup: PickupWindow
+  selection: TableSelection
+  actions: RowActions
+}
+
+/** The table body: a row per deliverable, with the SOW quantity and SLA of its activity. */
+function Rows({ visible, lags, pickup, selection, actions }: RowsProps): JSX.Element {
+  const sowActivities = useSowActivities()
+  return (
+    <tbody>
+      {visible.map(d => (
+        <PlanRow
+          key={d.id}
+          deliverable={d}
+          lags={lags}
+          pickup={pickup}
+          selected={selection.selected.has(d.id)}
+          onSelect={selection.onSelect}
+          actions={actions}
+          sow={sowLineOf(d.title, sowActivities)}
+        />
+      ))}
+    </tbody>
+  )
+}
+
 /** The deliverables as a clean table: checkboxes, one line per row, a bulk bar and pages. */
 export function PlanTable({
   rows,
@@ -110,21 +143,15 @@ export function PlanTable({
   return (
     <div className="relative">
       <div className="overflow-x-auto">
-        <table className="w-full min-w-[1040px] table-fixed">
+        <table className="w-full min-w-[1330px] table-fixed">
           <Head visible={visible} selection={selection} />
-          <tbody>
-            {visible.map(d => (
-              <PlanRow
-                key={d.id}
-                deliverable={d}
-                lags={lags}
-                pickup={pickup}
-                selected={selection.selected.has(d.id)}
-                onSelect={selection.onSelect}
-                actions={actions}
-              />
-            ))}
-          </tbody>
+          <Rows
+            visible={visible}
+            lags={lags}
+            pickup={pickup}
+            selection={selection}
+            actions={actions}
+          />
         </table>
       </div>
       {pages > 1 && (
