@@ -3,6 +3,9 @@
 import { PromptTag } from '@/features/catalyst/components/prompt-tracker/PromptChips'
 import type { TrackedPrompt } from '@/features/catalyst/prompt-tracker-data'
 
+/** The two taxonomy fields the filter reads. */
+type PromptTagFields = Pick<TrackedPrompt, 'intent' | 'promptType'>
+
 /** Selected tag values. Empty means "show everything". */
 export type TagFilter = string[]
 
@@ -10,9 +13,16 @@ export const NO_TAGS: TagFilter = []
 
 // The taxonomy lives on two fields (prompt_tracker.py: intent, prompt_type), but
 // they read as one flat set of tags here. The axis is only used for matching.
-const INTENTS = ['informational', 'transactional', 'brand']
-const TYPES = ['organic', 'branded', 'competitive']
-const TAGS = [...INTENTS, ...TYPES]
+const INTENTS = ['informational', 'transactional']
+const TYPES = ['organic', 'competitive']
+// "Branded" is one pill for both ways a prompt can name the brand: an intent of
+// `brand` or a type of `branded`. They used to be two pills that read as duplicates.
+const BRANDED = 'branded'
+export const FILTER_TAGS = [...INTENTS, BRANDED, ...TYPES]
+
+function namesBrand({ intent, promptType }: PromptTagFields): boolean {
+  return intent.toLowerCase() === 'brand' || promptType.toLowerCase() === BRANDED
+}
 
 /**
  * OR within an axis, AND across the two.
@@ -22,14 +32,18 @@ const TAGS = [...INTENTS, ...TYPES]
  * transactional) unsatisfiable: the list silently emptied with nothing to
  * explain it. Selecting two intents now reads as "either of these".
  */
-export function matchesTagFilter(prompt: TrackedPrompt, filter: TagFilter): boolean {
+export function matchesTagFilter(prompt: PromptTagFields, filter: TagFilter): boolean {
   if (filter.length === 0) return true
   const intent = (prompt.intent || '').toLowerCase()
   const type = (prompt.promptType || '').toLowerCase()
   const wantedIntents = filter.filter(tag => INTENTS.includes(tag))
   const wantedTypes = filter.filter(tag => TYPES.includes(tag))
+  const wantBranded = filter.includes(BRANDED)
   if (wantedIntents.length > 0 && !wantedIntents.includes(intent)) return false
-  if (wantedTypes.length > 0 && !wantedTypes.includes(type)) return false
+  // Branded joins the type axis: any of the chosen types, or a prompt that names the brand.
+  if (wantedTypes.length > 0 || wantBranded) {
+    return wantedTypes.includes(type) || (wantBranded && namesBrand(prompt))
+  }
   return true
 }
 
@@ -45,7 +59,7 @@ export function PromptTagFilter({ value, onChange }: PromptTagFilterProps): JSX.
 
   return (
     <div className="flex flex-wrap items-center gap-1.5">
-      {TAGS.map(tag => (
+      {FILTER_TAGS.map(tag => (
         <button
           key={tag}
           type="button"
