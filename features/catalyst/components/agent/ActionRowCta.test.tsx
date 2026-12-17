@@ -35,6 +35,7 @@ function action(overrides: Partial<AgentAction>): AgentAction {
     status: 'pending',
     kind: 'open',
     in_sow: false,
+    page_url: '',
     ...overrides,
   }
 }
@@ -60,7 +61,14 @@ describe('ActionRowCta', () => {
   it('sends an existing-page Content action to the Page Enhancer', () => {
     const html = render(action({}), 'Content')
     expect(html).toContain('Open Page Enhancer')
-    expect(html).toContain('href="/dashboard/bandra/optimisation?tab=enhance&amp;enhance=1"')
+    expect(html).toContain('href="/dashboard/bandra/content"')
+  })
+
+  it('opens the Page Enhancer on the page the action was found on', () => {
+    const html = render(action({ page_url: 'https://bandra.example/menu' }), 'Content')
+    expect(html).toContain(
+      'href="/dashboard/bandra/content?page=https%3A%2F%2Fbandra.example%2Fmenu"',
+    )
   })
 
   it('offers the GitHub auto-fix and a locked DFY option on auto-fixable On-site actions', () => {

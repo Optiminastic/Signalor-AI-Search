@@ -27,7 +27,8 @@ const chatMessageSchema = z
     role: m.role,
     status: m.status,
     content: m.content,
-    changedPlan: m.tool_trace.some(t => t.write),
+    // An article edit is only a proposal on the article, not a change to the plan.
+    changedPlan: m.tool_trace.some(t => t.write && t.tool !== 'propose_article_edit'),
     /** Tools the agent used for this reply, in order (for the live activity canvas). */
     tools: m.tool_trace.map(t => t.tool),
     /** Every tool call, in order, with whether it worked (shown live while pending). */

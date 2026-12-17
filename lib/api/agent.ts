@@ -33,6 +33,8 @@ export const agentActionSchema = z.object({
   kind: z.enum(['auto', 'draft', 'open']).default('open'),
   /** Linked to a deliverable on the brand's Plan (its scope of work). */
   in_sow: z.boolean().default(false),
+  /** The page the finding was seen on (empty when none); Open Page Enhancer opens it. */
+  page_url: z.string().default(''),
 })
 export type AgentAction = z.infer<typeof agentActionSchema>
 

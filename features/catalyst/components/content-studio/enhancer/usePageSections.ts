@@ -1,6 +1,7 @@
 'use client'
 
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { useSearchParams } from 'next/navigation'
 import { useCallback, useState } from 'react'
 
 import {
@@ -55,10 +56,16 @@ function useScan(options: Options, url: string, onScanned: () => void): ScanStat
 }
 
 /** Pages, the selected page's saved section audit, scanning, and which sections were applied. */
+/** A link from Actions (?page=<url>) opens that page first. */
+function useLinkedPage(): string {
+  return useSearchParams().get('page') ?? ''
+}
+
 export function usePageSections(options: Options): PageSectionsState {
   const { slug, email, runUrl } = options
   const ready = Boolean(slug && email)
-  const [chosenUrl, setUrl] = useState('')
+  const linked = useLinkedPage()
+  const [chosenUrl, setUrl] = useState(linked)
   const [appliedByUrl, setAppliedByUrl] = useState<Record<string, number[]>>({})
 
   const pagesQuery = useQuery({

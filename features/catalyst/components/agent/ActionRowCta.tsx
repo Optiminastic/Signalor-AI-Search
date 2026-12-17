@@ -52,7 +52,9 @@ export function ActionRowCta({
     const newPage = taskTypeOf(action) === 'page'
     const href = newPage
       ? brandPath(`optimisation?tab=drafts&action=${action.action_id}`)
-      : brandPath('optimisation?tab=enhance&enhance=1')
+      : brandPath(
+          action.page_url ? `content?page=${encodeURIComponent(action.page_url)}` : 'content',
+        )
     return (
       <TransitionLink href={href} className={BRAND}>
         <Sparkles size={13} />
