@@ -6,11 +6,11 @@ import type { CompareRow } from '@/lib/api/backlinkExplorer'
 
 import { formatCount, monthLabel, monthYear } from '../profile/profile-format'
 
-import { allMonths, niceTicks, seriesColor } from './compare-format'
+import { allMonths, leftPad, niceTicks, seriesColor } from './compare-format'
 
 const W = 560
 const H = 220
-const PAD = { left: 40, right: 12, top: 12, bottom: 24 }
+const PAD = { right: 12, top: 12, bottom: 24 }
 
 export type Metric = 'authority' | 'referring_domains'
 
@@ -24,6 +24,8 @@ interface ChartProps {
 interface Geometry {
   months: string[]
   ticks: number[]
+  /** Space left of the plot for the Y-axis labels. */
+  left: number
   x: (i: number) => number
   y: (v: number) => number
 }
@@ -35,10 +37,12 @@ function geometry(rows: CompareRow[], metric: Metric, hidden: Set<string>): Geom
   const ticks = metric === 'authority' ? [0, 25, 50, 75, 100] : niceTicks(max)
   const top = ticks[ticks.length - 1] || 1
   const span = Math.max(months.length - 1, 1)
+  const left = leftPad(ticks)
   return {
     months,
     ticks,
-    x: i => PAD.left + (i / span) * (W - PAD.left - PAD.right),
+    left,
+    x: i => left + (i / span) * (W - left - PAD.right),
     y: v => H - PAD.bottom - (v / top) * (H - PAD.top - PAD.bottom),
   }
 }
@@ -57,14 +61,8 @@ function Axes({ g }: { g: Geometry }): JSX.Element {
     <g className="text-[10px]" fill="var(--cat-ink-3)">
       {g.ticks.map(t => (
         <g key={t}>
-          <line
-            x1={PAD.left}
-            x2={W - PAD.right}
-            y1={g.y(t)}
-            y2={g.y(t)}
-            stroke="var(--cat-border)"
-          />
-          <text x={PAD.left - 6} y={g.y(t) + 3} textAnchor="end">
+          <line x1={g.left} x2={W - PAD.right} y1={g.y(t)} y2={g.y(t)} stroke="var(--cat-border)" />
+          <text x={g.left - 6} y={g.y(t) + 3} textAnchor="end">
             {formatCount(t)}
           </text>
         </g>
@@ -112,7 +110,7 @@ function useHover(g: Geometry): {
     const box = e.currentTarget.getBoundingClientRect()
     const x = ((e.clientX - box.left) / box.width) * W
     const span = Math.max(g.months.length - 1, 1)
-    const i = Math.round(((x - PAD.left) / (W - PAD.left - PAD.right)) * span)
+    const i = Math.round(((x - g.left) / (W - g.left - PAD.right)) * span)
     setHover(Math.min(Math.max(i, 0), g.months.length - 1))
   }
   return { hover, onMove, clear: () => setHover(null) }
