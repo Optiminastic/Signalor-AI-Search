@@ -27,10 +27,11 @@ function Row({ article, onOpen }: RowProps): JSX.Element {
       onClick={() => onOpen(article.id)}
       className="cursor-pointer border-b border-[var(--cat-border)] last:border-b-0 hover:bg-[var(--cat-hover)]"
     >
-      <td className="max-w-[340px] px-3 py-3">
+      <td className="px-3 py-3 align-top">
         <button
           type="button"
-          className="cursor-pointer truncate text-left text-[13px] font-semibold text-[var(--cat-ink)]"
+          className="line-clamp-2 block w-[320px] max-w-full cursor-pointer text-left text-[13px] font-semibold text-[var(--cat-ink)]"
+          title={article.title || article.topic}
         >
           {article.title || article.topic}
         </button>
@@ -38,7 +39,11 @@ function Row({ article, onOpen }: RowProps): JSX.Element {
           <span className="block text-[12px] text-[var(--cat-ink-3)]">Translation</span>
         ) : null}
       </td>
-      <td className={CELL}>{article.keyword || '—'}</td>
+      <td className={`${CELL} align-top`}>
+        <span className="line-clamp-2 block w-[260px] max-w-full" title={article.keyword}>
+          {article.keyword || '—'}
+        </span>
+      </td>
       <td className={CELL}>
         {article.search_volume === null ? '—' : article.search_volume.toLocaleString()}
       </td>
