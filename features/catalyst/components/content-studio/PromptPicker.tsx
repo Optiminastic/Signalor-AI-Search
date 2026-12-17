@@ -1,6 +1,6 @@
 'use client'
 
-import { useContentGaps } from '@/hooks/useContentGaps'
+import { useContentGaps, useGapActions } from '@/hooks/useContentGaps'
 import type { ContentGap } from '@/lib/api/content-drafts'
 
 import { Field } from './Field'
@@ -81,6 +81,29 @@ function GapRow({ gap, value, onChange }: GapRowProps): JSX.Element {
   )
 }
 
+function FindPrompts({ empty }: { empty: boolean }): JSX.Element {
+  const { refresh } = useGapActions()
+  const failed = refresh.isError ? refresh.error.message || 'Could not find prompts.' : ''
+  const none = refresh.isSuccess && empty
+  return (
+    <div className="flex flex-wrap items-center gap-2 text-[12.5px] text-[var(--cat-ink-3)]">
+      <button
+        type="button"
+        disabled={refresh.isPending}
+        onClick={() => refresh.mutate()}
+        className="h-[30px] cursor-pointer rounded-lg border border-[var(--cat-control-border)] px-3 font-semibold text-[var(--cat-ink)] hover:bg-[var(--cat-hover)] disabled:cursor-wait disabled:opacity-60"
+      >
+        {refresh.isPending ? 'Finding prompts…' : 'Find prompts'}
+      </button>
+      <span>Checks your tracked prompts from the last 30 days where AI didn&apos;t name you.</span>
+      {none ? (
+        <span>None found: every recent prompt already names your brand, or none ran yet.</span>
+      ) : null}
+      {failed ? <span className="text-[#e04a3d]">{failed}</span> : null}
+    </div>
+  )
+}
+
 /** Step 1: the prompts to answer (where AI doesn't name the brand), or a topic of your own. */
 export function PromptPicker({ value, onChange }: PromptPickerProps): JSX.Element {
   const { gaps, isLoading } = useContentGaps()
@@ -92,11 +115,7 @@ export function PromptPicker({ value, onChange }: PromptPickerProps): JSX.Elemen
         isn&apos;t named.
       </p>
       {isLoading ? <p className="text-[12.5px] text-[var(--cat-ink-3)]">Loading prompts…</p> : null}
-      {!isLoading && !open.length ? (
-        <p className="text-[12.5px] text-[var(--cat-ink-3)]">
-          No open prompt gaps right now. Write about a topic of your own below.
-        </p>
-      ) : null}
+      {isLoading ? null : <FindPrompts empty={!open.length} />}
       <div className="flex max-h-[320px] flex-col gap-2 overflow-y-auto">
         {open.map(g => (
           <GapRow key={g.id} gap={g} value={value} onChange={onChange} />
