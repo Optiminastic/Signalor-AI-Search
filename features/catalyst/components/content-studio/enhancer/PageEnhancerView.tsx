@@ -7,6 +7,7 @@ import { Loader2, Sparkles } from '@/lib/icons'
 
 import { EnhancerNotices } from './EnhancerNotices'
 import { EnhancerToolbar } from './EnhancerToolbar'
+import { PageFindings } from './PageFindings'
 import type { SectionApply } from './SectionCard'
 import { SectionsBoard } from './SectionsBoard'
 import { usePageSections, type PageSectionsState } from './usePageSections'
@@ -95,6 +96,7 @@ export function PageEnhancerView(): JSX.Element {
         applyNotice={applier.notice}
         audit={state.audit}
       />
+      <PageFindings url={state.url} applied={state.applied.size > 0} />
       <EnhancerBody state={state} applier={applier} />
     </div>
   )

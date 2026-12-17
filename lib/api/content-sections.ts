@@ -94,3 +94,20 @@ export async function scanPageSections(
   )
   return z.object({ audit: auditSchema }).parse(data).audit
 }
+
+export const pageFindingSchema = z.object({
+  action_id: z.number(),
+  title: z.string(),
+  description: z.string().default(''),
+})
+export type PageFinding = z.infer<typeof pageFindingSchema>
+
+/** Open Actions the site analysis found on this page (the same GET as the saved audit). */
+export async function getPageFindings(
+  slug: string,
+  userEmail: string,
+  url: string,
+): Promise<PageFinding[]> {
+  const data = await apiGet<unknown>(base(slug), { params: { email: email(userEmail), url } })
+  return z.object({ findings: z.array(pageFindingSchema).default([]) }).parse(data).findings
+}
