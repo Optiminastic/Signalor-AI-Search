@@ -5,10 +5,12 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { ApiError } from '@/lib/api/client'
 import {
   checkPublication,
+  connectBlog,
   createArticle,
   createTemplate,
   deleteArticle,
   deleteTemplate,
+  disconnectBlog,
   getArticle,
   getArticles,
   getPublications,
@@ -22,6 +24,9 @@ import {
   type ArticleSummary,
   type ArticleTemplate,
   type ArticleTemplates,
+  type BlogConnection,
+  type ConnectedBlog,
+  type KeyedPlatform,
   type NewArticle,
   type Publication,
   type PublishRequest,
@@ -125,6 +130,22 @@ export function usePublishTargets(slug: string | null) {
     queryKey: [...KEY, 'targets', slug ?? ''],
     enabled: Boolean(slug),
     queryFn: () => getPublishTargets(slug as string),
+  })
+}
+
+export function useConnectBlog(slug: string | null) {
+  const refresh = useRefresh()
+  return useMutation<ConnectedBlog, unknown, BlogConnection>({
+    mutationFn: body => connectBlog(slug as string, body),
+    onSuccess: refresh,
+  })
+}
+
+export function useDisconnectBlog(slug: string | null) {
+  const refresh = useRefresh()
+  return useMutation<void, unknown, KeyedPlatform>({
+    mutationFn: platform => disconnectBlog(slug as string, platform),
+    onSuccess: refresh,
   })
 }
 

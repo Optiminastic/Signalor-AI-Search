@@ -4,6 +4,10 @@ export const PLATFORM_LABEL: Record<Platform, string> = {
   wordpress: 'WordPress',
   shopify: 'Shopify',
   github: 'GitHub',
+  webflow: 'Webflow',
+  wix: 'Wix',
+  hubspot: 'HubSpot',
+  ghost: 'Ghost',
 }
 
 export const MODE_LABEL: Record<PublishMode, string> = {

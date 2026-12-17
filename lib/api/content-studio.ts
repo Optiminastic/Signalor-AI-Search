@@ -134,7 +134,18 @@ const videoSchema = z.object({
   channel: z.string().default(''),
 })
 
-export const PLATFORMS = ['wordpress', 'shopify', 'github'] as const
+export const PLATFORMS = [
+  'wordpress',
+  'shopify',
+  'github',
+  'webflow',
+  'wix',
+  'hubspot',
+  'ghost',
+] as const
+/** Blogs connected with the owner's own key, from the publish window. */
+export const KEYED_PLATFORMS = ['webflow', 'wix', 'hubspot', 'ghost'] as const
+export type KeyedPlatform = (typeof KEYED_PLATFORMS)[number]
 export type Platform = (typeof PLATFORMS)[number]
 export const PUBLISH_MODES = ['draft', 'live', 'scheduled'] as const
 export type PublishMode = (typeof PUBLISH_MODES)[number]
@@ -288,4 +299,31 @@ export async function checkPublication(slug: string, id: number): Promise<Public
   return publicationSchema.parse(
     await apiPost<unknown>(`${contentBase(slug)}publications/${id}/check/`),
   )
+}
+
+export interface BlogConnection {
+  platform: KeyedPlatform
+  /** The owner's own key for that platform; sent once, never returned. */
+  key: string
+  /** Wix: the site ID or its dashboard address. Ghost: the site's address. */
+  site?: string
+  /** Which blog, when the account has several. */
+  choice?: string
+}
+
+const connectedSchema = z.object({ platform: z.string(), name: z.string(), key_hint: z.string() })
+export type ConnectedBlog = z.infer<typeof connectedSchema>
+
+/** Checking a key reads the platform (a Webflow site's collections), so allow longer than usual. */
+const CONNECT_TIMEOUT_MS = 45_000
+
+export async function connectBlog(slug: string, body: BlogConnection): Promise<ConnectedBlog> {
+  const data = await apiPost<unknown>(`${contentBase(slug)}publish/connect/`, body, {
+    signal: AbortSignal.timeout(CONNECT_TIMEOUT_MS),
+  })
+  return connectedSchema.parse(data)
+}
+
+export async function disconnectBlog(slug: string, platform: KeyedPlatform): Promise<void> {
+  await apiDelete<unknown>(`${contentBase(slug)}publish/connect/${platform}/`)
 }
