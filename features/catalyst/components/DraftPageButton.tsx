@@ -9,19 +9,19 @@ import { draftErrorMessage, useCreateDraft } from '@/hooks/useContentDrafts'
 import { Loader2, Sparkles } from '@/lib/icons'
 
 interface DraftPageButtonProps {
-  /** The prompt's text; it becomes the topic of the new page. */
-  prompt: string
+  /** What the new page is about; Content Studio writes the draft on it. */
+  topic: string
 }
 
-/** One click from a 0% prompt to a draft page written for it. */
-export function DraftPageButton({ prompt }: DraftPageButtonProps): JSX.Element {
+/** One click from a prompt or a cited source to a draft page written on a topic. */
+export function DraftPageButton({ topic }: DraftPageButtonProps): JSX.Element {
   const router = useRouter()
   const brandPath = useBrandPath()
   const create = useCreateDraft()
 
   const start = (): void =>
     create.mutate(
-      { topic: prompt },
+      { topic },
       {
         onSuccess: draft => router.push(draftPagePath(brandPath, draft.id)),
         onError: error => toast.error(draftErrorMessage(error, 'Could not start the draft.')),
