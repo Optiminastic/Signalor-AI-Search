@@ -100,6 +100,10 @@ const protectedRoutes = [
 // and reverted: a server-to-server call to get-session carries cookies without
 // a matching Origin, which fails better-auth's CSRF check (see lib/auth.ts),
 // so every genuine fresh login came back as "expired".
+//
+// The convenience redirect lives in app/(site)/(auth)/sign-in/page.tsx instead: it
+// validates the session in-process (auth.api.getSession, no HTTP/Origin check)
+// and only then redirects, so a dead cookie still reaches the form.
 
 // Staff console. admin.signalor.ai (admin.localhost in development) serves the pages
 // under app/admin-console at its root; nothing else of this app is reachable there,
