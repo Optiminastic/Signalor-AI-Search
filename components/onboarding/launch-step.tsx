@@ -181,7 +181,7 @@ export function LaunchStep(): JSX.Element {
 
       <button
         type="button"
-        onClick={() => setStep('analytics')}
+        onClick={() => setStep('apps')}
         disabled={loading}
         className="hover:text-foreground flex h-9 w-full items-center justify-center gap-1.5 text-[13px] text-neutral-500 transition disabled:opacity-60"
       >

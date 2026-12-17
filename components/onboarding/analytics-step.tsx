@@ -111,7 +111,7 @@ export function AnalyticsStep(): JSX.Element {
         </button>
         <button
           type="button"
-          onClick={() => setStep('launch')}
+          onClick={() => setStep('apps')}
           className="shadow-input hover:text-foreground flex h-10 flex-1 items-center justify-center rounded-md border border-neutral-200 bg-white text-[13px] font-medium text-neutral-500 transition"
         >
           {connected ? 'Continue' : 'Skip for now'}

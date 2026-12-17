@@ -18,6 +18,7 @@ const GEO_FACTS: Record<WizardStep, string> = {
     '70%+ of buying research now starts inside an AI chat — tracking the exact prompts is your real share of voice.',
   analytics:
     'Visitors from AI answers convert 4–6× higher than classic organic search — they arrive pre-qualified.',
+  apps: 'An agent that can read your own docs and tools answers from what is true about your brand, not from guesses.',
   launch:
     'GEO scores shift weekly — brands that monitor and fix continuously outrank those that audit once.',
 }

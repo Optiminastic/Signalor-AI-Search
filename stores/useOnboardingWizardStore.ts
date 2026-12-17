@@ -9,6 +9,7 @@ export type WizardStep =
   | 'install'
   | 'prompts'
   | 'analytics'
+  | 'apps'
   | 'launch'
 
 export type Platform = 'shopify' | 'wordpress' | 'webflow' | 'framer' | 'nextjs'
@@ -21,6 +22,7 @@ export const WIZARD_STEP_ORDER: WizardStep[] = [
   'install',
   'prompts',
   'analytics',
+  'apps',
   'launch',
 ]
 
