@@ -1,7 +1,9 @@
 'use client'
 
 import Link from 'next/link'
+import { usePathname } from 'next/navigation'
 
+import { useAgentChats } from '@/hooks/useAgentChats'
 import type { AgentChatSummary } from '@/lib/api/agent-mode-chat'
 import { ArrowLeft } from '@/lib/icons'
 
@@ -27,6 +29,33 @@ export function ArticleChatBar({ orgSlug, chat }: ArticleChatBarProps): JSX.Elem
       >
         <ArrowLeft size={13} /> Back to article
       </Link>
+    </div>
+  )
+}
+
+/** The chat open in the URL (/dashboard/<org>/agent-mode/<chatId>), if it edits an article. */
+function useOpenArticleChat(orgSlug: string): AgentChatSummary | undefined {
+  const chats = useAgentChats(orgSlug)
+  const prefix = `/dashboard/${orgSlug}/agent-mode/`
+  const path = usePathname()
+  const chatId = path.startsWith(prefix) ? path.slice(prefix.length).split('/')[0] : ''
+  return chats.find(c => c.id === chatId && c.articleId)
+}
+
+/** Top of the Workspace's Articles tab: the Content Studio article this chat is editing. */
+export function EditingArticleCard({ orgSlug }: { orgSlug: string }): JSX.Element | null {
+  const chat = useOpenArticleChat(orgSlug)
+  if (!chat) return null
+  return (
+    <div className="mb-5">
+      <h3 className="mb-2 text-[11.5px] font-semibold tracking-wide text-[var(--cat-ink-3)] uppercase">
+        Editing in this chat
+      </h3>
+      <ArticleChatBar orgSlug={orgSlug} chat={chat} />
+      <p className="text-[12px] text-[var(--cat-ink-3)]">
+        A Content Studio article on your own site. The articles below are separate: the Agent writes
+        those for signalor.ai&apos;s sites.
+      </p>
     </div>
   )
 }

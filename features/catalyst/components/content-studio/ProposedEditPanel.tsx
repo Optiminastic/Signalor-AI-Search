@@ -51,14 +51,28 @@ function Header({ edit }: { edit: ProposedEdit }): JSX.Element {
   )
 }
 
+const UNCHECKED = 'Fact check unavailable'
+
+function issueText(issue: string): string {
+  return issue.startsWith(UNCHECKED)
+    ? "The fact check couldn't finish for this edit. Check any numbers, ratings or claims yourself, or ask the Agent again."
+    : issue
+}
+
 function Issues({ issues }: { issues: string[] }): JSX.Element | null {
   if (!issues.length) return null
+  const heading = issues.every(i => i.startsWith(UNCHECKED))
+    ? 'Not fact checked:'
+    : 'Check these before keeping (claims not found in your brand facts):'
   return (
-    <ul className="list-disc pl-5 text-[12.5px] text-[#b45309]">
-      {issues.map(issue => (
-        <li key={issue}>{issue}</li>
-      ))}
-    </ul>
+    <div className="text-[12.5px] text-[#b45309]">
+      <span className="font-semibold">{heading}</span>
+      <ul className="mt-1 list-disc pl-5">
+        {issues.map(issue => (
+          <li key={issue}>{issueText(issue)}</li>
+        ))}
+      </ul>
+    </div>
   )
 }
 

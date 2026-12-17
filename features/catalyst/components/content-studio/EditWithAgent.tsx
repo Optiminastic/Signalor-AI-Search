@@ -21,7 +21,7 @@ function errorText(err: unknown): string {
 const BUTTON =
   'inline-flex h-[34px] cursor-pointer items-center gap-1.5 rounded-md border border-[var(--cat-control-border)] px-3 text-[13px] font-semibold text-[var(--cat-ink)] hover:bg-[var(--cat-hover)] disabled:cursor-wait disabled:opacity-60'
 
-/** Opens this article's ongoing Agent chat (or a fresh one) to edit it by asking. */
+/** Opens this article's one ongoing Agent chat to edit it by asking. */
 export function EditWithAgent({ articleId }: EditWithAgentProps): JSX.Element | null {
   const { orgSlug } = useActiveProject()
   const router = useRouter()
@@ -39,15 +39,6 @@ export function EditWithAgent({ articleId }: EditWithAgentProps): JSX.Element | 
       {open.isError ? (
         <span className="text-[12px] text-[#e04a3d]">{errorText(open.error)}</span>
       ) : null}
-      <button
-        type="button"
-        disabled={open.isPending}
-        onClick={() => open.mutate(true)}
-        title="Start a new Agent chat about this article"
-        className="cursor-pointer text-[12px] font-medium text-[var(--cat-ink-3)] hover:text-[var(--cat-ink)]"
-      >
-        New chat
-      </button>
       <button
         type="button"
         disabled={open.isPending}
