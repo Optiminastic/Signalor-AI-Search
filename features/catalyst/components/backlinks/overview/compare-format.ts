@@ -34,3 +34,13 @@ export function shortDomain(domain: string): string {
   const name = domain.replace(/^www\./, '').split('.')[0] ?? domain
   return name.length > 12 ? `${name.slice(0, 11)}…` : name
 }
+
+const MIN_LEFT_PAD = 40
+const LABEL_CHAR_WIDTH = 6 // px per character at the axis' 10px font
+const LABEL_GAP = 6 // space between a label and the axis line
+
+/** Space the Y-axis labels need on the left, so a label like "100,000" is never clipped. */
+export function leftPad(ticks: number[]): number {
+  const widest = Math.max(0, ...ticks.map(t => t.toLocaleString('en-US').length))
+  return Math.max(MIN_LEFT_PAD, widest * LABEL_CHAR_WIDTH + LABEL_GAP)
+}

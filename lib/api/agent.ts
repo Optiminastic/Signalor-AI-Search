@@ -59,6 +59,11 @@ export const agentPlanSchema = z.object({
   refresh_available_at: z.string().nullable().optional().default(null),
   // False while the analysis is still building its Actions (they follow the score).
   actions_ready: z.boolean().optional().default(true),
+  // What the brand has finished that First 3 Wins cannot see for itself.
+  wins: z
+    .object({ h1_or_schema_fixed: z.boolean() })
+    .optional()
+    .default({ h1_or_schema_fixed: false }),
 })
 export type AgentPlan = z.infer<typeof agentPlanSchema>
 

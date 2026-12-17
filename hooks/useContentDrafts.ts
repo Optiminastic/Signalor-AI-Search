@@ -13,6 +13,7 @@ import {
   createDraft,
   getDraft,
   listDrafts,
+  pushDraftToWordpress,
   saveDraft,
   type ContentDraft,
   type DraftChanges,
@@ -92,5 +93,15 @@ export function useSaveDraft(id: number): UseMutationResult<ContentDraft, Error,
       queryClient.setQueryData(queryKeys.catalyst.contentDraft(slug ?? '', id), draft)
       void queryClient.invalidateQueries({ queryKey: queryKeys.catalyst.contentDrafts(slug ?? '') })
     },
+  })
+}
+
+export function usePushToWordpress(id: number): UseMutationResult<ContentDraft, Error, void> {
+  const { email, slug } = useActiveProject()
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: () => pushDraftToWordpress(slug as string, email as string, id),
+    onSuccess: draft =>
+      queryClient.setQueryData(queryKeys.catalyst.contentDraft(slug ?? '', id), draft),
   })
 }

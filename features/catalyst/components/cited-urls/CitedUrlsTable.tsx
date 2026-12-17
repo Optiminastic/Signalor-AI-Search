@@ -10,9 +10,11 @@ import {
   pagePath,
 } from '@/features/catalyst/components/cited-urls/cited-urls'
 import { BrandFavicon } from '@/features/catalyst/components/competitors/BrandFavicon'
+import { DraftPageButton } from '@/features/catalyst/components/DraftPageButton'
 import { EngineLogo } from '@/features/catalyst/components/EngineLogo'
 import { ChangeStatusBadge } from '@/features/catalyst/components/overview/ChangeStatusBadge'
 import { overviewColor } from '@/features/catalyst/constants'
+import { topicForCitedPage } from '@/features/catalyst/draft-topics'
 import { engineLabel } from '@/features/catalyst/engine-logos'
 import { useBrandPath } from '@/hooks/useBrandPath'
 import type { CitedUrl } from '@/lib/api/cited-urls'
@@ -104,13 +106,17 @@ function EnginesCell({ engines }: { engines: string[] }): JSX.Element {
 function ActionCell({ row }: { row: CitedUrl }): JSX.Element {
   const brandPath = useBrandPath()
   const action = pageAction(row)
+  const topic = topicForCitedPage(row)
   return (
-    <Link
-      href={`${brandPath(action.page)}${action.query}`}
-      className="text-[12.5px] font-medium whitespace-nowrap text-[var(--cat-ink)] underline-offset-2 hover:underline"
-    >
-      {action.label}
-    </Link>
+    <span className="flex items-center justify-end gap-3">
+      {topic && <DraftPageButton topic={topic} />}
+      <Link
+        href={`${brandPath(action.page)}${action.query}`}
+        className="text-[12.5px] font-medium whitespace-nowrap text-[var(--cat-ink)] underline-offset-2 hover:underline"
+      >
+        {action.label}
+      </Link>
+    </span>
   )
 }
 
@@ -174,7 +180,7 @@ function Row({ row, compared }: RowProps): JSX.Element {
 /** Cited pages: page, citations then and now, engines, status and the next step. */
 export function CitedUrlsTable({ rows, compared }: CitedUrlsTableProps): JSX.Element {
   return (
-    <table className="w-full min-w-[720px] table-fixed">
+    <table className="w-full min-w-[830px] table-fixed">
       <thead>
         <tr>
           <th className={`${TH} w-10`}>
@@ -184,7 +190,7 @@ export function CitedUrlsTable({ rows, compared }: CitedUrlsTableProps): JSX.Ele
           <th className={`${TH} w-[90px] text-right`}>Citations</th>
           <th className={`${TH} w-[140px]`}>AI engines</th>
           <th className={`${TH} w-[120px]`}>{compared ? 'Status' : ''}</th>
-          <th className={`${TH} w-[120px] text-right`}>Next step</th>
+          <th className={`${TH} w-[230px] text-right`}>Next step</th>
         </tr>
       </thead>
       <tbody>

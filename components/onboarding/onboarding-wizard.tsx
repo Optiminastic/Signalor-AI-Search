@@ -15,6 +15,7 @@ import {
 } from '@/stores/useOnboardingWizardStore'
 
 import { AnalyticsStep } from './analytics-step'
+import { AppsStep } from './apps-step'
 import { CompanyStep } from './company-step'
 import { InstallStep } from './install-step'
 import { LaunchStep } from './launch-step'
@@ -32,6 +33,10 @@ const STEP_HEADER: Record<WizardStep, { title: string; description: string }> = 
   install: { title: 'Connect your site', description: 'Install SignalorAI to enable auto-fixes.' },
   prompts: { title: 'Prompts to track', description: "We'll watch how AI answers these." },
   analytics: { title: 'Connect analytics', description: 'Measure AI-driven traffic (optional).' },
+  apps: {
+    title: 'Connect your apps',
+    description: 'Let the agent read from your tools (optional).',
+  },
   launch: { title: 'Review & launch', description: 'Confirm and start your first analysis.' },
 }
 
@@ -43,6 +48,7 @@ const STEP_COMPONENTS: Record<WizardStep, () => JSX.Element> = {
   install: InstallStep,
   prompts: PromptsStep,
   analytics: AnalyticsStep,
+  apps: AppsStep,
   launch: LaunchStep,
 }
 

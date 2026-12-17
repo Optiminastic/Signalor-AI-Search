@@ -2,6 +2,7 @@
 
 import { useRef } from 'react'
 
+import { ClientEmailField } from '@/features/catalyst/components/plan/ClientEmailField'
 import { PLAN_OUTLINE_BUTTON } from '@/features/catalyst/components/plan/plan-styles'
 import { PlanSwitch } from '@/features/catalyst/components/plan/PlanSwitch'
 import { PrimaryButton } from '@/features/catalyst/components/PrimaryButton'
@@ -23,6 +24,8 @@ interface PlanToolbarProps {
   onImport: (file: File) => void
   onExport: () => void
   onAdd: () => void
+  clientEmail: string
+  onClientEmail: (email: string) => void
 }
 
 function ImportButton({ onImport }: { onImport: (file: File) => void }): JSX.Element {
@@ -92,6 +95,7 @@ export function PlanToolbar(p: PlanToolbarProps): JSX.Element {
         <PlanSwitch label="Show statistics" on={p.showStats} onChange={p.onShowStats} />
       </div>
       <div className="flex items-center gap-2">
+        <ClientEmailField value={p.clientEmail} onChange={p.onClientEmail} />
         <ImportButton onImport={p.onImport} />
         <button type="button" className={PLAN_OUTLINE_BUTTON} onClick={p.onExport}>
           <Download size={14} strokeWidth={2} />

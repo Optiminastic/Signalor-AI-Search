@@ -15,6 +15,8 @@ export interface MoreAppsState {
   /** False when the section should not show at all (not set up, or not on this plan). */
   available: boolean
   apps: MoreApp[]
+  /** The first load of the list is still in flight. */
+  isLoading: boolean
   connect: (app: string) => void
   disconnect: (app: string) => void
   /** The app being connected or disconnected right now. */
@@ -22,8 +24,18 @@ export interface MoreAppsState {
   error: string | null
 }
 
+export interface MoreAppsOptions {
+  /** Open the provider's sign-in in a new tab, leaving this page where it is. */
+  newTab?: boolean
+  /** Refetch on this interval (ms), so a connect finished in another tab shows up. */
+  pollMs?: number
+}
+
 /** A brand's extra apps: their state, and connecting or disconnecting one. */
-export function useMoreApps(orgSlug: string): MoreAppsState {
+export function useMoreApps(
+  orgSlug: string,
+  { newTab = false, pollMs }: MoreAppsOptions = {},
+): MoreAppsState {
   const queryClient = useQueryClient()
   const key = queryKeys.agentMode.moreApps(orgSlug)
   const list = useQuery({
@@ -31,12 +43,14 @@ export function useMoreApps(orgSlug: string): MoreAppsState {
     queryFn: () => listMoreApps(orgSlug),
     enabled: Boolean(orgSlug),
     retry: false,
+    refetchInterval: pollMs,
   })
   const connect = useMutation({
     mutationFn: (app: string) => connectAppLink(orgSlug, app),
     retry: false,
     // The provider's own sign-in page; it sends the owner back to Integrations.
-    onSuccess: url => window.location.assign(url),
+    onSuccess: url =>
+      newTab ? window.open(url, '_blank', 'noopener') : window.location.assign(url),
   })
   const disconnect = useMutation({
     mutationFn: (app: string) => disconnectApp(orgSlug, app),
@@ -52,6 +66,7 @@ export function useMoreApps(orgSlug: string): MoreAppsState {
   return {
     available: list.data?.available ?? false,
     apps: list.data?.apps ?? [],
+    isLoading: list.isLoading,
     connect: app => connect.mutate(app),
     disconnect: app => disconnect.mutate(app),
     busyApp: busy ?? null,
