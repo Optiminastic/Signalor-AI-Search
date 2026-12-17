@@ -53,8 +53,12 @@ function CardActions({ section, applied, onApplied, applier }: CardActionsProps)
         <Copy size={13} />
         Copy
       </button>
+      {!applier.canApply && applier.hint ? (
+        <span className="text-[12px] text-[var(--cat-ink-3)]">{applier.hint}</span>
+      ) : null}
       <PrimaryButton
         icon={Check}
+        className={applier.canApply ? undefined : 'cursor-not-allowed opacity-50'}
         onClick={() => void run()}
         disabled={busy || !applier.canApply}
         title={applier.hint}
