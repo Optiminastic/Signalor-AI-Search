@@ -15,7 +15,6 @@ import { X } from '@/lib/icons'
 import { GapEvidence, GapOffer, GapSite } from './GapOffer'
 import { OrderSheet } from './marketplace/OrderSheet'
 import { useBrandSite } from './marketplace/useBrandSite'
-import { Pager } from './Pager'
 import { SuggestedRow } from './SuggestedRow'
 
 function LiveBadge(): JSX.Element {
@@ -161,15 +160,10 @@ function HiddenToggle({
   )
 }
 
-const GAPS_PAGE_SIZE = 25
-
 function GapsBody({ data, slug, onOrder }: GapsBodyProps): JSX.Element {
   const [showHidden, setShowHidden] = useState(false)
-  const [page, setPage] = useState(1)
   const hidden = data.targets.filter(g => g.status === 'dismissed')
   const shown = data.targets.filter(g => g.status !== 'dismissed')
-  const rows = [...shown, ...(showHidden ? hidden : [])]
-  const pageRows = rows.slice((page - 1) * GAPS_PAGE_SIZE, page * GAPS_PAGE_SIZE)
   return (
     <>
       <GapStats data={data} />
@@ -179,7 +173,7 @@ function GapsBody({ data, slug, onOrder }: GapsBodyProps): JSX.Element {
         checks this automatically.
       </p>
       <ul className="mt-1">
-        {pageRows.map(gap => (
+        {[...shown, ...(showHidden ? hidden : [])].map(gap => (
           <GapRow key={gap.domain} gap={gap} slug={slug} onOrder={onOrder} />
         ))}
         {data.similar_offers.map(listing => (
@@ -191,7 +185,6 @@ function GapsBody({ data, slug, onOrder }: GapsBodyProps): JSX.Element {
           />
         ))}
       </ul>
-      <Pager page={page} pageSize={GAPS_PAGE_SIZE} total={rows.length} onPage={setPage} />
       <HiddenToggle
         count={hidden.length}
         open={showHidden}
