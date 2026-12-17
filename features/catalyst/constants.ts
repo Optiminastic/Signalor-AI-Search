@@ -5,6 +5,7 @@ import {
   IconLayoutGridFilled,
   IconFileTextFilled,
   IconLinkFilled,
+  IconPencilFilled,
   IconMessagesFilled,
   IconRadarFilled,
   IconSquareRoundedCheckFilled,
@@ -161,9 +162,10 @@ export const ACTIONS_NAV: NavEntry = {
   alsoMatch: ['tasks', 'agent'],
 }
 
-// Content (href 'optimisation') and Shopping ('shopping') are hidden from the
-// sidebar for now; their pages still exist. Add them back here to show them.
+// Shopping ('shopping') is hidden from the sidebar for now; its page still
+// exists. Add it back here to show it.
 export const OPTIMIZATION_NAV: NavEntry[] = [
+  { icon: IconPencilFilled, label: 'Content', href: 'optimisation' },
   { icon: IconLinkFilled, label: 'Backlinks', href: 'backlinks' },
   { icon: IconFileTextFilled, label: 'Content', href: 'content' },
 ]

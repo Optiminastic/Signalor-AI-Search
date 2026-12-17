@@ -7,6 +7,8 @@ interface AgentSectionPanelProps {
   title: string
   count: number
   hint?: string
+  /** A small red tag after the title, e.g. "Agent" on the Content section. */
+  badge?: string
   children: ReactNode
 }
 
@@ -16,6 +18,7 @@ export function AgentSectionPanel({
   title,
   count,
   hint,
+  badge,
   children,
 }: AgentSectionPanelProps): JSX.Element {
   return (
@@ -26,6 +29,11 @@ export function AgentSectionPanel({
           {title}
         </h3>
         <span className="text-[11px] text-[var(--cat-ink-3)] tabular-nums">{count}</span>
+        {badge && (
+          <span className="rounded bg-[#e04a3d] px-1.5 py-px text-[9px] font-semibold tracking-wide text-white uppercase">
+            {badge}
+          </span>
+        )}
         {hint && <span className="ml-auto text-[11px] text-[var(--cat-ink-3)]">{hint}</span>}
       </div>
       <div className="cat-card-edge overflow-hidden rounded-2xl border border-[var(--cat-card-border)] bg-[var(--cat-card)]">

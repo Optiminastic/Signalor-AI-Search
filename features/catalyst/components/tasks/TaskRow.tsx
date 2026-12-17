@@ -6,7 +6,6 @@ import { BrandFavicon } from '@/features/catalyst/components/competitors/BrandFa
 import { PriorityTag } from '@/features/catalyst/components/tasks/PriorityTag'
 import { SignalTag } from '@/features/catalyst/components/tasks/SignalTag'
 import { TaskGlyph } from '@/features/catalyst/components/tasks/TaskGlyph'
-import { PROMPT_PARAM } from '@/features/catalyst/constants'
 import { sourceOf } from '@/features/catalyst/task-source'
 import type { TaskItem } from '@/features/catalyst/tasks-data'
 import { useBrandPath } from '@/hooks/useBrandPath'
@@ -121,7 +120,7 @@ function PromptLink({ promptTrackId }: { promptTrackId: number }): JSX.Element {
   const brandPath = useBrandPath()
   return (
     <TransitionLink
-      href={`${brandPath('prompt-tracker')}?${PROMPT_PARAM}=${promptTrackId}`}
+      href={brandPath(`prompt-tracker/${promptTrackId}`)}
       onClick={e => e.stopPropagation()}
       className="mt-1 inline-flex items-center gap-1 text-[12px] font-medium text-[var(--cat-ink-2)] underline-offset-2 hover:text-[var(--cat-ink)] hover:underline"
     >

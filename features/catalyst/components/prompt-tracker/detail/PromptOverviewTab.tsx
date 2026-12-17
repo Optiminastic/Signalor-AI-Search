@@ -1,135 +1,101 @@
 'use client'
 
-import { TickBar } from '@/features/catalyst/components/brands/BrandBits'
-import { EngineLogo } from '@/features/catalyst/components/EngineLogo'
+import { useMemo, useState } from 'react'
+
+import { AnswerCard } from '@/features/catalyst/components/prompt-tracker/detail/AnswerCard'
+import { PromptStatsCard } from '@/features/catalyst/components/prompt-tracker/detail/PromptStatsCard'
+import type { DateFilter } from '@/features/catalyst/components/prompt-tracker/PromptDateFilter'
 import {
-  Panel,
-  RateBar,
-  StatTile,
-} from '@/features/catalyst/components/prompt-tracker/detail/DetailBits'
-import { Radar } from '@/features/catalyst/components/Radar'
-import { BRAND, GREEN } from '@/features/catalyst/constants'
-import type { EngineStats, PromptTotals } from '@/features/catalyst/prompt-detail-analytics'
-import type { TrackedPrompt } from '@/features/catalyst/prompt-tracker-data'
-import { scoreColor } from '@/features/catalyst/visibility-data'
+  brandRates,
+  shareOfVoice,
+  type TrackedBrand,
+} from '@/features/catalyst/prompt-answer-brands'
+import type { BrandStanding, PromptTotals } from '@/features/catalyst/prompt-detail-analytics'
+import type { PromptEngineResult, TrackedPrompt } from '@/features/catalyst/prompt-tracker-data'
+import { useAnswerTexts } from '@/hooks/useAnswerTexts'
+import { useTrackedBrands } from '@/hooks/useTrackedBrands'
 
-const FACTOR_AXES = ['Authority', 'Content', 'Structure', 'Semantic', '3rd party']
+/** Answers shown at first and added per "Show more answers". */
+const ANSWERS_PAGE = 10
 
-/** Headline score with its tick meter. */
-function ScoreBlock({ item }: { item: TrackedPrompt }): JSX.Element {
-  return (
-    <div className="cat-card-edge rounded-2xl border border-[var(--cat-card-border)] bg-[var(--cat-card)] p-3.5">
-      <div className="flex items-baseline gap-2">
-        <span
-          className="text-[26px] font-bold tracking-tight tabular-nums"
-          style={{ color: scoreColor(item.score) }}
-        >
-          {item.score}
-        </span>
-        <span className="text-[12px] text-[var(--cat-ink-3)]">/100 prompt score</span>
-      </div>
-      <div className="mt-2.5">
-        <TickBar value={item.score} ticks={32} showValue={false} />
-      </div>
-    </div>
-  )
+function newestFirst(results: PromptEngineResult[]): PromptEngineResult[] {
+  return [...results].sort((a, b) => (b.checkedAt || '').localeCompare(a.checkedAt || ''))
 }
 
-/**
- * The five weighted inputs behind the score. The backend recomputes these per
- * request; the radar takes 0-1 fractions, so each is divided by 100.
- */
-function FactorRadar({ item }: { item: TrackedPrompt }): JSX.Element {
-  const { factors } = item
-  const vals = [
-    factors.authority,
-    factors.contentQuality,
-    factors.structural,
-    factors.semantic,
-    factors.thirdParty,
-  ]
-  if (vals.every(v => v === 0)) {
+interface AnswersProps {
+  shown: PromptEngineResult[]
+  texts: Map<number, string>
+  brands: TrackedBrand[]
+}
+
+function Answers({ shown, texts, brands }: AnswersProps): JSX.Element {
+  if (shown.length === 0) {
     return (
-      <p className="text-[12px] text-[var(--cat-ink-3)]">
-        Factor breakdown appears after the first scored run.
+      <p className="rounded-2xl border border-[var(--cat-card-border)] bg-[var(--cat-card)] p-6 text-[13px] text-[var(--cat-ink-3)]">
+        No answers in this date range. Pick a longer range or run the prompt now.
       </p>
     )
   }
   return (
-    <div className="flex flex-col items-center gap-3 sm:flex-row">
-      <Radar axes={FACTOR_AXES} series={[{ vals: vals.map(v => v / 100), color: BRAND }]} />
-      <ul className="w-full space-y-2">
-        {FACTOR_AXES.map((axis, index) => (
-          <li key={axis}>
-            <div className="mb-1 flex items-baseline justify-between gap-2">
-              <span className="text-[11px] text-[var(--cat-ink-3)]">{axis}</span>
-              <span className="text-[11px] font-semibold text-[var(--cat-ink)] tabular-nums">
-                {vals[index]}
-              </span>
-            </div>
-            <RateBar value={vals[index]} color={BRAND} />
-          </li>
-        ))}
-      </ul>
-    </div>
-  )
-}
-
-/** Compact per-engine status strip — the current standing at a glance. */
-function EngineStrip({ engines }: { engines: EngineStats[] }): JSX.Element {
-  return (
-    <ul className="space-y-2.5">
-      {engines.map(stats => (
-        <li key={stats.engine} className="flex items-center gap-2.5">
-          <EngineLogo name={stats.engineLabel} size={18} />
-          <span className="w-20 shrink-0 truncate text-[12px] text-[var(--cat-ink-2)]">
-            {stats.engineLabel}
-          </span>
-          <span className="flex-1">
-            <RateBar value={stats.citationRate} color={stats.citationRate > 0 ? GREEN : BRAND} />
-          </span>
-          <span className="w-16 shrink-0 text-right text-[11px] text-[var(--cat-ink-3)] tabular-nums">
-            {stats.citationRate}% cited
-          </span>
-        </li>
+    <>
+      {shown.map(result => (
+        <AnswerCard
+          key={result.id}
+          result={result}
+          text={texts.get(result.id) ?? result.snippet}
+          brands={brands}
+        />
       ))}
-    </ul>
+    </>
   )
 }
 
 interface PromptOverviewTabProps {
   item: TrackedPrompt
+  slug: string
+  results: PromptEngineResult[]
   totals: PromptTotals
-  engines: EngineStats[]
+  standing: BrandStanding
+  filter: DateFilter
+  onFilterChange: (filter: DateFilter) => void
 }
 
-export function PromptOverviewTab({ item, totals, engines }: PromptOverviewTabProps): JSX.Element {
+export function PromptOverviewTab({
+  item,
+  slug,
+  results,
+  totals,
+  standing,
+  filter,
+  onFilterChange,
+}: PromptOverviewTabProps): JSX.Element {
+  const [limit, setLimit] = useState(ANSWERS_PAGE)
+  const brands = useTrackedBrands(slug)
+  const ordered = useMemo(() => newestFirst(results), [results])
+  const shown = ordered.slice(0, limit)
+  const texts = useAnswerTexts(slug, item.id, shown)
+  const rates = brandRates(
+    ordered.map(result => ({ result, text: texts.get(result.id) ?? result.snippet })),
+    brands,
+  )
   return (
-    <div className="space-y-4">
-      <ScoreBlock item={item} />
-      <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
-        <StatTile label="Visibility" value={`${totals.visibility}%`} hint="of engine answers" />
-        <StatTile label="Runs" value={String(totals.runs)} />
-        <StatTile label="Mentions" value={String(totals.mentions)} />
-        <StatTile
-          label="Avg position"
-          value={totals.avgPosition === null ? '—' : `#${totals.avgPosition}`}
-        />
-      </div>
-      <Panel title="Score factors">
-        <FactorRadar item={item} />
-      </Panel>
-      {engines.length > 0 && (
-        <Panel
-          title="Engine standing"
-          aside={
-            <span className="text-[11px] text-[var(--cat-ink-3)] tabular-nums">
-              {totals.citedRuns}/{totals.runs} runs cited you
-            </span>
-          }
+    <div className="space-y-5">
+      <PromptStatsCard
+        standing={{ ...standing, shareOfVoice: shareOfVoice(rates) }}
+        totals={totals}
+        rates={rates}
+        filter={filter}
+        onFilterChange={onFilterChange}
+      />
+      <Answers shown={shown} texts={texts} brands={brands} />
+      {ordered.length > shown.length && (
+        <button
+          type="button"
+          onClick={() => setLimit(l => l + ANSWERS_PAGE)}
+          className="mx-auto block rounded-lg border border-[var(--cat-card-border)] px-4 py-2 text-[13px] text-[var(--cat-ink-2)] transition-colors hover:text-[var(--cat-ink)]"
         >
-          <EngineStrip engines={engines} />
-        </Panel>
+          Show more answers ({ordered.length - shown.length} left)
+        </button>
       )}
     </div>
   )

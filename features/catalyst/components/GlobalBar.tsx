@@ -9,10 +9,11 @@ import { FeedbackPopover } from '@/features/catalyst/components/FeedbackPopover'
 import { GlobalSearch } from '@/features/catalyst/components/GlobalSearch'
 import { LiveVisitorsChip } from '@/features/catalyst/components/LiveVisitorsChip'
 import { MobileMenuButton } from '@/features/catalyst/components/MobileMenuButton'
+import { NotificationsMenu } from '@/features/catalyst/components/NotificationsMenu'
 import { SidebarToggle } from '@/features/catalyst/components/SidebarToggle'
 import { ThemeToggleButton } from '@/features/catalyst/components/ThemeToggleButton'
 import { TopbarUser } from '@/features/catalyst/components/TopbarUser'
-import { Bell, HelpCircle } from '@/lib/icons'
+import { HelpCircle } from '@/lib/icons'
 import { useTopbarSlot } from '@/stores/useTopbarSlot'
 
 /** One icon size + weight for every top-bar tile, so the cluster reads as a set. */
@@ -51,10 +52,7 @@ export function GlobalBar(): JSX.Element {
         <Link href="/help" aria-label="Help & docs" className={`hidden lg:grid ${ICON_TILE}`}>
           <HelpCircle size={TILE_ICON} />
         </Link>
-        <button type="button" aria-label="Notifications" className={`relative ${ICON_TILE}`}>
-          <Bell size={TILE_ICON} />
-          <span className="absolute top-2 right-2 h-1.5 w-1.5 rounded-full bg-[#e04a3d] ring-2 ring-[var(--cat-card)]" />
-        </button>
+        <NotificationsMenu />
         <span className="mx-1 h-5 w-px bg-[var(--cat-border)]" />
         <TopbarUser />
       </div>

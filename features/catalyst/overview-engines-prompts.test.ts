@@ -1,12 +1,19 @@
 import { describe, expect, it } from 'vitest'
 
-import { engineBreakdown, engineSummary } from '@/features/catalyst/overview-engines'
+import {
+  engineBreakdown,
+  engineBreakdownFromAnswers,
+  engineSummary,
+  type EngineEntry,
+} from '@/features/catalyst/overview-engines'
 import {
   answerBars,
   averagePosition,
   promptBuckets,
   promptPerformance,
+  type EngineHit,
   type PromptEntry,
+  type PromptPerformance,
 } from '@/features/catalyst/overview-prompts'
 import type { PromptEngineResult, TrackedPrompt } from '@/features/catalyst/prompt-tracker-data'
 import type { VisibilityMatrix } from '@/lib/api/prompts'
@@ -220,5 +227,99 @@ describe('answerBars engine order', () => {
       ['claude', 'chatgpt'],
     )
     expect(bars.map(b => b.engine)).toEqual(['claude', 'claude', 'chatgpt', 'chatgpt'])
+  })
+})
+
+function answers(engines: string[], rows: EngineHit[][]): PromptPerformance {
+  return {
+    engines,
+    named: rows.filter(hits => hits.includes('named')).length,
+    prompts: rows.map((hits, id) => ({
+      id,
+      prompt: `p${id}`,
+      visibility: 0,
+      avgPosition: null,
+      hits,
+    })),
+  }
+}
+
+interface Place {
+  rank: number | null
+  of: number | null
+}
+
+const NO_PLACE: Place = { rank: null, of: null }
+
+function snap(engine: string, value: number, place: Place = NO_PLACE): EngineEntry {
+  return { engine, value, previous: null, ...place }
+}
+
+describe('engineBreakdownFromAnswers', () => {
+  // Perplexity and Claude name you in 4 of 5 prompts, Gemini in none, ChatGPT has not answered.
+  const live = answers(
+    ['perplexity', 'claude', 'gemini'],
+    [
+      ['named', 'named', 'missed'],
+      ['named', 'named', 'missed'],
+      ['named', 'named', 'missed'],
+      ['named', 'named', 'missed'],
+      ['missed', 'missed', 'missed'],
+    ],
+  )
+  const snapshot = [
+    snap('chatgpt', 40, { rank: 6, of: 8 }),
+    snap('perplexity', 0, { rank: 2, of: 4 }),
+    snap('claude', 0, { rank: 2, of: 4 }),
+    snap('gemini', 16.7, { rank: 1, of: 3 }),
+  ]
+
+  it('takes each engine visibility from the answers Prompt performance shows', () => {
+    const engines = engineBreakdownFromAnswers(live, snapshot)
+    expect(engines.map(e => [e.engine, e.value])).toEqual([
+      ['perplexity', 80],
+      ['claude', 80],
+      ['gemini', 0],
+    ])
+  })
+
+  it('leaves out an engine that has not answered, whatever the snapshot says', () => {
+    expect(engineBreakdownFromAnswers(live, snapshot).some(e => e.engine === 'chatgpt')).toBe(false)
+  })
+
+  it('drops the rank and change when the snapshot number is a different one', () => {
+    const [first] = engineBreakdownFromAnswers(live, snapshot)
+    expect(first).toEqual({ engine: 'perplexity', value: 80, previous: null, rank: null, of: null })
+  })
+
+  it('keeps the rank and change when the snapshot says the same number', () => {
+    const same = [{ ...snap('claude', 80, { rank: 2, of: 4 }), previous: 60 }]
+    const claude = engineBreakdownFromAnswers(live, same).find(e => e.engine === 'claude')
+    expect(claude).toEqual({ engine: 'claude', value: 80, previous: 60, rank: 2, of: 4 })
+  })
+
+  it('rounds to one decimal and matches engines however they are spelt', () => {
+    const six = answers(
+      ['ChatGPT'],
+      [['named'], ['missed'], ['missed'], ['missed'], ['missed'], ['missed']],
+    )
+    const [chatgpt] = engineBreakdownFromAnswers(six, [snap('chatgpt', 16.7, { rank: 3, of: 5 })])
+    expect(chatgpt).toEqual({ engine: 'chatgpt', value: 16.7, previous: null, rank: 3, of: 5 })
+  })
+
+  it('is empty without any answers', () => {
+    expect(engineBreakdownFromAnswers(answers([], []), snapshot)).toEqual([])
+  })
+})
+
+describe('engineSummary with engines that have no rank', () => {
+  it('averages only the ranks there are, and has none when no engine has one', () => {
+    const some = [
+      snap('a', 10),
+      snap('b', 20, { rank: 2, of: 4 }),
+      snap('c', 30, { rank: 4, of: 4 }),
+    ]
+    expect(engineSummary(some).averageRank).toBe(3)
+    expect(engineSummary([snap('a', 10)]).averageRank).toBeNull()
   })
 })

@@ -1,5 +1,6 @@
 import {
   Activity,
+  Building2,
   CircleCheck,
   FileText,
   Globe,
@@ -22,6 +23,7 @@ export type BoardTab =
   | 'keywords'
   | 'social'
   | 'prompts'
+  | 'business'
   | 'approvals'
   | 'indexing'
   | 'tracking'
@@ -36,6 +38,8 @@ export interface BoardBadges {
   guest: number
   /** New keywords competitors win since last week. */
   keywords: number
+  /** 1 while the brand has no Google Business Profile, so the owner sees there's one to create. */
+  business: number
 }
 
 interface BoardTabsProps {
@@ -50,6 +54,7 @@ const TABS: { id: BoardTab; label: string; className?: string }[] = [
   { id: 'articles', label: 'Articles' },
   { id: 'guest', label: 'Guest posts' },
   { id: 'prompts', label: 'Prompts' },
+  { id: 'business', label: 'Google Business' },
   { id: 'approvals', label: 'Approvals' },
   { id: 'indexing', label: 'Indexing' },
   { id: 'runs', label: 'Runs' },
@@ -141,7 +146,7 @@ function moveFocus(event: KeyboardEvent<HTMLDivElement>, onChange: (tab: BoardTa
 /** The menu's groups, most important first; a tab not listed here is not shown. */
 const GROUPS: { label: string; tabs: BoardTab[] }[] = [
   { label: 'Needs you', tabs: ['approvals'] },
-  { label: 'Content', tabs: ['articles', 'guest', 'social'] },
+  { label: 'Content', tabs: ['articles', 'guest', 'social', 'business'] },
   { label: 'Results', tabs: ['tracking', 'prompts', 'indexing', 'keywords'] },
   { label: 'Agent', tabs: ['activity', 'runs'] },
 ]
@@ -157,6 +162,7 @@ const ICONS: Record<BoardTab, LucideIcon> = {
   keywords: Search,
   activity: Activity,
   runs: Play,
+  business: Building2,
 }
 
 interface TabButtonProps {
@@ -196,6 +202,9 @@ function TabButton({ tab, selected, badges, onChange }: TabButtonProps): JSX.Ele
       )}
       {tab.id === 'keywords' && <CountBadge count={badges.keywords} label="new keyword gaps" />}
       {tab.id === 'social' && <CountBadge count={badges.social} label="post drafts to review" />}
+      {tab.id === 'business' && (
+        <CountBadge count={badges.business} label="business listing to create" />
+      )}
     </button>
   )
 }

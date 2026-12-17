@@ -284,3 +284,63 @@ export function citationSplit(result: PromptEngineResult): { brand: number; tota
     total: result.citations.length,
   }
 }
+
+/** One brand or competitor domain and how often engines sourced it. */
+export interface BrandStandingRow {
+  domain: string
+  isBrand: boolean
+  /** Answers that cited this domain. */
+  answers: number
+  /** Share of all answers that cited this domain, 0-100. */
+  citedPct: number
+}
+
+export interface BrandStanding {
+  /** Answers considered. */
+  answers: number
+  /** Share of answers that mentioned the brand, 0-100. */
+  mentionedPct: number
+  /** Share of answers that cited the brand's own domain, 0-100. */
+  citedPct: number
+  /** The brand's slice of every brand-domain citation, 0-100. */
+  shareOfVoice: number
+  /** Brand and competitor domains, most-cited first. */
+  rows: BrandStandingRow[]
+}
+
+/**
+ * How the brand stacks up against competitors across a set of answers.
+ *
+ * Per-brand figures come from citations (see `brandsInAnswer`): a domain counts
+ * once per answer however many of its pages were cited, so one chatty answer
+ * cannot outweigh several short ones.
+ */
+export function buildBrandStanding(results: PromptEngineResult[]): BrandStanding {
+  const total = results.length
+  const counts = new Map<string, { isBrand: boolean; answers: number }>()
+  for (const result of results) {
+    for (const site of brandsInAnswer(result)) {
+      const entry = counts.get(site.domain) ?? { isBrand: site.isBrand, answers: 0 }
+      entry.isBrand = entry.isBrand || site.isBrand
+      entry.answers += 1
+      counts.set(site.domain, entry)
+    }
+  }
+  const rows = [...counts.entries()]
+    .map(([domain, { isBrand, answers }]) => ({
+      domain,
+      isBrand,
+      answers,
+      citedPct: pct(answers, total),
+    }))
+    .sort((a, b) => b.answers - a.answers || Number(b.isBrand) - Number(a.isBrand))
+  const appearances = rows.reduce((sum, row) => sum + row.answers, 0)
+  const own = rows.filter(row => row.isBrand).reduce((sum, row) => sum + row.answers, 0)
+  return {
+    answers: total,
+    mentionedPct: pct(results.filter(r => r.mentioned).length, total),
+    citedPct: pct(results.filter(r => r.brandCited).length, total),
+    shareOfVoice: pct(own, appearances),
+    rows,
+  }
+}
