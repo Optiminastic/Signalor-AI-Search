@@ -4,7 +4,7 @@ import type { AnchorRow } from '@/lib/api/backlinkExplorer'
 
 import { formatCount, shortDate } from '../profile/profile-format'
 
-import { Tag } from './ExplorerBits'
+import { readable, Tag } from './ExplorerBits'
 import { ExplorerPanel } from './ExplorerPanel'
 import { numericColumn, type ExplorerColumn } from './ExplorerTable'
 import { NavLink } from './NavLink'
@@ -45,7 +45,7 @@ function columns(nav: BacklinkNav): ExplorerColumn<AnchorRow>[] {
       render: r => (
         <span className="flex min-w-[240px] flex-wrap items-center gap-2">
           <span className={r.anchor ? '' : 'text-[var(--cat-ink-3)] italic'}>
-            {r.anchor || 'Empty anchor'}
+            {r.anchor ? readable(r.anchor) : 'Empty anchor'}
           </span>
           <Tag tone={LABELS[r.label].tone}>{LABELS[r.label].text}</Tag>
         </span>

@@ -574,3 +574,59 @@ export async function revealPhoneAction(email: string): Promise<string> {
   })
   return res.phone_number
 }
+
+/** Show or hide a vendor's domains to customers. Any vendor can be on: staff send every order. */
+export async function setVendorEnabledAction(
+  slug: string,
+  enabled: boolean,
+  _prev: FormState,
+  _form: FormData,
+): Promise<FormState> {
+  try {
+    await api(`${vendorPath(slug)}/enabled/`, { method: 'PUT', body: { enabled } })
+  } catch (err) {
+    return { error: err instanceof ApiError ? err.message : 'Could not switch the vendor.' }
+  }
+  revalidateVendor(slug)
+  revalidatePath('/backlinks')
+  return { error: null, ok: true }
+}
+
+/** Send one waiting order through the vendor's API. The backend sends it at most once. */
+export async function sendOrderAction(
+  slug: string,
+  orderId: number,
+  _prev: FormState,
+  _form: FormData,
+): Promise<FormState> {
+  try {
+    await api(`${vendorPath(slug)}/orders/${orderId}/send/`, { method: 'POST', body: {} })
+  } catch (err) {
+    return { error: err instanceof ApiError ? err.message : 'Could not send the order.' }
+  }
+  revalidateVendor(slug)
+  return { error: null, ok: true }
+}
+
+/** After an unclear send: the vendor's order id if it went through, or that it wasn't placed. */
+export async function recordOrderOutcomeAction(
+  slug: string,
+  orderId: number,
+  _prev: FormState,
+  form: FormData,
+): Promise<FormState> {
+  const notPlaced = form.get('outcome') === 'not_placed'
+  try {
+    await api(`${vendorPath(slug)}/orders/${orderId}/outcome/`, {
+      method: 'POST',
+      body: {
+        provider_order_id: notPlaced ? '' : String(form.get('provider_order_id') ?? '').trim(),
+        not_placed: notPlaced,
+      },
+    })
+  } catch (err) {
+    return { error: err instanceof ApiError ? err.message : 'Could not save that.' }
+  }
+  revalidateVendor(slug)
+  return { error: null, ok: true }
+}

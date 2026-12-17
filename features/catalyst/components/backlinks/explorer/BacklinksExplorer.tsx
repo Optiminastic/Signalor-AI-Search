@@ -5,7 +5,7 @@ import type { BacklinkRow } from '@/lib/api/backlinkExplorer'
 
 import { shortDate } from '../profile/profile-format'
 
-import { FilterSelect, FilterToggle, shortUrl, Tag } from './ExplorerBits'
+import { FilterSelect, FilterToggle, readable, shortUrl, Tag } from './ExplorerBits'
 import { ExplorerPanel } from './ExplorerPanel'
 import type { ExplorerColumn } from './ExplorerTable'
 import { NavLink, OpenLink } from './NavLink'
@@ -39,7 +39,7 @@ function sourceColumn(nav: BacklinkNav): ExplorerColumn<BacklinkRow> {
           </NavLink>
         </span>
         <span className="mt-0.5 flex items-center gap-1 text-[12.5px] text-[var(--cat-ink-2)]">
-          <span>{r.title || shortUrl(r.url_from)}</span>
+          <span>{readable(r.title || shortUrl(r.url_from))}</span>
           <OpenLink url={r.url_from} label="this page" />
         </span>
         <LinkTags row={r} />
@@ -57,7 +57,7 @@ function linkColumns(nav: BacklinkNav): ExplorerColumn<BacklinkRow>[] {
       render: r =>
         r.anchor ? (
           <NavLink href={nav.href({ tab: 'anchors', filters: { q: r.anchor } })}>
-            {r.anchor}
+            {readable(r.anchor)}
           </NavLink>
         ) : (
           <span className="text-[var(--cat-ink-3)] italic">Empty anchor</span>
@@ -69,7 +69,7 @@ function linkColumns(nav: BacklinkNav): ExplorerColumn<BacklinkRow>[] {
       label: 'Linking to',
       render: r => (
         <NavLink href={nav.href({ tab: 'pages', filters: { q: shortUrl(r.url_to) } })}>
-          {shortUrl(r.url_to)}
+          {readable(shortUrl(r.url_to))}
         </NavLink>
       ),
       csv: r => r.url_to,
