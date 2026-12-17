@@ -104,14 +104,15 @@ mandates the tick meter. Filled ticks `bg-[#e04a3d]`, empty `bg-[var(--cat-hover
 
 ## 5. Controls, buttons, dropdowns
 
-| Need                                      | Use                                                                            | Path                                        |
-| ----------------------------------------- | ------------------------------------------------------------------------------ | ------------------------------------------- |
-| Brand CTA (primary button)                | `PrimaryButton` (pass `icon`, `iconOnly`)                                      | `components/PrimaryButton.tsx`              |
-| Secondary chip / icon tile / search field | `control-styles` (`CONTROL_CHIP`, `ICON_TILE`, `CONTROL_RING`, `SEARCH_FIELD`) | `components/control-styles.ts`              |
-| Dropdown / menu                           | copy the share-menu pattern (button + `role="menu"` popover)                   | `components/tasks/detail/TaskShareMenu.tsx` |
-| Segmented tab control (1D/1W/…)           | `RangeTabs`                                                                    | `components/RangeTabs.tsx`                  |
-| Engine / company logo tile                | `EngineLogo`                                                                   | `components/EngineLogo.tsx`                 |
-| Tooltip (accessible)                      | `Tooltip` (radix)                                                              | `features/site/components/ui/tooltip.tsx`   |
+| Need                                                                                                                         | Use                                                                            | Path                                        |
+| ---------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------ | ------------------------------------------- |
+| Brand CTA (primary button)                                                                                                   | `PrimaryButton` (pass `icon`, `iconOnly`)                                      | `components/PrimaryButton.tsx`              |
+| Secondary chip / icon tile / search field                                                                                    | `control-styles` (`CONTROL_CHIP`, `ICON_TILE`, `CONTROL_RING`, `SEARCH_FIELD`) | `components/control-styles.ts`              |
+| Dropdown / menu                                                                                                              | copy the share-menu pattern (button + `role="menu"` popover)                   | `components/tasks/detail/TaskShareMenu.tsx` |
+| Segmented tab control (1D/1W/…)                                                                                              | `RangeTabs`                                                                    | `components/RangeTabs.tsx`                  |
+| Start a Content Studio draft on a topic from any row ("Draft page"; topics for prompts and cited sources: `draft-topics.ts`) | `DraftPageButton`                                                              | `components/DraftPageButton.tsx`            |
+| Engine / company logo tile                                                                                                   | `EngineLogo`                                                                   | `components/EngineLogo.tsx`                 |
+| Tooltip (accessible)                                                                                                         | `Tooltip` (radix)                                                              | `features/site/components/ui/tooltip.tsx`   |
 
 Note: `@radix-ui/react-select` is unused and menus are hand-rolled; `@base-ui/react` now
 backs the shadcn primitives in `components/ui/` (button, badge, tabs, accordion, separator).
