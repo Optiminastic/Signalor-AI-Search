@@ -3,6 +3,7 @@
 import { useMemo, useState } from 'react'
 
 import { TickBar } from '@/features/catalyst/components/brands/BrandBits'
+import { BrandsCitedCell } from '@/features/catalyst/components/prompt-tracker/BrandsCitedCell'
 import { needsDraftPage } from '@/features/catalyst/components/prompt-tracker/draft-page-cta'
 import { DraftPageButton } from '@/features/catalyst/components/prompt-tracker/DraftPageButton'
 import {
@@ -33,6 +34,7 @@ const COLUMNS: readonly Column[] = [
   { key: 'volume', label: 'Volume', className: 'w-px' },
   { key: null, label: 'Sentiment' },
   { key: 'mentions', label: 'Brand mentions' },
+  { key: null, label: 'Brands cited' },
   { key: 'createdAt', label: 'Created', className: 'w-px' },
   { key: null, label: '' },
 ]
@@ -217,6 +219,9 @@ function PromptTableRow({ item, volumeMax, ...actions }: RowProps): JSX.Element 
         <SentimentCell value={item.sentiment} />
       </td>
       <td className={`${TD} text-[13px] text-[var(--cat-ink-2)] tabular-nums`}>{item.mentions}</td>
+      <td className={TD}>
+        <BrandsCitedCell results={item.results} />
+      </td>
       <td className={`${TD} text-[12px] whitespace-nowrap text-[var(--cat-ink-3)]`}>
         {formatShortDate(item.createdAt)}
       </td>
