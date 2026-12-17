@@ -28,8 +28,9 @@ export interface ContentPage {
 /** State for the Content page: tab, open article and open pop-up. */
 export function useContentPage(): ContentPage {
   const { slug } = useActiveRunSlug()
-  const [tab, setTab] = useState<ContentTab>('articles')
   const linked = Number(useSearchParams().get('article'))
+  // Page enhancer first; a link to an article (e.g. from the Calendar) lands on Articles.
+  const [tab, setTab] = useState<ContentTab>(linked > 0 ? 'articles' : 'enhancer')
   const [openId, open] = useState<number | null>(
     Number.isInteger(linked) && linked > 0 ? linked : null,
   )

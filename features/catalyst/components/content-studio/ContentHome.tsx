@@ -9,8 +9,8 @@ import { PageEnhancerView } from './enhancer/PageEnhancerView'
 export type ContentTab = 'articles' | 'enhancer'
 
 const TABS: { value: ContentTab; label: string }[] = [
-  { value: 'articles', label: 'Articles' },
   { value: 'enhancer', label: 'Page enhancer' },
+  { value: 'articles', label: 'Articles' },
 ]
 
 interface ContentHomeProps {
