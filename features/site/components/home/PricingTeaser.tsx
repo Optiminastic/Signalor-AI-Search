@@ -49,6 +49,7 @@ export function PricingTeaser(): JSX.Element {
         className={cn(
           'mx-auto mt-8 grid gap-4 md:grid-cols-2',
           plans.length > 2 ? 'lg:grid-cols-3' : 'max-w-3xl',
+          plans.length === 1 && 'max-w-md md:grid-cols-1',
         )}
       >
         {plans.map(plan => (

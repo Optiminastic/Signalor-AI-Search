@@ -14,12 +14,7 @@ import {
 import { PlanCard } from '@/features/site/components/pricing/plan-card'
 import { AGENCY_PLANS, PLANS } from '@/features/site/components/pricing/plans'
 import { PlanComparisonTable } from '@/features/site/components/pricing/plan-comparison-table'
-import {
-  AGENCY_COLUMNS,
-  AGENCY_COMPARISON,
-  BRAND_COLUMNS,
-  BRAND_COMPARISON,
-} from '@/features/site/lib/pricing-comparison'
+import { BRAND_COLUMNS, BRAND_COMPARISON } from '@/features/site/lib/pricing-comparison'
 import { CurrencyToggle } from '@/features/site/components/pricing/currency-toggle'
 import { PricingHero } from '@/features/site/components/pricing/pricing-hero'
 import { PricingStatsSection } from '@/features/site/components/pricing/pricing-stats-section'
@@ -37,7 +32,7 @@ import {
   type DodoPlanPrice,
 } from '@/features/site/lib/api/payments'
 import { useSession } from '@/features/site/lib/auth-client'
-import { MIN_BRANDS, clampBrands } from '@/features/site/lib/brand-quantity'
+import { MIN_BRANDS, brandsLabel, clampBrands } from '@/features/site/lib/brand-quantity'
 import { routes } from '@/features/site/lib/config'
 import { useCurrency } from '@/features/site/lib/hooks/use-currency'
 import {
@@ -114,8 +109,8 @@ function PricingPageInner() {
   // converted price rather than the live Dodo amount because a header is a
   // reference point, not the thing being purchased.
   const comparisonColumns = useMemo(() => {
-    const source = audience === 'agency' ? AGENCY_PLANS : PLANS
-    const cols = audience === 'agency' ? AGENCY_COLUMNS : BRAND_COLUMNS
+    const source = PLANS
+    const cols = BRAND_COLUMNS
     const priceOf = (id: string): string => {
       const plan = source.find(pl => pl.id === id)
       if (!plan) return ''
@@ -129,7 +124,7 @@ function PricingPageInner() {
       })} /mo`
     }
     return cols.map(c => ({ id: c.id, label: c.label, price: priceOf(c.id) }))
-  }, [audience, currency])
+  }, [currency])
 
   useEffect(() => {
     getPlanPrices()
@@ -300,14 +295,14 @@ function PricingPageInner() {
   }
 
   // Only render as many plan columns as there are plans, so the grid never
-  // leaves empty cells beside the cards (individual = 2, agency = 3).
+  // leaves empty cells beside the cards (individual = 2, agency = 1).
   const activePlans = audience === 'individual' ? PLANS : AGENCY_PLANS
   const planGridCols =
-    activePlans.length === 2
-      ? 'xl:grid-cols-2'
-      : activePlans.length === 3
-        ? 'xl:grid-cols-3'
-        : 'xl:grid-cols-4'
+    activePlans.length === 1
+      ? 'mx-auto max-w-md md:grid-cols-1 xl:grid-cols-1'
+      : activePlans.length === 2
+        ? 'xl:grid-cols-2'
+        : 'xl:grid-cols-3'
 
   return (
     <MarketingShell>
@@ -433,7 +428,7 @@ function PricingPageInner() {
                   return (
                     <PlanCard
                       key={plan.id}
-                      plan={plan}
+                      plan={isBrandsCard ? { ...plan, priceNote: brandsLabel(brands) } : plan}
                       displaySymbol={displaySymbol}
                       displayCurrencyCode={displayCurrencyCode}
                       formattedAmount={formatAmount(
@@ -473,7 +468,7 @@ function PricingPageInner() {
 
             <p className="text-muted-foreground mt-10 text-center text-[11px] font-medium">
               {audience === 'agency'
-                ? 'Agency account is billed monthly; client brands are billed per brand with a 15% discount. Talk to us to get set up.'
+                ? 'Billed monthly, one unit per brand, with the 15% agency discount included. Need more than 25 brands? Talk to us.'
                 : currency.code === 'GBP'
                   ? 'All prices in GBP. Secure payment. Cancel anytime.'
                   : `Prices shown in ${currency.code}, indicative only. Charged in GBP at checkout. Cancel anytime.`}
@@ -485,26 +480,28 @@ function PricingPageInner() {
       {/* The comparison the homepage has always linked to. The cards answer
           "which plan"; this answers "what exactly do I get", which is the
           question that closes a considered purchase. */}
-      <section aria-labelledby="plan-comparison-heading" className="scroll-mt-20">
-        <div className="border-border mx-auto max-w-6xl border-x">
-          <div className="border-border relative border-t px-6 py-14 sm:py-16">
-            <GridCornerHandles top />
-            <HomeSectionHeader
-              eyebrow="Compare"
-              headingId="plan-comparison-heading"
-              title="Full plan comparison"
-              description="Every capability, side by side. A dash means the plan does not include it."
-            />
+      {audience === 'individual' ? (
+        <section aria-labelledby="plan-comparison-heading" className="scroll-mt-20">
+          <div className="border-border mx-auto max-w-6xl border-x">
+            <div className="border-border relative border-t px-6 py-14 sm:py-16">
+              <GridCornerHandles top />
+              <HomeSectionHeader
+                eyebrow="Compare"
+                headingId="plan-comparison-heading"
+                title="Full plan comparison"
+                description="Every capability, side by side. A dash means the plan does not include it."
+              />
+            </div>
+            <div className="border-border bg-card border-t">
+              <PlanComparisonTable
+                columns={comparisonColumns}
+                sections={BRAND_COMPARISON}
+                featuredId="starter"
+              />
+            </div>
           </div>
-          <div className="border-border bg-card border-t">
-            <PlanComparisonTable
-              columns={comparisonColumns}
-              sections={audience === 'agency' ? AGENCY_COMPARISON : BRAND_COMPARISON}
-              featuredId={audience === 'agency' ? 'agency-brand-10' : 'starter'}
-            />
-          </div>
-        </div>
-      </section>
+        </section>
+      ) : null}
 
       <PricingStatsSection />
 
