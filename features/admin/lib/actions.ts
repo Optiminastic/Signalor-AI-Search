@@ -38,6 +38,27 @@ export async function loginAction(_prev: LoginState, form: FormData): Promise<Lo
   redirect('/')
 }
 
+/** Sign in with a Google token from Google's button; only active staff get in. */
+export async function googleLoginAction(credential: string): Promise<FormState> {
+  if (!credential) return { error: 'Google sign-in did not finish. Try again.' }
+  try {
+    const res = await publicPost<LoginResponse>('/auth/google/', { credential })
+    await setSessionToken(res.token, res.expires_in)
+  } catch (err) {
+    if (err instanceof ApiError && err.status === 429)
+      return { error: 'Too many attempts. Wait a minute and try again.' }
+    if (err instanceof ApiError && err.status === 401)
+      return {
+        error:
+          'That Google account is not on the staff team. Use the email your invite was sent to.',
+      }
+    if (err instanceof ApiError && err.status === 503)
+      return { error: 'Google sign-in is not available right now. Use your password.' }
+    return { error: 'Could not reach the Signalor backend.' }
+  }
+  redirect('/')
+}
+
 export async function logoutAction(): Promise<void> {
   await clearSessionToken()
   redirect('/login')
