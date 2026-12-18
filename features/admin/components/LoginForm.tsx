@@ -23,6 +23,7 @@ export function LoginForm({ expired }: { expired: boolean }): ReactNode {
           name="identifier"
           autoComplete="username"
           required
+          autoFocus
           defaultValue={state.identifier ?? ''}
           className={field}
         />
