@@ -94,6 +94,8 @@ function PricingPageInner() {
   const [error, setError] = useState('')
   const [checkoutDodoMode, setCheckoutDodoMode] = useState<DodoMode | null>(null)
   const [currentPlanId, setCurrentPlanId] = useState<string | null>(null)
+  // Free-trial days the backend offers this signed-in account (0 = no trial).
+  const [trialDays, setTrialDays] = useState(0)
   const [livePrices, setLivePrices] = useState<Record<string, DodoPlanPrice | null> | null>(null)
   // The signup/onboarding flow passes ?audience= so the toggle opens on the
   // account type the user picked at sign-up (no flash of the wrong plans).
@@ -165,10 +167,12 @@ function PricingPageInner() {
     const email = session?.user?.email
     if (isPending || !email) {
       setCurrentPlanId(null)
+      setTrialDays(0)
       return
     }
     getSubscriptionStatus(email)
       .then(s => {
+        setTrialDays(s.trial_days ?? 0)
         // Default the toggle to the user's stored account type so an agency
         // lands on agency plans. An explicit ?audience= param wins — it is the
         // flow's declared intent and arrives synchronously.
@@ -196,7 +200,10 @@ function PricingPageInner() {
           setCurrentPlanId(null)
         }
       })
-      .catch(() => setCurrentPlanId(null))
+      .catch(() => {
+        setCurrentPlanId(null)
+        setTrialDays(0)
+      })
   }, [isPending, session?.user?.email, router, returnTo, explicitAudience])
 
   const handleSubscribe = useCallback(
@@ -430,6 +437,7 @@ function PricingPageInner() {
                       isLoading={isLoading}
                       anyLoading={!!loadingPlan}
                       signedIn={!!session}
+                      trialDays={isContact || isCurrent ? 0 : trialDays}
                       onSelect={() => {
                         if (isContact) {
                           router.push(routes.contactSales)

@@ -11,8 +11,11 @@ import {
   CardTitle,
 } from '@/features/site/components/ui/card'
 import type { SubscriptionStatus } from '@/features/site/lib/api/payments'
+import { billingStatusBadge, billingStatusLine } from '@/features/site/lib/trial-copy'
 import { cn } from '@/features/site/lib/utils'
 import { formatDate } from '@/lib/format'
+
+import { CancelPlanButton } from './cancel-plan-button'
 
 interface BillingPlanCardProps {
   sub: SubscriptionStatus | null
@@ -52,7 +55,7 @@ export function BillingPlanCard({ sub, accountType, loading }: BillingPlanCardPr
                     statusTone(sub?.status ?? 'none'),
                   )}
                 >
-                  {sub?.status ? sub.status.replace('_', ' ') : 'no subscription'}
+                  {sub?.status ? billingStatusBadge(sub) : 'no subscription'}
                 </span>
                 {accountType === 'agency' && (
                   <span className="bg-primary/10 text-primary-ink rounded-full px-2 py-0.5 text-[11px] font-semibold">
@@ -61,10 +64,12 @@ export function BillingPlanCard({ sub, accountType, loading }: BillingPlanCardPr
                 )}
               </div>
               <p className="text-muted-foreground mt-1 text-xs">
-                {sub?.is_active && renewal
-                  ? `Renews on ${renewal}`
-                  : 'No active subscription — upgrade to unlock the full platform.'}
+                {(sub && billingStatusLine(sub, renewal)) ||
+                  (sub?.is_active && renewal
+                    ? `Renews on ${renewal}`
+                    : 'No active subscription — upgrade to unlock the full platform.')}
               </p>
+              {sub ? <CancelPlanButton sub={sub} endDate={renewal} /> : null}
             </div>
             <Link
               href="/pricing"

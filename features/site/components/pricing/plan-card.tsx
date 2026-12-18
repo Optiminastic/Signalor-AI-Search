@@ -3,6 +3,7 @@
 import { ArrowRight, Check, Clock } from '@/features/site/components/icons'
 import { LANDING_PRIMARY_CTA_CLASS } from '@/features/site/components/landing/constants'
 import { SignalorLoader } from '@/features/site/components/ui/signalor-loader'
+import { trialCtaLabel, trialNote } from '@/features/site/lib/trial-copy'
 import { cn } from '@/features/site/lib/utils'
 
 /** Secondary CTA — the same recipe the landing page's non-popular cards use. */
@@ -43,6 +44,8 @@ export interface PlanCardProps {
   /** Any plan mid-checkout — disables the other buttons. */
   anyLoading: boolean
   signedIn: boolean
+  /** Free-trial days the backend offers this account on this card; 0 or absent = none. */
+  trialDays?: number
   onSelect: () => void
 }
 
@@ -63,6 +66,7 @@ function priceNoteFor(props: PlanCardProps): string {
 function ctaLabel(props: PlanCardProps): string {
   if (props.isCurrent) return 'Current plan'
   if (props.isContact) return props.plan.ctaLabel ?? 'Contact sales'
+  if (props.trialDays) return trialCtaLabel(props.trialDays)
   return props.plan.ctaLabel ?? (props.signedIn ? 'Subscribe now' : 'Get started')
 }
 
@@ -149,28 +153,38 @@ function PlanCtaButton(
 ): JSX.Element {
   const { isCurrent, isLoading, isContact, anyLoading, onSelect, comingSoon, emphasised } = props
   const blocked = comingSoon || (anyLoading && !isContact) || isCurrent
+  const showTrialNote = !!props.trialDays && !isCurrent && !isContact && !comingSoon
   return (
-    <button
-      type="button"
-      onClick={onSelect}
-      disabled={blocked}
-      className={cn(
-        'mt-3 self-end disabled:cursor-not-allowed disabled:opacity-70',
-        emphasised ? `${LANDING_PRIMARY_CTA_CLASS} w-full` : SECONDARY_CTA_CLASS,
-        // After the variant so tailwind-merge keeps these: the card CTA is a
-        // full-width, taller version of the shared button recipes.
-        'h-11 w-full text-sm',
-      )}
-    >
-      {isLoading ? (
-        <SignalorLoader size="sm" />
-      ) : (
-        <>
-          {comingSoon ? 'Coming soon' : ctaLabel(props)}
-          {!isCurrent && !comingSoon && <ArrowRight className="h-3.5 w-3.5" aria-hidden />}
-        </>
-      )}
-    </button>
+    // One grid item, so the note under the button never adds a row to the
+    // five-track subgrid the cards share.
+    <div className="mt-3 flex flex-col gap-2 self-end">
+      <button
+        type="button"
+        onClick={onSelect}
+        disabled={blocked}
+        className={cn(
+          'disabled:cursor-not-allowed disabled:opacity-70',
+          emphasised ? `${LANDING_PRIMARY_CTA_CLASS} w-full` : SECONDARY_CTA_CLASS,
+          // After the variant so tailwind-merge keeps these: the card CTA is a
+          // full-width, taller version of the shared button recipes.
+          'h-11 w-full text-sm',
+        )}
+      >
+        {isLoading ? (
+          <SignalorLoader size="sm" />
+        ) : (
+          <>
+            {comingSoon ? 'Coming soon' : ctaLabel(props)}
+            {!isCurrent && !comingSoon && <ArrowRight className="h-3.5 w-3.5" aria-hidden />}
+          </>
+        )}
+      </button>
+      {showTrialNote && props.trialDays ? (
+        <p className="text-muted-foreground text-center text-xs leading-snug">
+          {trialNote(props.trialDays, `${props.displaySymbol}${props.formattedAmount}`)}
+        </p>
+      ) : null}
+    </div>
   )
 }
 
