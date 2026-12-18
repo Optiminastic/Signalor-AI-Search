@@ -290,14 +290,14 @@ export function softwareApplicationJsonLd() {
       {
         '@type': 'Offer',
         name: 'Self-Serve Brand',
-        price: '69.99',
+        price: '79.99',
         priceCurrency: 'GBP',
         url: `${SITE_URL}/pricing`,
       },
       {
         '@type': 'Offer',
-        name: 'Managed Growth Brand',
-        price: '99.69',
+        name: 'Agency, per brand',
+        price: '69.99',
         priceCurrency: 'GBP',
         url: `${SITE_URL}/pricing`,
       },

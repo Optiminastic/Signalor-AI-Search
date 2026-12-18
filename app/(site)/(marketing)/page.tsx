@@ -81,7 +81,7 @@ const homeProductJsonLd = {
     '@type': 'AggregateOffer',
     priceCurrency: 'GBP',
     lowPrice: '0',
-    highPrice: '99.69',
+    highPrice: '79.99',
     offerCount: 3,
     url: `${SITE_URL}/pricing`,
   },
