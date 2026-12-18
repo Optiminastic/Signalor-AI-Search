@@ -1,29 +1,36 @@
-export const URL_PREFIX = 'https://'
+export type Scheme = 'https://' | 'http://'
 
-const SCHEME = /^https?:\/\//i
-const REPEATED_SCHEMES = /^(?:https?:\/\/)+/i
+export const DEFAULT_SCHEME: Scheme = 'https://'
 
-/**
- * Keeps the site field a valid "scheme + host" string while the user edits it.
- *
- * - Backspacing into the prefix (or clearing the field) puts `https://` back.
- * - A pasted address that has no scheme gets `https://` in front.
- * - A pasted full address onto the prefilled prefix collapses to one scheme, the
- *   last one, so `https://http://x.com` becomes `http://x.com`.
- */
-export function normalizeSiteUrlInput(raw: string): string {
-  const value = raw.trimStart()
-  if (value === '' || URL_PREFIX.startsWith(value.toLowerCase())) return URL_PREFIX
+const LEADING_SCHEMES = /^(?:https?:\/\/)+/i
+const ANY_SCHEME = /https?:\/\//gi
 
-  const schemes = value.match(REPEATED_SCHEMES)?.[0]
-  if (schemes) {
-    const last = schemes.match(/https?:\/\//gi)?.pop() ?? URL_PREFIX
-    return last + value.slice(schemes.length)
-  }
-  return SCHEME.test(value) ? value : URL_PREFIX + value
+export interface SiteUrlParts {
+  /** The fixed label shown in front of the field. */
+  scheme: Scheme
+  /** What the person types: the site name and anything after it. */
+  host: string
 }
 
-/** True once something follows the scheme; the bare prefix does not count. */
-export function hasSiteHost(value: string): boolean {
-  return value.replace(SCHEME, '').trim() !== ''
+/**
+ * Splits typed or pasted text into the fixed scheme label and the editable
+ * part. Plain text keeps `current`; a pasted full address brings its own scheme,
+ * and repeated ones collapse to the last (`https://http://x.com` is `http://x.com`).
+ */
+export function parseSiteUrlInput(raw: string, current: Scheme = DEFAULT_SCHEME): SiteUrlParts {
+  const value = raw.trimStart()
+  const lead = value.match(LEADING_SCHEMES)?.[0]
+  if (!lead) return { scheme: current, host: value }
+  const last = lead.match(ANY_SCHEME)?.pop()?.toLowerCase() as Scheme
+  return { scheme: last, host: value.slice(lead.length) }
+}
+
+/** True once something has been typed after the scheme. */
+export function hasSiteHost(host: string): boolean {
+  return host.trim() !== ''
+}
+
+/** The full address to submit, or '' while nothing has been typed. */
+export function joinSiteUrl({ scheme, host }: SiteUrlParts): string {
+  return hasSiteHost(host) ? scheme + host.trim() : ''
 }
