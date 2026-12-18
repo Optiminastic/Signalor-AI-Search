@@ -94,9 +94,18 @@ export async function createPlanDeliverables(
   return { created: data.created.map(toDeliverable), skipped: data.skipped }
 }
 
-/** POST .../plan/deliverables/<id>/share/ - mark shared with the client (idempotent). */
-export async function sharePlanDeliverable(slug: string, id: string): Promise<void> {
-  await apiPost<unknown>(`/api/analyzer/runs/s/${slug}/plan/deliverables/${id}/share/`, {})
+/**
+ * POST .../plan/deliverables/<id>/share/ - mark shared with the client (idempotent). The
+ * client is told by email at `clientEmail` (when given) and in the brand's Slack channel.
+ */
+export async function sharePlanDeliverable(
+  slug: string,
+  id: string,
+  clientEmail = '',
+): Promise<void> {
+  await apiPost<unknown>(`/api/analyzer/runs/s/${slug}/plan/deliverables/${id}/share/`, {
+    client_email: clientEmail,
+  })
 }
 
 /** POST .../plan/deliverables/<id>/verify/ - re-check its Actions on the live site. */

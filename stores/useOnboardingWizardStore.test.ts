@@ -18,6 +18,7 @@ import {
   promptsMatchSite,
   siteKey,
   useOnboardingWizardStore,
+  WIZARD_STEP_ORDER,
   WIZARD_STORAGE_KEY,
 } from '@/stores/useOnboardingWizardStore'
 
@@ -78,5 +79,17 @@ describe('prompts belong to one website', () => {
     expect(
       promptsMatchSite({ prompts: ['q'], promptsFor: 'ltm.com', siteUrl: 'https://ltm.com' }),
     ).toBe(true)
+  })
+})
+
+describe('wizard step order', () => {
+  it('offers the optional apps step after analytics and before launch', () => {
+    const order = WIZARD_STEP_ORDER
+    expect(order.indexOf('apps')).toBe(order.indexOf('analytics') + 1)
+    expect(order.indexOf('launch')).toBe(order.indexOf('apps') + 1)
+  })
+
+  it('lists every step once', () => {
+    expect(new Set(WIZARD_STEP_ORDER).size).toBe(WIZARD_STEP_ORDER.length)
   })
 })

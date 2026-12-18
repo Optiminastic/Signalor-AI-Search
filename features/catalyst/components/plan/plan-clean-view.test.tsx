@@ -1,9 +1,16 @@
 import { renderToStaticMarkup } from 'react-dom/server'
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 
 import { PlanTable, type TableSelection } from '@/features/catalyst/components/plan/PlanTable'
+import { MASTER_SOW } from '@/features/catalyst/plan/master-sow-data'
 import { DEFAULT_LAGS, DEFAULT_PICKUP } from '@/features/catalyst/plan/plan-forecast'
 import { SAMPLE_DELIVERABLES } from '@/features/catalyst/plan/plan-sample'
+import { indexActivities } from '@/features/catalyst/plan/sow-line'
+
+// The saved quantity and SLA edits come from the API; here the template's own values stand in.
+vi.mock('@/hooks/useSowActivities', () => ({
+  useSowActivities: () => indexActivities(MASTER_SOW),
+}))
 
 const noop = (): void => undefined
 const selection = (ids: string[]): TableSelection => ({
@@ -35,6 +42,8 @@ describe('PlanTable (clean view)', () => {
       'Deliverable',
       'Pillar',
       'Owner',
+      'Monthly qty',
+      'Prep SLA',
       'Shared',
       'Live',
       'Impact',
@@ -77,5 +86,24 @@ describe('PlanTable (clean view)', () => {
       />,
     )
     expect(empty).toContain('No deliverables in this view.')
+  })
+
+  it('shows the quantity and SLA of an SOW activity, and a dash for any other deliverable', () => {
+    const activity = MASTER_SOW[0]
+    const [other, ...rest] = SAMPLE_DELIVERABLES
+    const html = renderToStaticMarkup(
+      <PlanTable
+        rows={[{ ...other, title: `${activity.id} · ${activity.activity}` }, ...rest.slice(0, 1)]}
+        lags={DEFAULT_LAGS}
+        pickup={DEFAULT_PICKUP}
+        page={1}
+        onPage={noop}
+        selection={selection([])}
+        actions={actions}
+      />,
+    )
+    expect(html).toContain(activity.qty)
+    expect(html).toContain(activity.sla)
+    expect(html).toContain('>-</td>')
   })
 })

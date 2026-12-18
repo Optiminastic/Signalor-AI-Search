@@ -4,6 +4,11 @@ import { useState, type FormEvent } from 'react'
 
 import { ONBOARDING_INPUT_CLASS } from '@/components/onboarding/input-class'
 import { SiteFavicon } from '@/components/onboarding/site-favicon'
+import {
+  hasSiteHost,
+  normalizeSiteUrlInput,
+  URL_PREFIX,
+} from '@/components/onboarding/site-url-input'
 import { useSession } from '@/lib/auth-client'
 import { ArrowLeft, ArrowRight, Loader2 } from '@/lib/icons'
 import { cn } from '@/lib/utils'
@@ -25,7 +30,7 @@ export function UrlStep(): JSX.Element {
   const { platform, siteUrl, setSiteUrl, setOrgId, setStep, companyName } =
     useOnboardingWizardStore()
   const { data: session } = useSession()
-  const [value, setValue] = useState(siteUrl)
+  const [value, setValue] = useState(siteUrl || URL_PREFIX)
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
 
@@ -33,7 +38,7 @@ export function UrlStep(): JSX.Element {
 
   const handleSubmit = async (e: FormEvent): Promise<void> => {
     e.preventDefault()
-    if (!value.trim()) return
+    if (!hasSiteHost(value)) return
     setLoading(true)
     setError('')
     try {
@@ -65,13 +70,20 @@ export function UrlStep(): JSX.Element {
         </span>
         <input
           autoFocus
-          placeholder={placeholder}
+          inputMode="url"
+          autoCapitalize="none"
+          spellCheck={false}
+          aria-describedby="site-url-hint"
           value={value}
-          onChange={e => setValue(e.target.value)}
+          onChange={e => setValue(normalizeSiteUrlInput(e.target.value))}
           disabled={loading}
           className={cn(ONBOARDING_INPUT_CLASS, 'pl-9')}
         />
       </div>
+
+      <p id="site-url-hint" className="text-xs font-light text-neutral-400">
+        For example, {placeholder}
+      </p>
 
       {error && (
         <p className="border-destructive/20 bg-destructive/5 text-destructive rounded-md border px-3 py-2 text-xs font-medium">
@@ -90,7 +102,7 @@ export function UrlStep(): JSX.Element {
         </button>
         <button
           type="submit"
-          disabled={loading || !value.trim()}
+          disabled={loading || !hasSiteHost(value)}
           className="auth-cta-btn flex h-10 flex-[2] items-center justify-center gap-1.5 rounded-md text-[15px] font-medium text-white disabled:cursor-not-allowed disabled:opacity-50"
         >
           {loading ? (

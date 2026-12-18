@@ -1,5 +1,10 @@
 import { create } from 'zustand'
 
+import {
+  isClientEmail,
+  loadClientEmail,
+  saveClientEmail,
+} from '@/features/catalyst/plan/client-email'
 import type { ImportRow } from '@/features/catalyst/plan/plan-csv'
 import type { SowQuota } from '@/features/catalyst/plan/plan-sow'
 import type { Deliverable, Owner, Pillar } from '@/features/catalyst/plan/plan-types'
@@ -23,6 +28,9 @@ interface PlanState {
   deliverables: Deliverable[]
   /** The SOW quotas per pillar (SOW & Governance tab). */
   sow: SowQuota[]
+  /** Who is emailed when a deliverable is shared; remembered per brand. */
+  clientEmail: string
+  setClientEmail: (email: string) => void
   add: (input: NewDeliverable) => void
   /** Hand it to the client: stamps the shared date once. */
   share: (id: string, now?: string) => void
@@ -102,6 +110,12 @@ export const usePlanStore = create<PlanState>()((set, get) => ({
   slug: null,
   deliverables: [],
   sow: [], // statement-of-work quotas: not built yet (plan v2), so none are shown
+  clientEmail: '',
+  setClientEmail: email => {
+    set({ clientEmail: email })
+    const { slug } = get()
+    if (slug && (email === '' || isClientEmail(email))) saveClientEmail(slug, email.trim())
+  },
   add: input => get().addMany([{ ...input, sharedAt: null }]),
   share: (id, now = new Date().toISOString()) => {
     set(s => ({
@@ -110,7 +124,9 @@ export const usePlanStore = create<PlanState>()((set, get) => ({
       ),
     }))
     const { slug } = get()
-    if (slug) void sharePlanDeliverable(slug, id).catch(() => undefined)
+    if (!slug) return
+    const email = get().clientEmail.trim()
+    void sharePlanDeliverable(slug, id, isClientEmail(email) ? email : '').catch(() => undefined)
   },
   verify: id => {
     const { slug } = get()
@@ -122,5 +138,5 @@ export const usePlanStore = create<PlanState>()((set, get) => ({
   },
   addMany: rows => saveNew(rows, set, get),
   replaceAll: deliverables => set({ deliverables }),
-  load: (slug, deliverables) => set({ slug, deliverables }),
+  load: (slug, deliverables) => set({ slug, deliverables, clientEmail: loadClientEmail(slug) }),
 }))

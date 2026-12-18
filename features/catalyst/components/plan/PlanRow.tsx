@@ -8,6 +8,7 @@ import {
   type PillarLags,
 } from '@/features/catalyst/plan/plan-types'
 import { timelineSteps, type TimelineStep } from '@/features/catalyst/plan/plan-view-model'
+import type { SowLine } from '@/features/catalyst/plan/sow-line'
 import { ArrowUpRight } from '@/lib/icons'
 
 export interface RowActions {
@@ -23,6 +24,8 @@ interface PlanRowProps {
   selected: boolean
   onSelect: (id: string) => void
   actions: RowActions
+  /** The SOW activity behind this deliverable, when it is one. */
+  sow: SowLine | null
 }
 
 /** One date column: facts in ink, estimates muted, a measured result green (or red). */
@@ -109,6 +112,15 @@ function TitleCell({
   )
 }
 
+/** One of the SOW's editable cells; a dash for a deliverable that is not an SOW activity. */
+function SowCell({ value }: { value: string | undefined }): JSX.Element {
+  return (
+    <td className={`${PLAN_TD} max-w-0 truncate text-[var(--cat-ink-2)]`} title={value}>
+      {value ?? '-'}
+    </td>
+  )
+}
+
 /** A deliverable on one compact line; selected rows are tinted with a red edge. */
 export function PlanRow({
   deliverable: d,
@@ -117,6 +129,7 @@ export function PlanRow({
   selected,
   onSelect,
   actions,
+  sow,
 }: PlanRowProps): JSX.Element {
   const [shared, live, impact] = timelineSteps(d, forecast(d, lags, pickup))
   return (
@@ -127,6 +140,8 @@ export function PlanRow({
       <TitleCell d={d} onDetails={actions.onDetails} />
       <td className={`${PLAN_TD} text-[var(--cat-ink-2)]`}>{PILLAR_LABEL[d.pillar]}</td>
       <td className={`${PLAN_TD} text-[var(--cat-ink-2)]`}>{OWNER_LABEL.agency[d.owner]}</td>
+      <SowCell value={sow?.qty} />
+      <SowCell value={sow?.sla} />
       <DateCell step={shared} />
       <DateCell step={live} />
       <DateCell step={impact} />

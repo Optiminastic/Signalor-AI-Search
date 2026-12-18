@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
-import { apiPost } from '@/lib/api/client'
+import { apiPost, apiPostFormForBlob } from '@/lib/api/client'
 import { getAuthToken } from '@/lib/auth-token'
 import { getViewAsOwner } from '@/lib/view-as'
 
@@ -52,5 +52,41 @@ describe('api client login token', () => {
     const headers = sentHeaders(fetchMock)
     expect(headers.Authorization).toBe('Bearer tok')
     expect(headers['X-View-As-Owner']).toBe('owner@acme.com')
+  })
+})
+
+describe('api client form uploads', () => {
+  afterEach(() => {
+    vi.unstubAllGlobals()
+    vi.mocked(getAuthToken).mockReset()
+  })
+
+  it('sends a form as multipart, without forcing a JSON content type', async () => {
+    vi.mocked(getAuthToken).mockResolvedValue('tok')
+    const fetchMock = serve()
+    const form = new FormData()
+    form.append('file', new Blob(['x']), 'a.xlsx')
+    await apiPostFormForBlob('/api/up/', form)
+    const init = fetchMock.mock.calls[0]?.[1] as RequestInit
+    expect(init.body).toBe(form)
+    expect(sentHeaders(fetchMock)['Content-Type']).toBeUndefined()
+    expect(sentHeaders(fetchMock).Authorization).toBe('Bearer tok')
+  })
+
+  it('returns the response as a file', async () => {
+    vi.mocked(getAuthToken).mockResolvedValue(null)
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async () => new Response('sheet-bytes', { status: 200 })),
+    )
+    const blob = await apiPostFormForBlob('/api/up/', new FormData())
+    expect(await blob.text()).toBe('sheet-bytes')
+  })
+
+  it('still sends JSON for ordinary calls', async () => {
+    vi.mocked(getAuthToken).mockResolvedValue(null)
+    const fetchMock = serve()
+    await apiPost('/api/x/', { a: 1 })
+    expect(sentHeaders(fetchMock)['Content-Type']).toBe('application/json')
   })
 })

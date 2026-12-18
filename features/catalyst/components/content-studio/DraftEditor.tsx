@@ -11,6 +11,7 @@ import { DraftOptions } from '@/features/catalyst/components/content-studio/Draf
 import { DraftPageHeader } from '@/features/catalyst/components/content-studio/DraftPageHeader'
 import { DraftStatusBadge } from '@/features/catalyst/components/content-studio/DraftStatusBadge'
 import { PageRender } from '@/features/catalyst/components/content-studio/PageRender'
+import { WordPressPush } from '@/features/catalyst/components/content-studio/WordPressPush'
 import { DataState } from '@/features/catalyst/components/DataState'
 import { draftErrorMessage, useDraft, useSaveDraft } from '@/hooks/useContentDrafts'
 import type { ContentDraft } from '@/lib/api/content-drafts'
@@ -224,6 +225,7 @@ function ReadyEditor({ draft }: { draft: ContentDraft }): JSX.Element {
         className={`${FIELD} h-9 px-3 text-[14px] font-semibold`}
       />
       <PageBody ed={ed} />
+      <WordPressPush draft={draft} dirty={ed.dirty} />
       <DraftOptions draft={draft} dirty={ed.dirty} />
     </div>
   )

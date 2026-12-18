@@ -29,6 +29,8 @@ function Title(): JSX.Element {
 }
 
 function Toolbar({ page }: { page: PlanPage }): JSX.Element {
+  const clientEmail = usePlanStore(s => s.clientEmail)
+  const setClientEmail = usePlanStore(s => s.setClientEmail)
   return (
     <PlanToolbar
       view={page.view}
@@ -42,6 +44,8 @@ function Toolbar({ page }: { page: PlanPage }): JSX.Element {
       onImport={page.importFile}
       onExport={page.exportCsv}
       onAdd={() => page.setAdding(true)}
+      clientEmail={clientEmail}
+      onClientEmail={setClientEmail}
     />
   )
 }
