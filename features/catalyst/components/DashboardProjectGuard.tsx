@@ -4,10 +4,10 @@ import { usePathname, useRouter } from 'next/navigation'
 import { useEffect, type ReactNode } from 'react'
 
 import { VercelSpinner } from '@/features/catalyst/components/VercelSpinner'
-import { useActiveProject, type ActiveProject } from '@/hooks/useActiveProject'
+import { guardTarget, isDemoAccount } from '@/features/catalyst/dashboard-guard-model'
+import { useActiveProject } from '@/hooks/useActiveProject'
 import { usePlatformBrands } from '@/hooks/usePlatformViewer'
 import { useSession } from '@/lib/auth-client'
-import { routes } from '@/lib/routes'
 
 function GuardSpinner(): JSX.Element {
   return (
@@ -18,30 +18,9 @@ function GuardSpinner(): JSX.Element {
 }
 
 /**
- * Confirmed-empty onboarding gate: no project at all, or a *lone* project that
- * has never launched an analysis (zero runs). Only true once the relevant fetch
- * has resolved, so a transient error never redirects a real user.
- */
-function needsOnboarding(p: ActiveProject): boolean {
-  if (!p.email) return false
-  const noProject = p.orgsResolved && p.projects.length === 0
-  // The "abandoned the wizard" heuristic only holds for a single-brand user.
-  // A user with several brands must NEVER be bounced to onboarding just because
-  // the *active* one has no runs yet — they'd loop back here after each analysis
-  // whenever the active org resolves to a freshly-created (still-empty) brand.
-  const loneUnlaunched =
-    p.orgsResolved &&
-    p.projects.length === 1 &&
-    Boolean(p.activeOrg) &&
-    p.runsResolved &&
-    p.run === undefined
-  return noProject || loneUnlaunched
-}
-
-/**
  * Keeps the dashboard behind a real, analyzed project. The dashboard is only
  * meaningful once a brand exists AND its first analysis has run, so both of
- * these send the user back to onboarding:
+ * these send the user back to onboarding (see dashboard-guard-model.ts):
  *
  *  - No project at all (never started onboarding).
  *  - A project exists but has never launched an analysis (abandoned the wizard
@@ -51,27 +30,30 @@ function needsOnboarding(p: ActiveProject): boolean {
  *
  * A pending or failed run still counts as launched — the dashboard shows their
  * progress. Only redirects on a *confirmed* empty fetch, so a transient backend
- * error never bounces a real user out.
+ * error never bounces a real user out. The demo account skips the second rule.
  */
-/**
- * Where to send the user, or null to stay. Signalor staff (platform viewers) own
- * no brands of their own, so instead of onboarding they go to the customer list,
- * and are left alone once there.
- */
-function guardTarget(p: ActiveProject, isViewer: boolean, pathname: string): string | null {
-  // The customer list explains itself to anyone who isn't staff, and shows its own
-  // error if the staff check fails, so it never sends anyone to brand setup.
-  if (pathname.startsWith(routes.customers) || !needsOnboarding(p)) return null
-  return isViewer ? routes.customers : routes.onboarding
+interface DashboardProjectGuardProps {
+  children: ReactNode
+  /** The demo sign-in email (lib/demo-login.ts), lowercase; undefined when demo login is off. */
+  demoEmail?: string
 }
 
-export function DashboardProjectGuard({ children }: { children: ReactNode }): JSX.Element {
+export function DashboardProjectGuard({
+  children,
+  demoEmail,
+}: DashboardProjectGuardProps): JSX.Element {
   const router = useRouter()
   const pathname = usePathname()
   const { isPending } = useSession()
   const project = useActiveProject()
   const platform = usePlatformBrands()
-  const target = guardTarget(project, platform.data?.viewer ?? false, pathname)
+  const isDemo = isDemoAccount(project.email ?? '', demoEmail)
+  const target = guardTarget({
+    project,
+    isViewer: platform.data?.viewer ?? false,
+    isDemo,
+    pathname,
+  })
 
   useEffect(() => {
     if (target) router.replace(target)

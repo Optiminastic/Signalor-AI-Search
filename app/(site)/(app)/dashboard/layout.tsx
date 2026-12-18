@@ -7,6 +7,8 @@ import { CatalystThemeProvider } from '@/features/catalyst/components/CatalystTh
 import { DashboardProjectGuard } from '@/features/catalyst/components/DashboardProjectGuard'
 import { DashboardToaster } from '@/features/catalyst/components/DashboardToaster'
 import { buildMetadata } from '@/features/site/lib/seo'
+import { demoLogin } from '@/lib/demo-login'
+import { env } from '@/lib/env'
 
 // Private workspace - keep the whole dashboard tree out of search indexes.
 export const metadata: Metadata = {
@@ -22,7 +24,7 @@ export default function CatalystLayout({ children }: { children: ReactNode }): J
   return (
     <CatalystThemeProvider>
       <ViewTransitionProvider>
-        <DashboardProjectGuard>{children}</DashboardProjectGuard>
+        <DashboardProjectGuard demoEmail={demoLogin(env)?.email}>{children}</DashboardProjectGuard>
       </ViewTransitionProvider>
       {/* Layout-level so the progress toast survives moving between dashboard
           pages; a page-level mount loses the poll on every navigation. */}
