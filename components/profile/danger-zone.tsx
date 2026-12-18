@@ -4,6 +4,7 @@ import { useQueryClient } from '@tanstack/react-query'
 import { useRouter } from 'next/navigation'
 import { useState } from 'react'
 
+import { CopyButton } from '@/features/catalyst/components/CopyButton'
 import { deleteAccount, DELETE_ACCOUNT_CONFIRM } from '@/lib/api/account'
 import { ApiError } from '@/lib/api/client'
 import { authClient, signOut } from '@/lib/auth-client'
@@ -104,11 +105,13 @@ export function DangerZone({ email }: DangerZoneProps): JSX.Element {
 
         {confirming && (
           <div className="mt-3 space-y-2.5">
-            <label className="block text-xs text-[var(--cat-ink-2)]">
-              Type <span className="font-semibold text-[#E5484D]">{DELETE_ACCOUNT_CONFIRM}</span> to
-              confirm
-            </label>
+            <div className="flex flex-wrap items-center gap-1.5 text-xs text-[var(--cat-ink-2)]">
+              Type <span className="font-semibold text-[#E5484D]">{DELETE_ACCOUNT_CONFIRM}</span>
+              <CopyButton text={DELETE_ACCOUNT_CONFIRM} label="Copy confirmation text" iconOnly />
+              to confirm
+            </div>
             <input
+              aria-label={`Type ${DELETE_ACCOUNT_CONFIRM} to confirm`}
               value={text}
               onChange={e => setText(e.target.value)}
               placeholder={DELETE_ACCOUNT_CONFIRM}
