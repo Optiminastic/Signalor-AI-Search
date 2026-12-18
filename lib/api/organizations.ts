@@ -48,10 +48,11 @@ export async function getOrganizations(email: string): Promise<Organization[]> {
  * DELETE /api/organizations/<id>/ → permanently delete a brand/project + its runs.
  *
  * Sends the caller's bearer token: the backend only deletes a brand for its
- * verified owner, so a request without one is refused.
+ * verified owner, so a request without one is refused. `code` is the one-time
+ * code emailed by `requestBrandDeleteCode`; without it the backend refuses too.
  */
-export async function deleteOrganization(id: number): Promise<void> {
-  await apiDelete<unknown>(`/api/organizations/${id}/`, undefined, { headers: await authHeaders() })
+export async function deleteOrganization(id: number, code: string): Promise<void> {
+  await apiDelete<unknown>(`/api/organizations/${id}/`, { code }, { headers: await authHeaders() })
 }
 
 /** The caller's bearer token: brand edits are only accepted from its verified owner. */

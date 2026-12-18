@@ -36,7 +36,7 @@ function AddProject({ atCapacity }: { atCapacity: boolean }): JSX.Element {
 
 function ProjectRow({ project }: { project: AccountProject }): JSX.Element {
   return (
-    <li className="flex items-center gap-3 px-5 py-3.5">
+    <li className="flex flex-wrap items-center gap-3 px-5 py-3.5">
       <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md bg-[var(--cat-hover)] text-[13px] font-semibold text-[var(--cat-ink)] uppercase">
         {project.name[0]}
       </span>

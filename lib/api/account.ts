@@ -3,6 +3,7 @@ import { z } from 'zod'
 import type { AccountType } from '@/stores/useOnboardingStore'
 
 import { apiPost } from './client'
+import { authHeaders } from './organizations'
 
 const accountTypeSchema = z.object({
   email: z.string(),
@@ -37,10 +38,14 @@ export async function setAccountType(
 /** The exact phrase the backend requires to confirm a hard account delete. */
 export const DELETE_ACCOUNT_CONFIRM = 'delete my account'
 
-/** POST /api/account/delete/ → hard-delete the account + all app data (irreversible). */
-export async function deleteAccount(email: string): Promise<void> {
-  await apiPost<unknown>('/api/account/delete/', {
-    email,
-    confirm: DELETE_ACCOUNT_CONFIRM,
-  })
+/**
+ * POST /api/account/delete/ → hard-delete the account + all app data (irreversible).
+ * `code` is the one-time code emailed by `requestAccountDeleteCode`.
+ */
+export async function deleteAccount(email: string, code: string): Promise<void> {
+  await apiPost<unknown>(
+    '/api/account/delete/',
+    { email, confirm: DELETE_ACCOUNT_CONFIRM, code },
+    { headers: await authHeaders() },
+  )
 }

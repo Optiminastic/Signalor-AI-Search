@@ -6,11 +6,15 @@ import { useState } from 'react'
 
 import { CopyButton } from '@/features/catalyst/components/CopyButton'
 import { deleteAccount, DELETE_ACCOUNT_CONFIRM } from '@/lib/api/account'
-import { ApiError } from '@/lib/api/client'
+import { requestAccountDeleteCode } from '@/lib/api/delete-code'
 import { authClient, signOut } from '@/lib/auth-client'
 import { clearClientSession } from '@/lib/clearClientSession'
 import { Loader2, LogOut, Trash2 } from '@/lib/icons'
 import { routes } from '@/lib/routes'
+
+import { DeleteCodeStep } from './delete-code-step'
+import { deleteFlowErrorMessage } from './delete-flow-error'
+import { useDeleteCodeFlow } from './use-delete-code-flow'
 
 interface DangerZoneProps {
   email: string
@@ -24,6 +28,7 @@ export function DangerZone({ email }: DangerZoneProps): JSX.Element {
   const [text, setText] = useState('')
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
+  const codeFlow = useDeleteCodeFlow(() => requestAccountDeleteCode(email))
 
   const handleLogout = async (): Promise<void> => {
     await signOut().catch(() => {})
@@ -31,11 +36,11 @@ export function DangerZone({ email }: DangerZoneProps): JSX.Element {
     router.push(routes.signIn)
   }
 
-  const handleDelete = async (): Promise<void> => {
+  const handleDelete = async (code: string): Promise<void> => {
     setBusy(true)
     setError('')
     try {
-      await deleteAccount(email)
+      await deleteAccount(email, code)
       await authClient.deleteUser().catch(() => {})
       await signOut().catch(() => {})
       clearClientSession(queryClient)
@@ -44,20 +49,21 @@ export function DangerZone({ email }: DangerZoneProps): JSX.Element {
       // later sign-up is not shortcut past /sign-in by a lingering cookie.
       window.location.href = routes.home
     } catch (err) {
-      // Surface the backend's exact reason (the `detail` carries the failing
-      // record/constraint) so a blocking row is diagnosable, not a dead end.
-      let message = 'Could not delete your account. Please try again.'
-      if (err instanceof ApiError) {
-        const body = err.data as { error?: unknown; detail?: unknown } | null
-        const detail = body && typeof body.detail === 'string' ? body.detail : ''
-        message = detail || err.message || message
-      }
-      setError(message)
+      // Surface the backend's exact reason (a wrong code, or the failing
+      // record/constraint) so a refusal is diagnosable, not a dead end.
+      setError(deleteFlowErrorMessage(err, 'Could not delete your account. Please try again.'))
       setBusy(false)
     }
   }
 
-  const canDelete = text.trim().toLowerCase() === DELETE_ACCOUNT_CONFIRM && !busy
+  const handleCancel = (): void => {
+    setConfirming(false)
+    setText('')
+    setError('')
+    codeFlow.reset()
+  }
+
+  const phraseMatches = text.trim().toLowerCase() === DELETE_ACCOUNT_CONFIRM
 
   return (
     <div className="rounded-xl border border-[rgba(229,72,77,0.35)] bg-[var(--cat-card)]">
@@ -103,7 +109,21 @@ export function DangerZone({ email }: DangerZoneProps): JSX.Element {
           )}
         </div>
 
-        {confirming && (
+        {confirming && codeFlow.sent && (
+          <div className="mt-3">
+            <DeleteCodeStep
+              email={email}
+              confirmLabel="Delete my account"
+              busy={busy}
+              error={error || codeFlow.error}
+              onResend={codeFlow.send}
+              onConfirm={code => void handleDelete(code)}
+              onCancel={handleCancel}
+            />
+          </div>
+        )}
+
+        {confirming && !codeFlow.sent && (
           <div className="mt-3 space-y-2.5">
             <div className="flex flex-wrap items-center gap-1.5 text-xs text-[var(--cat-ink-2)]">
               Type <span className="font-semibold text-[#E5484D]">{DELETE_ACCOUNT_CONFIRM}</span>
@@ -117,29 +137,26 @@ export function DangerZone({ email }: DangerZoneProps): JSX.Element {
               placeholder={DELETE_ACCOUNT_CONFIRM}
               className="h-9 w-full rounded-md border border-[var(--cat-border)] bg-[var(--cat-card)] px-3 text-[13px] text-[var(--cat-ink)] outline-none focus:border-[#E5484D]"
             />
-            {error && <p className="text-xs font-medium text-[#E5484D]">{error}</p>}
+            {codeFlow.error && (
+              <p className="text-xs font-medium text-[#E5484D]">{codeFlow.error}</p>
+            )}
             <div className="flex items-center gap-2">
               <button
                 type="button"
-                onClick={handleDelete}
-                disabled={!canDelete}
+                onClick={() => void codeFlow.send()}
+                disabled={!phraseMatches || codeFlow.sending}
                 className="inline-flex h-9 items-center gap-1.5 rounded-md bg-[#E5484D] px-4 text-[13px] font-semibold text-white transition hover:bg-[#d13b40] disabled:cursor-not-allowed disabled:opacity-50"
               >
-                {busy ? (
+                {codeFlow.sending ? (
                   <Loader2 className="h-4 w-4 animate-spin" />
                 ) : (
                   <Trash2 className="h-4 w-4" />
                 )}
-                Delete my account
+                Email me a code
               </button>
               <button
                 type="button"
-                onClick={() => {
-                  setConfirming(false)
-                  setText('')
-                  setError('')
-                }}
-                disabled={busy}
+                onClick={handleCancel}
                 className="inline-flex h-9 items-center rounded-md border border-[var(--cat-border)] px-4 text-[13px] font-medium text-[var(--cat-ink)] transition hover:bg-[var(--cat-hover)]"
               >
                 Cancel

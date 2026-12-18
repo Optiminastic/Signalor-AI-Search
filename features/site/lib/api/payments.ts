@@ -116,11 +116,6 @@ const simpleMessageSchema = z.object({
   message: z.string(),
 })
 
-const deleteAccountResponseSchema = z.object({
-  message: z.string(),
-  deleted: z.record(z.string(), z.number()),
-})
-
 // ─── Types ──────────────────────────────────────────────────────────────────
 
 export type PlanLimits = z.infer<typeof planLimitsSchema>
@@ -222,12 +217,4 @@ export async function cancelTermination(email: string): Promise<{ message: strin
 export async function getPlanPrices(): Promise<PlanPricesResponse> {
   const { data } = await apiClient.get('/api/payments/plan-prices/')
   return planPricesResponseSchema.parse(data)
-}
-
-export async function deleteAccount(
-  email: string,
-  confirm: string,
-): Promise<{ message: string; deleted: Record<string, number> }> {
-  const { data } = await apiClient.post('/api/account/delete/', { email, confirm })
-  return deleteAccountResponseSchema.parse(data)
 }
