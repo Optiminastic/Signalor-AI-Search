@@ -24,7 +24,7 @@ const COPY_HINT = `<p style="margin:12px 0 0;font-size:12px;color:#999999;text-a
 
 function intro(expiresInMinutes: number): string {
   return `<p style="margin:0;font-size:18px;font-weight:700;color:#111111;letter-spacing:-0.2px;">
-              Signalor<span style="color:${BRAND_COLOR};">AI</span>
+              signalor<span style="color:${BRAND_COLOR};">.ai</span>
             </p>
             <h1 style="margin:16px 0 0;font-size:22px;line-height:1.3;color:#111111;">Your verification code</h1>
             <p style="margin:10px 0 0;font-size:15px;line-height:1.6;color:#555555;">
@@ -34,7 +34,7 @@ function intro(expiresInMinutes: number): string {
 
 const SECURITY_NOTE = `<p style="margin:0;font-size:13px;line-height:1.6;color:#777777;">
               If you didn't try to sign in, you can ignore this email. Nobody can sign in without this code.
-              SignalorAI will never ask you for it by phone or chat.
+              signalor.ai will never ask you for it by phone or chat.
             </p>`
 
 /**
@@ -50,11 +50,11 @@ export function otpEmailHtml({ otp, expiresInMinutes }: OtpEmailOptions): string
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <meta name="color-scheme" content="light">
-    <title>Your SignalorAI verification code</title>
+    <title>Your signalor.ai verification code</title>
   </head>
   <body style="margin:0;padding:0;background:#f5f5f5;">
     <div style="display:none;max-height:0;overflow:hidden;opacity:0;color:transparent;">
-      Your SignalorAI verification code is ${otp}. It expires in ${expiresInMinutes} minutes.
+      Your signalor.ai verification code is ${otp}. It expires in ${expiresInMinutes} minutes.
     </div>
     <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background:#f5f5f5;">
       <tr><td align="center" style="padding:32px 16px;">

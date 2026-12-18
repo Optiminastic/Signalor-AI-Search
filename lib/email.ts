@@ -26,10 +26,10 @@ export async function sendOtpEmail(to: string, otp: string): Promise<void> {
 
   try {
     await resend.emails.send({
-      from: `SignalorAI <${from}>`,
+      from: `signalor.ai <${from}>`,
       to,
-      subject: 'Your SignalorAI verification code',
-      text: `Your SignalorAI verification code is ${otp}. It expires in ${OTP_EXPIRES_IN_MINUTES} minutes.`,
+      subject: 'Your signalor.ai verification code',
+      text: `Your signalor.ai verification code is ${otp}. It expires in ${OTP_EXPIRES_IN_MINUTES} minutes.`,
       html: otpEmailHtml({ otp, expiresInMinutes: OTP_EXPIRES_IN_MINUTES }),
     })
   } catch (error) {
