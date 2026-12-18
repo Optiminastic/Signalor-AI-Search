@@ -8,6 +8,7 @@ import { DeleteCodeStep } from '@/components/profile/delete-code-step'
 import { deleteFlowErrorMessage } from '@/components/profile/delete-flow-error'
 import { useDeleteCodeFlow, type DeleteCodeFlow } from '@/components/profile/use-delete-code-flow'
 import type { Brand } from '@/features/catalyst/brands-data'
+import { CopyButton } from '@/features/catalyst/components/CopyButton'
 import { requestBrandDeleteCode } from '@/lib/api/delete-code'
 import { deleteOrganization } from '@/lib/api/organizations'
 import { useSession } from '@/lib/auth-client'
@@ -51,6 +52,22 @@ function ConfirmButtons({
   )
 }
 
+const PROMPT_ID = 'delete-brand-confirm-label'
+
+/** "Type <name> [copy] to permanently delete ...": the copy icon saves retyping the name. */
+function TypeNamePrompt({ name }: { name: string }): JSX.Element {
+  return (
+    <p
+      id={PROMPT_ID}
+      className="flex flex-wrap items-center gap-x-1.5 gap-y-1 text-[13px] text-[var(--cat-ink-2)]"
+    >
+      Type <span className="font-semibold text-[#E5484D]">{name}</span>
+      <CopyButton text={name.trim()} label="Copy brand name" iconOnly />
+      to permanently delete this brand and its analyses.
+    </p>
+  )
+}
+
 interface ConfirmPanelProps {
   name: string
   sending: boolean
@@ -72,12 +89,10 @@ function ConfirmPanel({
 
   return (
     <div className="w-full basis-full">
-      <label htmlFor="delete-brand-confirm" className="text-[13px] text-[var(--cat-ink-2)]">
-        Type <span className="font-semibold text-[#E5484D]">{name}</span> to permanently delete this
-        brand and its analyses.
-      </label>
+      <TypeNamePrompt name={name} />
       <input
         id="delete-brand-confirm"
+        aria-labelledby={PROMPT_ID}
         value={text}
         onChange={e => setText(e.target.value)}
         autoComplete="off"
