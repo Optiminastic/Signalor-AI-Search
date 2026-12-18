@@ -2,10 +2,15 @@ import { Resend } from 'resend'
 
 import { env } from '@/lib/env'
 import { createLogger } from '@/lib/logger'
+import { copyCodeUrl, otpEmailHtml } from '@/lib/otp-email-html'
 
 const log = createLogger('email')
 
 const resend = env.RESEND_API_KEY ? new Resend(env.RESEND_API_KEY) : null
+
+const OTP_EXPIRES_IN_MINUTES = 10
+
+const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? 'https://signalor.ai'
 
 /**
  * Send a one-time-code email via Resend.
@@ -24,15 +29,18 @@ export async function sendOtpEmail(to: string, otp: string): Promise<void> {
       from: `SignalorAI <${from}>`,
       to,
       subject: 'Your SignalorAI verification code',
-      text: `Your SignalorAI verification code is ${otp}. It expires in 10 minutes.`,
+      text: `Your SignalorAI verification code is ${otp}. It expires in ${OTP_EXPIRES_IN_MINUTES} minutes.`,
+      html: otpEmailHtml({
+        otp,
+        expiresInMinutes: OTP_EXPIRES_IN_MINUTES,
+        copyUrl: copyCodeUrl(SITE_URL, otp),
+      }),
     })
   } catch (error) {
     log.error({ error }, 'Resend send failed')
     throw new Error('Failed to send verification email.')
   }
 }
-
-const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? 'https://signalor.ai'
 
 /** What each role may do, in the invitee's terms rather than the schema's. */
 const ROLE_LINE: Record<string, string> = {

@@ -68,3 +68,19 @@ describe('sendTeamInviteEmail', () => {
     )
   })
 })
+
+describe('sendOtpEmail', () => {
+  beforeEach(() => {
+    send.mockReset()
+    send.mockResolvedValue({ id: 'sent' })
+  })
+
+  it('sends the code as plain text and as an HTML email with a copy button', async () => {
+    const { sendOtpEmail } = await import('./email')
+    await sendOtpEmail('me@acme.com', '742357')
+    const [payload] = send.mock.calls[0]
+    expect(payload.text).toContain('742357')
+    expect(payload.html).toContain('742357')
+    expect(payload.html).toContain('/copy-code#742357')
+  })
+})
