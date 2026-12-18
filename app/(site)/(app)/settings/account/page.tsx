@@ -4,9 +4,7 @@ import { useQueryClient } from '@tanstack/react-query'
 import { useRouter } from 'next/navigation'
 import { useCallback, useEffect, useState, type FormEvent } from 'react'
 
-import { DeleteCodeStep } from '@/components/profile/delete-code-step'
-import { deleteFlowErrorMessage } from '@/components/profile/delete-flow-error'
-import { useDeleteCodeFlow } from '@/components/profile/use-delete-code-flow'
+import { DeleteConfirmFlow } from '@/components/profile/delete-confirm-flow'
 import { AppSidebar } from '@/features/site/components/navigation/app-sidebar'
 import { SettingsNav } from '@/features/site/components/settings/settings-nav'
 import { Button } from '@/features/site/components/ui/button'
@@ -45,9 +43,6 @@ export default function AccountSettingsPage() {
   const [error, setError] = useState<string | null>(null)
   const [signingOut, setSigningOut] = useState(false)
   const [deleteOrgDialog, setDeleteOrgDialog] = useState<{ id: number; name: string } | null>(null)
-  const [deleteOrgConfirmText, setDeleteOrgConfirmText] = useState('')
-  const [deleteOrgError, setDeleteOrgError] = useState('')
-  const orgCodeFlow = useDeleteCodeFlow(() => requestBrandDeleteCode(deleteOrgDialog?.id ?? 0))
 
   const [creating, setCreating] = useState(false)
   const [newName, setNewName] = useState('')
@@ -165,21 +160,12 @@ export default function AccountSettingsPage() {
     }
   }
 
-  function closeDeleteDialog() {
-    setDeleteOrgDialog(null)
-    setDeleteOrgConfirmText('')
-    setDeleteOrgError('')
-    orgCodeFlow.reset()
-  }
-
-  async function handleDeleteOrg(id: number, code: string) {
+  async function handleDeleteOrg(id: number, code: string): Promise<void> {
     setDeletingId(id)
-    setDeleteOrgError('')
     setError(null)
     setNotice(null)
     try {
       await deleteOrganization(id, code)
-      closeDeleteDialog()
       const next = organizations.filter(org => org.id !== id)
       setLocalOrganizations(next)
       setOrganizations(next)
@@ -187,8 +173,6 @@ export default function AccountSettingsPage() {
         cancelEdit()
       }
       setNotice('Project deleted.')
-    } catch (err) {
-      setDeleteOrgError(deleteFlowErrorMessage(err, 'Failed to delete organization.'))
     } finally {
       setDeletingId(null)
     }
@@ -312,10 +296,7 @@ export default function AccountSettingsPage() {
                                 <Button
                                   variant="destructive"
                                   size="sm"
-                                  onClick={() => {
-                                    setDeleteOrgDialog({ id: org.id, name: org.name })
-                                    setDeleteOrgConfirmText('')
-                                  }}
+                                  onClick={() => setDeleteOrgDialog({ id: org.id, name: org.name })}
                                   disabled={deletingId === org.id}
                                 >
                                   {deletingId === org.id ? 'Deleting...' : 'Delete'}
@@ -333,68 +314,18 @@ export default function AccountSettingsPage() {
           </div>
         </main>
       </div>
-      {/* Delete Org Confirmation Dialog */}
       {deleteOrgDialog && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm">
-          <div className="bg-card border-border mx-4 w-full max-w-sm rounded-2xl border p-6 text-center shadow-xl">
-            <h3 className="text-foreground mb-2 text-lg font-semibold">Delete project</h3>
-            {orgCodeFlow.sent ? (
-              <div className="text-left">
-                <DeleteCodeStep
-                  email={email}
-                  confirmLabel="Delete project"
-                  busy={deletingId === deleteOrgDialog.id}
-                  error={deleteOrgError || orgCodeFlow.error}
-                  onResend={orgCodeFlow.send}
-                  onConfirm={code => void handleDeleteOrg(deleteOrgDialog.id, code)}
-                  onCancel={closeDeleteDialog}
-                />
-              </div>
-            ) : (
-              <>
-                <p className="text-muted-foreground mb-4 text-left text-sm">
-                  This cannot be undone. Type the project name{' '}
-                  <strong className="text-foreground">&ldquo;{deleteOrgDialog.name}&rdquo;</strong>{' '}
-                  to confirm.
-                </p>
-                <label className="text-muted-foreground mb-1.5 block text-left text-xs font-medium">
-                  Project name
-                </label>
-                <input
-                  type="text"
-                  value={deleteOrgConfirmText}
-                  onChange={e => setDeleteOrgConfirmText(e.target.value)}
-                  autoComplete="off"
-                  placeholder={deleteOrgDialog.name}
-                  className="border-border bg-background text-foreground focus:ring-primary/30 mb-4 w-full rounded-xl border px-3 py-2.5 text-sm focus:ring-2 focus:outline-none"
-                />
-                {orgCodeFlow.error && (
-                  <p role="alert" className="text-destructive mb-3 text-left text-xs font-medium">
-                    {orgCodeFlow.error}
-                  </p>
-                )}
-                <div className="flex gap-2">
-                  <button
-                    onClick={() => void orgCodeFlow.send()}
-                    disabled={
-                      deleteOrgConfirmText.trim() !== deleteOrgDialog.name.trim() ||
-                      orgCodeFlow.sending
-                    }
-                    className="bg-destructive hover:bg-destructive flex-1 rounded-xl py-2.5 text-sm font-semibold text-white transition disabled:opacity-50"
-                  >
-                    {orgCodeFlow.sending ? 'Sending code...' : 'Email me a code'}
-                  </button>
-                  <button
-                    onClick={closeDeleteDialog}
-                    className="border-border text-muted-foreground hover:bg-accent flex-1 rounded-xl border py-2.5 text-sm font-medium transition"
-                  >
-                    Cancel
-                  </button>
-                </div>
-              </>
-            )}
-          </div>
-        </div>
+        <DeleteConfirmFlow
+          title="Delete project"
+          description="This permanently deletes the project and all of its analyses. It cannot be undone."
+          typeText={deleteOrgDialog.name}
+          copyLabel="Copy project name"
+          email={email}
+          confirmLabel="Delete project"
+          requestCode={() => requestBrandDeleteCode(deleteOrgDialog.id)}
+          onDelete={code => handleDeleteOrg(deleteOrgDialog.id, code)}
+          onClose={() => setDeleteOrgDialog(null)}
+        />
       )}
     </div>
   )
