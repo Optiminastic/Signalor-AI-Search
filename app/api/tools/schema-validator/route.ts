@@ -2,6 +2,8 @@ import type { NextRequest } from 'next/server'
 import { NextResponse } from 'next/server'
 import { z } from 'zod'
 
+import { fetchPublic } from '@/features/site/lib/server/public-fetch'
+
 export const runtime = 'nodejs'
 
 const requestSchema = z.object({
@@ -111,17 +113,10 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: 'A valid URL is required.' }, { status: 400 })
     }
 
-    let res: Response
-    try {
-      res = await fetch(normalized, {
-        headers: {
-          'User-Agent': 'Mozilla/5.0 (compatible; SignalorBot/1.0; +https://signalor.ai)',
-          Accept: 'text/html,application/xhtml+xml',
-        },
-        cache: 'no-store',
-        redirect: 'follow',
-      })
-    } catch {
+    // Visitors choose the address: fetchPublic refuses private and internal hosts
+    // (re-checked on each redirect) and caps the time and size it reads.
+    const res = await fetchPublic(normalized)
+    if (res.status === 0) {
       return NextResponse.json(
         { error: "Couldn't reach that URL. Check spelling and that it's public." },
         { status: 502 },
@@ -135,7 +130,7 @@ export async function POST(req: NextRequest) {
       )
     }
 
-    const html = await res.text()
+    const html = res.text
     const blocks = extractJsonLdBlocks(html)
     const findings: SchemaFinding[] = []
     let invalidBlocks = 0

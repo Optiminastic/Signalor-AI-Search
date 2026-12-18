@@ -52,6 +52,7 @@ export function ToolPage({
   form,
   features,
   faq,
+  extra,
 }: {
   theme: ToolTheme
   /** Uppercase eyebrow, wrap the topic in brackets e.g. `[ free tool ]` */
@@ -65,6 +66,8 @@ export function ToolPage({
   features: ToolFeature[]
   /** Visible FAQ items; must mirror the layout's FAQPage JSON-LD. */
   faq?: ToolFaqItem[]
+  /** Extra guide sections between the features and the FAQ. */
+  extra?: ReactNode
 }) {
   const t = THEME[theme]
   const featuresCols = Math.min(features.length, 4)
@@ -136,6 +139,8 @@ export function ToolPage({
           ))}
         </div>
       </section>
+
+      {extra}
 
       {/* ── FAQ (shared landing design; mirrors layout FAQPage JSON-LD) ──── */}
       {faq && faq.length > 0 && <HomeFaq items={faq} />}
