@@ -37,6 +37,7 @@ import {
   type DodoPlanPrice,
 } from '@/features/site/lib/api/payments'
 import { useSession } from '@/features/site/lib/auth-client'
+import { MIN_BRANDS, clampBrands } from '@/features/site/lib/brand-quantity'
 import { routes } from '@/features/site/lib/config'
 import { useCurrency } from '@/features/site/lib/hooks/use-currency'
 import {
@@ -96,6 +97,8 @@ function PricingPageInner() {
   const [currentPlanId, setCurrentPlanId] = useState<string | null>(null)
   // Free-trial days the backend offers this signed-in account (0 = no trial).
   const [trialDays, setTrialDays] = useState(0)
+  // Brands an agency buys in one subscription; billed per brand.
+  const [brands, setBrands] = useState(MIN_BRANDS)
   const [livePrices, setLivePrices] = useState<Record<string, DodoPlanPrice | null> | null>(null)
   // The signup/onboarding flow passes ?audience= so the toggle opens on the
   // account type the user picked at sign-up (no flash of the wrong plans).
@@ -254,6 +257,7 @@ function PricingPageInner() {
           country: detectedCountry ?? undefined,
           currency: currency.code,
           partnerCode,
+          brands: checkoutKey === 'agency' ? brands : undefined,
         })
         window.location.href = checkout_url
       } catch (e) {
@@ -269,7 +273,7 @@ function PricingPageInner() {
         setLoadingPlan(null)
       }
     },
-    [session, loadingPlan, router, returnTo, detectedCountry, currency.code],
+    [session, loadingPlan, router, returnTo, detectedCountry, currency.code, brands],
   )
 
   // Direct checkout from the landing pricing teaser: a ?checkout=<planId> param
@@ -417,6 +421,14 @@ function PricingPageInner() {
 
                   const priceDecimals =
                     displayCurrencyCode === 'INR' || displayCurrencyCode === 'JPY' ? 0 : 2
+                  const formatAmount = (amount: number): string =>
+                    amount.toLocaleString(currency.locale, {
+                      minimumFractionDigits: priceDecimals,
+                      maximumFractionDigits: priceDecimals,
+                    })
+                  // The agency card bills one unit per brand, so its figure is
+                  // the unit price times the brands picked.
+                  const isBrandsCard = checkoutKey === 'agency' && !isContact
 
                   return (
                     <PlanCard
@@ -424,10 +436,9 @@ function PricingPageInner() {
                       plan={plan}
                       displaySymbol={displaySymbol}
                       displayCurrencyCode={displayCurrencyCode}
-                      formattedAmount={numericAmount.toLocaleString(currency.locale, {
-                        minimumFractionDigits: priceDecimals,
-                        maximumFractionDigits: priceDecimals,
-                      })}
+                      formattedAmount={formatAmount(
+                        isBrandsCard ? numericAmount * brands : numericAmount,
+                      )}
                       priceResolved={!!live || currencyReady}
                       isApprox={isApprox}
                       liveCurrency={live?.currency}
@@ -438,6 +449,15 @@ function PricingPageInner() {
                       anyLoading={!!loadingPlan}
                       signedIn={!!session}
                       trialDays={isContact || isCurrent ? 0 : trialDays}
+                      brands={
+                        isBrandsCard
+                          ? {
+                              value: brands,
+                              onChange: next => setBrands(clampBrands(next)),
+                              unitPrice: `${displaySymbol}${formatAmount(numericAmount)}`,
+                            }
+                          : undefined
+                      }
                       onSelect={() => {
                         if (isContact) {
                           router.push(routes.contactSales)
