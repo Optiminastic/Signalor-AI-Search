@@ -11,8 +11,8 @@ import { cn } from '@/features/site/lib/utils'
 
 function Frame({ label, children }: { label: string; children: ReactNode }): React.JSX.Element {
   return (
-    <div className="bg-muted/60 ring-border/60 rounded-lg p-3 ring-1" aria-hidden>
-      <div className="ring-border rounded-md bg-white p-3 shadow-xs ring-1">
+    <div aria-hidden>
+      <div className="ring-border rounded-lg bg-white p-3 shadow-xs ring-1">
         <div className="mb-2.5 flex items-center justify-between">
           <span className="text-muted-foreground text-[10px] font-semibold tracking-[0.14em] uppercase">
             {label}

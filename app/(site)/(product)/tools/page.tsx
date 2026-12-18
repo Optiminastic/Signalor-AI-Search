@@ -14,7 +14,7 @@ import {
 } from '@/features/site/components/icons'
 import { PageBackdrop } from '@/features/site/components/contact-sales/page-backdrop'
 import { HomeFaq } from '@/features/site/components/landing/home-faq'
-import { GridCornerHandles, MeasureBox } from '@/features/site/components/landing/home-grid'
+import { GridCornerHandles } from '@/features/site/components/landing/home-grid'
 import { JsonLd } from '@/features/site/components/seo/json-ld'
 import { TOOL_PREVIEWS } from '@/features/site/components/tools/tool-previews'
 import { ToolsHeroFloaters } from '@/features/site/components/tools/tools-hero-floaters'
@@ -103,14 +103,12 @@ export default function ToolsIndexPage() {
             />
             <ToolsHeroFloaters />
             <div className="relative mx-auto max-w-3xl text-center">
-              <MeasureBox className="mx-auto w-fit">
-                <div className="bg-card ring-border relative flex items-center gap-2 rounded-full px-3 py-1 shadow-sm ring-1 shadow-black/5">
-                  <span className="bg-primary h-1.5 w-1.5 rounded-full" aria-hidden />
-                  <span className="text-foreground text-sm">
-                    {TOOLS.length} free tools · no sign-up required
-                  </span>
-                </div>
-              </MeasureBox>
+              <div className="bg-card ring-border relative mx-auto flex w-fit items-center gap-2 rounded-full px-3 py-1 shadow-sm ring-1 shadow-black/5">
+                <span className="bg-primary h-1.5 w-1.5 rounded-full" aria-hidden />
+                <span className="text-foreground text-sm">
+                  {TOOLS.length} free tools · no sign-up required
+                </span>
+              </div>
               <h1 className="text-foreground mt-8 text-4xl font-semibold tracking-tight text-balance sm:text-5xl lg:text-6xl">
                 Free GEO &amp; AI-visibility{' '}
                 <span className="decoration-primary/60 underline decoration-dashed decoration-2 underline-offset-[6px]">
@@ -146,31 +144,35 @@ export default function ToolsIndexPage() {
             <h2 id="tools-heading" className="sr-only">
               All free tools
             </h2>
-            <ul className="bg-border grid gap-px sm:grid-cols-2 lg:grid-cols-3">
+            <ul className="grid gap-5 px-6 py-10 sm:grid-cols-2 lg:grid-cols-3 lg:px-10 lg:py-12">
               {TOOLS.map(tool => {
                 const Preview = TOOL_PREVIEWS[tool.href]
                 return (
-                  <li key={tool.href} className="bg-white">
+                  <li key={tool.href}>
                     <Link
                       href={tool.href}
-                      className="group hover:bg-muted/30 flex h-full flex-col p-6 transition-colors lg:p-8"
+                      className="group ring-border hover:ring-primary/40 flex h-full flex-col overflow-hidden rounded-xl bg-white shadow-sm ring-1 shadow-black/5 transition-all hover:-translate-y-0.5 hover:shadow-md"
                     >
-                      {Preview ? <Preview /> : null}
-                      <div className="mt-6 flex items-center gap-2.5">
-                        <span className="ring-border bg-muted/50 grid h-8 w-8 shrink-0 place-items-center rounded-md ring-1">
-                          <tool.icon className="text-primary-ink h-4 w-4" aria-hidden />
-                        </span>
-                        <h3 className="text-foreground group-hover:text-primary-ink text-[17px] font-semibold tracking-tight transition-colors">
-                          {tool.title}
-                        </h3>
+                      <div className="border-border bg-muted/50 flex min-h-[10.5rem] flex-col justify-center border-b p-4">
+                        {Preview ? <Preview /> : null}
                       </div>
-                      <p className="text-muted-foreground mt-2.5 text-sm leading-relaxed">
-                        {tool.desc}
-                      </p>
-                      <span className="text-primary-ink mt-auto inline-flex items-center gap-1 pt-5 text-sm font-medium transition-[gap] group-hover:gap-1.5">
-                        Open tool
-                        <ArrowRight className="h-4 w-4" aria-hidden />
-                      </span>
+                      <div className="flex flex-1 flex-col p-5">
+                        <div className="flex items-center gap-2.5">
+                          <span className="bg-primary/10 grid h-9 w-9 shrink-0 place-items-center rounded-lg">
+                            <tool.icon className="text-primary-ink h-[18px] w-[18px]" aria-hidden />
+                          </span>
+                          <h3 className="text-foreground text-[17px] font-semibold tracking-tight">
+                            {tool.title}
+                          </h3>
+                        </div>
+                        <p className="text-muted-foreground mt-3 text-sm leading-relaxed">
+                          {tool.desc}
+                        </p>
+                        <span className="bg-card text-foreground ring-border group-hover:bg-primary-strong mt-auto inline-flex h-9 w-full items-center justify-center gap-1.5 rounded-md text-sm font-semibold shadow-sm ring-1 shadow-black/5 transition-colors group-hover:text-white group-hover:ring-transparent [&:not(:first-child)]:mt-5">
+                          Open tool
+                          <ArrowRight className="h-4 w-4" aria-hidden />
+                        </span>
+                      </div>
                     </Link>
                   </li>
                 )
