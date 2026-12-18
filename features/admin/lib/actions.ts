@@ -16,6 +16,7 @@ function revalidateConsole(path: string, type?: 'layout' | 'page'): void {
 
 export type FormState = { error: string | null; ok?: boolean }
 export type LoginState = FormState & { identifier?: string }
+export type EmailLinkState = FormState & { sentTo?: string }
 export type InviteState = FormState & { link?: string; email?: string; emailed?: boolean }
 
 type LoginResponse = { token: string; expires_in: number }
@@ -54,6 +55,41 @@ export async function googleLoginAction(credential: string): Promise<FormState> 
       }
     if (err instanceof ApiError && err.status === 503)
       return { error: 'Google sign-in is not available right now. Use your password.' }
+    return { error: 'Could not reach the Signalor backend.' }
+  }
+  redirect('/')
+}
+
+/** "Continue with email": ask for a sign-in link. The answer is the same for any email. */
+export async function requestEmailLinkAction(
+  _prev: EmailLinkState,
+  form: FormData,
+): Promise<EmailLinkState> {
+  const email = String(form.get('email') ?? '').trim()
+  if (!email) return { error: 'Enter your work email.' }
+  try {
+    await publicPost('/auth/email-link/', { email })
+  } catch (err) {
+    if (err instanceof ApiError && err.status === 429)
+      return { error: 'Too many attempts. Wait a minute and try again.' }
+    if (err instanceof ApiError && err.status === 400) return { error: 'Enter a valid email.' }
+    return { error: 'Could not reach the Signalor backend.' }
+  }
+  return { error: null, sentTo: email }
+}
+
+/** Finish signing in from an emailed link (the page's Continue button). */
+export async function redeemEmailLinkAction(_prev: FormState, form: FormData): Promise<FormState> {
+  const token = String(form.get('token') ?? '')
+  if (!token) return { error: 'This sign-in link is incomplete. Ask for a new one.' }
+  try {
+    const res = await publicPost<LoginResponse>('/auth/email-link/redeem/', { token })
+    await setSessionToken(res.token, res.expires_in)
+  } catch (err) {
+    if (err instanceof ApiError && err.status === 401)
+      return { error: 'This sign-in link has expired or was already used. Ask for a new one.' }
+    if (err instanceof ApiError && err.status === 429)
+      return { error: 'Too many attempts. Wait a minute and try again.' }
     return { error: 'Could not reach the Signalor backend.' }
   }
   redirect('/')
