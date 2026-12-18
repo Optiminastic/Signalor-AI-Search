@@ -12,9 +12,8 @@
  * Column keys mirror the plan cards above so the two can never disagree.
  */
 
-/** Column keys. Brand and agency views have different column sets. */
+/** Column keys for the brand view. The agency tab sells one plan, so it has no table. */
 export type BrandPlanId = 'starter' | 'enterprise'
-export type AgencyPlanId = 'agency-brand-10' | 'agency-account' | 'agency-brand-25'
 
 /** A cell is either a capability flag, a concrete value, or a logo cluster. */
 export type CellValue = boolean | string | 'models'
@@ -40,13 +39,6 @@ export interface ComparisonSection {
 export const BRAND_COLUMNS: { id: BrandPlanId; label: string }[] = [
   { id: 'starter', label: 'Self-Serve' },
   { id: 'enterprise', label: 'Enterprise' },
-]
-
-// Order mirrors the agency cards above the table: the buyable plan leads.
-export const AGENCY_COLUMNS: { id: AgencyPlanId; label: string }[] = [
-  { id: 'agency-brand-10', label: 'Per Brand · 10' },
-  { id: 'agency-account', label: 'Agency Account' },
-  { id: 'agency-brand-25', label: 'Per Brand · 25' },
 ]
 
 /** The AI engines every plan tracks, shown as logos in the table. */
@@ -145,71 +137,6 @@ export const BRAND_COMPARISON: ComparisonSection[] = [
       {
         label: 'Preferred currency & billing terms',
         values: { starter: false, enterprise: true },
-      },
-    ],
-  },
-]
-
-export const AGENCY_COMPARISON: ComparisonSection[] = [
-  {
-    title: 'Available models',
-    kind: 'models',
-    rows: [
-      {
-        label: 'AI engines tracked',
-        hint: 'Every plan watches your brand across all engines',
-        values: {
-          'agency-account': 'models',
-          'agency-brand-10': 'models',
-          'agency-brand-25': 'models',
-        },
-      },
-    ],
-  },
-  {
-    title: 'Workspace',
-    rows: [
-      {
-        label: 'One workspace for all clients',
-        values: { 'agency-account': true, 'agency-brand-10': false, 'agency-brand-25': false },
-      },
-      {
-        label: 'Add & manage multiple client brands',
-        values: { 'agency-account': true, 'agency-brand-10': false, 'agency-brand-25': false },
-      },
-      {
-        label: 'Consolidated visibility across clients',
-        values: { 'agency-account': true, 'agency-brand-10': false, 'agency-brand-25': false },
-      },
-      {
-        label: 'Agency discount',
-        hint: 'Applied to every brand you onboard',
-        values: {
-          'agency-account': '15% off brands',
-          'agency-brand-10': '15% applied',
-          'agency-brand-25': '15% applied',
-        },
-      },
-    ],
-  },
-  {
-    title: 'Per client brand',
-    rows: [
-      {
-        label: 'Tracked prompts',
-        values: { 'agency-account': '—', 'agency-brand-10': '10', 'agency-brand-25': '25' },
-      },
-      {
-        label: 'AI visibility score & prompt ranking',
-        values: { 'agency-account': false, 'agency-brand-10': true, 'agency-brand-25': true },
-      },
-      {
-        label: 'Competitor visibility tracking',
-        values: { 'agency-account': false, 'agency-brand-10': true, 'agency-brand-25': true },
-      },
-      {
-        label: 'Recommendations & guidance',
-        values: { 'agency-account': false, 'agency-brand-10': false, 'agency-brand-25': true },
       },
     ],
   },

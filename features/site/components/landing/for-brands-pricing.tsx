@@ -13,8 +13,6 @@ type BrandPlan = {
   priceNote?: string
   tagline: string
   popular?: boolean
-  /** Not yet purchasable — the card shows a badge and the CTA is inert. */
-  comingSoon?: boolean
   features: string[]
 }
 
@@ -35,38 +33,6 @@ const BRAND_PLANS: BrandPlan[] = [
       'Fix recommendations with clear priorities',
     ],
   },
-  {
-    id: 'brand-growth',
-    label: 'Growth',
-    price: '149',
-    priceNote: 'per month',
-    tagline: 'Built for teams tracking more prompts and more momentum.',
-    comingSoon: true,
-    features: [
-      '3 brands / domains',
-      '25 prompts to track',
-      'Cross-engine visibility comparisons',
-      'Analytics connect for AI referral traffic',
-      'Weekly monitoring and alerts',
-      'Priority fix queue with expected lift',
-    ],
-  },
-  {
-    comingSoon: true,
-    id: 'brand-scale',
-    label: 'Scale',
-    price: '299',
-    priceNote: 'per month',
-    tagline: 'More brands, more coverage, more support for fast-moving teams.',
-    features: [
-      'Unlimited brands / domains',
-      'Custom prompt volume',
-      'Dedicated support and rollout guidance',
-      'Expanded competitor and source coverage',
-      'White-label reporting for stakeholders',
-      'Advanced fix planning across launches',
-    ],
-  },
 ]
 
 const BRAND_ENTERPRISE_FEATURES = [
@@ -85,19 +51,7 @@ const CHECKOUT_PLAN_ID = 'starter'
 const CTA_SECONDARY =
   'inline-flex h-9 items-center justify-center gap-1.5 rounded-md bg-card px-5 text-sm font-semibold text-foreground ring-1 ring-border shadow-sm shadow-black/5 transition-all hover:bg-muted/60'
 
-/** A plan that cannot be bought yet gets an inert control, not a live link -
- *  sending someone to contact sales for something we do not sell is a dead end. */
 function PlanCta({ plan }: { plan: BrandPlan }): JSX.Element {
-  if (plan.comingSoon) {
-    return (
-      <span
-        aria-disabled
-        className="bg-muted/60 text-muted-foreground ring-border inline-flex h-9 cursor-not-allowed items-center justify-center rounded-md px-5 text-sm font-semibold ring-1"
-      >
-        Coming soon
-      </span>
-    )
-  }
   // Hands off to /pricing, which owns the real flow: sign-in gating, currency
   // detection, affiliate discounts and checkout errors.
   if (plan.popular) {
@@ -121,7 +75,6 @@ function PlanCell({ plan }: { plan: BrandPlan }): JSX.Element {
     <div
       className={cn(
         'grid gap-8 p-8 lg:row-span-4 lg:grid-rows-subgrid',
-        plan.comingSoon && 'opacity-70',
         plan.popular &&
           'bg-card ring-primary/60 rounded-xl shadow-md ring-2 shadow-black/10 max-lg:mx-2 max-lg:my-2 lg:my-2',
       )}
@@ -129,7 +82,7 @@ function PlanCell({ plan }: { plan: BrandPlan }): JSX.Element {
       <div className="self-end">
         <div className="flex items-center gap-2">
           <h3 className="text-foreground text-lg font-medium tracking-tight">{plan.label}</h3>
-          <PlanBadge popular={plan.popular} comingSoon={plan.comingSoon} />
+          <PlanBadge popular={plan.popular} />
         </div>
         <p className="text-muted-foreground mt-1 text-sm text-balance">{plan.tagline}</p>
       </div>
@@ -235,7 +188,7 @@ export function ForBrandsPricing(): JSX.Element {
         </div>
         <div className="border-border relative border-t">
           <GridCornerHandles top />
-          <div className="divide-border grid grid-cols-1 max-lg:divide-y lg:grid-cols-3">
+          <div className="mx-auto grid w-full max-w-md grid-cols-1">
             {BRAND_PLANS.map(plan => (
               <PlanCell key={plan.id} plan={plan} />
             ))}

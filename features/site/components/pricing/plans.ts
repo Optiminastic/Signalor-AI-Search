@@ -1,4 +1,4 @@
-import { Crown, Rocket, Zap } from '@/features/site/components/icons'
+import { Rocket, Zap } from '@/features/site/components/icons'
 
 /*
  * The plans sold on /pricing, shared with the home page teaser so prices can never drift.
@@ -67,9 +67,8 @@ export const PLANS: PlanConfig[] = [
   },
 ]
 
-// ── Agency flow — per-brand cards are directly buyable (they sell the same
-// Dodo products as the Individual tiers, with the agency discount applied at
-// checkout); the workspace card stays a sales conversation. ──
+// ── Agency flow: one per-brand plan, billed per brand. The pricing page lets the
+// buyer pick how many brands, so the total is this price times the brands. ──
 export const AGENCY_PLANS: PlanConfig[] = [
   {
     id: 'agency-brand-10',
@@ -87,40 +86,6 @@ export const AGENCY_PLANS: PlanConfig[] = [
       '10 prompts to rank & track',
       'AI visibility score & prompt ranking',
       'Competitor visibility tracking',
-      '15% agency discount applied',
-    ],
-  },
-  {
-    id: 'agency-account',
-    label: 'Agency Account',
-    price: 99.69,
-    period: '/month',
-    description: 'Manage multiple client brands from one SignalorAI workspace.',
-    icon: Crown,
-    comingSoon: true,
-    cta: 'contact',
-    features: [
-      'One workspace for all your clients',
-      'Add & manage multiple client brands',
-      '15% off every brand you onboard',
-      'Consolidated visibility across clients',
-    ],
-  },
-  {
-    id: 'agency-brand-25',
-    label: 'Per Brand · 25 prompts',
-    price: 99.69,
-    priceNote: 'per brand',
-    period: '/month',
-    description: 'More prompt coverage per client brand.',
-    icon: Rocket,
-    comingSoon: true,
-    cta: 'contact',
-    features: [
-      '1 brand / domain',
-      '25 prompts to rank & track',
-      'Everything in the 10-prompt brand',
-      'Recommendations & improvement guidance',
       '15% agency discount applied',
     ],
   },

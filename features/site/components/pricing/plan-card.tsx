@@ -1,6 +1,7 @@
 'use client'
 
 import { ArrowRight, Check, Clock } from '@/features/site/components/icons'
+import { BrandsStepper } from '@/features/site/components/pricing/brands-stepper'
 import { LANDING_PRIMARY_CTA_CLASS } from '@/features/site/components/landing/constants'
 import { SignalorLoader } from '@/features/site/components/ui/signalor-loader'
 import { trialCtaLabel, trialNote } from '@/features/site/lib/trial-copy'
@@ -46,6 +47,8 @@ export interface PlanCardProps {
   signedIn: boolean
   /** Free-trial days the backend offers this account on this card; 0 or absent = none. */
   trialDays?: number
+  /** Present only on the per-brand agency card: how many brands one subscription covers. */
+  brands?: { value: number; onChange: (next: number) => void; unitPrice: string }
   onSelect: () => void
 }
 
@@ -153,11 +156,13 @@ function PlanCtaButton(
 ): JSX.Element {
   const { isCurrent, isLoading, isContact, anyLoading, onSelect, comingSoon, emphasised } = props
   const blocked = comingSoon || (anyLoading && !isContact) || isCurrent
-  const showTrialNote = !!props.trialDays && !isCurrent && !isContact && !comingSoon
+  const sellable = !isCurrent && !isContact && !comingSoon
+  const showTrialNote = !!props.trialDays && sellable
   return (
     // One grid item, so the note under the button never adds a row to the
     // five-track subgrid the cards share.
     <div className="mt-3 flex flex-col gap-2 self-end">
+      {props.brands && sellable ? <BrandsStepper {...props.brands} disabled={anyLoading} /> : null}
       <button
         type="button"
         onClick={onSelect}

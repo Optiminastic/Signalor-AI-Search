@@ -78,6 +78,9 @@ const subscriptionStatusSchema = z.object({
   trial_ends_at: z.string().nullable().optional(),
   /** The customer cancelled; access continues until the period or trial ends. */
   cancel_at_period_end: z.boolean().optional(),
+  /** Brands this account may have, and how many it has created. */
+  brand_limit: z.number().optional(),
+  brands_used: z.number().optional(),
 })
 
 const invoiceItemSchema = z.object({
@@ -116,6 +119,8 @@ const cancelSubscriptionResponseSchema = z.object({
 
 const checkoutSessionResponseSchema = z.object({
   checkout_url: z.string(),
+  /** Brands the checkout bills for; absent on an older backend. */
+  brands: z.number().optional(),
 })
 
 const terminateResponseSchema = z.object({
@@ -143,7 +148,7 @@ export type CancelSubscriptionResult = z.infer<typeof cancelSubscriptionResponse
 export async function createCheckoutSession(
   email: string,
   plan: string = 'starter',
-  opts: { country?: string; currency?: string; partnerCode?: string } = {},
+  opts: { country?: string; currency?: string; partnerCode?: string; brands?: number } = {},
 ): Promise<{ checkout_url: string }> {
   try {
     const { data } = await apiClient.post('/api/payments/create-checkout/', {
@@ -152,6 +157,7 @@ export async function createCheckoutSession(
       country: opts.country,
       currency: opts.currency,
       partner_code: opts.partnerCode,
+      brands: opts.brands,
     })
     return checkoutSessionResponseSchema.parse(data)
   } catch (err: unknown) {
