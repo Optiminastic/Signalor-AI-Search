@@ -27,6 +27,7 @@ export interface LlmsSite {
 const SKIP =
   /(\/|^)(log-?in|sign-?in|sign-?up|register|account|my-account|cart|basket|checkout|thank-?you|thanks|wp-admin|wp-login|wp-json|search|feed|tag|tags|category|categories|author|page\/\d+|amp)(\/|$)|\.(xml|pdf|jpe?g|png|gif|webp|svg|zip|css|js|json|md|txt)$/i
 
+const LOCALE = /^\/[a-z]{2}(?:[-_][a-z]{2})?\/?$/i
 const POLICY =
   /^(privacy|polic|terms|cookie|refund|return|shipping|legal|security|gdpr|accessibility|disclaimer|imprint|impressum)/i
 const DOCS =
@@ -61,6 +62,8 @@ const depth = (path: string): number => path.split('/').filter(Boolean).length
 /** Which section a page belongs in, or null to leave it out. */
 export function sectionFor(rawPath: string): SectionName | null {
   if (rawPath === '/' || SKIP.test(rawPath)) return null
+  // Language or country homepages (/in, /en-gb, /fr/) repeat the homepage.
+  if (LOCALE.test(rawPath)) return null
   // Shopify and some CMSs keep plain pages under /pages/: classify what follows it.
   const path = rawPath.replace(/^\/pages(?=\/[^/]+\/?$)/i, '')
   const last = path.split('/').filter(Boolean).pop() ?? ''
@@ -210,10 +213,12 @@ export function tidyLinks(sections: LlmsSite['sections']): LlmsSite['sections'] 
       if (l.note) notes.set(l.note, (notes.get(l.note) ?? 0) + 1)
     })
   const shared = (note: string | null): boolean => note !== null && (notes.get(note) ?? 0) > 1
+  const useless = (link: LlmsLink): boolean =>
+    shared(link.note) || link.note?.toLowerCase() === link.title.toLowerCase()
   return unique
     .map(section => ({
       ...section,
-      links: section.links.map(link => (shared(link.note) ? { ...link, note: null } : link)),
+      links: section.links.map(link => (useless(link) ? { ...link, note: null } : link)),
     }))
     .filter(section => section.links.length > 0)
 }

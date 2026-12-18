@@ -180,3 +180,22 @@ describe('tidyLinks', () => {
     expect(sectionFor('/pages/why-spring-is-the-best-time-to-walk')).toBe('Optional')
   })
 })
+
+describe('country and language homepages', () => {
+  it.each(['/in', '/en-gb', '/fr/', '/en_US'])('leaves out %s', path =>
+    expect(sectionFor(path)).toBeNull(),
+  )
+  it('still keeps short real pages', () => {
+    expect(sectionFor('/faq')).toBe('Key pages')
+    expect(sectionFor('/api')).toBe('Docs and help')
+  })
+})
+
+describe('notes that repeat the title', () => {
+  it('are dropped', () => {
+    const [section] = tidyLinks([
+      { name: 'Key pages', links: [{ url: 'https://a.com/ssa', title: 'Terms', note: 'Terms' }] },
+    ])
+    expect(section?.links[0]?.note).toBeNull()
+  })
+})
