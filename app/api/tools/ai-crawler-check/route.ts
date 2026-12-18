@@ -42,7 +42,7 @@ async function fromSite(raw: string): Promise<NextResponse> {
       res.status
         ? `${root.host} answered ${res.status} for robots.txt. Paste the file instead.`
         : `We couldn't reach ${root.host}. Check the address, or paste your robots.txt instead.`,
-      502,
+      422,
     )
   const text = missing ? '' : res.text
   const body: CrawlerCheckResult = {

@@ -98,7 +98,7 @@ export async function POST(req: NextRequest): Promise<NextResponse> {
     fetchPublic(root.toString()),
     fetchPublic(new URL('/robots.txt', root).toString(), { maxBytes: 300_000 }),
   ])
-  if (!home.ok) return bad(`We couldn't open ${root.host}. Check the address and try again.`, 502)
+  if (!home.ok) return bad(`We couldn't open ${root.host}. Check the address and try again.`, 422)
 
   const name = siteName(home.text, root.host)
   const fromSitemap = await sitemapPages(root, robots.ok ? robots.text : '')

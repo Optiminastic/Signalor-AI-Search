@@ -119,14 +119,14 @@ export async function POST(req: NextRequest) {
     if (res.status === 0) {
       return NextResponse.json(
         { error: "Couldn't reach that URL. Check spelling and that it's public." },
-        { status: 502 },
+        { status: 422 },
       )
     }
 
     if (!res.ok) {
       return NextResponse.json(
         { error: `URL returned ${res.status}. Make sure it's publicly accessible.` },
-        { status: 502 },
+        { status: 422 },
       )
     }
 
