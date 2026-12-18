@@ -1,6 +1,7 @@
 import { z } from 'zod'
 
 import { getAuthToken } from '@/lib/auth-token'
+import { ensureUrlScheme } from '@/lib/site-url'
 
 import { apiDelete, apiGet, apiPatch, apiPost } from './client'
 
@@ -81,7 +82,7 @@ export async function createOrganization(
 ): Promise<Organization> {
   const data = await apiPost<unknown>(
     '/api/organizations/onboard/',
-    { ...payload, email: normalizeEmail(payload.email) },
+    { ...payload, url: ensureUrlScheme(payload.url), email: normalizeEmail(payload.email) },
     { headers: onboardingToken ? { 'X-Onboarding-Token': onboardingToken } : undefined },
   )
   return organizationSchema.parse(data)
