@@ -66,7 +66,7 @@ export function ExplorerTable<Row>({ columns, rows, view }: ExplorerTableProps<R
               {columns.map(c => (
                 <td
                   key={c.key}
-                  className={`px-4 py-2.5 text-[var(--cat-ink)] tabular-nums ${c.numeric ? 'text-right whitespace-nowrap' : 'max-w-[420px] text-left'}`}
+                  className={`px-4 py-2.5 text-[var(--cat-ink)] tabular-nums ${c.numeric ? 'text-right whitespace-nowrap' : 'max-w-[420px] text-left [overflow-wrap:anywhere]'}`}
                 >
                   {c.render(row)}
                 </td>

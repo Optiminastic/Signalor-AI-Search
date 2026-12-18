@@ -31,6 +31,8 @@ import {
   thNum,
   tr,
 } from '@/features/admin/components/ui'
+import { VendorSwitch } from '@/features/admin/components/vendor-orders/VendorSwitch'
+import { WaitingOrdersPanel } from '@/features/admin/components/vendor-orders/WaitingOrdersPanel'
 import { RequestsPanel } from '@/features/admin/components/vendor-requests/RequestsPanel'
 import { pickWindow, WindowTabs } from '@/features/admin/components/WindowTabs'
 import { api } from '@/features/admin/lib/api'
@@ -266,7 +268,7 @@ export default async function BacklinkVendorPage({
         title={v.name}
         sub={
           <span className="flex flex-wrap items-center gap-2">
-            {!v.enabled ? <Pill tone="neutral">Off</Pill> : null}
+            <VendorSwitch slug={slug} enabled={v.enabled} />
             <span>
               {v.domains.toLocaleString('en-US')} domains
               {' · '}
@@ -314,15 +316,14 @@ export default async function BacklinkVendorPage({
         />
       </StatStrip>
 
-      {!v.integrated ? (
-        <Notice tone="info">
-          <span>
-            {v.name} has no ordering integration, so it stays off and customers don&apos;t see its
-            domains. Orders are sent to vendors through their integration; a vendor without one
-            can&apos;t be sold yet.
-          </span>
-        </Notice>
-      ) : null}
+      <Notice tone="info">
+        <span>
+          Customer orders never go to {v.name} on their own: each one waits here for you.{' '}
+          {v.integrated
+            ? 'Send each order with Send to vendor below; it goes through their API once.'
+            : 'Send them in a work request below; the vendor adds the live link.'}
+        </span>
+      </Notice>
 
       {v.unconverted ? (
         <Notice tone="info">
@@ -333,6 +334,8 @@ export default async function BacklinkVendorPage({
       ) : null}
 
       <StrengthPanel slug={slug} m={domains.metrics} />
+
+      {v.integrated ? <WaitingOrdersPanel slug={slug} /> : null}
 
       <RequestsPanel slug={slug} />
 

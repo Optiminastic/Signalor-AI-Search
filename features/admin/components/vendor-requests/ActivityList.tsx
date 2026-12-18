@@ -61,7 +61,7 @@ export function ActivityList({ rows }: { rows: VendorActivityRow[] }): ReactNode
             {a.request_id ? <span className="text-ink-3"> · request #{a.request_id}</span> : null}
             {a.actor_email ? <span className="text-ink-3"> · {a.actor_email}</span> : null}
             {describe(a) ? (
-              <span className="text-ink-2 block break-words">{describe(a)}</span>
+              <span className="text-ink-2 block [overflow-wrap:anywhere]">{describe(a)}</span>
             ) : null}
           </span>
         </li>

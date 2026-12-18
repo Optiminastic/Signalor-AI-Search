@@ -1025,3 +1025,15 @@ export interface CreditWallet {
   balance: number
   history: CreditEntry[]
 }
+
+export interface WaitingOrder {
+  id: number
+  domain: string
+  target_url: string
+  anchor_text: string
+  credits: number
+  created_at: string
+  /** ready: can be sent · unclear: a send's outcome is unknown, record it first. */
+  state: 'ready' | 'unclear'
+  problem: string
+}
