@@ -2,7 +2,7 @@ import { Resend } from 'resend'
 
 import { env } from '@/lib/env'
 import { createLogger } from '@/lib/logger'
-import { copyCodeUrl, otpEmailHtml } from '@/lib/otp-email-html'
+import { otpEmailHtml } from '@/lib/otp-email-html'
 
 const log = createLogger('email')
 
@@ -30,11 +30,7 @@ export async function sendOtpEmail(to: string, otp: string): Promise<void> {
       to,
       subject: 'Your SignalorAI verification code',
       text: `Your SignalorAI verification code is ${otp}. It expires in ${OTP_EXPIRES_IN_MINUTES} minutes.`,
-      html: otpEmailHtml({
-        otp,
-        expiresInMinutes: OTP_EXPIRES_IN_MINUTES,
-        copyUrl: copyCodeUrl(SITE_URL, otp),
-      }),
+      html: otpEmailHtml({ otp, expiresInMinutes: OTP_EXPIRES_IN_MINUTES }),
     })
   } catch (error) {
     log.error({ error }, 'Resend send failed')

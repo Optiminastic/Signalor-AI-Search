@@ -5,23 +5,11 @@ const BRAND_COLOR = '#e04a3d'
 interface OtpEmailOptions {
   otp: string
   expiresInMinutes: number
-  /** Opens the copy page with the code in the URL fragment. */
-  copyUrl: string
 }
 
 /** The one-time code is digits only; anything else must never reach the markup. */
 function assertOtp(otp: string): void {
   if (!OTP_PATTERN.test(otp)) throw new Error('OTP must be 4 to 8 digits.')
-}
-
-/**
- * The link the "Copy code" button opens. The code travels in the URL fragment,
- * which browsers never send to a server, so it stays out of access logs and
- * Referer headers.
- */
-export function copyCodeUrl(siteUrl: string, otp: string): string {
-  assertOtp(otp)
-  return `${siteUrl}/copy-code#${otp}`
 }
 
 const SANS = 'Helvetica,Arial,sans-serif'
@@ -32,12 +20,7 @@ function codeBox(otp: string): string {
                         letter-spacing:10px;color:#111111;text-align:center;user-select:all;-webkit-user-select:all;">${otp}</div>`
 }
 
-function copyButton(copyUrl: string): string {
-  return `<a href="${copyUrl}"
-               style="display:inline-block;background:${BRAND_COLOR};color:#ffffff;text-decoration:none;
-                      font-family:${SANS};font-size:15px;font-weight:600;
-                      padding:12px 28px;border-radius:8px;">Copy code</a>`
-}
+const COPY_HINT = `<p style="margin:12px 0 0;font-size:12px;color:#999999;text-align:center;">Tap and hold the code to copy it</p>`
 
 function intro(expiresInMinutes: number): string {
   return `<p style="margin:0;font-size:18px;font-weight:700;color:#111111;letter-spacing:-0.2px;">
@@ -56,10 +39,10 @@ const SECURITY_NOTE = `<p style="margin:0;font-size:13px;line-height:1.6;color:#
 
 /**
  * Table-based, inline-styled sign-in code email. Email clients run no
- * JavaScript, so the button is a link to a page that does the copying; the code
- * box is also `user-select: all` so one tap or double-click selects all of it.
+ * JavaScript, so there is no copy button; the code box is `user-select: all`, so one tap
+ * or a double-click selects all of it, and the plain wording lets iOS offer autofill.
  */
-export function otpEmailHtml({ otp, expiresInMinutes, copyUrl }: OtpEmailOptions): string {
+export function otpEmailHtml({ otp, expiresInMinutes }: OtpEmailOptions): string {
   assertOtp(otp)
   return `<!DOCTYPE html>
 <html lang="en">
@@ -81,7 +64,7 @@ export function otpEmailHtml({ otp, expiresInMinutes, copyUrl }: OtpEmailOptions
             ${intro(expiresInMinutes)}
           </td></tr>
           <tr><td align="center" style="padding:24px 36px 0;">${codeBox(otp)}</td></tr>
-          <tr><td align="center" style="padding:20px 36px 0;">${copyButton(copyUrl)}</td></tr>
+          <tr><td style="padding:0 36px;">${COPY_HINT}</td></tr>
           <tr><td style="padding:24px 36px 32px;font-family:${SANS};">
             ${SECURITY_NOTE}
           </td></tr>
