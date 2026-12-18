@@ -3,7 +3,6 @@ import type { ComponentType } from 'react'
 
 import { MarketingShell } from '@/features/landing/components/MarketingShell'
 
-import { BlogCardFrame } from '@/features/site/components/blog/blog-card-frame'
 import {
   ArrowRight,
   Globe,
@@ -13,9 +12,11 @@ import {
   ListChecks,
   Radar,
 } from '@/features/site/components/icons'
+import { PageBackdrop } from '@/features/site/components/contact-sales/page-backdrop'
 import { HomeFaq } from '@/features/site/components/landing/home-faq'
 import { GridCornerHandles, MeasureBox } from '@/features/site/components/landing/home-grid'
 import { JsonLd } from '@/features/site/components/seo/json-ld'
+import { TOOL_PREVIEWS } from '@/features/site/components/tools/tool-previews'
 import { ToolsHeroFloaters } from '@/features/site/components/tools/tools-hero-floaters'
 import { buildMetadata, faqJsonLd } from '@/features/site/lib/seo'
 import { TOOLS_FAQ } from '@/features/site/lib/tools-content'
@@ -89,86 +90,97 @@ export default function ToolsIndexPage() {
   return (
     <MarketingShell>
       <JsonLd id="ld-tools-faq" data={faqJsonLd(TOOLS_FAQ)} />
-      <div className="border-border relative mx-auto max-w-6xl border-x">
-        <GridCornerHandles top bottom />
+      <div className="relative">
+        <PageBackdrop />
+        <div className="border-border relative mx-auto max-w-6xl border-x">
+          <GridCornerHandles top bottom />
 
-        {/* ── Hero ────────────────────────────────────────────────────────── */}
-        <section className="relative overflow-hidden px-6 pt-14 pb-16 md:pt-20 md:pb-20">
-          <div
-            aria-hidden
-            className="pointer-events-none absolute inset-0 bg-[radial-gradient(60%_65%_at_50%_0%,rgba(224,74,61,0.05),transparent_70%)]"
-          />
-          <ToolsHeroFloaters />
-          <div className="relative mx-auto max-w-3xl text-center">
-            <MeasureBox className="mx-auto w-fit">
-              <div className="bg-card ring-border relative flex items-center gap-2 rounded-full px-3 py-1 shadow-sm ring-1 shadow-black/5">
-                <span className="bg-primary h-1.5 w-1.5 rounded-full" aria-hidden />
-                <span className="text-foreground text-sm">
-                  {TOOLS.length} free tools · no sign-up required
-                </span>
-              </div>
-            </MeasureBox>
-            <h1 className="text-foreground mt-8 text-4xl font-semibold tracking-tight text-balance sm:text-5xl lg:text-6xl">
-              Free GEO &amp; AI-visibility{' '}
-              <span className="decoration-primary/60 underline decoration-dashed decoration-2 underline-offset-[6px]">
-                tools
-              </span>
-            </h1>
-            <p className="text-muted-foreground mx-auto mt-5 max-w-2xl text-lg leading-relaxed text-balance">
-              Run instant, no-signup checks on any domain — GEO score, llms.txt readiness, schema
-              coverage, competitor citation share, and domain authority. Each one runs on the same
-              engine that powers SignalorAI.
-            </p>
-            <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
-              <Link
-                href="/tools/url-analyzer"
-                className="bg-primary-strong inline-flex h-11 items-center gap-2 rounded-md px-5 text-sm font-semibold text-white shadow-sm transition hover:brightness-110"
-              >
-                Analyze your site free
-                <ArrowRight className="h-4 w-4" />
-              </Link>
-              <Link
-                href="/pricing"
-                className="ring-border bg-card text-foreground hover:bg-muted/50 inline-flex h-11 items-center gap-2 rounded-md px-5 text-sm font-medium shadow-sm ring-1 transition"
-              >
-                Compare plans
-              </Link>
-            </div>
-          </div>
-        </section>
-
-        {/* ── Tools grid: rounded, bordered, shadowed cards ───────────────── */}
-        <section
-          className="border-border relative border-t px-6 py-14 lg:px-12 lg:py-16"
-          aria-labelledby="tools-heading"
-        >
-          <GridCornerHandles top />
-          <h2 id="tools-heading" className="sr-only">
-            All free tools
-          </h2>
-          <div className="grid gap-6 sm:grid-cols-2 sm:gap-x-8 sm:gap-y-12 lg:grid-cols-3">
-            {TOOLS.map(tool => (
-              <Link key={tool.href} href={tool.href} className="group flex flex-col">
-                <BlogCardFrame seed={tool.href}>
-                  <span className="ring-foreground/10 grid h-14 w-14 place-items-center rounded-xl bg-white shadow-md ring-1">
-                    <tool.icon className="text-primary-ink h-6 w-6" />
+          {/* ── Hero ────────────────────────────────────────────────────────── */}
+          <section className="relative overflow-hidden px-6 pt-14 pb-16 md:pt-20 md:pb-20">
+            <div
+              aria-hidden
+              className="pointer-events-none absolute inset-0 bg-[radial-gradient(60%_65%_at_50%_0%,rgba(224,74,61,0.05),transparent_70%)]"
+            />
+            <ToolsHeroFloaters />
+            <div className="relative mx-auto max-w-3xl text-center">
+              <MeasureBox className="mx-auto w-fit">
+                <div className="bg-card ring-border relative flex items-center gap-2 rounded-full px-3 py-1 shadow-sm ring-1 shadow-black/5">
+                  <span className="bg-primary h-1.5 w-1.5 rounded-full" aria-hidden />
+                  <span className="text-foreground text-sm">
+                    {TOOLS.length} free tools · no sign-up required
                   </span>
-                </BlogCardFrame>
-                <h3 className="text-foreground group-hover:text-primary-ink mt-5 text-lg font-bold tracking-tight transition-colors">
-                  {tool.title}
-                </h3>
-                <p className="text-muted-foreground mt-2 text-sm leading-relaxed">{tool.desc}</p>
-                <span className="text-primary-ink mt-4 inline-flex items-center gap-1 text-sm font-medium transition group-hover:gap-1.5">
-                  Open tool
-                  <ArrowRight className="h-4 w-4" />
+                </div>
+              </MeasureBox>
+              <h1 className="text-foreground mt-8 text-4xl font-semibold tracking-tight text-balance sm:text-5xl lg:text-6xl">
+                Free GEO &amp; AI-visibility{' '}
+                <span className="decoration-primary/60 underline decoration-dashed decoration-2 underline-offset-[6px]">
+                  tools
                 </span>
-              </Link>
-            ))}
-          </div>
-        </section>
+              </h1>
+              <p className="text-muted-foreground mx-auto mt-5 max-w-2xl text-lg leading-relaxed text-balance">
+                Run instant, no-signup checks on any domain — GEO score, llms.txt readiness, schema
+                coverage, competitor citation share, and domain authority. Each one runs on the same
+                engine that powers SignalorAI.
+              </p>
+              <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
+                <Link
+                  href="/tools/url-analyzer"
+                  className="bg-primary-strong inline-flex h-11 items-center gap-2 rounded-md px-5 text-sm font-semibold text-white shadow-sm transition hover:brightness-110"
+                >
+                  Analyze your site free
+                  <ArrowRight className="h-4 w-4" />
+                </Link>
+                <Link
+                  href="/pricing"
+                  className="ring-border bg-card text-foreground hover:bg-muted/50 inline-flex h-11 items-center gap-2 rounded-md px-5 text-sm font-medium shadow-sm ring-1 transition"
+                >
+                  Compare plans
+                </Link>
+              </div>
+            </div>
+          </section>
 
-        {/* ── FAQ (shared landing design) ─────────────────────────────────── */}
-        <HomeFaq items={TOOLS_FAQ} />
+          {/* ── Tools grid: white cells divided by hairlines, each with an example ── */}
+          <section className="border-border relative border-t" aria-labelledby="tools-heading">
+            <GridCornerHandles top />
+            <h2 id="tools-heading" className="sr-only">
+              All free tools
+            </h2>
+            <ul className="bg-border grid gap-px sm:grid-cols-2 lg:grid-cols-3">
+              {TOOLS.map(tool => {
+                const Preview = TOOL_PREVIEWS[tool.href]
+                return (
+                  <li key={tool.href} className="bg-white">
+                    <Link
+                      href={tool.href}
+                      className="group hover:bg-muted/30 flex h-full flex-col p-6 transition-colors lg:p-8"
+                    >
+                      {Preview ? <Preview /> : null}
+                      <div className="mt-6 flex items-center gap-2.5">
+                        <span className="ring-border bg-muted/50 grid h-8 w-8 shrink-0 place-items-center rounded-md ring-1">
+                          <tool.icon className="text-primary-ink h-4 w-4" aria-hidden />
+                        </span>
+                        <h3 className="text-foreground group-hover:text-primary-ink text-[17px] font-semibold tracking-tight transition-colors">
+                          {tool.title}
+                        </h3>
+                      </div>
+                      <p className="text-muted-foreground mt-2.5 text-sm leading-relaxed">
+                        {tool.desc}
+                      </p>
+                      <span className="text-primary-ink mt-auto inline-flex items-center gap-1 pt-5 text-sm font-medium transition-[gap] group-hover:gap-1.5">
+                        Open tool
+                        <ArrowRight className="h-4 w-4" aria-hidden />
+                      </span>
+                    </Link>
+                  </li>
+                )
+              })}
+            </ul>
+          </section>
+
+          {/* ── FAQ (shared landing design) ─────────────────────────────────── */}
+          <HomeFaq items={TOOLS_FAQ} />
+        </div>
       </div>
     </MarketingShell>
   )

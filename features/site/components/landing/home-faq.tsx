@@ -1,5 +1,6 @@
 'use client'
 
+import Link from 'next/link'
 import { useState } from 'react'
 
 import { ChevronDown } from '@/features/site/components/icons'
@@ -29,7 +30,9 @@ function FaqRow({ item, index, isOpen, onToggle }: FaqRowProps): JSX.Element {
     <li
       className={cn(
         'rounded-lg transition-all duration-200',
-        isOpen ? 'bg-card ring-primary/40 shadow-sm ring-1 shadow-black/5' : 'hover:bg-muted/40',
+        isOpen
+          ? 'bg-card ring-primary/40 shadow-sm ring-1 shadow-black/5'
+          : 'border-border hover:bg-muted/40 rounded-none border-b last:border-b-0',
       )}
     >
       <h3 className="text-foreground m-0 text-[15px] leading-snug font-medium">
@@ -101,10 +104,19 @@ export function HomeFaq({ items }: HomeFaqProps): JSX.Element {
                 </MailLink>
                 .
               </p>
+              <p className="text-muted-foreground mt-3 max-w-sm text-sm">
+                Want a walkthrough?{' '}
+                <Link
+                  href="/contact-sales"
+                  className="text-foreground hover:text-primary-ink font-semibold underline decoration-black/20 underline-offset-4 transition-colors"
+                >
+                  Talk to sales
+                </Link>
+              </p>
             </div>
           </div>
           <div className="px-4 py-10 sm:px-8 lg:py-14">
-            <ul className="space-y-1.5">
+            <ul className="space-y-1">
               {items.map((item, index) => (
                 <FaqRow
                   key={item.question}
