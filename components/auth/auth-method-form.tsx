@@ -105,6 +105,9 @@ export function AuthMethodForm(): JSX.Element {
             id="email"
             type="email"
             autoComplete="email"
+            inputMode="email"
+            autoCapitalize="none"
+            spellCheck={false}
             placeholder="you@company.com"
             value={emailInput}
             onChange={e => setEmailInput(e.target.value)}

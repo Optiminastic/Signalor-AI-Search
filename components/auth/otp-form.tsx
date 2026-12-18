@@ -10,6 +10,7 @@ import { persistAccountType, sendVerificationOtp, verifyOtp } from '@/services/o
 import { useOnboardingStore } from '@/stores/useOnboardingStore'
 
 import { OtpInput } from './otp-input'
+import { useResendCooldown } from './use-resend-cooldown'
 
 const OTP_LENGTH = 6
 
@@ -22,15 +23,25 @@ export function OtpForm(): JSX.Element {
   const [loading, setLoading] = useState(false)
   const [resending, setResending] = useState(false)
   const [error, setError] = useState('')
+  const [notice, setNotice] = useState('')
+  // Bumped to remount the boxes: empties them and puts the cursor back on the first.
+  const [boxesKey, setBoxesKey] = useState(0)
+  const cooldown = useResendCooldown()
 
-  const handleVerify = async (e: FormEvent): Promise<void> => {
-    e.preventDefault()
+  const clearBoxes = (): void => {
+    setOtp('')
+    setBoxesKey(key => key + 1)
+  }
+
+  const handleVerify = async (code: string): Promise<void> => {
     setLoading(true)
     setError('')
+    setNotice('')
     try {
-      const result = await verifyOtp(email, otp)
+      const result = await verifyOtp(email, code)
       if (!result.ok) {
         setError(result.error ?? 'Invalid or expired code. Please try again.')
+        clearBoxes()
         return
       }
 
@@ -48,16 +59,37 @@ export function OtpForm(): JSX.Element {
       }
     } catch {
       setError('Invalid or expired code. Please try again.')
+      clearBoxes()
     } finally {
       setLoading(false)
     }
   }
 
+  // The sixth digit (typed or pasted) verifies on its own; no extra click.
+  const handleCodeChange = (value: string): void => {
+    setOtp(value)
+    setNotice('')
+    if (value.length === OTP_LENGTH && !loading) void handleVerify(value)
+  }
+
+  const handleSubmit = (e: FormEvent): void => {
+    e.preventDefault()
+    if (otp.length === OTP_LENGTH && !loading) void handleVerify(otp)
+  }
+
   const handleResend = async (): Promise<void> => {
     setResending(true)
     setError('')
+    setNotice('')
     try {
-      await sendVerificationOtp(email)
+      const sent = await sendVerificationOtp(email)
+      if (!sent.ok) {
+        setError(sent.error ?? 'Failed to resend code.')
+        return
+      }
+      clearBoxes()
+      setNotice(`New code sent to ${email}.`)
+      cooldown.restart()
     } catch {
       setError('Failed to resend code.')
     } finally {
@@ -66,7 +98,7 @@ export function OtpForm(): JSX.Element {
   }
 
   return (
-    <form onSubmit={handleVerify} className="space-y-4">
+    <form onSubmit={handleSubmit} className="space-y-4">
       <button
         type="button"
         onClick={() => setStep('auth-method')}
@@ -81,12 +113,24 @@ export function OtpForm(): JSX.Element {
           We sent a code to{' '}
           <span className="text-foreground font-medium">{email || 'your email'}</span>
         </p>
-        <OtpInput value={otp} onChange={setOtp} length={OTP_LENGTH} disabled={loading} autoFocus />
+        <OtpInput
+          key={boxesKey}
+          value={otp}
+          onChange={handleCodeChange}
+          length={OTP_LENGTH}
+          disabled={loading}
+          autoFocus
+        />
       </div>
 
       {error && (
         <p role="alert" className="text-destructive text-[11px] font-medium">
           {error}
+        </p>
+      )}
+      {notice && (
+        <p role="status" className="text-[11px] font-medium text-[#047857]">
+          {notice}
         </p>
       )}
 
@@ -108,10 +152,14 @@ export function OtpForm(): JSX.Element {
       <button
         type="button"
         onClick={handleResend}
-        disabled={resending}
+        disabled={resending || cooldown.remaining > 0}
         className="text-muted-foreground hover:text-foreground h-8 w-full text-xs font-medium transition-colors disabled:opacity-60"
       >
-        {resending ? 'Resending…' : 'Resend code'}
+        {resending
+          ? 'Resending…'
+          : cooldown.remaining > 0
+            ? `Resend code in ${cooldown.remaining}s`
+            : 'Resend code'}
       </button>
     </form>
   )
