@@ -332,11 +332,9 @@ function PricingPageInner() {
           <p className="sr-only">
             SignalorAI measures whether ChatGPT, Gemini, Perplexity, Claude, and other AI engines
             recommend your brand. The Self-Serve Brand plan covers one brand with ten tracked
-            prompts you run yourself. The Managed Growth Brand plan covers one brand with
-            twenty-five tracked prompts plus daily agency-style support from our team. Enterprise
-            adds custom prompt volume, multiple domains, and dedicated support. Agencies manage
-            multiple client brands from one workspace with a fifteen percent discount on every brand
-            onboarded.
+            prompts you run yourself. Enterprise adds custom prompt volume, multiple domains, and
+            dedicated support. Agencies pay per brand, choose how many client brands they need, and
+            get a fifteen percent discount included on every brand.
           </p>
 
           <div>
@@ -533,9 +531,8 @@ function PricingSeoContent() {
         Compare SignalorAI plans and pick the tier that matches your brand. Every plan shows whether
         AI engines like ChatGPT, Gemini, Perplexity, and Claude recommend your brand, ignore it, or
         recommend your competitors — with prompt ranking, competitor visibility tracking, and
-        improvement guidance. Individual brands start with Self-Serve, upgrade to Managed Growth for
-        hands-on support, or contact sales for Enterprise. Agencies manage multiple client brands
-        from one workspace.
+        improvement guidance. Individual brands start with Self-Serve or contact sales for
+        Enterprise. Agencies pay per brand and choose how many client brands they need.
       </p>
       {[...PLANS, ...AGENCY_PLANS].map(plan => (
         <section key={plan.id}>

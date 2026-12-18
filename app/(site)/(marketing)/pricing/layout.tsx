@@ -13,7 +13,7 @@ import {
 export const metadata: Metadata = buildMetadata({
   title: 'Pricing, GEO + AEO platform plans',
   description:
-    'SignalorAI pricing for AI visibility and GEO. GBP plans: Self-Serve Brand (£69.99), Managed Growth Brand (£99.69), and Enterprise (contact sales). Agency plans available. Cancel anytime.',
+    'SignalorAI pricing for AI visibility and GEO. GBP plans: Self-Serve Brand (£79.99), Agency per brand (£69.99), and Enterprise (contact sales). Cancel anytime.',
   path: '/pricing',
 })
 
@@ -28,7 +28,7 @@ const pricingProductJsonLd = {
     {
       '@type': 'Offer',
       name: 'Self-Serve Brand',
-      price: '69.99',
+      price: '79.99',
       priceCurrency: 'GBP',
       url: `${SITE_URL}/pricing`,
       availability: 'https://schema.org/InStock',
@@ -36,8 +36,8 @@ const pricingProductJsonLd = {
     },
     {
       '@type': 'Offer',
-      name: 'Managed Growth Brand',
-      price: '99.69',
+      name: 'Agency, per brand',
+      price: '69.99',
       priceCurrency: 'GBP',
       url: `${SITE_URL}/pricing`,
       availability: 'https://schema.org/InStock',
