@@ -4,6 +4,7 @@ import { useState, type FormEvent } from 'react'
 
 import { SiteFavicon } from '@/components/onboarding/site-favicon'
 import { hasSiteHost, joinSiteUrl, parseSiteUrlInput } from '@/components/onboarding/site-url-input'
+import { useResumeBrandUrl } from '@/components/onboarding/use-resume-brand-url'
 import { useSession } from '@/lib/auth-client'
 import { ArrowLeft, ArrowRight, Loader2 } from '@/lib/icons'
 import { createOrganization } from '@/services/onboarding.service'
@@ -33,6 +34,10 @@ export function UrlStep(): JSX.Element {
   const [parts, setParts] = useState(() => parseSiteUrlInput(siteUrl))
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
+  const resumeUrl = useResumeBrandUrl(hasSiteHost(parts.host), url =>
+    setParts(parseSiteUrlInput(url)),
+  )
+  const resuming = resumeUrl !== '' && joinSiteUrl(parts) === resumeUrl
 
   const placeholder = PLATFORM_PLACEHOLDER[platform] ?? DEFAULT_PLACEHOLDER
 
@@ -86,6 +91,12 @@ export function UrlStep(): JSX.Element {
           />
         </label>
       </div>
+
+      {resuming && (
+        <p className="text-xs font-light text-neutral-500">
+          We found the brand you started. Press Continue to pick up where you left off.
+        </p>
+      )}
 
       {error && (
         <p className="border-destructive/20 bg-destructive/5 text-destructive rounded-md border px-3 py-2 text-xs font-medium">
