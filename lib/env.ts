@@ -29,6 +29,10 @@ export const env = createEnv({
     // (accounts with no inbox, e.g. the read-only platform viewer). Empty = nobody:
     // everyone else signs in with an emailed code or Google, as before.
     STAFF_PASSWORD_EMAILS: z.string().optional(),
+    // Optional demo sign-in (lib/demo-login.ts): this one email always gets this 6-digit
+    // code, so a demo or reviewer can log in without an inbox. Both empty = off.
+    DEMO_LOGIN_EMAIL: z.string().optional(),
+    DEMO_LOGIN_CODE: z.string().optional(),
   },
   client: {
     NEXT_PUBLIC_APP_URL: z.string().url(),
@@ -58,6 +62,8 @@ export const env = createEnv({
     FROM_EMAIL: process.env.FROM_EMAIL,
     SIGNALOR_CRAWLER_INGEST_TOKEN: process.env.SIGNALOR_CRAWLER_INGEST_TOKEN,
     STAFF_PASSWORD_EMAILS: process.env.STAFF_PASSWORD_EMAILS,
+    DEMO_LOGIN_EMAIL: process.env.DEMO_LOGIN_EMAIL,
+    DEMO_LOGIN_CODE: process.env.DEMO_LOGIN_CODE,
     NEXT_PUBLIC_APP_URL: process.env.NEXT_PUBLIC_APP_URL,
     NEXT_PUBLIC_API_URL: process.env.NEXT_PUBLIC_API_URL,
     NEXT_PUBLIC_USE_STUBS: process.env.NEXT_PUBLIC_USE_STUBS,
