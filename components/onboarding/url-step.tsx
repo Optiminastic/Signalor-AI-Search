@@ -4,7 +4,7 @@ import { useState, type FormEvent } from 'react'
 
 import { SiteFavicon } from '@/components/onboarding/site-favicon'
 import { hasSiteHost, joinSiteUrl, parseSiteUrlInput } from '@/components/onboarding/site-url-input'
-import { useResumeBrandUrl } from '@/components/onboarding/use-resume-brand-url'
+import { useResumeBrand } from '@/components/onboarding/use-resume-brand'
 import { useSession } from '@/lib/auth-client'
 import { ArrowLeft, ArrowRight, Loader2 } from '@/lib/icons'
 import { createOrganization } from '@/services/onboarding.service'
@@ -34,10 +34,9 @@ export function UrlStep(): JSX.Element {
   const [parts, setParts] = useState(() => parseSiteUrlInput(siteUrl))
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
-  const resumeUrl = useResumeBrandUrl(hasSiteHost(parts.host), url =>
-    setParts(parseSiteUrlInput(url)),
-  )
-  const resuming = resumeUrl !== '' && joinSiteUrl(parts) === resumeUrl
+  const resume = useResumeBrand(hasSiteHost(parts.host), url => setParts(parseSiteUrlInput(url)))
+  // Still the brand they started (not edited): reuse it, do not create it again.
+  const resuming = resume !== null && joinSiteUrl(parts) === resume.url
 
   const placeholder = PLATFORM_PLACEHOLDER[platform] ?? DEFAULT_PLACEHOLDER
 
@@ -45,6 +44,12 @@ export function UrlStep(): JSX.Element {
     e.preventDefault()
     if (!hasSiteHost(parts.host)) return
     const url = joinSiteUrl(parts)
+    if (resuming) {
+      setOrgId(resume.id)
+      setSiteUrl(url)
+      setStep('profile')
+      return
+    }
     setLoading(true)
     setError('')
     try {
