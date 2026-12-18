@@ -4,7 +4,7 @@ import type { IndexedPageRow } from '@/lib/api/backlinkExplorer'
 
 import { formatCount, shortDate } from '../profile/profile-format'
 
-import { FilterToggle, shortUrl, Tag } from './ExplorerBits'
+import { FilterToggle, readable, shortUrl, Tag } from './ExplorerBits'
 import { ExplorerPanel } from './ExplorerPanel'
 import { numericColumn, type ExplorerColumn } from './ExplorerTable'
 import { NavLink, OpenLink } from './NavLink'
@@ -15,7 +15,7 @@ function PageCell({ row }: { row: IndexedPageRow }): JSX.Element {
   return (
     <span className="block min-w-[280px]">
       <span className="flex flex-wrap items-center gap-1.5">
-        <span className="font-medium">{row.title || shortUrl(row.page)}</span>
+        <span className="font-medium">{readable(row.title || shortUrl(row.page))}</span>
         <OpenLink url={row.page} label="this page" />
         {broken && <Tag tone="bad">{`Broken · ${row.status}`}</Tag>}
       </span>

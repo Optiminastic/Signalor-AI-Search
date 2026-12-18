@@ -72,6 +72,12 @@ const subscriptionStatusSchema = z.object({
   limits: planLimitsSchema,
   account_type: z.enum(['individual', 'agency']).optional(),
   invoice_available: z.boolean().optional(),
+  /** Free-trial days this account would get at checkout; 0 or absent = none. */
+  trial_days: z.number().optional(),
+  /** When a running trial ends and the first charge happens. */
+  trial_ends_at: z.string().nullable().optional(),
+  /** The customer cancelled; access continues until the period or trial ends. */
+  cancel_at_period_end: z.boolean().optional(),
 })
 
 const invoiceItemSchema = z.object({
@@ -103,6 +109,11 @@ const planPricesResponseSchema = z.object({
   source: z.enum(['dodo', 'fallback']),
 })
 
+const cancelSubscriptionResponseSchema = z.object({
+  cancel_at_period_end: z.boolean(),
+  access_until: z.string().nullable(),
+})
+
 const checkoutSessionResponseSchema = z.object({
   checkout_url: z.string(),
 })
@@ -125,6 +136,7 @@ export type InvoiceItem = z.infer<typeof invoiceItemSchema>
 export type InvoiceListResponse = z.infer<typeof invoiceListResponseSchema>
 export type DodoPlanPrice = z.infer<typeof dodoPlanPriceSchema>
 export type PlanPricesResponse = z.infer<typeof planPricesResponseSchema>
+export type CancelSubscriptionResult = z.infer<typeof cancelSubscriptionResponseSchema>
 
 // ─── API calls ──────────────────────────────────────────────────────────────
 
@@ -161,6 +173,12 @@ export async function createCheckoutSession(
     const dodoMode: DodoMode | undefined = raw === 'live' || raw === 'test' ? raw : undefined
     throw new CheckoutSessionError(msg, dodoMode)
   }
+}
+
+/** Stops renewal at the end of the trial or paid period. Identity comes from the session token. */
+export async function cancelSubscription(): Promise<CancelSubscriptionResult> {
+  const { data } = await apiClient.post('/api/payments/cancel/', {})
+  return cancelSubscriptionResponseSchema.parse(data)
 }
 
 export async function getUsage(email: string): Promise<UsageData> {

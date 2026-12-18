@@ -69,3 +69,26 @@ export function FilterToggle({ label, checked, onChange }: FilterToggleProps): J
 export function shortUrl(url: string): string {
   return url.replace(/^https?:\/\/(www\.)?/, '').replace(/\/$/, '')
 }
+
+const ENTITIES: Record<string, string> = {
+  amp: '&',
+  quot: '"',
+  apos: "'",
+  '#39': "'",
+  lt: '<',
+  gt: '>',
+}
+
+/** Text as people read it: undoes HTML escaping, including double escaping like `&amp;amp;`. */
+export function readable(text: string): string {
+  let out = text
+  for (let i = 0; i < 3; i += 1) {
+    const next = out.replace(
+      /&(amp|quot|apos|#39|lt|gt);/g,
+      (_, name: string) => ENTITIES[name] ?? '',
+    )
+    if (next === out) break
+    out = next
+  }
+  return out
+}

@@ -36,6 +36,10 @@ export type MarketplacePage = z.infer<typeof browseSchema>
 
 export type MarketplaceSort = 'authority' | 'traffic' | 'price_low' | 'price_high' | 'domain'
 
+/** Rows per page a customer can choose; the backend serves at most 50. */
+export const PAGE_SIZES = [25, 50] as const
+export type MarketplacePageSize = (typeof PAGE_SIZES)[number]
+
 export interface MarketplaceQuery {
   q?: string
   niche?: string
@@ -45,6 +49,7 @@ export interface MarketplaceQuery {
   dofollow?: boolean
   sort?: MarketplaceSort
   page?: number
+  page_size?: MarketplacePageSize
 }
 
 const orderSchema = z.object({

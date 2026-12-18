@@ -50,9 +50,7 @@ function VendorRow({ v }: { v: BacklinkVendor }): ReactNode {
           >
             {v.name}
           </Link>
-          {!v.enabled ? (
-            <Pill tone="neutral">{v.integrated ? 'Off' : 'Off · not sold'}</Pill>
-          ) : null}
+          {!v.enabled ? <Pill tone="neutral">Off</Pill> : null}
         </div>
         <div className="text-ink-3 truncate text-[12px]">
           {v.catalog_refreshed_at
