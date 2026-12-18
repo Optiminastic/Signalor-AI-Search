@@ -93,6 +93,8 @@ const nextConfig = {
         destination: 'https://signalor.ai/:path*',
         permanent: true,
       },
+      // The llms.txt checker became the llms.txt generator (Dec 2026).
+      { source: '/tools/llms-check', destination: '/tools/llms-txt-generator', permanent: true },
     ]
   },
 }

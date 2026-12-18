@@ -31,7 +31,8 @@ const SITEMAP: SitemapGroup[] = [
     links: [
       { href: '/tools', label: 'All free tools' },
       { href: '/tools/url-analyzer', label: 'URL analyzer' },
-      { href: '/tools/llms-check', label: 'llms.txt checker' },
+      { href: '/tools/ai-crawler-checker', label: 'AI crawler checker' },
+      { href: '/tools/llms-txt-generator', label: 'llms.txt generator' },
       { href: '/tools/competitors-analysis', label: 'Competitor analysis' },
       { href: '/tools/schema-validator', label: 'Schema validator' },
       { href: '/tools/domain-rating', label: 'Domain rating' },

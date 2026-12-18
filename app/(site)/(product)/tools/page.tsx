@@ -7,7 +7,8 @@ import { BlogCardFrame } from '@/features/site/components/blog/blog-card-frame'
 import {
   ArrowRight,
   Globe,
-  MessageSquare,
+  Bot,
+  FileText,
   BarChart3,
   ListChecks,
   Radar,
@@ -53,10 +54,16 @@ const TOOLS: Tool[] = [
     icon: Globe,
   },
   {
-    href: '/tools/llms-check',
-    title: 'llms.txt checker',
-    desc: 'Check your llms.txt and LLM readiness — AI-bot access, schema, and metadata — in seconds.',
-    icon: MessageSquare,
+    href: '/tools/ai-crawler-checker',
+    title: 'AI crawler checker',
+    desc: 'See which AI bots your robots.txt allows or blocks, from GPTBot to PerplexityBot, and why.',
+    icon: Bot,
+  },
+  {
+    href: '/tools/llms-txt-generator',
+    title: 'llms.txt generator',
+    desc: 'Build a ready-to-publish llms.txt from your own pages. Copy or download it.',
+    icon: FileText,
   },
   {
     href: '/tools/competitors-analysis',
