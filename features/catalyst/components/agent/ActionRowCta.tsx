@@ -61,7 +61,7 @@ export function ActionRowCta({
   if (group === 'Content') {
     const newPage = taskTypeOf(action) === 'page'
     const href = newPage
-      ? brandPath(`optimisation?tab=drafts&action=${action.action_id}`)
+      ? brandPath(`content?action=${action.action_id}`)
       : brandPath(enhancerPath(action))
     return (
       <TransitionLink href={href} className={BRAND}>

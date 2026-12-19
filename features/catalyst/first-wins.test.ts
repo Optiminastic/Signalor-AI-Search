@@ -36,7 +36,7 @@ describe('buildFirstWins', () => {
     expect(wins.map(w => w.href)).toEqual([
       '/dashboard/acme/crawlers',
       '/dashboard/acme/actions',
-      '/dashboard/acme/optimisation',
+      '/dashboard/acme/content',
     ])
   })
 })

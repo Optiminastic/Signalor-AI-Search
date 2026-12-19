@@ -29,9 +29,11 @@ export interface ContentPage {
 export function useContentPage(): ContentPage {
   // The brand in the address bar, never the one last picked in the switcher.
   const slug = useActiveProject().slug ?? null
-  const linked = Number(useSearchParams().get('article'))
-  // Page enhancer first; a link to an article (e.g. from the Calendar) lands on Articles.
-  const [tab, setTab] = useState<ContentTab>(linked > 0 ? 'articles' : 'enhancer')
+  const params = useSearchParams()
+  const linked = Number(params.get('article'))
+  const fromAction = Number(params.get('action')) > 0
+  // Page enhancer first; a link to an article or an Actions "Draft with Agent" lands on Articles.
+  const [tab, setTab] = useState<ContentTab>(linked > 0 || fromAction ? 'articles' : 'enhancer')
   const [openId, open] = useState<number | null>(
     Number.isInteger(linked) && linked > 0 ? linked : null,
   )

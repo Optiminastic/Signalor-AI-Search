@@ -16,7 +16,7 @@ describe('needsDraftPage', () => {
 describe('draftPagePath', () => {
   it('opens the new draft in Content Studio', () => {
     expect(draftPagePath((sub = '') => `/dashboard/acme/${sub}`, 42)).toBe(
-      '/dashboard/acme/optimisation?tab=drafts&draft=42',
+      '/dashboard/acme/content?article=42',
     )
   })
 })
