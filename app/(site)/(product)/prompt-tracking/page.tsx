@@ -2,7 +2,8 @@ import type { Metadata } from 'next'
 
 import { MarketingShell } from '@/features/landing/components/MarketingShell'
 
-import { LandingFaq } from '@/features/site/components/landing/landing-faq'
+import { HomeFaq } from '@/features/site/components/landing/home-faq'
+import { ProductPageRail } from '@/features/site/components/landing/product-page-rail'
 import { PromptTrackingFeaturesGrid } from '@/features/site/components/landing/prompt-tracking-features-grid'
 import { PromptTrackingHero } from '@/features/site/components/landing/prompt-tracking-hero'
 import { PromptTrackingWhySection } from '@/features/site/components/landing/prompt-tracking-why-section'
@@ -104,17 +105,13 @@ export default function PromptTrackingPage() {
       />
       <JsonLd id="ld-prompt-tracking-webpage" data={promptTrackingWebPageJsonLd} />
       <JsonLd id="ld-prompt-tracking-faq" data={faqJsonLd([...PROMPT_TRACKING_HUB_FAQ])} />
-      <PromptTrackingHero />
-      <PromptTrackingFeaturesGrid />
-      <PromptTrackingWhySection />
-      <PromptTrackingComparisonTable />
-      <LandingFaq
-        sectionId="prompt-tracking-faq"
-        headingId="prompt-tracking-faq-heading"
-        heading="Prompt tracking FAQs"
-        description="How surfaces, libraries, and plans fit together inside SignalorAI."
-        items={[...PROMPT_TRACKING_HUB_FAQ]}
-      />
+      <ProductPageRail>
+        <PromptTrackingHero />
+        <PromptTrackingFeaturesGrid />
+        <PromptTrackingWhySection />
+        <PromptTrackingComparisonTable />
+        <HomeFaq items={[...PROMPT_TRACKING_HUB_FAQ]} />
+      </ProductPageRail>
     </MarketingShell>
   )
 }

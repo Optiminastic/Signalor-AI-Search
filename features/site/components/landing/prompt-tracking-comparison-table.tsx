@@ -1,5 +1,6 @@
 import Link from 'next/link'
 import { Check, X } from '@/features/site/components/icons'
+import { RailDivider } from '@/features/site/components/landing/rail-divider'
 
 type ComparisonRow = {
   feature: string
@@ -71,12 +72,9 @@ export function PromptTrackingComparisonTable(): JSX.Element {
       className="bg-background scroll-mt-20"
       aria-labelledby="comparison-heading"
     >
-      <div
-        aria-hidden
-        className="relative left-1/2 w-screen -translate-x-1/2 border-t border-black/6"
-      />
+      <RailDivider />
 
-      <div className="mx-auto max-w-7xl px-6 pt-14 pb-16 lg:px-12 lg:pt-16 lg:pb-20">
+      <div className="px-6 pt-14 pb-16 lg:px-12 lg:pt-16 lg:pb-20">
         <div className="mb-10">
           <h2
             id="comparison-heading"

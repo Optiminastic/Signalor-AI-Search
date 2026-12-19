@@ -2,7 +2,8 @@
 
 import { MarketingShell } from '@/features/landing/components/MarketingShell'
 
-import { LandingFaq } from '@/features/site/components/landing/landing-faq'
+import { HomeFaq } from '@/features/site/components/landing/home-faq'
+import { ProductPageRail } from '@/features/site/components/landing/product-page-rail'
 import { PromptTrackingFeaturesGrid } from '@/features/site/components/landing/prompt-tracking-features-grid'
 import { PromptTrackingHero } from '@/features/site/components/landing/prompt-tracking-hero'
 import { PromptTrackingWhySection } from '@/features/site/components/landing/prompt-tracking-why-section'
@@ -35,31 +36,27 @@ export default function IntegrationsFeaturePage() {
         read scores and recommendations, and subscribe to the analysis.completed webhook to push
         finished runs into your own tools.
       </p>
-      <PromptTrackingHero hero={INTEGRATIONS_HERO} cards={INTEGRATIONS_HUB_CARDS} />
-      <PromptTrackingFeaturesGrid
-        intro={INTEGRATIONS_FEATURES_INTRO}
-        cells={INTEGRATIONS_FEATURE_CELLS}
-        footerCtas={INTEGRATIONS_FEATURES_FOOTER_CTAS}
-        headingId="recommendations-features-heading"
-        theme="emerald"
-      />
-      <PromptTrackingWhySection
-        content={INTEGRATIONS_WHY}
-        proofMetrics={INTEGRATIONS_PROOF_METRICS}
-        pillarRows={INTEGRATIONS_PILLAR_ROWS}
-        capabilityRows={INTEGRATIONS_CAPABILITY_ROWS}
-        primaryCta={INTEGRATIONS_HERO.primaryCta}
-        secondaryCtaLabel="Browse integrations"
-        secondaryCtaHref="/integration"
-        headingId="integrations-why-heading"
-      />
-      <LandingFaq
-        sectionId="integrations-faq"
-        headingId="integrations-faq-heading"
-        heading="Integration FAQs"
-        description="How SignalorAI connects to the tools your team already uses."
-        items={[...INTEGRATIONS_FAQ]}
-      />
+      <ProductPageRail>
+        <PromptTrackingHero hero={INTEGRATIONS_HERO} cards={INTEGRATIONS_HUB_CARDS} />
+        <PromptTrackingFeaturesGrid
+          intro={INTEGRATIONS_FEATURES_INTRO}
+          cells={INTEGRATIONS_FEATURE_CELLS}
+          footerCtas={INTEGRATIONS_FEATURES_FOOTER_CTAS}
+          headingId="recommendations-features-heading"
+          theme="emerald"
+        />
+        <PromptTrackingWhySection
+          content={INTEGRATIONS_WHY}
+          proofMetrics={INTEGRATIONS_PROOF_METRICS}
+          pillarRows={INTEGRATIONS_PILLAR_ROWS}
+          capabilityRows={INTEGRATIONS_CAPABILITY_ROWS}
+          primaryCta={INTEGRATIONS_HERO.primaryCta}
+          secondaryCtaLabel="Browse integrations"
+          secondaryCtaHref="/integration"
+          headingId="integrations-why-heading"
+        />
+        <HomeFaq items={[...INTEGRATIONS_FAQ]} />
+      </ProductPageRail>
     </MarketingShell>
   )
 }

@@ -48,7 +48,7 @@ export function PromptTrackingHero({
     <section className="bg-background relative px-6 pt-16 pb-16 lg:px-12 lg:pt-20 lg:pb-24">
       <div className="relative z-10 grid items-center gap-12 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.08fr)] lg:items-center lg:gap-8 xl:gap-12">
         <div className="relative z-10 max-w-xl min-w-0 text-left lg:max-w-none">
-          <h1 className="text-foreground text-4xl leading-[1.08] font-bold tracking-tight sm:text-5xl lg:text-[3.25rem] xl:text-6xl">
+          <h1 className="text-foreground text-4xl leading-[1.08] font-bold tracking-tight text-balance sm:text-5xl lg:text-[2.75rem] xl:text-[3.25rem]">
             <span className="block">
               {h.titleLine1}{' '}
               {TitleIcon ? (
@@ -62,13 +62,7 @@ export function PromptTrackingHero({
               ) : null}
               {h.titleLine2}
             </span>
-            <span className="text-primary-ink relative inline-block whitespace-nowrap">
-              {h.titleAccent}
-              <span
-                className="border-primary/50 absolute right-0 -bottom-1 left-0 border-b-2 border-dashed"
-                aria-hidden
-              />
-            </span>
+            <span className="text-primary-ink">{h.titleAccent}</span>
           </h1>
 
           <p className="text-accent-foreground mt-5 max-w-lg text-base leading-relaxed font-light sm:text-lg">

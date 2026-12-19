@@ -11,6 +11,7 @@ import {
   type PromptTrackingFeatureMock,
 } from '@/features/site/lib/landing-prompt-tracking-content'
 import { PromptTrackingChatAnswerParts } from '@/features/site/components/landing/prompt-tracking-chat-answer-parts'
+import { RailDivider } from '@/features/site/components/landing/rail-divider'
 import { cn } from '@/features/site/lib/utils'
 
 const ENGINE_LOGO_BY_NAME: Record<string, string> = {
@@ -469,7 +470,7 @@ function FeatureCell({
 
 /**
  * Same structural pattern as {@link LandingFeaturesGrid}: full-bleed dividers,
- * max-w-7xl intro, bg-black-10 grid with divide borders and mock UI cards.
+ * rail-width intro, bg-black-10 grid with divide borders and mock UI cards.
  * Copy is driven by {@link PROMPT_TRACKING_FEATURE_CELLS} in `landing-prompt-tracking-content.ts`.
  */
 type FeatureCellContent = { title: string; description: string; mock: PromptTrackingFeatureMock }
@@ -503,40 +504,21 @@ export function PromptTrackingFeaturesGrid({
   const t = THEME_STYLES[theme]
 
   return (
-    <section className={cn('relative', t.sectionBg)} aria-labelledby={headingId}>
-      <div
-        aria-hidden
-        className="relative left-1/2 w-screen -translate-x-1/2 border-t border-black/6"
-      />
-      <div className="mx-auto max-w-7xl rounded-none px-6 pt-14 pb-12 lg:px-12 lg:pt-16 lg:pb-14">
-        <p className={cn('text-[11px] font-medium tracking-[0.22em] uppercase', t.eyebrow)}>
-          {intro.eyebrow}
-        </p>
+    <section className="relative" aria-labelledby={headingId}>
+      <RailDivider />
+      <div className="px-6 pt-14 pb-12 lg:px-12 lg:pt-16 lg:pb-14">
         <h2
           id={headingId}
-          className="text-foreground mt-4 max-w-4xl text-3xl leading-[1.12] font-bold tracking-tight sm:text-4xl lg:text-[2.65rem] xl:text-5xl"
+          className="text-foreground max-w-4xl text-3xl leading-[1.12] font-bold tracking-tight sm:text-4xl lg:text-[2.65rem] xl:text-5xl"
         >
-          {intro.titleBefore}{' '}
-          <span className={cn('relative whitespace-nowrap', t.accentText)}>
-            {intro.titleAccent}
-            <span
-              className={cn(
-                'absolute right-0 -bottom-1 left-0 border-b-2 border-dashed',
-                t.accentUnderline,
-              )}
-              aria-hidden
-            />
-          </span>
+          {intro.titleBefore} <span className="text-primary-ink">{intro.titleAccent}</span>
         </h2>
         <p className="text-accent-foreground mt-5 max-w-2xl text-base leading-relaxed font-light lg:text-lg">
           {intro.description}
         </p>
       </div>
-      <div
-        aria-hidden
-        className="relative left-1/2 w-screen -translate-x-1/2 border-t border-black/6"
-      />
-      <div className="bg-black-10 mx-auto max-w-7xl">
+      <RailDivider />
+      <div className="bg-black-10">
         <div className="grid grid-cols-1 divide-y divide-black/6 md:grid-cols-3 md:divide-x md:divide-y-0 md:divide-black/6">
           {row1.map(cell => (
             <FeatureCell
@@ -551,10 +533,7 @@ export function PromptTrackingFeaturesGrid({
 
         {row2.length > 0 && (
           <>
-            <div
-              aria-hidden
-              className="relative left-1/2 w-screen -translate-x-1/2 border-t border-black/6"
-            />
+            <RailDivider />
             <div className="grid grid-cols-1 divide-y divide-black/6 md:grid-cols-3 md:divide-x md:divide-y-0 md:divide-black/6">
               {row2.map(cell => (
                 <FeatureCell
@@ -570,7 +549,8 @@ export function PromptTrackingFeaturesGrid({
         )}
       </div>
 
-      <div className="mx-auto max-w-7xl px-6 pt-8 pb-10 lg:px-12">
+      <RailDivider />
+      <div className="px-6 py-8 lg:px-12">
         <div className="flex flex-wrap justify-center gap-3">
           <Button asChild className={cn(LANDING_PRIMARY_CTA_CLASS, 'h-10 px-5')}>
             <Link href="/sign-up">

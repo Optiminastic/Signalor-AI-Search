@@ -2,7 +2,8 @@
 
 import { MarketingShell } from '@/features/landing/components/MarketingShell'
 
-import { LandingFaq } from '@/features/site/components/landing/landing-faq'
+import { HomeFaq } from '@/features/site/components/landing/home-faq'
+import { ProductPageRail } from '@/features/site/components/landing/product-page-rail'
 import { PromptTrackingFeaturesGrid } from '@/features/site/components/landing/prompt-tracking-features-grid'
 import { PromptTrackingHero } from '@/features/site/components/landing/prompt-tracking-hero'
 import { PromptTrackingWhySection } from '@/features/site/components/landing/prompt-tracking-why-section'
@@ -34,31 +35,27 @@ export default function ContentSignalsPage() {
         for brands optimizing for generative engine optimization (GEO) and answer engine
         optimization (AEO) across the AI search landscape.
       </p>
-      <PromptTrackingHero hero={CONTENT_SIGNALS_HERO} cards={CONTENT_SIGNALS_HUB_CARDS} />
-      <PromptTrackingFeaturesGrid
-        intro={CONTENT_SIGNALS_FEATURES_INTRO}
-        cells={CONTENT_SIGNALS_FEATURE_CELLS}
-        footerCtas={CONTENT_SIGNALS_FEATURES_FOOTER_CTAS}
-        headingId="content-signals-features-heading"
-        theme="blue"
-      />
-      <PromptTrackingWhySection
-        content={CONTENT_SIGNALS_WHY}
-        proofMetrics={CONTENT_SIGNALS_PROOF_METRICS}
-        pillarRows={CONTENT_SIGNALS_PILLAR_ROWS}
-        capabilityRows={CONTENT_SIGNALS_CAPABILITY_ROWS}
-        primaryCta={CONTENT_SIGNALS_HERO.primaryCta}
-        secondaryCtaLabel="Run free GEO audit"
-        secondaryCtaHref="/"
-        headingId="content-signals-why-heading"
-      />
-      <LandingFaq
-        sectionId="content-signals-faq"
-        headingId="content-signals-faq-heading"
-        heading="Content signal FAQs"
-        description="How SignalorAI grades structure, schema, and trust on your site."
-        items={[...CONTENT_SIGNALS_FAQ]}
-      />
+      <ProductPageRail>
+        <PromptTrackingHero hero={CONTENT_SIGNALS_HERO} cards={CONTENT_SIGNALS_HUB_CARDS} />
+        <PromptTrackingFeaturesGrid
+          intro={CONTENT_SIGNALS_FEATURES_INTRO}
+          cells={CONTENT_SIGNALS_FEATURE_CELLS}
+          footerCtas={CONTENT_SIGNALS_FEATURES_FOOTER_CTAS}
+          headingId="content-signals-features-heading"
+          theme="blue"
+        />
+        <PromptTrackingWhySection
+          content={CONTENT_SIGNALS_WHY}
+          proofMetrics={CONTENT_SIGNALS_PROOF_METRICS}
+          pillarRows={CONTENT_SIGNALS_PILLAR_ROWS}
+          capabilityRows={CONTENT_SIGNALS_CAPABILITY_ROWS}
+          primaryCta={CONTENT_SIGNALS_HERO.primaryCta}
+          secondaryCtaLabel="Run free GEO audit"
+          secondaryCtaHref="/"
+          headingId="content-signals-why-heading"
+        />
+        <HomeFaq items={[...CONTENT_SIGNALS_FAQ]} />
+      </ProductPageRail>
     </MarketingShell>
   )
 }

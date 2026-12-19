@@ -2,7 +2,8 @@
 
 import { MarketingShell } from '@/features/landing/components/MarketingShell'
 
-import { LandingFaq } from '@/features/site/components/landing/landing-faq'
+import { HomeFaq } from '@/features/site/components/landing/home-faq'
+import { ProductPageRail } from '@/features/site/components/landing/product-page-rail'
 import { PromptTrackingFeaturesGrid } from '@/features/site/components/landing/prompt-tracking-features-grid'
 import { PromptTrackingHero } from '@/features/site/components/landing/prompt-tracking-hero'
 import { PromptTrackingWhySection } from '@/features/site/components/landing/prompt-tracking-why-section'
@@ -35,31 +36,27 @@ export default function ExplorerPage() {
         reporting layer for marketing teams, SEO agencies, and in-house brand managers tracking
         generative engine visibility.
       </p>
-      <PromptTrackingHero hero={REPORTING_HERO} cards={REPORTING_HUB_CARDS} />
-      <PromptTrackingFeaturesGrid
-        intro={REPORTING_FEATURES_INTRO}
-        cells={REPORTING_FEATURE_CELLS}
-        footerCtas={REPORTING_FEATURES_FOOTER_CTAS}
-        headingId="explorer-features-heading"
-        theme="violet"
-      />
-      <PromptTrackingWhySection
-        content={REPORTING_WHY}
-        proofMetrics={REPORTING_PROOF_METRICS}
-        pillarRows={REPORTING_PILLAR_ROWS}
-        capabilityRows={REPORTING_CAPABILITY_ROWS}
-        primaryCta={REPORTING_HERO.primaryCta}
-        secondaryCtaLabel="Run free GEO audit"
-        secondaryCtaHref="/sign-up"
-        headingId="reporting-why-heading"
-      />
-      <LandingFaq
-        sectionId="reporting-faq"
-        headingId="reporting-faq-heading"
-        heading="Reporting FAQs"
-        description="How SignalorAI turns GEO runs into stakeholder-ready stories."
-        items={[...REPORTING_FAQ]}
-      />
+      <ProductPageRail>
+        <PromptTrackingHero hero={REPORTING_HERO} cards={REPORTING_HUB_CARDS} />
+        <PromptTrackingFeaturesGrid
+          intro={REPORTING_FEATURES_INTRO}
+          cells={REPORTING_FEATURE_CELLS}
+          footerCtas={REPORTING_FEATURES_FOOTER_CTAS}
+          headingId="explorer-features-heading"
+          theme="violet"
+        />
+        <PromptTrackingWhySection
+          content={REPORTING_WHY}
+          proofMetrics={REPORTING_PROOF_METRICS}
+          pillarRows={REPORTING_PILLAR_ROWS}
+          capabilityRows={REPORTING_CAPABILITY_ROWS}
+          primaryCta={REPORTING_HERO.primaryCta}
+          secondaryCtaLabel="Run free GEO audit"
+          secondaryCtaHref="/sign-up"
+          headingId="reporting-why-heading"
+        />
+        <HomeFaq items={[...REPORTING_FAQ]} />
+      </ProductPageRail>
     </MarketingShell>
   )
 }
