@@ -40,6 +40,7 @@ export const FOOTER_COLUMNS: FooterColumn[] = [
       { href: '/solutions/competitive-lens', label: 'Agencies' },
       { href: '/solutions/visibility', label: 'Brands' },
       { href: '/solutions/fix-playbook', label: 'SEO & growth teams' },
+      { href: '/solutions/ecommerce', label: 'Ecommerce' },
       {
         href: '#contact-sales',
         label: 'Contact sales',
@@ -83,6 +84,7 @@ export const FOOTER_MORE_COLUMNS: FooterColumn[] = [
       { href: '/careers', label: 'Careers' },
       { href: '/community', label: 'Community' },
       { href: '/contact', label: 'Contact' },
+      { href: '/security', label: 'Security' },
       { href: '/creators-program', label: 'Creators program' },
     ],
   },
