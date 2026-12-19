@@ -33,6 +33,8 @@ const audit = (sections: PageSection[]): PageSectionAudit => ({
   check_passed: true,
   check_issues: [],
   actions_linked: true,
+  scanned_at: null,
+  previous: null,
   needs_facts: [{ action_id: 2, missing: 'fabric weight' }],
 })
 

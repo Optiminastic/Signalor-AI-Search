@@ -46,7 +46,7 @@ function Card({ title, text, selected, badge, onClick }: CardProps): JSX.Element
   )
 }
 
-/** Step 2: one of the four ready-made templates, or one you saved. */
+/** Step 2: one of the ready-made templates, or one you saved. */
 export function TemplateCards({
   saved,
   value,

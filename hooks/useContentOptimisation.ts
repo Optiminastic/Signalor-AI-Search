@@ -17,6 +17,7 @@ import {
   type ContentPage,
   type ContentPageFields,
   type PreviewElement,
+  type TextLink,
 } from '@/features/site/lib/api/content-optimisation'
 import { getGithubStatus, openContentPr } from '@/features/site/lib/api/github'
 
@@ -52,7 +53,7 @@ export interface ContentOptimisation {
   onRewrite: (instruction: string) => Promise<string>
   onApply: (newText: string) => Promise<void>
   /** Apply a text change to the current page the same way a single edit is applied (CMS or GitHub PR). */
-  applyText: (originalText: string, newText: string) => Promise<boolean>
+  applyText: (originalText: string, newText: string, links?: TextLink[]) => Promise<boolean>
 }
 
 function toOrigin(raw: string): string {
@@ -207,13 +208,13 @@ export function useContentOptimisation({
   )
 
   const applyViaCms = useCallback(
-    async (originalText: string, newText: string): Promise<boolean> => {
+    async (originalText: string, newText: string, links: TextLink[] = []): Promise<boolean> => {
       if (!slug) return false
       setApplying(true)
       setError(null)
       setNotice(null)
       try {
-        const result = await applyElementEdit(slug, url, originalText, newText)
+        const result = await applyElementEdit(slug, { url, originalText, newText, links })
         const ok = (result.saved?.length || 0) > 0 && (result.failed?.length || 0) === 0
         if (!ok) {
           setError(
@@ -249,10 +250,11 @@ export function useContentOptimisation({
   )
 
   const applyText = useCallback(
-    async (originalText: string, newText: string): Promise<boolean> => {
+    async (originalText: string, newText: string, links: TextLink[] = []): Promise<boolean> => {
       if (!url || applyMode === 'none') return false
+      // A pull request edits source files as plain text; links are only inserted through the plugin.
       if (applyMode === 'github') return applyViaGithub(originalText, newText)
-      return applyViaCms(originalText, newText)
+      return applyViaCms(originalText, newText, links)
     },
     [url, applyMode, applyViaGithub, applyViaCms],
   )

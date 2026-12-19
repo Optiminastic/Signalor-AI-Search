@@ -4,18 +4,27 @@ import { useState } from 'react'
 import { toast } from 'sonner'
 
 import { PrimaryButton } from '@/features/catalyst/components/PrimaryButton'
+import type { TextLink } from '@/features/site/lib/api/content-optimisation'
 import type { PageFinding, PageSection } from '@/lib/api/content-sections'
 import { Check, Copy } from '@/lib/icons'
 
 import { addedSummary } from './section-math'
 import { SectionContent } from './SectionContent'
 
+export type ApplyMode = 'cms' | 'github' | 'none'
+
 export interface SectionApply {
   canApply: boolean
   label: string
   hint: string | undefined
+  /** How changes reach the site: the site plugin, a GitHub pull request, or not at all. */
+  mode: ApplyMode
+  /** That route in one sentence, shown before anything is applied. */
+  route: string
   /** Applies every rewrite in the section; true when all went through. */
   apply: (section: PageSection) => Promise<boolean>
+  /** Replaces one block's text on the site; true when it went through. */
+  applyOne: (current: string, next: string, links?: TextLink[]) => Promise<boolean>
 }
 
 interface SectionCardProps {
@@ -30,7 +39,7 @@ interface SectionCardProps {
 
 type CardActionsProps = Pick<SectionCardProps, 'section' | 'applied' | 'onApplied' | 'applier'>
 
-function copySection(section: PageSection): void {
+export function copySection(section: PageSection): void {
   const text = section.edits.map(e => e.proposed).join('\n\n')
   void navigator.clipboard.writeText(text).then(
     () => toast.success('Copied'),
@@ -72,7 +81,7 @@ function CardActions({ section, applied, onApplied, applier }: CardActionsProps)
   )
 }
 
-function FixesStrip({
+export function FixesStrip({
   fixing,
   onMarkDone,
 }: Pick<SectionCardProps, 'fixing' | 'onMarkDone'>): JSX.Element {

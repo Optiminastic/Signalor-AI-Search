@@ -21,6 +21,9 @@ describe('starter templates', () => {
     expect(suggestStarter(['best SUVs for families'])).toBe('starter-best-of')
     expect(suggestStarter(['how to oil an oak table'])).toBe('starter-how-to')
     expect(suggestStarter(['what is a returnship program'])).toBe('starter-explainer')
+    expect(suggestStarter(['how to choose a 3D printer'])).toBe('starter-buying-guide')
+    expect(suggestStarter(['customer story: a bakery doubled orders'])).toBe('starter-case-study')
+    expect(suggestStarter(['we launched same-day delivery'])).toBe('starter-news')
   })
 
   it('each starter changes the content setup and keeps the rest', () => {

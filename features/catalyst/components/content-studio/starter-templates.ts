@@ -18,7 +18,7 @@ function withContent(
   return { ...base, ...extra, content: { ...base.content, ...content } }
 }
 
-/** The four setups every brand starts with; saved templates sit next to them. */
+/** The setups every brand starts with; saved templates sit next to them. */
 export const STARTER_TEMPLATES: StarterTemplate[] = [
   {
     key: 'starter-how-to',
@@ -80,15 +80,66 @@ export const STARTER_TEMPLATES: StarterTemplate[] = [
         },
       ),
   },
+  {
+    key: 'starter-buying-guide',
+    name: 'Buying guide',
+    description:
+      'What to look for before you buy: criteria, a checklist table and who each option suits.',
+    apply: base =>
+      withContent(
+        base,
+        { article_type: 'guide', tone: 'friendly', length: 'long', point_of_view: 'you' },
+        {
+          formatting: { ...base.formatting, tables: true, lists: true },
+          structure: { ...base.structure, key_takeaways: true, faqs: true, conclusion: true },
+        },
+      ),
+  },
+  {
+    key: 'starter-case-study',
+    name: 'Case study',
+    description:
+      "A real customer story: the problem, what was done and the result, in the brand's words.",
+    apply: base =>
+      withContent(
+        base,
+        { article_type: 'case_study', tone: 'professional', length: 'medium', point_of_view: 'we' },
+        {
+          formatting: { ...base.formatting, quotes: true, lists: true, tables: false },
+          structure: { ...base.structure, key_takeaways: true, faqs: false, conclusion: true },
+        },
+      ),
+  },
+  {
+    key: 'starter-news',
+    name: 'News & update',
+    description:
+      'A short announcement: a launch, offer or change, what it means and what to do next.',
+    apply: base =>
+      withContent(
+        base,
+        { article_type: 'news', tone: 'conversational', length: 'short', point_of_view: 'we' },
+        {
+          formatting: { ...base.formatting, tables: false },
+          structure: { ...base.structure, key_takeaways: false, faqs: false, conclusion: true },
+        },
+      ),
+  },
 ]
 
 const SIGNALS: [RegExp, string][] = [
+  [
+    /\b(buying guide|before (you )?buy(ing)?|what to look for|how to (choose|pick)|worth (it|buying))\b/i,
+    'starter-buying-guide',
+  ],
+  [/\b(case study|customer story|success story)\b/i, 'starter-case-study'],
+  [/\b(announce\w*|launch\w*|new in|now available|update[sd]?)\b/i, 'starter-news'],
   [/\b(vs\.?|versus|compare|comparison|better than|or)\b/i, 'starter-comparison'],
   [/\b(best|top \d*|top|alternatives?|options)\b/i, 'starter-best-of'],
   [/\b(how to|how do|how can|steps?|guide to)\b/i, 'starter-how-to'],
 ]
 
-/** The starter that fits the prompts' wording best: comparisons, best-of lists, how-tos, else an explainer. */
+/** The starter that fits the prompts' wording best, else an explainer. */
 export function suggestStarter(prompts: string[]): string {
   const text = prompts.join(' \n ')
   return SIGNALS.find(([re]) => re.test(text))?.[1] ?? 'starter-explainer'

@@ -41,7 +41,7 @@ const sectionSchema = z.object({
 })
 export type PageSection = z.infer<typeof sectionSchema>
 
-const auditSchema = z.object({
+const scanSchema = z.object({
   url: z.string(),
   title: z.string().default(''),
   score: z.number(),
@@ -52,6 +52,13 @@ const auditSchema = z.object({
   needs_facts: z.array(z.object({ action_id: z.number(), missing: z.string() })).default([]),
   /** False on scans saved before actions were matched to sections. */
   actions_linked: z.boolean().default(false),
+  /** When this scan ran (ISO). Missing only on very old saves. */
+  scanned_at: z.string().nullable().default(null),
+})
+
+const auditSchema = scanSchema.extend({
+  /** The scan this one replaced, kept so a rescan can be compared with it. */
+  previous: scanSchema.nullable().default(null),
 })
 export type PageSectionAudit = z.infer<typeof auditSchema>
 
@@ -121,4 +128,23 @@ export async function getPageFindings(
 /** Save facts the agent asked for; the next scan and its fact check use them. */
 export async function saveOwnerFact(slug: string, userEmail: string, text: string): Promise<void> {
   await apiPost<unknown>(`${base(slug)}facts/`, { email: email(userEmail), text })
+}
+
+/** Fetching and cleaning a page the first time takes a few seconds; then it's cached. */
+const PREVIEW_TIMEOUT_MS = 30_000
+
+/**
+ * A script-free copy of one of the brand's pages (markup and styles only), for the
+ * Page Enhancer preview. Shown in a sandboxed frame, so nothing on it can run.
+ */
+export async function getPagePreview(
+  slug: string,
+  userEmail: string,
+  url: string,
+): Promise<string> {
+  const data = await apiGet<unknown>(`${base(slug)}preview/`, {
+    params: { email: email(userEmail), url },
+    signal: AbortSignal.timeout(PREVIEW_TIMEOUT_MS),
+  })
+  return z.object({ html: z.string() }).parse(data).html
 }

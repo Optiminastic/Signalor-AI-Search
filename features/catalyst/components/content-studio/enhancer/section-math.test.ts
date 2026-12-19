@@ -31,6 +31,8 @@ const AUDIT: PageSectionAudit = {
   check_passed: true,
   check_issues: [],
   actions_linked: true,
+  scanned_at: null,
+  previous: null,
   needs_facts: [],
 }
 
