@@ -1,38 +1,47 @@
 import { MarketingShell } from '@/features/landing/components/MarketingShell'
-import { AiPromptGeneratorInline } from '@/features/site/components/tools/ai-prompt-generator-inline'
+import { PageBackdrop } from '@/features/site/components/contact-sales/page-backdrop'
+import { HomeFaq } from '@/features/site/components/landing/home-faq'
+import { GridCornerHandles } from '@/features/site/components/landing/home-grid'
+import { RiseIn } from '@/features/site/components/motion/rise-in'
 import { AiPromptGuide } from '@/features/site/components/tools/ai-prompt-guide'
-import { ToolPage } from '@/features/site/components/tools/tool-page'
+import { PromptTool } from '@/features/site/components/tools/prompt-generator/prompt-tool'
+import { PromptTypeCards } from '@/features/site/components/tools/prompt-generator/prompt-type-cards'
 import { AI_PROMPT_GENERATOR_FAQ } from '@/features/site/lib/tool-faqs'
 
 export default function AiPromptGeneratorPage(): React.JSX.Element {
   return (
     <MarketingShell backdrop>
-      <ToolPage
-        faq={AI_PROMPT_GENERATOR_FAQ}
-        theme="blue"
-        eyebrow="Free tool · No account needed"
-        title="Free AI prompt"
-        titleAccent="generator"
-        description="Turn your brand and category into the questions buyers are likely to ask AI, ready to track."
-        secondaryDescription="Enter your brand, product category and customer. The generator writes a balanced set of prompts across four types: discovery questions that leave your brand out, comparisons with a competitor, problem-led questions and questions about your brand. Add a competitor or a location to make them more specific."
-        form={<AiPromptGeneratorInline />}
-        features={[
-          {
-            title: 'Four prompt types',
-            description:
-              'Discovery, comparison, problem and brand, so you see where you are missing.',
-          },
-          {
-            title: 'Written like buyers ask',
-            description: 'Full questions, not keywords, because that is how people talk to AI.',
-          },
-          {
-            title: 'Private and instant',
-            description: 'Built in your browser. Nothing you type is sent or stored.',
-          },
-        ]}
-        extra={<AiPromptGuide />}
-      />
+      <div className="relative">
+        <PageBackdrop />
+        <div className="border-border relative mx-auto max-w-6xl border-x">
+          <GridCornerHandles top bottom />
+          <section className="relative overflow-hidden px-6 pt-14 pb-16 md:pt-20 md:pb-20 lg:px-12">
+            <div
+              aria-hidden
+              className="pointer-events-none absolute inset-0 bg-[radial-gradient(60%_55%_at_50%_0%,rgba(224,74,61,0.06),transparent_70%)]"
+            />
+            <div className="relative mx-auto max-w-3xl text-center">
+              <div className="bg-card ring-border mx-auto flex w-fit items-center gap-2 rounded-full px-3 py-1 shadow-sm ring-1 shadow-black/5">
+                <span className="bg-primary h-1.5 w-1.5 rounded-full" aria-hidden />
+                <span className="text-foreground text-sm">Free tool · no sign-up required</span>
+              </div>
+              <h1 className="site-hero-enter text-foreground mt-8 text-4xl font-semibold tracking-tight text-balance sm:text-5xl lg:text-6xl">
+                Free AI prompt generator
+              </h1>
+              <p className="site-hero-enter-late text-muted-foreground mx-auto mt-5 max-w-2xl text-lg leading-relaxed text-balance">
+                Turn your brand and category into the questions buyers ask ChatGPT, Gemini,
+                Perplexity and Claude. Built in your browser, nothing is stored.
+              </p>
+            </div>
+            <RiseIn className="relative mt-12">
+              <PromptTool />
+            </RiseIn>
+          </section>
+          <PromptTypeCards />
+          <AiPromptGuide />
+          <HomeFaq items={AI_PROMPT_GENERATOR_FAQ} />
+        </div>
+      </div>
     </MarketingShell>
   )
 }

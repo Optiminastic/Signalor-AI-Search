@@ -23,35 +23,6 @@ BRAND
 
 const BLOCKS: Block[] = [
   {
-    kind: 'cards',
-    id: 'prompt-types',
-    eyebrow: 'A balanced set',
-    title: 'Cover all four prompt types',
-    intro: 'Tracking only your brand name hides the questions where you are missing.',
-    cards: [
-      {
-        label: 'Discovery',
-        title: 'Best-in-category',
-        body: 'Shortlist questions from buyers who do not know you yet.',
-      },
-      {
-        label: 'Comparison',
-        title: 'Versus and alternatives',
-        body: 'Where buyers weigh you against a competitor.',
-      },
-      {
-        label: 'Problem',
-        title: 'How do I…',
-        body: 'Questions that start from a need, not a product.',
-      },
-      {
-        label: 'Brand',
-        title: 'Is it any good?',
-        body: 'Reputation, price and fit questions about you.',
-      },
-    ],
-  },
-  {
     kind: 'prose',
     id: 'prompt-good',
     eyebrow: 'Writing prompts',
