@@ -21,10 +21,7 @@ export function TrackerHero({ engine }: TrackerHeroProps): React.JSX.Element {
           <span className="text-foreground text-sm">AI visibility tracker · {engine.name}</span>
         </div>
         <h1 className="text-foreground mt-7 text-4xl font-semibold tracking-tight text-balance sm:text-5xl lg:text-[56px] lg:leading-[1.05]">
-          {hero.headline}{' '}
-          <span className="decoration-primary/60 underline decoration-dashed decoration-2 underline-offset-[6px]">
-            {hero.accent}
-          </span>
+          {hero.headline} {hero.accent}
         </h1>
         <p className="text-muted-foreground mx-auto mt-5 max-w-2xl text-lg leading-relaxed text-balance">
           {hero.sub}
