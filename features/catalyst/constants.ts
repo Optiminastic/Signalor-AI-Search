@@ -164,7 +164,7 @@ export const ACTIONS_NAV: NavEntry = {
 // Shopping ('shopping') is hidden from the sidebar for now; its page still
 // exists. Add it back here to show it.
 export const OPTIMIZATION_NAV: NavEntry[] = [
-  { icon: IconPencilFilled, label: 'Content', href: 'optimisation' },
+  { icon: IconPencilFilled, label: 'Content', href: 'content', alsoMatch: ['optimisation'] },
   { icon: IconLinkFilled, label: 'Backlinks', href: 'backlinks' },
 ]
 

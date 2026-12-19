@@ -66,7 +66,7 @@ describe('pageAction', () => {
   it('sends each kind of page to its next step', () => {
     expect(pageAction(row({ kind: 'owned' }))).toEqual({
       label: 'Improve page',
-      page: 'optimisation',
+      page: 'content',
       query: '',
     })
     expect(pageAction(row({ kind: 'competitor' })).query).toBe('?tab=competitors')

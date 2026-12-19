@@ -6,7 +6,7 @@ import { useWireframePick } from '@/hooks/useWireframePick'
 import { FileSpreadsheet, Loader2 } from '@/lib/icons'
 
 const OUTLINE =
-  'inline-flex h-[34px] items-center gap-1.5 rounded-lg border border-[var(--cat-control-border)] px-3 text-[12px] font-medium text-[var(--cat-ink)] hover:bg-[var(--cat-hover)] disabled:opacity-50'
+  'inline-flex h-[38px] shrink-0 items-center gap-1.5 rounded-lg border border-[var(--cat-control-border)] bg-[var(--cat-card)] px-3 text-[12.5px] font-medium text-[var(--cat-ink)] hover:bg-[var(--cat-hover)] disabled:opacity-50'
 
 /** Pre-launch pages: upload an Excel wireframe and download it back with the copy rewritten. */
 export function WireframeUpload(): JSX.Element {
@@ -14,7 +14,7 @@ export function WireframeUpload(): JSX.Element {
   const { pending, onPick } = useWireframePick()
   const Icon = pending ? Loader2 : FileSpreadsheet
   return (
-    <div className="flex flex-wrap items-center gap-3 border-t border-[var(--cat-border)] pt-3">
+    <>
       <input
         ref={input}
         type="file"
@@ -28,14 +28,11 @@ export function WireframeUpload(): JSX.Element {
         className={OUTLINE}
         disabled={pending}
         onClick={() => input.current?.click()}
+        title="For pages not live yet: upload a wireframe with a Section and a Copy column"
       >
-        <Icon size={13} className={pending ? 'animate-spin' : ''} />
-        {pending ? 'Enhancing wireframe…' : 'Enhance an Excel wireframe'}
+        <Icon size={14} className={pending ? 'animate-spin' : ''} />
+        {pending ? 'Enhancing wireframe…' : 'Excel wireframe'}
       </button>
-      <span className="text-[12px] text-[var(--cat-ink-3)]">
-        For pages not live yet. Use a Section and a Copy column; only the copy changes, your layout
-        and formatting stay as they are.
-      </span>
-    </div>
+    </>
   )
 }

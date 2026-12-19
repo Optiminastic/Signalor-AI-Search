@@ -42,6 +42,9 @@ export const TAB_LABELS: Record<BoardTab, string> = {
   runs: 'Runs',
 }
 
+/** "Edit with Agent" tools: they work on a Content Studio article, which has no board tab. */
+export const ARTICLE_EDIT_TOOLS = new Set(['get_article', 'propose_article_edit'])
+
 /** The tab that shows what each chat tool looked at or started. */
 const TOOL_TABS: Record<string, BoardTab> = {
   get_approvals: 'approvals',
@@ -91,6 +94,8 @@ const FOLLOW_UPS: Record<string, string[]> = {
   get_plan: ['What happens this week?', 'Skip the tasks I don’t need'],
   get_progress: ['What worked best so far?', 'What should I do next?'],
   get_activity: ['Did any of it work?', 'What is the agent doing next?'],
+  propose_article_edit: ['Make it friendlier', 'Shorten the introduction'],
+  get_article: ['What would make this article stronger?'],
 }
 
 const DEFAULT_FOLLOW_UPS = [
@@ -106,7 +111,11 @@ function unique<T>(items: T[]): T[] {
 
 function tabsFor(tools: string[], text: string): BoardTab[] {
   const fromTools = tools.map(tool => TOOL_TABS[tool]).filter((tab): tab is BoardTab => !!tab)
-  const fromText = TAB_MENTIONS.filter(([, pattern]) => pattern.test(text)).map(([tab]) => tab)
+  // An article-edit reply talks about the user's Content Studio article, not the Articles tab.
+  const editing = tools.some(tool => ARTICLE_EDIT_TOOLS.has(tool))
+  const fromText = TAB_MENTIONS.filter(
+    ([tab, pattern]) => !(editing && tab === 'articles') && pattern.test(text),
+  ).map(([tab]) => tab)
   // Never offer a chip for a tab that isn't on the board.
   const shown = (tab: BoardTab): boolean => !HIDDEN_TABS.has(tab)
   return unique([...fromTools, ...fromText])

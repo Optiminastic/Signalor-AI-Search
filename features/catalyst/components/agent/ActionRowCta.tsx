@@ -27,6 +27,16 @@ function DfyLocked(): JSX.Element {
   )
 }
 
+/** The Page Enhancer on the action's page, scanning it and opening the section that fixes it. */
+function enhancerPath(action: AgentAction): string {
+  const page = action.page_url ? `page=${encodeURIComponent(action.page_url)}&` : ''
+  return `content?${page}fix=${action.action_id}`
+}
+
+function enhancerLabel(action: AgentAction): string {
+  return action.rewrite_ready ? 'Review rewrite' : 'Fix with agent'
+}
+
 /** The CTA column is wider on On-site rows, which carry the auto-fix and DFY buttons. */
 export function ctaWidth(group: string): string {
   return group === 'On-site' ? 'w-[300px]' : 'w-[104px]'
@@ -51,12 +61,12 @@ export function ActionRowCta({
   if (group === 'Content') {
     const newPage = taskTypeOf(action) === 'page'
     const href = newPage
-      ? brandPath(`optimisation?tab=drafts&action=${action.action_id}`)
-      : brandPath('optimisation?tab=enhance&enhance=1')
+      ? brandPath(`content?action=${action.action_id}`)
+      : brandPath(enhancerPath(action))
     return (
       <TransitionLink href={href} className={BRAND}>
         <Sparkles size={13} />
-        {newPage ? 'Draft with Agent' : 'Open Page Enhancer'}
+        {newPage ? 'Draft with Agent' : enhancerLabel(action)}
       </TransitionLink>
     )
   }

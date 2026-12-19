@@ -12,6 +12,8 @@ export interface CenterDialogProps {
   header: ReactNode
   children: ReactNode
   onClose: () => void
+  /** Wider panel for forms with a side tab list. */
+  wide?: boolean
 }
 
 function useDialogKeys(onClose: () => void): void {
@@ -29,7 +31,7 @@ function useDialogKeys(onClose: () => void): void {
   }, [onClose])
 }
 
-function Panel({ label, header, children, onClose }: CenterDialogProps): JSX.Element {
+function Panel({ label, header, children, onClose, wide }: CenterDialogProps): JSX.Element {
   return (
     <div
       role="dialog"
@@ -39,7 +41,7 @@ function Panel({ label, header, children, onClose }: CenterDialogProps): JSX.Ele
       onClick={onClose}
     >
       <div
-        className="cat-rise flex max-h-[calc(100vh-32px)] w-full max-w-[540px] flex-col overflow-hidden rounded-2xl border border-[var(--cat-card-border)] bg-[var(--cat-card)] shadow-2xl"
+        className={`cat-rise flex max-h-[calc(100vh-32px)] w-full ${wide ? 'max-w-[860px]' : 'max-w-[540px]'} flex-col overflow-hidden rounded-2xl border border-[var(--cat-card-border)] bg-[var(--cat-card)] shadow-2xl`}
         onClick={e => e.stopPropagation()}
       >
         <div className="flex items-start justify-between gap-3 px-5 pt-5 pb-3">

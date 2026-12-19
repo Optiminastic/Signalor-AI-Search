@@ -36,16 +36,29 @@ const sectionSchema = z.object({
   targets_total: z.number(),
   targets_present: z.number(),
   added: z.object({ primary: z.number(), local: z.number(), link: z.number() }),
+  /** Open Actions (ids) this section's rewrite fixes. */
+  fixes: z.array(z.number()).default([]),
 })
 export type PageSection = z.infer<typeof sectionSchema>
 
-const auditSchema = z.object({
+const scanSchema = z.object({
   url: z.string(),
   title: z.string().default(''),
   score: z.number(),
   sections: z.array(sectionSchema),
   check_passed: z.boolean(),
   check_issues: z.array(z.string()).default([]),
+  /** Actions no rewrite could fix without facts the brand hasn't given. */
+  needs_facts: z.array(z.object({ action_id: z.number(), missing: z.string() })).default([]),
+  /** False on scans saved before actions were matched to sections. */
+  actions_linked: z.boolean().default(false),
+  /** When this scan ran (ISO). Missing only on very old saves. */
+  scanned_at: z.string().nullable().default(null),
+})
+
+const auditSchema = scanSchema.extend({
+  /** The scan this one replaced, kept so a rescan can be compared with it. */
+  previous: scanSchema.nullable().default(null),
 })
 export type PageSectionAudit = z.infer<typeof auditSchema>
 
@@ -93,4 +106,45 @@ export async function scanPageSections(
     { signal: AbortSignal.timeout(SCAN_TIMEOUT_MS) },
   )
   return z.object({ audit: auditSchema }).parse(data).audit
+}
+
+export const pageFindingSchema = z.object({
+  action_id: z.number(),
+  title: z.string(),
+  description: z.string().default(''),
+})
+export type PageFinding = z.infer<typeof pageFindingSchema>
+
+/** Open Actions the site analysis found on this page (the same GET as the saved audit). */
+export async function getPageFindings(
+  slug: string,
+  userEmail: string,
+  url: string,
+): Promise<PageFinding[]> {
+  const data = await apiGet<unknown>(base(slug), { params: { email: email(userEmail), url } })
+  return z.object({ findings: z.array(pageFindingSchema).default([]) }).parse(data).findings
+}
+
+/** Save facts the agent asked for; the next scan and its fact check use them. */
+export async function saveOwnerFact(slug: string, userEmail: string, text: string): Promise<void> {
+  await apiPost<unknown>(`${base(slug)}facts/`, { email: email(userEmail), text })
+}
+
+/** Fetching and cleaning a page the first time takes a few seconds; then it's cached. */
+const PREVIEW_TIMEOUT_MS = 30_000
+
+/**
+ * A script-free copy of one of the brand's pages (markup and styles only), for the
+ * Page Enhancer preview. Shown in a sandboxed frame, so nothing on it can run.
+ */
+export async function getPagePreview(
+  slug: string,
+  userEmail: string,
+  url: string,
+): Promise<string> {
+  const data = await apiGet<unknown>(`${base(slug)}preview/`, {
+    params: { email: email(userEmail), url },
+    signal: AbortSignal.timeout(PREVIEW_TIMEOUT_MS),
+  })
+  return z.object({ html: z.string() }).parse(data).html
 }

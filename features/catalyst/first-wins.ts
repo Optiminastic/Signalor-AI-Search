@@ -40,7 +40,7 @@ export function buildFirstWins(input: FirstWinsInput): FirstWin[] {
       title: 'Draft or enhance one page',
       description: 'Write a page that answers a prompt you are missing.',
       cta: 'Open Content',
-      href: input.brandPath('optimisation'),
+      href: input.brandPath('content'),
       done: input.hasFinishedDraft,
     },
   ]
