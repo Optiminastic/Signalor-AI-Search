@@ -16,6 +16,8 @@ export type TrackerSlug =
   | 'claude'
 
 export interface TrackerCard {
+  /** Short category label shown above the title. */
+  tag?: string
   title: string
   body: string
 }

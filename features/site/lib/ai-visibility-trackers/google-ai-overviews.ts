@@ -104,28 +104,34 @@ export const GOOGLE_AI_OVERVIEWS: TrackerEngine = {
   ],
   shapes: [
     {
+      tag: 'Indexing',
       title: 'Start with indexing',
       body: "Overviews draw on Google's index. Blocking Google-Extended does not remove you from them.",
     },
     {
+      tag: 'Answer format',
       title: 'Lead with the answer',
       body: 'A short, direct answer under a clear heading is easier to use.',
     },
     {
+      tag: 'Trust signals',
       title: 'Show who wrote it',
       body: 'Visible dates, authors and first-hand detail help readers trust the page.',
     },
   ],
   missing: [
     {
+      tag: 'Trigger',
       title: 'No Overview for the search',
       body: 'Some searches never show one, so there is nothing to appear in.',
     },
     {
+      tag: 'Eligibility',
       title: 'Page not eligible',
       body: 'A page Google cannot index or show as a snippet cannot be a source.',
     },
     {
+      tag: 'Clarity',
       title: 'Competitors answer more directly',
       body: 'Pages with a short, clear answer under a plain heading are easier to use.',
     },

@@ -12,9 +12,9 @@ interface TrackerEngineTabsProps {
 /** Row of links between the six engine pages; scrolls sideways on phones. */
 export function TrackerEngineTabs({ current }: TrackerEngineTabsProps): React.JSX.Element {
   return (
-    <nav aria-label="AI engines" className="border-border relative border-t">
-      <GridCornerHandles top />
-      <ul className="flex gap-2 overflow-x-auto px-6 py-4 lg:justify-center lg:px-12">
+    <nav aria-label="AI engines" className="border-border relative border-b">
+      <GridCornerHandles bottom />
+      <ul className="flex gap-2 overflow-x-auto px-6 py-3.5 lg:justify-center lg:px-12">
         {TRACKER_ENGINES.map(engine => {
           const active = engine.slug === current
           return (

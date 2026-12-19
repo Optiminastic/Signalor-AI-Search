@@ -40,8 +40,8 @@ export function TrackerPage({ engine }: TrackerPageProps): React.JSX.Element {
       <PageBackdrop />
       <div className="border-border relative mx-auto max-w-6xl border-x">
         <GridCornerHandles top bottom />
-        <TrackerHero engine={engine} />
         <TrackerEngineTabs current={engine.slug} />
+        <TrackerHero engine={engine} />
         <TrackerFeatures engine={engine} />
         <TrackerExplainer engine={engine} />
         <TrackerSteps engine={engine} />

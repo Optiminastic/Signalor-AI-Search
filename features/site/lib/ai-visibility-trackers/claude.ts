@@ -91,28 +91,34 @@ export const CLAUDE: TrackerEngine = {
   steps: PROMPT_STEPS('Claude', 'records comparisons, caveats and sources from'),
   shapes: [
     {
+      tag: 'Crawler access',
       title: 'Know the three bots',
       body: 'ClaudeBot collects for training, Claude-SearchBot supports search results and Claude-User fetches pages a user asks about.',
     },
     {
+      tag: 'Comparisons',
       title: 'Publish honest comparisons',
       body: 'Clear pages on who you suit, and who you do not, are useful evidence.',
     },
     {
+      tag: 'Public docs',
       title: 'Keep docs open',
       body: 'Public documentation and pricing help an assistant answer detailed questions.',
     },
   ],
   missing: [
     {
+      tag: 'Information',
       title: 'Little public detail',
       body: 'Claude can only compare what is described clearly somewhere it can find.',
     },
     {
+      tag: 'Docs',
       title: 'Pricing and docs are hidden',
       body: 'Pages behind a login or a form are hard to use in an answer.',
     },
     {
+      tag: 'Caveats',
       title: 'A concern is never addressed',
       body: 'If a limit keeps appearing, a clear page about it can help.',
     },

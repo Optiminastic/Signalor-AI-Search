@@ -91,28 +91,34 @@ export const GEMINI: TrackerEngine = {
   steps: PROMPT_STEPS('Gemini', 'records recommendations, descriptions and sources from'),
   shapes: [
     {
+      tag: 'Google controls',
       title: 'Decide on Google-Extended',
       body: 'This robots.txt token controls whether Google may use your content for Gemini training and grounding. It does not affect Google Search.',
     },
     {
+      tag: 'Entity clarity',
       title: 'Make your entity clear',
       body: 'One name, one category and Organization schema reduce mix-ups with similar brands.',
     },
     {
+      tag: 'Search strength',
       title: 'Stay strong in Search',
       body: 'When Gemini checks the web, it relies on what it can find about you.',
     },
   ],
   missing: [
     {
+      tag: 'Entity',
       title: 'Brand name is unclear',
       body: 'A name shared with other companies can lead to mix-ups.',
     },
     {
+      tag: 'Search',
       title: 'Weak web presence',
       body: 'Answers that use search rely on what can be found about you.',
     },
     {
+      tag: 'Facts',
       title: 'Conflicting information',
       body: 'Different prices or descriptions across sites weaken an answer.',
     },

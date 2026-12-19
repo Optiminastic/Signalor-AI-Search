@@ -93,28 +93,34 @@ export const CHATGPT: TrackerEngine = {
   steps: PROMPT_STEPS('ChatGPT', 'records mentions, position, sentiment and sources from'),
   shapes: [
     {
+      tag: 'Crawler access',
       title: 'Let search bots in',
       body: 'Allow OAI-SearchBot so your pages can appear in ChatGPT search. GPTBot is for model training and is a separate choice.',
     },
     {
+      tag: 'Third-party proof',
       title: 'Earn third-party mentions',
       body: 'Reviews, comparisons and forum threads shape which brands get shortlisted.',
     },
     {
+      tag: 'Page content',
       title: 'Answer the question directly',
       body: 'Put clear facts, pricing and use cases near the top of your key pages.',
     },
   ],
   missing: [
     {
+      tag: 'Awareness',
       title: 'Little for ChatGPT to find',
       body: 'Newer or smaller brands may have too little public coverage to be picked up.',
     },
     {
+      tag: 'Competition',
       title: 'Competitors have more coverage',
       body: 'Brands with more reviews and articles are easier to name.',
     },
     {
+      tag: 'Access',
       title: 'Search bot blocked',
       body: 'If OAI-SearchBot cannot read your pages, ChatGPT search cannot use them.',
     },

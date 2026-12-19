@@ -104,28 +104,34 @@ export const GOOGLE_AI_MODE: TrackerEngine = {
   ],
   shapes: [
     {
+      tag: 'Indexing',
       title: 'Be indexed and snippet-eligible',
       body: 'AI Mode draws on Google Search, so Googlebot access and indexing come first.',
     },
     {
+      tag: 'Topic coverage',
       title: 'Cover the whole topic',
       body: 'Pages that handle comparisons, pricing and use cases can match more of the related searches.',
     },
     {
+      tag: 'Consistency',
       title: 'Keep facts consistent',
       body: 'Match your product details across your site, profiles and listings.',
     },
   ],
   missing: [
     {
+      tag: 'Indexing',
       title: 'Page not indexed',
       body: 'A page Google cannot index or show in results is unlikely to be used.',
     },
     {
+      tag: 'Coverage',
       title: 'One angle only',
       body: 'Pricing, comparison and setup questions each need a clear answer somewhere.',
     },
     {
+      tag: 'Facts',
       title: 'Facts differ across sources',
       body: 'Conflicting prices or features make an answer harder to trust.',
     },

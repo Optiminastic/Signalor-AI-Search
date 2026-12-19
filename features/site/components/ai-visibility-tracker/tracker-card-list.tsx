@@ -23,6 +23,17 @@ export function TrackerCardList({ title, cards, marker }: TrackerCardListProps):
               }
             />
             <div>
+              {card.tag && (
+                <p
+                  className={
+                    marker === 'do'
+                      ? 'text-success mb-1 text-[11px] font-semibold tracking-[0.14em] uppercase'
+                      : 'text-primary-ink mb-1 text-[11px] font-semibold tracking-[0.14em] uppercase'
+                  }
+                >
+                  {card.tag}
+                </p>
+              )}
               <p className="text-foreground text-[15px] font-semibold">{card.title}</p>
               <p className="text-muted-foreground mt-1 text-sm leading-relaxed">{card.body}</p>
             </div>

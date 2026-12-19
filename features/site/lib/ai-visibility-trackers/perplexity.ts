@@ -91,28 +91,34 @@ export const PERPLEXITY: TrackerEngine = {
   steps: PROMPT_STEPS('Perplexity', 'records citations, their order and the brands named by'),
   shapes: [
     {
+      tag: 'Crawler access',
       title: 'Allow PerplexityBot',
       body: 'Check robots.txt and firewall rules so your pages can be indexed.',
     },
     {
+      tag: 'Citable facts',
       title: 'Publish citable facts',
       body: 'Original data, clear definitions and comparison tables give an answer something to quote.',
     },
     {
+      tag: 'Source placement',
       title: 'Get onto cited sites',
       body: 'Target the reviews and lists that already appear for your prompts.',
     },
   ],
   missing: [
     {
+      tag: 'Access',
       title: 'PerplexityBot blocked',
       body: 'If the bot cannot read your page, Perplexity cannot cite it.',
     },
     {
+      tag: 'Presence',
       title: 'Not on the cited review sites',
       body: 'Perplexity often leans on lists and reviews, so a missing listing becomes a missing citation.',
     },
     {
+      tag: 'Quotability',
       title: 'Pages lack specific facts',
       body: 'Clear numbers, definitions and tables give an answer something to cite.',
     },

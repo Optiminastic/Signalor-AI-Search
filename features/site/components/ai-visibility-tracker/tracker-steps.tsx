@@ -1,3 +1,4 @@
+import { SignalRings } from '@/features/site/components/ai-visibility-tracker/signal-rings'
 import { ToolSection } from '@/features/site/components/tools/tool-section'
 import type { TrackerEngine } from '@/features/site/lib/ai-visibility-trackers'
 
@@ -5,7 +6,7 @@ interface TrackerStepsProps {
   engine: TrackerEngine
 }
 
-/** What to do with the results, then the three steps from question to fix. */
+/** What to do with the results, then the three steps on a dark band. */
 export function TrackerSteps({ engine }: TrackerStepsProps): React.JSX.Element {
   const soon = engine.status === 'soon'
   return (
@@ -25,20 +26,23 @@ export function TrackerSteps({ engine }: TrackerStepsProps): React.JSX.Element {
         </div>
       }
     >
-      <h3 className="text-foreground text-[17px] font-semibold tracking-tight">
-        {soon ? 'Three things to do today' : 'From question to fix'}
-      </h3>
-      <ol className="mt-4 grid gap-4 md:grid-cols-3">
-        {engine.steps.map((step, index) => (
-          <li key={step.title} className="ring-border rounded-xl bg-white p-5 shadow-xs ring-1">
-            <span className="bg-primary/10 text-primary-ink grid h-7 w-7 place-items-center rounded-full text-[13px] font-semibold tabular-nums">
-              {index + 1}
-            </span>
-            <p className="text-foreground mt-3 text-[15px] font-semibold">{step.title}</p>
-            <p className="text-muted-foreground mt-1.5 text-sm leading-relaxed">{step.body}</p>
-          </li>
-        ))}
-      </ol>
+      <div className="relative overflow-hidden rounded-2xl bg-neutral-950 px-6 py-10 ring-1 ring-white/10 sm:px-10 sm:py-12">
+        <SignalRings className="text-primary/40 -right-40 -bottom-48 h-[560px] w-[560px]" />
+        <h3 className="relative text-3xl font-semibold tracking-tight text-white sm:text-4xl">
+          {soon ? 'Three things to do today' : 'From question to fix'}
+        </h3>
+        <ol className="relative mt-8 grid gap-6 md:grid-cols-3">
+          {engine.steps.map((step, index) => (
+            <li key={step.title} className="border-t border-white/15 pt-5">
+              <span className="text-primary text-[11px] font-semibold tracking-[0.16em] uppercase">
+                Step {index + 1}
+              </span>
+              <p className="mt-2 text-[16px] font-semibold text-white">{step.title}</p>
+              <p className="mt-1.5 text-[13.5px] leading-relaxed text-white/65">{step.body}</p>
+            </li>
+          ))}
+        </ol>
+      </div>
     </ToolSection>
   )
 }
