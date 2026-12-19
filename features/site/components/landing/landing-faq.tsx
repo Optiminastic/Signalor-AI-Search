@@ -4,6 +4,8 @@ import { useState } from 'react'
 import { ChevronDown } from '@/features/site/components/icons'
 import { cn } from '@/features/site/lib/utils'
 import { CornerDiamonds } from '@/features/site/components/ui/intersection-diamonds'
+import { Reveal } from '@/features/site/components/motion/reveal'
+import { Stagger, StaggerItem } from '@/features/site/components/motion/stagger'
 
 const DEFAULT_FAQ_ITEMS: { question: string; answer: string }[] = [
   {
@@ -73,7 +75,7 @@ export function LandingFaq({
       aria-labelledby={headingId}
     >
       <CornerDiamonds top />
-      <div className="mx-auto max-w-3xl text-center">
+      <Reveal className="mx-auto max-w-3xl text-center">
         <h2
           id={headingId}
           className="text-foreground font-sans text-4xl font-bold tracking-tight sm:text-5xl"
@@ -83,16 +85,16 @@ export function LandingFaq({
         <p className="text-muted-foreground mx-auto mt-4 max-w-xl text-base leading-relaxed font-normal sm:text-lg">
           {description}
         </p>
-      </div>
+      </Reveal>
 
       <div className="mx-auto mt-12 max-w-3xl">
-        <ul className="border-t border-black/10">
+        <Stagger as="ul" className="border-t border-black/10">
           {items.map((item, index) => {
             const isOpen = openIndex === index
             const panelId = `faq-panel-${index}`
             const buttonId = `faq-trigger-${index}`
             return (
-              <li key={item.question} className="border-b border-black/10">
+              <StaggerItem as="li" key={item.question} className="border-b border-black/10">
                 <h3 className="text-foreground m-0 text-base leading-snug font-medium">
                   <button
                     id={buttonId}
@@ -127,10 +129,10 @@ export function LandingFaq({
                     </p>
                   </div>
                 </div>
-              </li>
+              </StaggerItem>
             )
           })}
-        </ul>
+        </Stagger>
       </div>
     </section>
   )

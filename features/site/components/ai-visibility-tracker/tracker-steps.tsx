@@ -1,6 +1,7 @@
 import { SignalRings } from '@/features/site/components/ai-visibility-tracker/signal-rings'
 import { ToolSection } from '@/features/site/components/tools/tool-section'
 import type { TrackerEngine } from '@/features/site/lib/ai-visibility-trackers'
+import { Stagger, StaggerItem } from '@/features/site/components/motion/stagger'
 
 interface TrackerStepsProps {
   engine: TrackerEngine
@@ -31,17 +32,17 @@ export function TrackerSteps({ engine }: TrackerStepsProps): React.JSX.Element {
         <h3 className="relative text-3xl font-semibold tracking-tight text-white sm:text-4xl">
           {soon ? 'Three things to do today' : 'From question to fix'}
         </h3>
-        <ol className="relative mt-8 grid gap-6 md:grid-cols-3">
+        <Stagger as="ol" className="relative mt-8 grid gap-6 md:grid-cols-3">
           {engine.steps.map((step, index) => (
-            <li key={step.title} className="border-t border-white/15 pt-5">
+            <StaggerItem as="li" key={step.title} className="border-t border-white/15 pt-5">
               <span className="text-primary text-[11px] font-semibold tracking-[0.16em] uppercase">
                 Step {index + 1}
               </span>
               <p className="mt-2 text-[16px] font-semibold text-white">{step.title}</p>
               <p className="mt-1.5 text-[13.5px] leading-relaxed text-white/65">{step.body}</p>
-            </li>
+            </StaggerItem>
           ))}
-        </ol>
+        </Stagger>
       </div>
     </ToolSection>
   )

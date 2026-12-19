@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react'
+import { Reveal } from '@/features/site/components/motion/reveal'
 
 interface SectionHeadingProps {
   id: string
@@ -12,7 +13,7 @@ interface SectionHeadingProps {
 /** The one section header on the home page: title left, optional text, optional action right. */
 export function SectionHeading({ id, title, text, action }: SectionHeadingProps): JSX.Element {
   return (
-    <div className="flex flex-col gap-6 sm:flex-row sm:items-end sm:justify-between">
+    <Reveal className="flex flex-col gap-6 sm:flex-row sm:items-end sm:justify-between">
       <div className="max-w-xl">
         <h2
           id={id}
@@ -23,6 +24,6 @@ export function SectionHeading({ id, title, text, action }: SectionHeadingProps)
         {text && <p className="text-muted-foreground mt-3 text-[15px] leading-relaxed">{text}</p>}
       </div>
       {action && <div className="shrink-0">{action}</div>}
-    </div>
+    </Reveal>
   )
 }

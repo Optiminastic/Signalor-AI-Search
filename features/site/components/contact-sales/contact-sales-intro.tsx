@@ -105,7 +105,7 @@ export function ContactSalesIntro(): JSX.Element {
         <span className="bg-primary h-2 w-2 rounded-full" aria-hidden />
         Get in touch
       </p>
-      <h1 className="text-foreground mt-5 text-[40px] leading-[1] font-bold tracking-[-0.03em] sm:text-5xl lg:text-[56px]">
+      <h1 className="site-hero-enter text-foreground mt-5 text-[40px] leading-[1] font-bold tracking-[-0.03em] sm:text-5xl lg:text-[56px]">
         Talk to our
         <br />
         <span className="text-[#d92d20]">sales team</span>

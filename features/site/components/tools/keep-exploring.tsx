@@ -2,6 +2,7 @@ import Link from 'next/link'
 
 import { ArrowUpRight } from '@/features/site/components/icons'
 import { ToolSection } from '@/features/site/components/tools/tool-section'
+import { Stagger, StaggerItem } from '@/features/site/components/motion/stagger'
 
 export interface ExploreLink {
   href: string
@@ -22,10 +23,10 @@ export function KeepExploring({
   eyebrow = 'Keep exploring',
 }: KeepExploringProps): React.JSX.Element {
   return (
-    <ToolSection id="keep-exploring" eyebrow={eyebrow} title={title}>
-      <ul className="grid gap-4 sm:grid-cols-3">
+    <ToolSection id="keep-exploring" eyebrow={eyebrow} title={title} revealBody={false}>
+      <Stagger as="ul" className="grid gap-4 sm:grid-cols-3">
         {links.map(link => (
-          <li key={link.href}>
+          <StaggerItem as="li" key={link.href}>
             <Link
               href={link.href}
               className="group flex h-full flex-col rounded-xl border border-black/8 bg-white p-5 transition hover:-translate-y-0.5 hover:border-black/12 hover:shadow-md hover:shadow-black/5"
@@ -41,9 +42,9 @@ export function KeepExploring({
                 {link.description}
               </span>
             </Link>
-          </li>
+          </StaggerItem>
         ))}
-      </ul>
+      </Stagger>
     </ToolSection>
   )
 }

@@ -13,6 +13,7 @@ import {
   PROMPT_TRACKING_WHY,
 } from '@/features/site/lib/landing-prompt-tracking-content'
 import type { LucideIcon } from '@/features/site/components/icons'
+import { Reveal } from '@/features/site/components/motion/reveal'
 
 /**
  * Same structural pattern as {@link LandingWhySignalor}: eyebrow, headline with dashed primary span,
@@ -54,7 +55,7 @@ export function PromptTrackingWhySection({
     <section className="bg-background relative" aria-labelledby={headingId}>
       <RailDivider />
 
-      <div className="px-6 pt-14 pb-12 lg:px-12 lg:pt-16 lg:pb-14">
+      <Reveal className="px-6 pt-14 pb-12 lg:px-12 lg:pt-16 lg:pb-14">
         <h2
           id={headingId}
           className="text-foreground max-w-4xl text-3xl leading-[1.12] font-bold tracking-tight sm:text-4xl lg:text-[2.65rem] xl:text-5xl"
@@ -64,12 +65,12 @@ export function PromptTrackingWhySection({
         <p className="text-accent-foreground mt-5 max-w-2xl text-base leading-relaxed font-light lg:text-lg">
           {w.intro}
         </p>
-      </div>
+      </Reveal>
 
       <RailDivider />
 
       <div className="bg-black-10">
-        <div className="grid grid-cols-1 divide-y divide-black/6 md:grid-cols-2 md:divide-x md:divide-y-0 md:divide-black/6">
+        <Reveal className="grid grid-cols-1 divide-y divide-black/6 md:grid-cols-2 md:divide-x md:divide-y-0 md:divide-black/6">
           {/* Proof + CTAs */}
           <div className="flex flex-col gap-8 bg-white px-6 py-12 md:py-16 lg:px-12">
             <div>
@@ -239,7 +240,7 @@ export function PromptTrackingWhySection({
               </div>
             </div>
           </div>
-        </div>
+        </Reveal>
       </div>
     </section>
   )

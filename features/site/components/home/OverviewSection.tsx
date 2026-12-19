@@ -3,6 +3,8 @@ import Image from 'next/image'
 import { ENGINES } from '@/features/site/components/home/engines'
 import { HOME_CONTAINER } from '@/features/site/components/home/home-styles'
 import { cn } from '@/lib/utils'
+import { Reveal } from '@/features/site/components/motion/reveal'
+import { Stagger, StaggerItem } from '@/features/site/components/motion/stagger'
 
 interface Fact {
   value: string
@@ -19,35 +21,36 @@ const FACTS: readonly Fact[] = [
 
 function Facts(): JSX.Element {
   return (
-    <dl className="border-border mt-14 grid grid-cols-2 border-y lg:grid-cols-4">
-      {FACTS.map((fact, index) => (
-        <div
-          key={fact.label}
-          className={cn(
-            'border-border flex flex-col gap-1 py-6 pr-4',
-            index % 2 === 1 && 'border-l pl-5 lg:pl-6',
-            index >= 2 && 'border-t lg:border-t-0',
-            index === 2 && 'lg:border-l lg:pl-6',
-          )}
-        >
-          <dt className="text-muted-foreground order-2 text-[13px]">{fact.label}</dt>
-          <dd className="text-foreground order-1 text-3xl font-semibold tracking-tight tabular-nums">
-            {fact.value}
-          </dd>
-        </div>
-      ))}
-    </dl>
+    <Reveal>
+      <dl className="border-border mt-14 grid grid-cols-2 border-y lg:grid-cols-4">
+        {FACTS.map((fact, index) => (
+          <div
+            key={fact.label}
+            className={cn(
+              'border-border flex flex-col gap-1 py-6 pr-4',
+              index % 2 === 1 && 'border-l pl-5 lg:pl-6',
+              index >= 2 && 'border-t lg:border-t-0',
+              index === 2 && 'lg:border-l lg:pl-6',
+            )}
+          >
+            <dt className="text-muted-foreground order-2 text-[13px]">{fact.label}</dt>
+            <dd className="text-foreground order-1 text-3xl font-semibold tracking-tight tabular-nums">
+              {fact.value}
+            </dd>
+          </div>
+        ))}
+      </dl>
+    </Reveal>
   )
 }
 
 function EngineRow(): JSX.Element {
   return (
-    <ul
-      aria-label="AI engines Signalor checks"
-      className="mt-10 flex flex-wrap items-center gap-x-9 gap-y-4"
-    >
+    <Stagger as="ul" className="mt-10 flex flex-wrap items-center gap-x-9 gap-y-4">
       {ENGINES.map(engine => (
-        <li
+        <StaggerItem
+          as="li"
+          effect="pop"
           key={engine.name}
           className="text-foreground/75 flex items-center gap-2 text-[14px] font-medium"
         >
@@ -59,9 +62,9 @@ function EngineRow(): JSX.Element {
             className={cn('size-5', engine.invertInDark && 'dark:invert')}
           />
           {engine.name}
-        </li>
+        </StaggerItem>
       ))}
-    </ul>
+    </Stagger>
   )
 }
 

@@ -88,7 +88,7 @@ export default function MonitorBrandMentionsAiSearchPage(): JSX.Element {
           <p className="text-muted-foreground mb-4 text-sm font-medium tracking-wide uppercase">
             Guide
           </p>
-          <h1 className="mb-6 text-4xl font-bold tracking-tight sm:text-5xl">
+          <h1 className="site-hero-enter mb-6 text-4xl font-bold tracking-tight sm:text-5xl">
             Tools to monitor brand mentions in AI search results
           </h1>
           <p className="text-muted-foreground text-lg">

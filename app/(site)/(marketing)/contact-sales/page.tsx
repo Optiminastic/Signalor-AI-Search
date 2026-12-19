@@ -53,7 +53,7 @@ export default function ContactSalesPage(): JSX.Element {
           <div className="relative grid w-full items-center gap-12 lg:grid-cols-[minmax(0,4fr)_minmax(0,7fr)] lg:gap-12">
             <ContactSalesIntro />
 
-            <div className="rounded-3xl border border-black/[0.06] bg-white p-6 shadow-[0_24px_60px_-24px_rgba(16,24,40,0.18)] sm:px-8 sm:py-6">
+            <div className="site-hero-enter-late rounded-3xl border border-black/[0.06] bg-white p-6 shadow-[0_24px_60px_-24px_rgba(16,24,40,0.18)] sm:px-8 sm:py-6">
               {lead.done ? (
                 <SuccessCard />
               ) : (

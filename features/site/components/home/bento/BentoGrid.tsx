@@ -8,6 +8,7 @@ import { AnswersCard } from './AnswersCard'
 import { FixPrCard } from './FixPrCard'
 import { ScoreCard } from './ScoreCard'
 import { ShareCard } from './ShareCard'
+import { Reveal } from '@/features/site/components/motion/reveal'
 
 /** What Signalor does, as four pieces of the product: two tall cards and a stacked pair. */
 export function BentoGrid(): JSX.Element {
@@ -24,12 +25,14 @@ export function BentoGrid(): JSX.Element {
           </Link>
         }
       />
-      <ul className="mt-12 grid gap-4 md:grid-cols-2">
-        <ScoreCard />
-        <AnswersCard />
-        <ShareCard />
-        <FixPrCard />
-      </ul>
+      <Reveal>
+        <ul className="mt-12 grid gap-4 md:grid-cols-2">
+          <ScoreCard />
+          <AnswersCard />
+          <ShareCard />
+          <FixPrCard />
+        </ul>
+      </Reveal>
     </section>
   )
 }

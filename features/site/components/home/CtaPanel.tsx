@@ -5,6 +5,7 @@ import { HOME_CONTAINER } from '@/features/site/components/home/home-styles'
 import { LoopVideo } from '@/features/site/components/home/LoopVideo'
 import { MotionToggle } from '@/features/site/components/home/MotionToggle'
 import { ArrowRight } from '@/features/site/components/icons'
+import { BlurWords } from '@/features/site/components/motion/blur-words'
 
 const WHITE_BUTTON =
   'inline-flex h-10 items-center gap-1.5 whitespace-nowrap rounded-lg bg-white px-4 text-[14px] font-semibold text-neutral-900 transition-[translate,background-color] hover:bg-white/90 motion-safe:hover:-translate-y-px focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white'
@@ -25,7 +26,7 @@ export function CtaPanel(): JSX.Element {
           id="home-cta-heading"
           className="mx-auto max-w-2xl text-3xl leading-[1.15] font-medium tracking-tight text-balance text-white sm:text-[2.6rem]"
         >
-          See what AI says about your brand today
+          <BlurWords text="See what AI says about your brand today" />
         </h2>
         <p className="mx-auto mt-4 max-w-lg text-[15px] leading-relaxed text-white/80">
           Your free GEO score in about 60 seconds. No sign-up and no card needed.

@@ -13,6 +13,8 @@ import {
 import { PromptTrackingChatAnswerParts } from '@/features/site/components/landing/prompt-tracking-chat-answer-parts'
 import { RailDivider } from '@/features/site/components/landing/rail-divider'
 import { cn } from '@/features/site/lib/utils'
+import { Stagger, StaggerItem } from '@/features/site/components/motion/stagger'
+import { Reveal } from '@/features/site/components/motion/reveal'
 
 const ENGINE_LOGO_BY_NAME: Record<string, string> = {
   ChatGPT: '/logos/chatgpt.svg',
@@ -506,7 +508,7 @@ export function PromptTrackingFeaturesGrid({
   return (
     <section className="relative" aria-labelledby={headingId}>
       <RailDivider />
-      <div className="px-6 pt-14 pb-12 lg:px-12 lg:pt-16 lg:pb-14">
+      <Reveal className="px-6 pt-14 pb-12 lg:px-12 lg:pt-16 lg:pb-14">
         <h2
           id={headingId}
           className="text-foreground max-w-4xl text-3xl leading-[1.12] font-bold tracking-tight sm:text-4xl lg:text-[2.65rem] xl:text-5xl"
@@ -516,35 +518,37 @@ export function PromptTrackingFeaturesGrid({
         <p className="text-accent-foreground mt-5 max-w-2xl text-base leading-relaxed font-light lg:text-lg">
           {intro.description}
         </p>
-      </div>
+      </Reveal>
       <RailDivider />
       <div className="bg-black-10">
-        <div className="grid grid-cols-1 divide-y divide-black/6 md:grid-cols-3 md:divide-x md:divide-y-0 md:divide-black/6">
+        <Stagger className="grid grid-cols-1 divide-y divide-black/6 md:grid-cols-3 md:divide-x md:divide-y-0 md:divide-black/6">
           {row1.map(cell => (
-            <FeatureCell
-              key={cell.title}
-              title={cell.title}
-              description={cell.description}
-              mock={cell.mock}
-              theme={theme}
-            />
+            <StaggerItem key={cell.title}>
+              <FeatureCell
+                title={cell.title}
+                description={cell.description}
+                mock={cell.mock}
+                theme={theme}
+              />
+            </StaggerItem>
           ))}
-        </div>
+        </Stagger>
 
         {row2.length > 0 && (
           <>
             <RailDivider />
-            <div className="grid grid-cols-1 divide-y divide-black/6 md:grid-cols-3 md:divide-x md:divide-y-0 md:divide-black/6">
+            <Stagger className="grid grid-cols-1 divide-y divide-black/6 md:grid-cols-3 md:divide-x md:divide-y-0 md:divide-black/6">
               {row2.map(cell => (
-                <FeatureCell
-                  key={cell.title}
-                  title={cell.title}
-                  description={cell.description}
-                  mock={cell.mock}
-                  theme={theme}
-                />
+                <StaggerItem key={cell.title}>
+                  <FeatureCell
+                    title={cell.title}
+                    description={cell.description}
+                    mock={cell.mock}
+                    theme={theme}
+                  />
+                </StaggerItem>
               ))}
-            </div>
+            </Stagger>
           </>
         )}
       </div>

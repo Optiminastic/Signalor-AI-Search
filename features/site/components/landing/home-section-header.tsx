@@ -1,4 +1,5 @@
 import { cn } from '@/features/site/lib/utils'
+import { Reveal } from '@/features/site/components/motion/reveal'
 
 interface HomeSectionHeaderProps {
   eyebrow: string
@@ -54,7 +55,7 @@ export function HomeSectionHeader({
   const centered = align === 'center'
   const large = size === 'lg'
   return (
-    <div
+    <Reveal
       className={cn(
         large ? 'max-w-3xl' : 'max-w-2xl',
         centered ? 'mx-auto text-center' : 'text-left',
@@ -82,6 +83,6 @@ export function HomeSectionHeader({
           {description}
         </p>
       ) : null}
-    </div>
+    </Reveal>
   )
 }

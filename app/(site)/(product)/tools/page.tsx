@@ -20,6 +20,7 @@ import { TOOL_PREVIEWS } from '@/features/site/components/tools/tool-previews'
 import { ToolsHeroFloaters } from '@/features/site/components/tools/tools-hero-floaters'
 import { buildMetadata, faqJsonLd } from '@/features/site/lib/seo'
 import { TOOLS_FAQ } from '@/features/site/lib/tools-content'
+import { Stagger, StaggerItem } from '@/features/site/components/motion/stagger'
 
 export const metadata = buildMetadata({
   title: 'Free GEO & AI Visibility Tools',
@@ -109,13 +110,13 @@ export default function ToolsIndexPage() {
                   {TOOLS.length} free tools · no sign-up required
                 </span>
               </div>
-              <h1 className="text-foreground mt-8 text-4xl font-semibold tracking-tight text-balance sm:text-5xl lg:text-6xl">
+              <h1 className="site-hero-enter text-foreground mt-8 text-4xl font-semibold tracking-tight text-balance sm:text-5xl lg:text-6xl">
                 Free GEO &amp; AI-visibility{' '}
                 <span className="decoration-primary/60 underline decoration-dashed decoration-2 underline-offset-[6px]">
                   tools
                 </span>
               </h1>
-              <p className="text-muted-foreground mx-auto mt-5 max-w-2xl text-lg leading-relaxed text-balance">
+              <p className="site-hero-enter-late text-muted-foreground mx-auto mt-5 max-w-2xl text-lg leading-relaxed text-balance">
                 Run instant, no-signup checks on any domain — GEO score, llms.txt readiness, schema
                 coverage, competitor citation share, and domain authority. Each one runs on the same
                 engine that powers SignalorAI.
@@ -144,11 +145,14 @@ export default function ToolsIndexPage() {
             <h2 id="tools-heading" className="sr-only">
               All free tools
             </h2>
-            <ul className="grid gap-5 px-6 py-10 sm:grid-cols-2 lg:grid-cols-3 lg:px-10 lg:py-12">
+            <Stagger
+              as="ul"
+              className="grid gap-5 px-6 py-10 sm:grid-cols-2 lg:grid-cols-3 lg:px-10 lg:py-12"
+            >
               {TOOLS.map(tool => {
                 const Preview = TOOL_PREVIEWS[tool.href]
                 return (
-                  <li key={tool.href}>
+                  <StaggerItem as="li" key={tool.href}>
                     <Link
                       href={tool.href}
                       className="group ring-border hover:ring-primary/40 flex h-full flex-col overflow-hidden rounded-xl bg-white shadow-sm ring-1 shadow-black/5 transition-all hover:-translate-y-0.5 hover:shadow-md"
@@ -174,10 +178,10 @@ export default function ToolsIndexPage() {
                         </span>
                       </div>
                     </Link>
-                  </li>
+                  </StaggerItem>
                 )
               })}
-            </ul>
+            </Stagger>
           </section>
 
           {/* ── FAQ (shared landing design) ─────────────────────────────────── */}

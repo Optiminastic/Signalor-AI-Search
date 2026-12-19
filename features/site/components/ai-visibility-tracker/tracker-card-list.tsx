@@ -1,4 +1,5 @@
 import type { TrackerCard } from '@/features/site/lib/ai-visibility-trackers'
+import { Stagger, StaggerItem } from '@/features/site/components/motion/stagger'
 
 interface TrackerCardListProps {
   title: string
@@ -11,9 +12,12 @@ export function TrackerCardList({ title, cards, marker }: TrackerCardListProps):
   return (
     <div>
       <h3 className="text-foreground text-[17px] font-semibold tracking-tight">{title}</h3>
-      <ul className="ring-border divide-border mt-4 divide-y overflow-hidden rounded-xl bg-white ring-1">
+      <Stagger
+        as="ul"
+        className="ring-border divide-border mt-4 divide-y overflow-hidden rounded-xl bg-white ring-1"
+      >
         {cards.map(card => (
-          <li key={card.title} className="flex gap-3 p-5">
+          <StaggerItem as="li" key={card.title} className="flex gap-3 p-5">
             <span
               aria-hidden
               className={
@@ -37,9 +41,9 @@ export function TrackerCardList({ title, cards, marker }: TrackerCardListProps):
               <p className="text-foreground text-[15px] font-semibold">{card.title}</p>
               <p className="text-muted-foreground mt-1 text-sm leading-relaxed">{card.body}</p>
             </div>
-          </li>
+          </StaggerItem>
         ))}
-      </ul>
+      </Stagger>
     </div>
   )
 }

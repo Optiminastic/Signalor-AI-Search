@@ -5,6 +5,7 @@ import { ArrowRight } from '@/features/site/components/icons'
 import { GridCornerHandles, GridHandle } from '@/features/site/components/landing/home-grid'
 import { LANDING_PRIMARY_CTA_CLASS } from '@/features/site/components/landing/constants'
 import { INTEGRATION_HUB_CARDS } from '@/features/site/lib/landing-integration-content'
+import { Stagger, StaggerItem } from '@/features/site/components/motion/stagger'
 
 type FloatingLogo = {
   name: string
@@ -95,27 +96,34 @@ const FLOATING_SLOTS = [
 function FloatingLogos(): JSX.Element {
   return (
     <div aria-hidden className="pointer-events-none absolute inset-0 hidden md:block">
-      {FLOATING_LOGOS.map(logo => (
-        <span key={logo.name} className="absolute" style={{ left: logo.left, top: logo.top }}>
-          <span
-            className="bg-card ring-border motion-safe:animate-float flex items-center justify-center rounded-full shadow-md ring-1 shadow-black/5"
-            style={{
-              width: logo.size,
-              height: logo.size,
-              animationDelay: logo.delay,
-              animationDuration: logo.duration,
-            }}
+      <Stagger className="absolute inset-0">
+        {FLOATING_LOGOS.map(logo => (
+          <StaggerItem
+            key={logo.name}
+            effect="pop"
+            className="absolute"
+            style={{ left: logo.left, top: logo.top }}
           >
-            <Image
-              src={logo.src}
-              alt=""
-              width={Math.round(logo.size * 0.46)}
-              height={Math.round(logo.size * 0.46)}
-              className="object-contain"
-            />
-          </span>
-        </span>
-      ))}
+            <span
+              className="bg-card ring-border motion-safe:animate-float flex items-center justify-center rounded-full shadow-md ring-1 shadow-black/5"
+              style={{
+                width: logo.size,
+                height: logo.size,
+                animationDelay: logo.delay,
+                animationDuration: logo.duration,
+              }}
+            >
+              <Image
+                src={logo.src}
+                alt=""
+                width={Math.round(logo.size * 0.46)}
+                height={Math.round(logo.size * 0.46)}
+                className="object-contain"
+              />
+            </span>
+          </StaggerItem>
+        ))}
+      </Stagger>
       {FLOATING_SLOTS.map(slot => (
         <span
           key={`${slot.left}-${slot.top}`}
@@ -187,11 +195,11 @@ export function IntegrationHero(): JSX.Element {
             </p>
             <h1
               id="integration-hero-heading"
-              className="text-foreground mt-3 text-4xl font-semibold tracking-tight text-balance sm:text-5xl"
+              className="site-hero-enter text-foreground mt-3 text-4xl font-semibold tracking-tight text-balance sm:text-5xl"
             >
               Plug your stack into SignalorAI
             </h1>
-            <p className="text-muted-foreground mx-auto mt-4 max-w-xl text-base leading-relaxed text-pretty sm:text-lg">
+            <p className="site-hero-enter-late text-muted-foreground mx-auto mt-4 max-w-xl text-base leading-relaxed text-pretty sm:text-lg">
               Connect Shopify and WordPress so GEO audits, scores, and recommendations use live
               catalog and CMS data - not a stale crawl snapshot.
             </p>

@@ -53,7 +53,7 @@ export function PricingHero({
         <div className="mx-auto max-w-2xl text-center">
           <h1
             id="pricing-hero-heading"
-            className="text-foreground text-4xl leading-[1.06] font-semibold tracking-tight text-balance sm:text-5xl lg:text-[3.25rem]"
+            className="site-hero-enter text-foreground text-4xl leading-[1.06] font-semibold tracking-tight text-balance sm:text-5xl lg:text-[3.25rem]"
           >
             {copy.title}
           </h1>

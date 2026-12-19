@@ -6,6 +6,7 @@ import { ProductPageRail } from '@/features/site/components/landing/product-page
 
 import { JsonLd } from '@/features/site/components/seo/json-ld'
 import { breadcrumbJsonLd, buildMetadata } from '@/features/site/lib/seo'
+import { Stagger, StaggerItem } from '@/features/site/components/motion/stagger'
 
 export const metadata: Metadata = buildMetadata({
   title: 'Sitemap | All SignalorAI Pages',
@@ -95,7 +96,7 @@ export default function SitemapPage() {
       <ProductPageRail>
         <section className="px-6 py-16 sm:py-20 lg:px-12">
           <div>
-            <h1 className="text-foreground text-3xl font-semibold tracking-tight sm:text-4xl">
+            <h1 className="site-hero-enter text-foreground text-3xl font-semibold tracking-tight sm:text-4xl">
               All SignalorAI pages
             </h1>
             <p className="mt-3 max-w-2xl text-[15px] leading-relaxed text-neutral-600">
@@ -107,9 +108,9 @@ export default function SitemapPage() {
               .
             </p>
 
-            <div className="mt-10 grid gap-10 sm:grid-cols-2 lg:grid-cols-3">
+            <Stagger className="mt-10 grid gap-10 sm:grid-cols-2 lg:grid-cols-3">
               {SITEMAP.map(group => (
-                <div key={group.title}>
+                <StaggerItem key={group.title}>
                   <h2 className="text-[11px] font-semibold tracking-[0.2em] text-neutral-900 uppercase">
                     {group.title}
                   </h2>
@@ -125,9 +126,9 @@ export default function SitemapPage() {
                       </li>
                     ))}
                   </ul>
-                </div>
+                </StaggerItem>
               ))}
-            </div>
+            </Stagger>
           </div>
         </section>
       </ProductPageRail>

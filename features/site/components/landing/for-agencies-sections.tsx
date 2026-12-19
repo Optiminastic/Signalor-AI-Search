@@ -7,6 +7,7 @@ import {
   FOR_AGENCIES_PROOF_METRICS,
 } from '@/features/site/lib/landing-for-agencies-content'
 import { cn } from '@/features/site/lib/utils'
+import { Reveal } from '@/features/site/components/motion/reveal'
 
 function TickMeter({ value, ticks = 14 }: { value: number; ticks?: number }): JSX.Element {
   const filled = Math.round((value / 100) * ticks)
@@ -214,21 +215,23 @@ function AgencyStats(): JSX.Element {
               without spreadsheets.
             </p>
           </div>
-          <dl className="grid gap-x-10 gap-y-10 px-6 py-14 sm:grid-cols-2 sm:px-10 lg:py-20">
-            {FOR_AGENCIES_PROOF_METRICS.map(stat => (
-              <div
-                key={stat.label}
-                className="border-foreground/15 hover:border-primary border-l-2 pl-4 transition-colors duration-200"
-              >
-                <dd className="text-foreground text-3xl font-semibold tracking-tight tabular-nums sm:text-4xl">
-                  {stat.value}
-                </dd>
-                <dt className="text-muted-foreground mt-2 max-w-[14rem] text-sm leading-relaxed text-pretty">
-                  {stat.label}
-                </dt>
-              </div>
-            ))}
-          </dl>
+          <Reveal>
+            <dl className="grid gap-x-10 gap-y-10 px-6 py-14 sm:grid-cols-2 sm:px-10 lg:py-20">
+              {FOR_AGENCIES_PROOF_METRICS.map(stat => (
+                <div
+                  key={stat.label}
+                  className="border-foreground/15 hover:border-primary border-l-2 pl-4 transition-colors duration-200"
+                >
+                  <dd className="text-foreground text-3xl font-semibold tracking-tight tabular-nums sm:text-4xl">
+                    {stat.value}
+                  </dd>
+                  <dt className="text-muted-foreground mt-2 max-w-[14rem] text-sm leading-relaxed text-pretty">
+                    {stat.label}
+                  </dt>
+                </div>
+              ))}
+            </dl>
+          </Reveal>
         </div>
       </div>
     </section>

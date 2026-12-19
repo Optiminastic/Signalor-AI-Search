@@ -11,6 +11,7 @@ import { AudienceSwitch } from '@/features/site/components/pricing/audience-swit
 import type { PricingAudience } from '@/features/site/components/pricing/audience-switch'
 import { AGENCY_PLANS, PLANS } from '@/features/site/components/pricing/plans'
 import { cn } from '@/lib/utils'
+import { Reveal } from '@/features/site/components/motion/reveal'
 
 function Banner(): JSX.Element {
   return (
@@ -45,17 +46,19 @@ export function PricingTeaser(): JSX.Element {
     <section aria-labelledby="home-pricing-heading" className={`${HOME_CONTAINER} py-20 sm:py-28`}>
       <Banner />
       <AudienceSwitch audience={audience} onSelect={setAudience} className="mt-10" />
-      <ul
-        className={cn(
-          'mx-auto mt-8 grid gap-4 md:grid-cols-2',
-          plans.length > 2 ? 'lg:grid-cols-3' : 'max-w-3xl',
-          plans.length === 1 && 'max-w-md md:grid-cols-1',
-        )}
-      >
-        {plans.map(plan => (
-          <HomePlanCard key={plan.id} plan={plan} />
-        ))}
-      </ul>
+      <Reveal>
+        <ul
+          className={cn(
+            'mx-auto mt-8 grid gap-4 md:grid-cols-2',
+            plans.length > 2 ? 'lg:grid-cols-3' : 'max-w-3xl',
+            plans.length === 1 && 'max-w-md md:grid-cols-1',
+          )}
+        >
+          {plans.map(plan => (
+            <HomePlanCard key={plan.id} plan={plan} />
+          ))}
+        </ul>
+      </Reveal>
       <p className="text-muted-foreground mt-6 text-center text-[13px]">
         Prices in GBP.{' '}
         <Link

@@ -4,21 +4,22 @@ import Link from 'next/link'
 import { HOW_IT_WORKS_STEPS } from '@/features/landing/how-it-works-data'
 import { HOME_CONTAINER } from '@/features/site/components/home/home-styles'
 import { ArrowRight } from '@/features/site/components/icons'
+import { Stagger, StaggerItem } from '@/features/site/components/motion/stagger'
 
 const WHITE_BUTTON =
   'inline-flex h-10 items-center gap-1.5 whitespace-nowrap rounded-lg bg-white px-4 text-[14px] font-semibold text-neutral-900 transition-[translate,background-color] hover:bg-white/90 motion-safe:hover:-translate-y-px focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white'
 
 function Steps(): JSX.Element {
   return (
-    <ol className="mt-12 grid gap-x-8 gap-y-8 sm:grid-cols-2 lg:grid-cols-4">
+    <Stagger as="ol" className="mt-12 grid gap-x-8 gap-y-8 sm:grid-cols-2 lg:grid-cols-4">
       {HOW_IT_WORKS_STEPS.map(step => (
-        <li key={step.n} className="border-t border-white/15 pt-5">
+        <StaggerItem as="li" key={step.n} className="border-t border-white/15 pt-5">
           <span className="text-[13px] font-semibold text-white/50 tabular-nums">{step.n}</span>
           <h3 className="mt-2 text-[16px] font-semibold text-white">{step.title}</h3>
           <p className="mt-1.5 text-[13.5px] leading-relaxed text-white/65">{step.body}</p>
-        </li>
+        </StaggerItem>
       ))}
-    </ol>
+    </Stagger>
   )
 }
 

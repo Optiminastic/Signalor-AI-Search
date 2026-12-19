@@ -1692,3 +1692,25 @@ html.theme-transitioning .cat-vt-panel {
   background-size: 56px 56px;
   mask-image: radial-gradient(ellipse 75% 70% at 50% 35%, #000 35%, transparent 100%);
 }
+
+/* Marketing hero entrance: plays on load, from soft and slightly blurred to sharp.
+   Starts above zero opacity so the headline still counts as painted for LCP. */
+@keyframes site-hero-enter {
+  from {
+    opacity: 0.2;
+    filter: blur(8px);
+    transform: translateY(8px);
+  }
+}
+.site-hero-enter {
+  animation: site-hero-enter 0.7s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.site-hero-enter-late {
+  animation: site-hero-enter 0.7s cubic-bezier(0.22, 1, 0.36, 1) 0.12s both;
+}
+@media (prefers-reduced-motion: reduce) {
+  .site-hero-enter,
+  .site-hero-enter-late {
+    animation: none;
+  }
+}

@@ -8,6 +8,7 @@ import {
   GridHandle,
   MeasureBox,
 } from '@/features/site/components/landing/home-grid'
+import { BlurWords } from '@/features/site/components/motion/blur-words'
 
 /**
  * Pre-footer CTA, shared across all marketing pages: pitch + actions on the
@@ -33,7 +34,7 @@ export function HomeCta(): JSX.Element {
               id="home-cta-heading"
               className="text-foreground mt-3 max-w-lg text-3xl font-semibold tracking-tight text-balance sm:text-4xl xl:text-[2.75rem] xl:leading-[1.1]"
             >
-              Turn AI search into your highest-intent pipeline
+              <BlurWords text="Turn AI search into your highest-intent pipeline" />
             </h2>
             <p className="text-muted-foreground mt-4 max-w-md text-base leading-relaxed text-pretty sm:text-lg">
               Run a free GEO audit, track citations across models, and ship fixes that change how{' '}

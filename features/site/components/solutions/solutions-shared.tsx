@@ -6,6 +6,8 @@ import { Button } from '@/features/site/components/ui/button'
 import { LANDING_PRIMARY_CTA_CLASS } from '@/features/site/components/landing/constants'
 import { RailDivider } from '@/features/site/components/landing/rail-divider'
 import { cn } from '@/features/site/lib/utils'
+import { Reveal } from '@/features/site/components/motion/reveal'
+import { RiseIn } from '@/features/site/components/motion/rise-in'
 
 export function SolutionsHero({
   heading,
@@ -27,7 +29,7 @@ export function SolutionsHero({
       <div className="px-6 pt-10 pb-12 lg:px-12 lg:pt-14 lg:pb-16">
         <h1
           id="solutions-hero-heading"
-          className="text-foreground max-w-4xl text-4xl leading-[1.08] font-bold tracking-tight sm:text-5xl lg:text-[3.25rem]"
+          className="site-hero-enter text-foreground max-w-4xl text-4xl leading-[1.08] font-bold tracking-tight sm:text-5xl lg:text-[3.25rem]"
         >
           {heading}
           {highlight ? (
@@ -37,7 +39,7 @@ export function SolutionsHero({
             </>
           ) : null}
         </h1>
-        <p className="text-accent-foreground mt-6 max-w-2xl text-base leading-relaxed font-light lg:text-lg">
+        <p className="site-hero-enter-late text-accent-foreground mt-6 max-w-2xl text-base leading-relaxed font-light lg:text-lg">
           {description}
         </p>
         <div className="mt-8 flex flex-col items-start gap-3 sm:flex-row sm:items-center sm:gap-4">
@@ -87,24 +89,30 @@ export function SolutionsSection({
     >
       <RailDivider />
       <div className="px-6 pt-14 pb-12 lg:px-12 lg:pt-16 lg:pb-16">
-        <h2
-          id={headingId}
-          className="text-foreground max-w-4xl text-3xl leading-[1.12] font-bold tracking-tight sm:text-4xl lg:text-[2.5rem]"
-        >
-          {heading}
-          {highlight ? (
-            <>
-              {' '}
-              <span className="text-primary-ink">{highlight}</span>
-            </>
+        <Reveal>
+          <h2
+            id={headingId}
+            className="text-foreground max-w-4xl text-3xl leading-[1.12] font-bold tracking-tight sm:text-4xl lg:text-[2.5rem]"
+          >
+            {heading}
+            {highlight ? (
+              <>
+                {' '}
+                <span className="text-primary-ink">{highlight}</span>
+              </>
+            ) : null}
+          </h2>
+          {description ? (
+            <p className="text-accent-foreground mt-5 max-w-2xl text-base leading-relaxed font-light lg:text-lg">
+              {description}
+            </p>
           ) : null}
-        </h2>
-        {description ? (
-          <p className="text-accent-foreground mt-5 max-w-2xl text-base leading-relaxed font-light lg:text-lg">
-            {description}
-          </p>
+        </Reveal>
+        {children ? (
+          <Reveal className="mt-10 lg:mt-12" delay={0.08}>
+            {children}
+          </Reveal>
         ) : null}
-        {children ? <div className="mt-10 lg:mt-12">{children}</div> : null}
       </div>
     </section>
   )
@@ -222,7 +230,7 @@ export function SolutionsBottomCTA({
     <section className="relative bg-transparent" aria-labelledby="solutions-bottom-cta-heading">
       <RailDivider />
       <div className="px-6 py-14 lg:px-12 lg:py-20">
-        <div className="relative overflow-hidden rounded-none border border-black/8 bg-white p-8 shadow-lg sm:p-12 lg:p-14">
+        <RiseIn className="relative overflow-hidden rounded-none border border-black/8 bg-white p-8 shadow-lg sm:p-12 lg:p-14">
           <h2
             id="solutions-bottom-cta-heading"
             className="text-foreground max-w-3xl text-3xl leading-[1.1] font-bold tracking-tight sm:text-4xl lg:text-[2.25rem]"
@@ -256,7 +264,7 @@ export function SolutionsBottomCTA({
                 'linear-gradient(90deg, transparent 0%, #e04a3d 20%, #f4748f 50%, #fbbf24 80%, transparent 100%)',
             }}
           />
-        </div>
+        </RiseIn>
       </div>
     </section>
   )

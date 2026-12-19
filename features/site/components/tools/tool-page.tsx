@@ -8,6 +8,7 @@ import { HomeFaq } from '@/features/site/components/landing/home-faq'
 import { GridCornerHandles, MeasureBox } from '@/features/site/components/landing/home-grid'
 import type { ToolFaqItem } from '@/features/site/lib/tool-faqs'
 import { cn } from '@/features/site/lib/utils'
+import { Stagger, StaggerItem } from '@/features/site/components/motion/stagger'
 
 export type ToolTheme = 'orange' | 'blue' | 'emerald' | 'violet'
 
@@ -92,7 +93,7 @@ export function ToolPage({
                 <span className="text-foreground text-sm">{pillLabel(eyebrow)}</span>
               </div>
             </MeasureBox>
-            <h1 className="text-foreground mt-8 text-4xl font-semibold tracking-tight text-balance sm:text-5xl">
+            <h1 className="site-hero-enter text-foreground mt-8 text-4xl font-semibold tracking-tight text-balance sm:text-5xl">
               {title}{' '}
               {titleAccent && (
                 <span
@@ -105,7 +106,7 @@ export function ToolPage({
                 </span>
               )}
             </h1>
-            <p className="text-muted-foreground mx-auto mt-5 max-w-2xl text-lg leading-relaxed text-balance">
+            <p className="site-hero-enter-late text-muted-foreground mx-auto mt-5 max-w-2xl text-lg leading-relaxed text-balance">
               {description}
             </p>
             {secondaryDescription && <p className="sr-only">{secondaryDescription}</p>}
@@ -122,7 +123,7 @@ export function ToolPage({
           <h2 id="tool-features-heading" className="sr-only">
             Features
           </h2>
-          <div
+          <Stagger
             className={cn(
               'grid gap-6 sm:grid-cols-2 sm:gap-x-8 sm:gap-y-12',
               featuresCols === 3 && 'lg:grid-cols-3',
@@ -130,7 +131,7 @@ export function ToolPage({
             )}
           >
             {features.map(f => (
-              <div key={f.title} className="group flex flex-col">
+              <StaggerItem key={f.title} className="group flex flex-col">
                 <BlogCardFrame seed={`${theme}-${f.title}`}>
                   <span className="ring-foreground/10 grid h-12 w-12 place-items-center rounded-xl bg-white shadow-md ring-1">
                     <span className={cn('h-2.5 w-2.5 rounded-full', t.accentBg)} aria-hidden />
@@ -140,9 +141,9 @@ export function ToolPage({
                 <p className="text-muted-foreground mt-2 text-sm leading-relaxed">
                   {f.description}
                 </p>
-              </div>
+              </StaggerItem>
             ))}
-          </div>
+          </Stagger>
         </section>
 
         {extra}

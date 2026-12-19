@@ -17,6 +17,7 @@ import { GoogleAnalytics } from '@/features/site/components/analytics/google-ana
 import { ReferralCapture } from '@/features/site/components/analytics/referral-capture'
 import { CookieConsentBanner } from '@/features/site/components/cookies/cookie-consent'
 import { ChunkReloadGuard } from '@/features/site/components/system/chunk-reload-guard'
+import { SiteMotionConfig } from '@/features/site/components/motion/site-motion-config'
 import { JsonLd } from '@/features/site/components/seo/json-ld'
 import {
   buildMetadata,
@@ -77,7 +78,15 @@ export default function SiteLayout({ children }: { children: React.ReactNode }):
         <ReferralCapture />
         <AffiliateCapture />
       </Suspense>
-      <QueryProvider>{children}</QueryProvider>
+      {/* Scroll reveals start hidden; without JavaScript, show everything. */}
+      <noscript>
+        <style>
+          {'[data-reveal]{opacity:1!important;transform:none!important;filter:none!important}'}
+        </style>
+      </noscript>
+      <QueryProvider>
+        <SiteMotionConfig>{children}</SiteMotionConfig>
+      </QueryProvider>
       <CookieConsentBanner />
       <Analytics />
       <SpeedInsights />

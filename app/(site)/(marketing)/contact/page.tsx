@@ -23,7 +23,7 @@ const SERVICES_SUMMARY: readonly { tag: string; text: string; icon: LucideIcon }
 function ContactIntro(): JSX.Element {
   return (
     <div>
-      <h1 className="text-foreground text-[40px] leading-[1] font-bold tracking-[-0.03em] sm:text-5xl lg:text-[56px]">
+      <h1 className="site-hero-enter text-foreground text-[40px] leading-[1] font-bold tracking-[-0.03em] sm:text-5xl lg:text-[56px]">
         Let&apos;s get your website
         <br />
         <span className="text-[#d92d20]">growing.</span>
@@ -56,7 +56,9 @@ export default function ContactPage(): JSX.Element {
         <section className="relative px-6 py-14 lg:px-12 lg:py-16">
           <div className="relative grid w-full items-center gap-12 lg:grid-cols-[minmax(0,4fr)_minmax(0,7fr)] lg:gap-12">
             <ContactIntro />
-            <GrowthLeadCard />
+            <div className="site-hero-enter-late">
+              <GrowthLeadCard />
+            </div>
           </div>
         </section>
       </ProductPageRail>

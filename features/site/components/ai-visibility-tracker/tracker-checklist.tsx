@@ -14,6 +14,7 @@ export function TrackerChecklist({ engine }: TrackerChecklistProps): React.JSX.E
       eyebrow="Checklist"
       title={`What shapes your visibility in ${engine.name}`}
       intro="Practical places to start. None of these guarantees a mention."
+      revealBody={false}
     >
       <div className="grid gap-8 lg:grid-cols-2">
         <TrackerCardList title="Where to start" cards={engine.shapes} marker="do" />

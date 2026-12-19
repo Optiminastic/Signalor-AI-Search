@@ -9,6 +9,8 @@ import { ProductPageRail } from '@/features/site/components/landing/product-page
 import { RailDivider } from '@/features/site/components/landing/rail-divider'
 import { JsonLd } from '@/features/site/components/seo/json-ld'
 import { breadcrumbJsonLd, buildMetadata } from '@/features/site/lib/seo'
+import { Stagger, StaggerItem } from '@/features/site/components/motion/stagger'
+import { RiseIn } from '@/features/site/components/motion/rise-in'
 
 export const metadata: Metadata = buildMetadata({
   title: 'SignalorAI Creators Program | Earn 20% on Every Referral',
@@ -44,15 +46,15 @@ function HowItWorks() {
     },
   ]
   return (
-    <div className="grid gap-5 sm:grid-cols-3">
+    <Stagger className="grid gap-5 sm:grid-cols-3">
       {steps.map(s => (
-        <div key={s.n} className="rounded-xl border border-black/8 bg-white p-5">
+        <StaggerItem key={s.n} className="rounded-xl border border-black/8 bg-white p-5">
           <p className="text-primary-ink font-mono text-[11px]">{s.n}</p>
           <p className="text-foreground mt-2 text-base font-semibold">{s.title}</p>
           <p className="text-muted-foreground mt-1 text-[13px] leading-relaxed">{s.body}</p>
-        </div>
+        </StaggerItem>
       ))}
-    </div>
+    </Stagger>
   )
 }
 
@@ -84,14 +86,14 @@ function PerksGrid() {
     },
   ]
   return (
-    <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+    <Stagger className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
       {perks.map(p => (
-        <div key={p.title} className="rounded-xl border border-black/8 bg-white p-5">
+        <StaggerItem key={p.title} className="rounded-xl border border-black/8 bg-white p-5">
           <p className="text-foreground text-sm font-semibold">{p.title}</p>
           <p className="text-muted-foreground mt-1.5 text-[13px] leading-relaxed">{p.body}</p>
-        </div>
+        </StaggerItem>
       ))}
-    </div>
+    </Stagger>
   )
 }
 
@@ -149,11 +151,11 @@ export default function CreatorsProgramPage() {
         {/* Hero */}
         <section className="px-6 py-16 sm:py-20 lg:px-12">
           <div className="mx-auto max-w-3xl text-center">
-            <h1 className="text-foreground text-3xl font-semibold tracking-tight sm:text-4xl md:text-[2.65rem] md:leading-[1.05]">
+            <h1 className="site-hero-enter text-foreground text-3xl font-semibold tracking-tight sm:text-4xl md:text-[2.65rem] md:leading-[1.05]">
               Earn <span className="text-primary-ink">20%</span> for every signup. Your audience
               saves <span className="text-primary-ink">10%</span>.
             </h1>
-            <p className="text-muted-foreground mx-auto mt-4 max-w-xl text-sm leading-relaxed">
+            <p className="site-hero-enter-late text-muted-foreground mx-auto mt-4 max-w-xl text-sm leading-relaxed">
               Get a creator link in 30 seconds. Visitors land on SignalorAI with 10% off; you earn
               20% on every first paid subscription. No quotas, no waiting list, no kickoff call.
             </p>
@@ -218,7 +220,7 @@ export default function CreatorsProgramPage() {
 
         {/* Closing CTA */}
         <section className="px-6 py-16 lg:px-12">
-          <div className="mx-auto max-w-3xl rounded-2xl border border-black/8 bg-white px-6 py-10 text-center sm:px-10">
+          <RiseIn className="mx-auto max-w-3xl rounded-2xl border border-black/8 bg-white px-6 py-10 text-center sm:px-10">
             <h2 className="text-foreground text-2xl font-semibold tracking-tight sm:text-3xl">
               Ready to share SignalorAI?
             </h2>
@@ -228,7 +230,7 @@ export default function CreatorsProgramPage() {
             <div className="mt-6 flex justify-center">
               <PrimaryCta />
             </div>
-          </div>
+          </RiseIn>
         </section>
       </ProductPageRail>
     </MarketingShell>

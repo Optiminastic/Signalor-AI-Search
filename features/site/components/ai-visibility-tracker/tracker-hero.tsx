@@ -4,6 +4,7 @@ import { SignalRings } from '@/features/site/components/ai-visibility-tracker/si
 import { TrackerExampleBoard } from '@/features/site/components/ai-visibility-tracker/tracker-example-board'
 import { ArrowRight } from '@/features/site/components/icons'
 import type { TrackerEngine } from '@/features/site/lib/ai-visibility-trackers'
+import { RiseIn } from '@/features/site/components/motion/rise-in'
 
 interface TrackerHeroProps {
   engine: TrackerEngine
@@ -20,10 +21,10 @@ export function TrackerHero({ engine }: TrackerHeroProps): React.JSX.Element {
           <span className="bg-primary h-1.5 w-1.5 rounded-full" aria-hidden />
           <span className="text-foreground text-sm">AI visibility tracker · {engine.name}</span>
         </div>
-        <h1 className="text-foreground mt-7 text-4xl font-semibold tracking-tight text-balance sm:text-5xl lg:text-[56px] lg:leading-[1.05]">
+        <h1 className="site-hero-enter text-foreground mt-7 text-4xl font-semibold tracking-tight text-balance sm:text-5xl lg:text-[56px] lg:leading-[1.05]">
           {hero.headline} {hero.accent}
         </h1>
-        <p className="text-muted-foreground mx-auto mt-5 max-w-2xl text-lg leading-relaxed text-balance">
+        <p className="site-hero-enter-late text-muted-foreground mx-auto mt-5 max-w-2xl text-lg leading-relaxed text-balance">
           {hero.sub}
         </p>
         <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
@@ -48,9 +49,9 @@ export function TrackerHero({ engine }: TrackerHeroProps): React.JSX.Element {
           </p>
         )}
       </div>
-      <div className="relative mt-14">
+      <RiseIn className="relative mt-14">
         <TrackerExampleBoard example={engine.example} />
-      </div>
+      </RiseIn>
     </section>
   )
 }

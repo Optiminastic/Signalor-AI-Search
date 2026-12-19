@@ -7,6 +7,8 @@ import { ChevronDown } from '@/features/site/components/icons'
 import { GridCornerHandles, GridHandle } from '@/features/site/components/landing/home-grid'
 import { MailLink } from '@/features/site/components/mail-link'
 import { cn } from '@/features/site/lib/utils'
+import { Reveal } from '@/features/site/components/motion/reveal'
+import { Stagger, StaggerItem } from '@/features/site/components/motion/stagger'
 
 type FaqItem = { question: string; answer: string }
 
@@ -27,7 +29,8 @@ function FaqRow({ item, index, isOpen, onToggle }: FaqRowProps): JSX.Element {
   const panelId = `home-faq-panel-${index}`
   const buttonId = `home-faq-trigger-${index}`
   return (
-    <li
+    <StaggerItem
+      as="li"
       className={cn(
         'rounded-lg transition-all duration-200',
         isOpen
@@ -69,7 +72,7 @@ function FaqRow({ item, index, isOpen, onToggle }: FaqRowProps): JSX.Element {
           </p>
         </div>
       </div>
-    </li>
+    </StaggerItem>
   )
 }
 
@@ -83,7 +86,7 @@ export function HomeFaq({ items }: HomeFaqProps): JSX.Element {
         <GridHandle className="-top-[3.5px] left-[40%] -ml-[3.5px] hidden lg:block" />
         <div className="lg:divide-border grid lg:grid-cols-[2fr_3fr] lg:divide-x">
           <div className="max-lg:border-border relative max-lg:border-b">
-            <div className="px-6 py-12 lg:px-12 lg:py-14">
+            <Reveal className="px-6 py-12 lg:px-12 lg:py-14">
               <p className="text-primary-ink text-[12px] font-semibold tracking-[0.18em] uppercase">
                 FAQ
               </p>
@@ -114,10 +117,10 @@ export function HomeFaq({ items }: HomeFaqProps): JSX.Element {
                   </Link>
                 </div>
               </div>
-            </div>
+            </Reveal>
           </div>
           <div className="px-4 py-10 sm:px-8 lg:py-14 lg:pr-12">
-            <ul className="space-y-1">
+            <Stagger as="ul" className="space-y-1">
               {items.map((item, index) => (
                 <FaqRow
                   key={item.question}
@@ -127,7 +130,7 @@ export function HomeFaq({ items }: HomeFaqProps): JSX.Element {
                   onToggle={() => setOpenIndex(openIndex === index ? null : index)}
                 />
               ))}
-            </ul>
+            </Stagger>
           </div>
         </div>
       </div>

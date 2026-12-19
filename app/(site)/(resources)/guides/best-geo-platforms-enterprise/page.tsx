@@ -96,7 +96,7 @@ export default function BestGeoPlatformsEnterprisePage(): JSX.Element {
           <p className="text-muted-foreground mb-4 text-sm font-medium tracking-wide uppercase">
             Enterprise Guide
           </p>
-          <h1 className="mb-6 text-4xl font-bold tracking-tight sm:text-5xl">
+          <h1 className="site-hero-enter mb-6 text-4xl font-bold tracking-tight sm:text-5xl">
             What are the best GEO platforms for enterprise businesses to manage AI search presence?
           </h1>
           <p className="text-muted-foreground text-lg">
