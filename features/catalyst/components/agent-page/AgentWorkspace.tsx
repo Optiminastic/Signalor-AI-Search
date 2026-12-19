@@ -8,6 +8,7 @@ import { AgentChatPanel } from '@/features/catalyst/components/agent-page/AgentC
 import { AgentHome } from '@/features/catalyst/components/agent-page/AgentHome'
 import { AgentTopBar } from '@/features/catalyst/components/agent-page/AgentTopBar'
 import { AgentUiProvider } from '@/features/catalyst/components/agent-page/AgentUiContext'
+import { ArticleChatBar } from '@/features/catalyst/components/agent-page/ArticleChatBar'
 import { boardTabFrom } from '@/features/catalyst/components/agent-page/BoardTabs'
 import { useAgentChats } from '@/hooks/useAgentChats'
 import { useAgentModeChat } from '@/hooks/useAgentModeChat'
@@ -119,6 +120,7 @@ export function AgentWorkspace({
         onReplayIntro={onReplayIntro}
       />
       <div className="relative flex min-h-0 flex-1 flex-col">
+        <ArticleChatBar orgSlug={orgSlug} chat={chats.find(c => c.id === chatId)} />
         <AgentMain {...{ orgSlug, brandName, chatId, agentHref, chats }} />
       </div>
     </main>

@@ -3,6 +3,7 @@
 import { AgentLog } from '@/features/catalyst/components/agent-page/AgentLog'
 import { useAgentUi } from '@/features/catalyst/components/agent-page/AgentUiContext'
 import { AgentApprovalsPanel } from '@/features/catalyst/components/agent-page/approvals/AgentApprovalsPanel'
+import { EditingArticleCard } from '@/features/catalyst/components/agent-page/ArticleChatBar'
 import { ArticlesPanel } from '@/features/catalyst/components/agent-page/articles/ArticlesPanel'
 import {
   BoardTabs,
@@ -54,7 +55,12 @@ type PanelProps = Pick<BoardPanelProps, 'orgSlug' | 'approvals'>
 
 /** One panel per tab. Typed over every tab, so a new tab without a panel fails to compile. */
 const PANELS: Record<BoardTab, (props: PanelProps) => JSX.Element> = {
-  articles: ({ orgSlug, approvals }) => <ArticlesPanel orgSlug={orgSlug} approvals={approvals} />,
+  articles: ({ orgSlug, approvals }) => (
+    <>
+      <EditingArticleCard orgSlug={orgSlug} />
+      <ArticlesPanel orgSlug={orgSlug} approvals={approvals} />
+    </>
+  ),
   guest: ({ orgSlug }) => <GuestPostsPanel orgSlug={orgSlug} />,
   keywords: ({ orgSlug }) => <KeywordsPanel orgSlug={orgSlug} />,
   social: ({ orgSlug, approvals }) => <SocialPanel orgSlug={orgSlug} approvals={approvals} />,

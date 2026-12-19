@@ -1692,3 +1692,66 @@ html.theme-transitioning .cat-vt-panel {
   background-size: 56px 56px;
   mask-image: radial-gradient(ellipse 75% 70% at 50% 35%, #000 35%, transparent 100%);
 }
+
+/* Content > article preview: rendered Markdown in the dashboard's ink and rules. */
+.cat-article h1,
+.cat-article h2 {
+  margin: 1.6em 0 0.5em;
+  font-size: 1.25rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+.cat-article h3 {
+  margin: 1.3em 0 0.4em;
+  font-size: 1.05rem;
+  font-weight: 600;
+}
+.cat-article > :first-child {
+  margin-top: 0;
+}
+.cat-article p,
+.cat-article ul,
+.cat-article ol,
+.cat-article table,
+.cat-article blockquote {
+  margin: 0 0 1em;
+}
+.cat-article ul {
+  list-style: disc;
+  padding-left: 1.4em;
+}
+.cat-article ol {
+  list-style: decimal;
+  padding-left: 1.4em;
+}
+.cat-article li {
+  margin: 0.25em 0;
+}
+.cat-article a {
+  color: #e04a3d;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+.cat-article blockquote {
+  border-left: 3px solid #e04a3d;
+  padding: 0.2em 0 0.2em 1em;
+  color: var(--cat-ink-2);
+}
+.cat-article table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.9em;
+}
+.cat-article th,
+.cat-article td {
+  border: 1px solid var(--cat-border);
+  padding: 0.45em 0.7em;
+  text-align: left;
+}
+.cat-article th {
+  background: var(--cat-hover);
+  font-weight: 600;
+}
+.cat-article strong {
+  font-weight: 600;
+}

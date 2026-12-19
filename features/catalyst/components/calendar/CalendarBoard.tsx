@@ -2,6 +2,7 @@
 
 import { useState } from 'react'
 
+import { articleTaskId } from '@/features/catalyst/calendar/article-events'
 import { eventFilters, viewTitle } from '@/features/catalyst/calendar/calendar-view-model'
 import {
   useCalendarBoard,
@@ -9,6 +10,7 @@ import {
 } from '@/features/catalyst/calendar/useCalendarBoard'
 import { AgentStatusChip } from '@/features/catalyst/components/calendar/AgentStatusChip'
 import { AgentWorkingTasks } from '@/features/catalyst/components/calendar/AgentWorkingTasks'
+import { ArticleEntryDialog } from '@/features/catalyst/components/calendar/ArticleEntryDialog'
 import { CalendarDayPanel } from '@/features/catalyst/components/calendar/CalendarDayPanel'
 import { FilterPills } from '@/features/catalyst/components/calendar/CalendarFilterPills'
 import { CalendarGrid } from '@/features/catalyst/components/calendar/CalendarGrid'
@@ -18,6 +20,7 @@ import type { FlowLinks } from '@/features/catalyst/components/calendar/FlowNext
 import { TaskDetailDialog } from '@/features/catalyst/components/calendar/task-detail/TaskDetailDialog'
 import type { PlanTaskChoice } from '@/lib/api/agent-mode-approvals'
 import type { CalendarTask, PlanCalendar } from '@/lib/api/agent-mode-calendar'
+import type { ArticleCalendarItem } from '@/lib/api/content-calendar'
 
 interface CalendarBoardProps {
   orgSlug: string
@@ -29,6 +32,8 @@ interface CalendarBoardProps {
   links: FlowLinks
   /** The agent's recurring routines that are on, shown on their weekday. */
   routines: { title: string; weekday: number }[]
+  /** The brand's own Content articles on the calendar (their entries have negative ids). */
+  articles?: { slug: string; items: ArticleCalendarItem[] }
 }
 
 interface BodyProps {
@@ -91,13 +96,54 @@ function FiltersAndAgent({
   )
 }
 
+function findArticle(
+  articles: CalendarBoardProps['articles'],
+  id: number | null,
+): { slug: string; item: ArticleCalendarItem } | null {
+  if (!articles || id === null || id >= 0) return null
+  const item = articles.items.find(i => articleTaskId(i) === id)
+  return item ? { slug: articles.slug, item } : null
+}
+
+interface OpenDialogsProps {
+  orgSlug: string
+  links: FlowLinks
+  actions: CalendarBoardProps['actions']
+  task: CalendarTask | null
+  article: { slug: string; item: ArticleCalendarItem } | null
+  onClose: () => void
+}
+
+/** The pop-up for whatever is open: one of the agent's tasks, or one of the brand's articles. */
+function OpenDialogs({
+  orgSlug,
+  links,
+  actions,
+  task,
+  article,
+  onClose,
+}: OpenDialogsProps): JSX.Element | null {
+  if (article)
+    return <ArticleEntryDialog slug={article.slug} item={article.item} onClose={onClose} />
+  if (!task) return null
+  return (
+    <TaskDetailDialog
+      {...{ orgSlug, links }}
+      task={task}
+      busy={actions.busyTaskId === task.id}
+      onSetStatus={actions.onSetStatus}
+      onClose={onClose}
+    />
+  )
+}
+
 /** The Calendar: header, filters and agent status, then the month, week or list with the day's activities. */
 export function CalendarBoard(props: CalendarBoardProps): JSX.Element {
   const { orgSlug, plan, actions, links } = props
   const board = useCalendarBoard(props)
   const [openTaskId, setOpenTaskId] = useState<number | null>(null)
   const title = viewTitle(board.mode, board.cursor)
-  const openTask = plan.tasks.find(t => t.id === openTaskId) ?? null
+  const openTask = plan.tasks.find(t => t.id === openTaskId && t.id > 0) ?? null
   return (
     <>
       <CalendarHeader
@@ -113,19 +159,16 @@ export function CalendarBoard(props: CalendarBoardProps): JSX.Element {
       <FiltersAndAgent
         board={board}
         options={eventFilters(plan.tasks)}
-        working={plan.tasks.filter(t => t.working)}
+        working={plan.tasks.filter(t => t.working && t.id > 0)}
         onOpenTask={setOpenTaskId}
       />
       <BoardBody board={board} title={title} onOpen={setOpenTaskId} />
-      {openTask && (
-        <TaskDetailDialog
-          {...{ orgSlug, links }}
-          task={openTask}
-          busy={actions.busyTaskId === openTask.id}
-          onSetStatus={actions.onSetStatus}
-          onClose={() => setOpenTaskId(null)}
-        />
-      )}
+      <OpenDialogs
+        {...{ orgSlug, links, actions }}
+        task={openTask}
+        article={findArticle(props.articles, openTaskId)}
+        onClose={() => setOpenTaskId(null)}
+      />
     </>
   )
 }

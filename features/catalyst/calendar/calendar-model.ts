@@ -26,6 +26,7 @@ export const CHANNEL_META: Record<string, ChannelMeta> = {
   guest_outreach: { label: 'Guest post', color: YELLOW },
   owned_social: { label: 'Social post', color: GREEN },
   owner_todo: { label: 'Website fix', color: 'var(--cat-ink)' },
+  content_article: { label: 'Your article', color: BLUE },
 }
 
 const OTHER_CHANNEL: ChannelMeta = { label: 'Other', color: 'var(--cat-ink-3)' }
@@ -48,6 +49,7 @@ const CHANNEL_TYPE: Record<string, TaskType> = {
   guest_outreach: 'outreach',
   owned_social: 'social',
   owner_todo: 'fixes',
+  content_article: 'content',
 }
 
 export function taskType(channel: string): TaskType {
@@ -81,6 +83,11 @@ const STATUS_META: Record<string, { label: string; tone: StatusTone }> = {
   done: { label: 'Done', tone: 'success' },
   failed: { label: 'Failed', tone: 'danger' },
   skipped: { label: 'Skipped', tone: 'closed' },
+  article_planned: { label: 'Planned', tone: 'neutral' },
+  article_writing: { label: 'Writing', tone: 'progress' },
+  article_written: { label: 'Written, not sent', tone: 'waiting' },
+  article_scheduled: { label: 'Scheduled on your site', tone: 'progress' },
+  article_published: { label: 'Published', tone: 'success' },
 }
 
 export function statusMeta(status: string): { label: string; tone: StatusTone } {

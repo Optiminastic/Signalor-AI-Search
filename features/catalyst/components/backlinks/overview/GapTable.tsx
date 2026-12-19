@@ -27,9 +27,14 @@ interface GapTableProps {
 function SiteCell({ domain }: { domain: string }): JSX.Element {
   return (
     <td className="px-4 py-2.5">
-      <span className="flex items-center gap-1.5">
+      <span className="flex min-w-[160px] items-center gap-1.5">
         <SiteFavicon domain={domain} size={16} />
-        <span className="font-medium break-all text-[var(--cat-ink)]">{domain}</span>
+        <span
+          className="max-w-[220px] truncate font-medium whitespace-nowrap text-[var(--cat-ink)]"
+          title={domain}
+        >
+          {domain}
+        </span>
         <OpenLink url={`https://${domain}`} label={domain} />
       </span>
     </td>
@@ -45,7 +50,7 @@ function GapLine({
   return (
     <tr className="border-b border-[var(--cat-border)] last:border-0">
       <SiteCell domain={row.domain} />
-      <td className="px-4 py-2.5 text-right tabular-nums">{row.authority}</td>
+      <td className="px-4 py-2.5 text-right whitespace-nowrap tabular-nums">{row.authority}</td>
       {targets.map((t, i) => (
         <td key={t} className="px-3 py-2.5 text-right tabular-nums">
           {row.backlinks[i] ? (
@@ -94,7 +99,7 @@ export function GapTable({
       <table className="w-full border-collapse text-[13px]">
         <thead>
           <tr className="border-b border-[var(--cat-border)] text-[12px] text-[var(--cat-ink-3)]">
-            <th scope="col" className="px-4 py-2.5 text-left font-medium">
+            <th scope="col" className="px-4 py-2.5 text-left font-medium whitespace-nowrap">
               Referring domain
             </th>
             <th scope="col" className="px-4 py-2.5 text-right font-medium">
