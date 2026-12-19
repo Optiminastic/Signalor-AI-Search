@@ -8,7 +8,7 @@ import { DOMAIN_RATING_FAQ } from '@/features/site/lib/tool-faqs'
 
 export default function DomainRatingToolPage() {
   return (
-    <MarketingShell>
+    <MarketingShell backdrop>
       <p className="sr-only">
         The SignalorAI Domain Rating checker is a free tool that scores any website&rsquo;s
         authority on a 0&ndash;100 Domain Rating (DR) scale. Enter a domain and the checker returns

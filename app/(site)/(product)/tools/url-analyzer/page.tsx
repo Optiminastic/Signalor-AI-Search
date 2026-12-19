@@ -8,7 +8,7 @@ import { UrlAnalyzerToolInline } from '@/features/site/components/tools/url-anal
 
 export default function UrlAnalyzerToolPage() {
   return (
-    <MarketingShell>
+    <MarketingShell backdrop>
       <p className="sr-only">
         The SignalorAI URL Analyzer is a free Generative Engine Optimization (GEO) and Answer Engine
         Optimization (AEO) audit tool that scores any public URL for AI citation readiness. It

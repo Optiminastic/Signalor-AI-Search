@@ -80,7 +80,7 @@ const promptTrackingWebPageJsonLd = {
 
 export default function PromptTrackingPage() {
   return (
-    <MarketingShell>
+    <MarketingShell backdrop>
       <p className="sr-only">
         SignalorAI Prompt Tracking lets marketing teams, SEO strategists, and brand managers monitor
         which user prompts trigger AI citations of their brand across ChatGPT, Claude, Gemini,

@@ -22,7 +22,7 @@ import {
 
 export default function ExplorerPage() {
   return (
-    <MarketingShell>
+    <MarketingShell backdrop>
       <p className="sr-only">
         SignalorAI Explorer is the AI citation analytics layer for the prompts you already track. It
         charts your weekly AI citation rate per engine across ChatGPT, Claude, Gemini, Perplexity,

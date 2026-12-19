@@ -83,7 +83,7 @@ export function HomeFaq({ items }: HomeFaqProps): JSX.Element {
         <GridHandle className="-top-[3.5px] left-[40%] -ml-[3.5px] hidden lg:block" />
         <div className="lg:divide-border grid lg:grid-cols-[2fr_3fr] lg:divide-x">
           <div className="max-lg:border-border relative max-lg:border-b">
-            <div className="px-6 py-14 sm:px-10 lg:sticky lg:top-24 lg:py-20">
+            <div className="px-6 py-12 lg:sticky lg:top-24 lg:px-12 lg:py-14">
               <p className="text-primary-ink text-[12px] font-semibold tracking-[0.18em] uppercase">
                 FAQ
               </p>
@@ -93,29 +93,30 @@ export function HomeFaq({ items }: HomeFaqProps): JSX.Element {
               >
                 Your questions, answered
               </h2>
-              <p className="text-muted-foreground mt-4 max-w-sm text-base leading-relaxed text-pretty">
-                Can&rsquo;t find what you&rsquo;re looking for?{' '}
-                <MailLink
-                  user="hello"
-                  subject="Question about SignalorAI"
-                  className="text-primary-ink hover:text-primary-ink/80 font-semibold transition-colors"
-                >
-                  Contact our support team
-                </MailLink>
-                .
-              </p>
-              <p className="text-muted-foreground mt-3 max-w-sm text-sm">
-                Want a walkthrough?{' '}
-                <Link
-                  href="/contact-sales"
-                  className="text-foreground hover:text-primary-ink font-semibold underline decoration-black/20 underline-offset-4 transition-colors"
-                >
-                  Talk to sales
-                </Link>
-              </p>
+              <div className="ring-border mt-8 max-w-sm divide-y divide-[var(--border)] rounded-xl bg-white ring-1">
+                <div className="px-4 py-3.5">
+                  <p className="text-foreground text-sm font-semibold">Still have a question?</p>
+                  <MailLink
+                    user="hello"
+                    subject="Question about SignalorAI"
+                    className="text-primary-ink hover:text-primary-ink/80 mt-0.5 inline-block text-sm font-medium transition-colors"
+                  >
+                    Contact our support team
+                  </MailLink>
+                </div>
+                <div className="px-4 py-3.5">
+                  <p className="text-foreground text-sm font-semibold">Want a walkthrough?</p>
+                  <Link
+                    href="/contact-sales"
+                    className="text-primary-ink hover:text-primary-ink/80 mt-0.5 inline-block text-sm font-medium transition-colors"
+                  >
+                    Talk to sales
+                  </Link>
+                </div>
+              </div>
             </div>
           </div>
-          <div className="px-4 py-10 sm:px-8 lg:py-14">
+          <div className="px-4 py-10 sm:px-8 lg:py-14 lg:pr-12">
             <ul className="space-y-1">
               {items.map((item, index) => (
                 <FaqRow

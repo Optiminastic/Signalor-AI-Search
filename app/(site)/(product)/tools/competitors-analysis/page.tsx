@@ -8,7 +8,7 @@ import { COMPETITORS_FAQ } from '@/features/site/lib/tool-faqs'
 
 export default function CompetitorsAnalysisToolPage() {
   return (
-    <MarketingShell>
+    <MarketingShell backdrop>
       <p className="sr-only">
         The SignalorAI Competitor Analysis tool reveals which brands AI engines recommend, compare,
         and cite alongside yours. It sources competitors from live Google autocomplete signals, the

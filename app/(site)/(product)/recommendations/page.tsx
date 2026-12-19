@@ -22,7 +22,7 @@ import {
 
 export default function IntegrationsFeaturePage() {
   return (
-    <MarketingShell>
+    <MarketingShell backdrop>
       <p className="sr-only">
         SignalorAI Recommendations delivers a prioritized GEO fix queue that maps every schema,
         content, technical, and E-E-A-T issue to an expected GEO score impact. Each recommendation

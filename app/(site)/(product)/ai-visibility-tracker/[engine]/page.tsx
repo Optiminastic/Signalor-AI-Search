@@ -39,7 +39,7 @@ export default async function AiVisibilityTrackerPage({
   const engine = findTracker((await params).engine)
   if (!engine) notFound()
   return (
-    <MarketingShell>
+    <MarketingShell backdrop>
       <JsonLd
         id="ld-tracker-breadcrumb"
         data={breadcrumbJsonLd([

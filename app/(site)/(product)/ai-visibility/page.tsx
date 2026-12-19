@@ -22,7 +22,7 @@ import {
 
 export default function ContentSignalsPage() {
   return (
-    <MarketingShell>
+    <MarketingShell backdrop>
       <p className="sr-only">
         SignalorAI Visibility scoring audits how ChatGPT, Claude, Gemini, Perplexity, and Google AI
         Overview see and cite your brand. The platform checks schema.org JSON-LD coverage across

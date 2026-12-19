@@ -6,7 +6,7 @@ import { LLMS_TXT_GENERATOR_FAQ } from '@/features/site/lib/tool-faqs'
 
 export default function LlmsTxtGeneratorPage(): React.JSX.Element {
   return (
-    <MarketingShell>
+    <MarketingShell backdrop>
       <ToolPage
         faq={LLMS_TXT_GENERATOR_FAQ}
         theme="blue"

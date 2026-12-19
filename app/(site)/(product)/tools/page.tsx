@@ -88,7 +88,7 @@ const TOOLS: Tool[] = [
 
 export default function ToolsIndexPage() {
   return (
-    <MarketingShell>
+    <MarketingShell backdrop>
       <JsonLd id="ld-tools-faq" data={faqJsonLd(TOOLS_FAQ)} />
       <div className="relative">
         <PageBackdrop />

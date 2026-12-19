@@ -8,7 +8,7 @@ import { SCHEMA_VALIDATOR_FAQ } from '@/features/site/lib/tool-faqs'
 
 export default function SchemaValidatorToolPage() {
   return (
-    <MarketingShell>
+    <MarketingShell backdrop>
       <p className="sr-only">
         The SignalorAI Schema Validator is a free JSON-LD and Schema.org coverage checker that scans
         any public URL for structured data completeness. It detects 18 schema types including

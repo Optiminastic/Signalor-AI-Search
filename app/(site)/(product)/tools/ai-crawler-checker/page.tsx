@@ -6,7 +6,7 @@ import { AI_CRAWLER_FAQ } from '@/features/site/lib/tool-faqs'
 
 export default function AiCrawlerCheckerPage(): React.JSX.Element {
   return (
-    <MarketingShell>
+    <MarketingShell backdrop>
       <ToolPage
         faq={AI_CRAWLER_FAQ}
         theme="emerald"
