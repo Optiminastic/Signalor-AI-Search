@@ -83,7 +83,7 @@ export function HomeFaq({ items }: HomeFaqProps): JSX.Element {
         <GridHandle className="-top-[3.5px] left-[40%] -ml-[3.5px] hidden lg:block" />
         <div className="lg:divide-border grid lg:grid-cols-[2fr_3fr] lg:divide-x">
           <div className="max-lg:border-border relative max-lg:border-b">
-            <div className="px-6 py-12 lg:sticky lg:top-24 lg:px-12 lg:py-14">
+            <div className="px-6 py-12 lg:px-12 lg:py-14">
               <p className="text-primary-ink text-[12px] font-semibold tracking-[0.18em] uppercase">
                 FAQ
               </p>

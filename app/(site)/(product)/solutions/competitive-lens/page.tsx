@@ -21,7 +21,8 @@ import {
   Trophy,
   Users,
 } from '@/features/site/components/icons'
-import { LandingFaq } from '@/features/site/components/landing/landing-faq'
+import { HomeFaq } from '@/features/site/components/landing/home-faq'
+import { ProductPageRail } from '@/features/site/components/landing/product-page-rail'
 import { JsonLd } from '@/features/site/components/seo/json-ld'
 import {
   SolutionsBenefitsList,
@@ -296,7 +297,7 @@ export default function CompetitiveLensSolutionPage() {
   }
 
   return (
-    <MarketingShell>
+    <MarketingShell backdrop>
       <JsonLd id="ld-solutions-lens-org" data={organizationJsonLd()} />
       <JsonLd id="ld-solutions-lens-website" data={websiteJsonLd()} />
       <JsonLd id="ld-solutions-lens-breadcrumb" data={breadcrumbs} />
@@ -305,106 +306,102 @@ export default function CompetitiveLensSolutionPage() {
       <JsonLd id="ld-solutions-lens-software" data={softwareApp} />
       <JsonLd id="ld-solutions-lens-faq" data={faqJsonLd(FAQ_ITEMS)} />
 
-      <SolutionsHero
-        eyebrow="solutions · competitive lens"
-        heading="Benchmark your AI visibility against"
-        highlight="competitors"
-        description="Understand where competitors outperform you across citations, mentions, authority signals, and AI recommendations, and exactly what to ship to close each gap."
-        primaryCta={{ label: 'Start free benchmark', href: '/sign-up' }}
-        secondaryCta={{ label: 'See sample report', href: '/tools/competitors-analysis' }}
-      />
+      <ProductPageRail>
+        <SolutionsHero
+          eyebrow="solutions · competitive lens"
+          heading="Benchmark your AI visibility against"
+          highlight="competitors"
+          description="Understand where competitors outperform you across citations, mentions, authority signals, and AI recommendations, and exactly what to ship to close each gap."
+          primaryCta={{ label: 'Start free benchmark', href: '/sign-up' }}
+          secondaryCta={{ label: 'See sample report', href: '/tools/competitors-analysis' }}
+        />
 
-      <SolutionsSection
-        id="lens-overview"
-        eyebrow="competitive overview"
-        heading="Every competitive signal,"
-        highlight="side by side"
-        description="Visibility, citation share, mentions, and recommendation rate, at a glance, per engine."
-      >
-        <LensOverviewPreview />
-      </SolutionsSection>
+        <SolutionsSection
+          id="lens-overview"
+          eyebrow="competitive overview"
+          heading="Every competitive signal,"
+          highlight="side by side"
+          description="Visibility, citation share, mentions, and recommendation rate, at a glance, per engine."
+        >
+          <LensOverviewPreview />
+        </SolutionsSection>
 
-      <SolutionsSection
-        id="lens-features"
-        eyebrow="competitive analysis"
-        heading="Six views, built for"
-        highlight="operators"
-        bg="neutral"
-      >
-        <SolutionsFeatureGrid features={FEATURES} />
-      </SolutionsSection>
+        <SolutionsSection
+          id="lens-features"
+          eyebrow="competitive analysis"
+          heading="Six views, built for"
+          highlight="operators"
+          bg="neutral"
+        >
+          <SolutionsFeatureGrid features={FEATURES} />
+        </SolutionsSection>
 
-      <SolutionsSection
-        id="gap-detection"
-        eyebrow="gap detection"
-        heading="Opportunities your team usually"
-        highlight="never sees"
-      >
-        <GapDetectionPreview />
-      </SolutionsSection>
+        <SolutionsSection
+          id="gap-detection"
+          eyebrow="gap detection"
+          heading="Opportunities your team usually"
+          highlight="never sees"
+        >
+          <GapDetectionPreview />
+        </SolutionsSection>
 
-      <SolutionsSection
-        id="lens-recommendations"
-        eyebrow="strategic recommendations"
-        heading="From insight to"
-        highlight="ranked moves"
-        description="Each gap becomes a ranked move with expected citation lift attached."
-        bg="neutral"
-      >
-        <RecommendationsPreview />
-        <div className="mt-10">
-          <SolutionsInlineCTA
-            heading="See your competitive AI visibility gap"
-            description="Run a free competitive benchmark against up to five competitors, citation share, content gaps, and the ranked moves to close them."
-            primaryCta={{ label: 'Start free benchmark', href: '/sign-up' }}
-            secondaryCta={{ label: 'Try the free tool', href: '/tools/competitors-analysis' }}
-          />
-        </div>
-      </SolutionsSection>
+        <SolutionsSection
+          id="lens-recommendations"
+          eyebrow="strategic recommendations"
+          heading="From insight to"
+          highlight="ranked moves"
+          description="Each gap becomes a ranked move with expected citation lift attached."
+          bg="neutral"
+        >
+          <RecommendationsPreview />
+          <div className="mt-10">
+            <SolutionsInlineCTA
+              heading="See your competitive AI visibility gap"
+              description="Run a free competitive benchmark against up to five competitors, citation share, content gaps, and the ranked moves to close them."
+              primaryCta={{ label: 'Start free benchmark', href: '/sign-up' }}
+              secondaryCta={{ label: 'Try the free tool', href: '/tools/competitors-analysis' }}
+            />
+          </div>
+        </SolutionsSection>
 
-      <SolutionsSection
-        id="growth-opportunities"
-        eyebrow="growth opportunities"
-        heading="Quick wins competitors"
-        highlight="haven't shipped"
-      >
-        <GrowthOpportunitiesPreview />
-      </SolutionsSection>
+        <SolutionsSection
+          id="growth-opportunities"
+          eyebrow="growth opportunities"
+          heading="Quick wins competitors"
+          highlight="haven't shipped"
+        >
+          <GrowthOpportunitiesPreview />
+        </SolutionsSection>
 
-      <SolutionsSection
-        id="lens-benefits"
-        eyebrow="benefits"
-        heading="What Lens"
-        highlight="unlocks"
-        bg="neutral"
-      >
-        <SolutionsBenefitsList benefits={BENEFITS} />
-      </SolutionsSection>
+        <SolutionsSection
+          id="lens-benefits"
+          eyebrow="benefits"
+          heading="What Lens"
+          highlight="unlocks"
+          bg="neutral"
+        >
+          <SolutionsBenefitsList benefits={BENEFITS} />
+        </SolutionsSection>
 
-      <SolutionsSection
-        id="lens-related"
-        eyebrow="explore the platform"
-        heading="Where to go next"
-        bg="neutral"
-      >
-        <SolutionsInternalLinks heading="Related solutions and tools" links={INTERNAL_LINKS} />
-      </SolutionsSection>
+        <SolutionsSection
+          id="lens-related"
+          eyebrow="explore the platform"
+          heading="Where to go next"
+          bg="neutral"
+        >
+          <SolutionsInternalLinks heading="Related solutions and tools" links={INTERNAL_LINKS} />
+        </SolutionsSection>
 
-      <LandingFaq
-        sectionId="competitive-lens-faq"
-        headingId="competitive-lens-faq-heading"
-        heading="Competitive Lens FAQs"
-        description="How competitive AI benchmarking works."
-        items={FAQ_ITEMS}
-      />
+        <HomeFaq items={FAQ_ITEMS} />
 
-      <SolutionsBottomCTA
-        eyebrow="start free"
-        heading="See where you trail, and close it"
-        description="Run a free benchmark: citation share, gaps, and ranked moves in under a minute."
-        primaryCta={{ label: 'Start free benchmark', href: '/sign-up' }}
-        secondaryCta={{ label: 'See pricing', href: '/pricing' }}
-      />
+        <SolutionsBottomCTA
+          eyebrow="start free"
+          heading="See where you trail, and close it"
+          description="Run a free benchmark: citation share, gaps, and ranked moves in under a minute."
+          primaryCta={{ label: 'Start free benchmark', href: '/sign-up' }}
+          secondaryCta={{ label: 'See pricing', href: '/pricing' }}
+        />
+      </ProductPageRail>
     </MarketingShell>
   )
 }

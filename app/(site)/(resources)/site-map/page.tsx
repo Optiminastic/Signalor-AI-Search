@@ -2,6 +2,7 @@ import type { Metadata } from 'next'
 import Link from 'next/link'
 
 import { MarketingShell } from '@/features/landing/components/MarketingShell'
+import { ProductPageRail } from '@/features/site/components/landing/product-page-rail'
 
 import { JsonLd } from '@/features/site/components/seo/json-ld'
 import { breadcrumbJsonLd, buildMetadata } from '@/features/site/lib/seo'
@@ -83,7 +84,7 @@ const SITEMAP: SitemapGroup[] = [
 
 export default function SitemapPage() {
   return (
-    <MarketingShell>
+    <MarketingShell backdrop>
       <JsonLd
         id="ld-sitemap-breadcrumb"
         data={breadcrumbJsonLd([
@@ -91,46 +92,45 @@ export default function SitemapPage() {
           { name: 'Sitemap', path: '/site-map' },
         ])}
       />
-      <section className="px-6 py-16 sm:py-20 lg:px-12">
-        <div className="mx-auto max-w-5xl">
-          <p className="text-[11px] font-semibold tracking-[0.22em] text-neutral-500 uppercase">
-            [ sitemap ]
-          </p>
-          <h1 className="text-foreground mt-4 text-3xl font-semibold tracking-tight sm:text-4xl">
-            All SignalorAI pages
-          </h1>
-          <p className="mt-3 max-w-2xl text-[15px] leading-relaxed text-neutral-600">
-            Every public page on SignalorAI, grouped by area. Looking for the machine-readable
-            version? It&apos;s at{' '}
-            <a href="/sitemap.xml" className="text-primary-ink font-medium hover:underline">
-              /sitemap.xml
-            </a>
-            .
-          </p>
+      <ProductPageRail>
+        <section className="px-6 py-16 sm:py-20 lg:px-12">
+          <div>
+            <h1 className="text-foreground text-3xl font-semibold tracking-tight sm:text-4xl">
+              All SignalorAI pages
+            </h1>
+            <p className="mt-3 max-w-2xl text-[15px] leading-relaxed text-neutral-600">
+              Every public page on SignalorAI, grouped by area. Looking for the machine-readable
+              version? It&apos;s at{' '}
+              <a href="/sitemap.xml" className="text-primary-ink font-medium hover:underline">
+                /sitemap.xml
+              </a>
+              .
+            </p>
 
-          <div className="mt-10 grid gap-10 sm:grid-cols-2 lg:grid-cols-3">
-            {SITEMAP.map(group => (
-              <div key={group.title}>
-                <h2 className="text-[11px] font-semibold tracking-[0.2em] text-neutral-900 uppercase">
-                  {group.title}
-                </h2>
-                <ul className="mt-4 space-y-2.5">
-                  {group.links.map(link => (
-                    <li key={link.href}>
-                      <Link
-                        href={link.href}
-                        className="text-sm font-normal text-neutral-600 transition-colors hover:text-neutral-900"
-                      >
-                        {link.label}
-                      </Link>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            ))}
+            <div className="mt-10 grid gap-10 sm:grid-cols-2 lg:grid-cols-3">
+              {SITEMAP.map(group => (
+                <div key={group.title}>
+                  <h2 className="text-[11px] font-semibold tracking-[0.2em] text-neutral-900 uppercase">
+                    {group.title}
+                  </h2>
+                  <ul className="mt-4 space-y-2.5">
+                    {group.links.map(link => (
+                      <li key={link.href}>
+                        <Link
+                          href={link.href}
+                          className="text-sm font-normal text-neutral-600 transition-colors hover:text-neutral-900"
+                        >
+                          {link.label}
+                        </Link>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              ))}
+            </div>
           </div>
-        </div>
-      </section>
+        </section>
+      </ProductPageRail>
     </MarketingShell>
   )
 }

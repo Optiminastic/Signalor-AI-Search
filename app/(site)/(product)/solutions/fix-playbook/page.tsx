@@ -25,7 +25,8 @@ import {
   Wrench,
   Zap,
 } from '@/features/site/components/icons'
-import { LandingFaq } from '@/features/site/components/landing/landing-faq'
+import { HomeFaq } from '@/features/site/components/landing/home-faq'
+import { ProductPageRail } from '@/features/site/components/landing/product-page-rail'
 import { JsonLd } from '@/features/site/components/seo/json-ld'
 import {
   SolutionsBenefitsList,
@@ -361,7 +362,7 @@ export default function FixPlaybookSolutionPage() {
   }
 
   return (
-    <MarketingShell>
+    <MarketingShell backdrop>
       <JsonLd id="ld-solutions-fix-org" data={organizationJsonLd()} />
       <JsonLd id="ld-solutions-fix-website" data={websiteJsonLd()} />
       <JsonLd id="ld-solutions-fix-breadcrumb" data={breadcrumbs} />
@@ -370,121 +371,117 @@ export default function FixPlaybookSolutionPage() {
       <JsonLd id="ld-solutions-fix-software" data={softwareApp} />
       <JsonLd id="ld-solutions-fix-faq" data={faqJsonLd(FAQ_ITEMS)} />
 
-      <SolutionsHero
-        eyebrow="solutions · fix playbook"
-        heading="Fix what AI search engines"
-        highlight="can't understand"
-        description="Receive prioritized recommendations that improve discoverability, citations, entity recognition, and AI search visibility, scored by impact, ready to ship, and verified once you do."
-        primaryCta={{ label: 'Generate my playbook', href: '/sign-up' }}
-        secondaryCta={{ label: 'Run free audit', href: '/tools/url-analyzer' }}
-      />
+      <ProductPageRail>
+        <SolutionsHero
+          eyebrow="solutions · fix playbook"
+          heading="Fix what AI search engines"
+          highlight="can't understand"
+          description="Receive prioritized recommendations that improve discoverability, citations, entity recognition, and AI search visibility, scored by impact, ready to ship, and verified once you do."
+          primaryCta={{ label: 'Generate my playbook', href: '/sign-up' }}
+          secondaryCta={{ label: 'Run free audit', href: '/tools/url-analyzer' }}
+        />
 
-      <SolutionsSection
-        id="problem-detection"
-        eyebrow="problem detection"
-        heading="The gaps SignalorAI finds in"
-        highlight="every audit"
-      >
-        <div className="grid grid-cols-1 gap-px overflow-hidden rounded-none border border-black/8 bg-black/8 md:grid-cols-2 lg:grid-cols-3">
-          {PROBLEM_ITEMS.map(p => {
-            const I = p.icon
-            return (
-              <article key={p.title} className="flex flex-col gap-4 bg-white p-6 lg:p-7">
-                <div className="bg-destructive/10 text-destructive inline-flex h-9 w-9 items-center justify-center rounded-md">
-                  <I className="h-4 w-4" aria-hidden />
-                </div>
-                <h3 className="text-foreground text-base font-semibold tracking-tight">
-                  {p.title}
-                </h3>
-                <p className="text-accent-foreground text-sm leading-relaxed font-light">
-                  {p.body}
-                </p>
-              </article>
-            )
-          })}
-        </div>
-      </SolutionsSection>
+        <SolutionsSection
+          id="problem-detection"
+          eyebrow="problem detection"
+          heading="The gaps SignalorAI finds in"
+          highlight="every audit"
+        >
+          <div className="grid grid-cols-1 gap-px overflow-hidden rounded-none border border-black/8 bg-black/8 md:grid-cols-2 lg:grid-cols-3">
+            {PROBLEM_ITEMS.map(p => {
+              const I = p.icon
+              return (
+                <article key={p.title} className="flex flex-col gap-4 bg-white p-6 lg:p-7">
+                  <div className="bg-destructive/10 text-destructive inline-flex h-9 w-9 items-center justify-center rounded-md">
+                    <I className="h-4 w-4" aria-hidden />
+                  </div>
+                  <h3 className="text-foreground text-base font-semibold tracking-tight">
+                    {p.title}
+                  </h3>
+                  <p className="text-accent-foreground text-sm leading-relaxed font-light">
+                    {p.body}
+                  </p>
+                </article>
+              )
+            })}
+          </div>
+        </SolutionsSection>
 
-      <SolutionsSection
-        id="ai-recommendations"
-        eyebrow="ai-powered recommendations"
-        heading="Every fix ranked, scored,"
-        highlight="ready to ship"
-        description="Each card carries severity, expected lift, effort estimate, and the next action."
-        bg="neutral"
-      >
-        <RecommendationPreview />
-      </SolutionsSection>
+        <SolutionsSection
+          id="ai-recommendations"
+          eyebrow="ai-powered recommendations"
+          heading="Every fix ranked, scored,"
+          highlight="ready to ship"
+          description="Each card carries severity, expected lift, effort estimate, and the next action."
+          bg="neutral"
+        >
+          <RecommendationPreview />
+        </SolutionsSection>
 
-      <SolutionsSection
-        id="playbook-categories"
-        eyebrow="playbook categories"
-        heading="Six categories. One"
-        highlight="ranked queue."
-      >
-        <SolutionsFeatureGrid features={PLAYBOOK_CATEGORIES} />
-      </SolutionsSection>
+        <SolutionsSection
+          id="playbook-categories"
+          eyebrow="playbook categories"
+          heading="Six categories. One"
+          highlight="ranked queue."
+        >
+          <SolutionsFeatureGrid features={PLAYBOOK_CATEGORIES} />
+        </SolutionsSection>
 
-      <SolutionsSection
-        id="workflow"
-        eyebrow="workflow"
-        heading="A closed loop, not a static report"
-        bg="neutral"
-      >
-        <SolutionsSteps steps={WORKFLOW} />
-      </SolutionsSection>
+        <SolutionsSection
+          id="workflow"
+          eyebrow="workflow"
+          heading="A closed loop, not a static report"
+          bg="neutral"
+        >
+          <SolutionsSteps steps={WORKFLOW} />
+        </SolutionsSection>
 
-      <SolutionsSection
-        id="results"
-        eyebrow="results"
-        heading="What gets shipped, and what it"
-        highlight="moves"
-      >
-        <ResultsPreview />
-        <div className="mt-10">
-          <SolutionsInlineCTA
-            heading="Get your prioritized Fix Playbook"
-            description="Paste any URL and we'll generate a ranked queue of fixes scored by expected AI visibility impact, free to start, no signup required."
-            primaryCta={{ label: 'Generate playbook', href: '/sign-up' }}
-            secondaryCta={{ label: 'See pricing', href: '/pricing' }}
-          />
-        </div>
-      </SolutionsSection>
+        <SolutionsSection
+          id="results"
+          eyebrow="results"
+          heading="What gets shipped, and what it"
+          highlight="moves"
+        >
+          <ResultsPreview />
+          <div className="mt-10">
+            <SolutionsInlineCTA
+              heading="Get your prioritized Fix Playbook"
+              description="Paste any URL and we'll generate a ranked queue of fixes scored by expected AI visibility impact, free to start, no signup required."
+              primaryCta={{ label: 'Generate playbook', href: '/sign-up' }}
+              secondaryCta={{ label: 'See pricing', href: '/pricing' }}
+            />
+          </div>
+        </SolutionsSection>
 
-      <SolutionsSection
-        id="benefits"
-        eyebrow="benefits"
-        heading="Why teams ship the"
-        highlight="Fix Playbook"
-        bg="neutral"
-      >
-        <SolutionsBenefitsList benefits={BENEFITS} />
-      </SolutionsSection>
+        <SolutionsSection
+          id="benefits"
+          eyebrow="benefits"
+          heading="Why teams ship the"
+          highlight="Fix Playbook"
+          bg="neutral"
+        >
+          <SolutionsBenefitsList benefits={BENEFITS} />
+        </SolutionsSection>
 
-      <SolutionsSection
-        id="related"
-        eyebrow="explore the platform"
-        heading="Where to go next"
-        bg="neutral"
-      >
-        <SolutionsInternalLinks heading="Related solutions and tools" links={INTERNAL_LINKS} />
-      </SolutionsSection>
+        <SolutionsSection
+          id="related"
+          eyebrow="explore the platform"
+          heading="Where to go next"
+          bg="neutral"
+        >
+          <SolutionsInternalLinks heading="Related solutions and tools" links={INTERNAL_LINKS} />
+        </SolutionsSection>
 
-      <LandingFaq
-        sectionId="fix-playbook-faq"
-        headingId="fix-playbook-faq-heading"
-        heading="Fix Playbook FAQs"
-        description="Prioritization, integrations, and how teams ship it."
-        items={FAQ_ITEMS}
-      />
+        <HomeFaq items={FAQ_ITEMS} />
 
-      <SolutionsBottomCTA
-        eyebrow="start free"
-        heading="Stop guessing. Ship the right fix."
-        description="Get your prioritized playbook in under a minute, impact, effort, and next action on every card."
-        primaryCta={{ label: 'Generate my playbook', href: '/sign-up' }}
-        secondaryCta={{ label: 'See pricing', href: '/pricing' }}
-      />
+        <SolutionsBottomCTA
+          eyebrow="start free"
+          heading="Stop guessing. Ship the right fix."
+          description="Get your prioritized playbook in under a minute, impact, effort, and next action on every card."
+          primaryCta={{ label: 'Generate my playbook', href: '/sign-up' }}
+          secondaryCta={{ label: 'See pricing', href: '/pricing' }}
+        />
+      </ProductPageRail>
     </MarketingShell>
   )
 }

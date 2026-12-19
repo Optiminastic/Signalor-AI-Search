@@ -1,4 +1,5 @@
 import { Plug, RefreshCw, Shield } from '@/features/site/components/icons'
+import { RailDivider } from '@/features/site/components/landing/rail-divider'
 
 import { INTEGRATION_HUB_STATS } from '@/features/site/lib/landing-integration-content'
 
@@ -23,7 +24,8 @@ const VALUE_ROWS = [
 export function IntegrationMidSection() {
   return (
     <>
-      <section className="border-border/60 bg-background/80 border-t px-6 py-14 backdrop-blur-sm lg:px-12">
+      <RailDivider />
+      <section className="relative px-6 py-14 lg:px-12">
         <div className="mx-auto grid max-w-5xl gap-6 sm:grid-cols-3">
           {INTEGRATION_HUB_STATS.map(s => (
             <div
@@ -42,7 +44,8 @@ export function IntegrationMidSection() {
         </div>
       </section>
 
-      <section className="border-border/60 border-t px-6 py-20 lg:px-12">
+      <RailDivider />
+      <section className="relative px-6 py-20 lg:px-12">
         <div className="mx-auto max-w-3xl text-center">
           <h2 className="text-foreground font-sans text-3xl font-bold tracking-tighter sm:text-4xl">
             Why teams wire integrations first

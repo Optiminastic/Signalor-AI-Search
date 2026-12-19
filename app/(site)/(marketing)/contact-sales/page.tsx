@@ -5,12 +5,12 @@ import Link from 'next/link'
 import { MarketingShell } from '@/features/landing/components/MarketingShell'
 
 import { ContactSalesIntro } from '@/features/site/components/contact-sales/contact-sales-intro'
-import { PageBackdrop } from '@/features/site/components/contact-sales/page-backdrop'
 import { EnterpriseLeadForm } from '@/features/site/components/contact-sales/enterprise-lead-form'
 import { useEnterpriseLeadForm } from '@/features/site/components/contact-sales/use-enterprise-lead-form'
 import { Check } from '@/features/site/components/icons'
 import { LANDING_PRIMARY_CTA_CLASS } from '@/features/site/components/landing/constants'
-import { LandingFaq } from '@/features/site/components/landing/landing-faq'
+import { HomeFaq } from '@/features/site/components/landing/home-faq'
+import { ProductPageRail } from '@/features/site/components/landing/product-page-rail'
 import { CONTACT_SALES_FAQ } from '@/features/site/lib/landing-contact-content'
 
 function FormHeader(): JSX.Element {
@@ -47,36 +47,27 @@ export default function ContactSalesPage(): JSX.Element {
   const lead = useEnterpriseLeadForm()
 
   return (
-    <MarketingShell>
-      <section className="relative flex items-center px-6 py-10 lg:min-h-[calc(100svh-68px)] lg:px-12 lg:py-4">
-        <PageBackdrop />
-        <div className="relative mx-auto grid w-full max-w-[1200px] items-center gap-12 lg:grid-cols-[minmax(0,4fr)_minmax(0,7fr)] lg:gap-16">
-          <ContactSalesIntro />
+    <MarketingShell backdrop>
+      <ProductPageRail>
+        <section className="relative px-6 py-14 lg:px-12 lg:py-16">
+          <div className="relative grid w-full items-center gap-12 lg:grid-cols-[minmax(0,4fr)_minmax(0,7fr)] lg:gap-12">
+            <ContactSalesIntro />
 
-          <div className="rounded-3xl border border-black/[0.06] bg-white p-6 shadow-[0_24px_60px_-24px_rgba(16,24,40,0.18)] sm:px-8 sm:py-6">
-            {lead.done ? (
-              <SuccessCard />
-            ) : (
-              <>
-                <FormHeader />
-                <EnterpriseLeadForm state={lead} />
-              </>
-            )}
+            <div className="rounded-3xl border border-black/[0.06] bg-white p-6 shadow-[0_24px_60px_-24px_rgba(16,24,40,0.18)] sm:px-8 sm:py-6">
+              {lead.done ? (
+                <SuccessCard />
+              ) : (
+                <>
+                  <FormHeader />
+                  <EnterpriseLeadForm state={lead} />
+                </>
+              )}
+            </div>
           </div>
-        </div>
-      </section>
+        </section>
 
-      <div className="relative">
-        <PageBackdrop mirrored curves={false} />
-        <LandingFaq
-          sectionId="contact-sales-faq"
-          headingId="contact-sales-faq-heading"
-          heading="Sales FAQs"
-          description="The questions teams ask before moving to an enterprise or agency plan."
-          items={CONTACT_SALES_FAQ}
-          className="border-t-0 bg-transparent"
-        />
-      </div>
+        <HomeFaq items={CONTACT_SALES_FAQ} />
+      </ProductPageRail>
     </MarketingShell>
   )
 }

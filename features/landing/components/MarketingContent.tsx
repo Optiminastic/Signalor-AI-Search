@@ -1,6 +1,7 @@
 import Link from 'next/link'
 
 import { MarketingShell } from '@/features/landing/components/MarketingShell'
+import { ProductPageRail } from '@/features/site/components/landing/product-page-rail'
 
 export interface MarketingSection {
   heading: string
@@ -63,11 +64,13 @@ function Sections({ sections }: { sections: MarketingSection[] }): JSX.Element {
 export function MarketingContent(props: MarketingContentProps): JSX.Element {
   const { sections, ...hero } = props
   return (
-    <MarketingShell>
-      <main className="mx-auto w-full max-w-4xl px-6 py-16 md:px-10 md:py-24">
-        <Hero {...hero} />
-        <Sections sections={sections} />
-      </main>
+    <MarketingShell backdrop>
+      <ProductPageRail>
+        <main className="w-full px-6 py-16 md:py-24 lg:px-12">
+          <Hero {...hero} />
+          <Sections sections={sections} />
+        </main>
+      </ProductPageRail>
     </MarketingShell>
   )
 }

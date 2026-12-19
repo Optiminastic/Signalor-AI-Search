@@ -173,8 +173,8 @@ function IntegrationCards(): JSX.Element {
 
 export function IntegrationHero(): JSX.Element {
   return (
-    <section className="border-border border-y" aria-labelledby="integration-hero-heading">
-      <div className="border-border relative mx-auto max-w-6xl border-x">
+    <section aria-labelledby="integration-hero-heading">
+      <div className="relative">
         <div className="relative px-6 py-20 sm:py-28">
           <div
             aria-hidden

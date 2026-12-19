@@ -20,7 +20,8 @@ import {
   TrendingUp,
   Check,
 } from '@/features/site/components/icons'
-import { LandingFaq } from '@/features/site/components/landing/landing-faq'
+import { HomeFaq } from '@/features/site/components/landing/home-faq'
+import { ProductPageRail } from '@/features/site/components/landing/product-page-rail'
 import { JsonLd } from '@/features/site/components/seo/json-ld'
 import {
   SolutionsBenefitsList,
@@ -332,7 +333,7 @@ export default function VisibilitySolutionPage() {
   }
 
   return (
-    <MarketingShell>
+    <MarketingShell backdrop>
       <JsonLd id="ld-solutions-visibility-org" data={organizationJsonLd()} />
       <JsonLd id="ld-solutions-visibility-website" data={websiteJsonLd()} />
       <JsonLd id="ld-solutions-visibility-breadcrumb" data={breadcrumbs} />
@@ -341,113 +342,112 @@ export default function VisibilitySolutionPage() {
       <JsonLd id="ld-solutions-visibility-software" data={softwareApp} />
       <JsonLd id="ld-solutions-visibility-faq" data={faqJsonLd(FAQ_ITEMS)} />
 
-      <SolutionsHero
-        eyebrow="solutions · ai visibility"
-        heading="See how visible your brand is across"
-        highlight="AI search"
-        description="Track brand mentions, citations, visibility scores, and competitive presence across ChatGPT, Perplexity, Gemini, Claude, Copilot, and other AI search platforms, in one workspace your team can actually ship from."
-        primaryCta={{ label: 'Start free analysis', href: '/sign-up' }}
-        secondaryCta={{ label: 'View sample report', href: '/tools/url-analyzer' }}
-      />
+      <ProductPageRail>
+        <SolutionsHero
+          eyebrow="solutions · ai visibility"
+          heading="See how visible your brand is across"
+          highlight="AI search"
+          description="Track brand mentions, citations, visibility scores, and competitive presence across ChatGPT, Perplexity, Gemini, Claude, Copilot, and other AI search platforms, in one workspace your team can actually ship from."
+          primaryCta={{ label: 'Start free analysis', href: '/sign-up' }}
+          secondaryCta={{ label: 'View sample report', href: '/tools/url-analyzer' }}
+        />
 
-      <SolutionsSection
-        id="visibility-dashboard"
-        eyebrow="dashboard preview"
-        heading="Every AI visibility signal,"
-        highlight="one workspace"
-        description="Score, citation share, mention trends, sentiment, and platform coverage, at a glance."
-      >
-        <VisibilityDashboardPreview />
-      </SolutionsSection>
+        <SolutionsSection
+          id="visibility-dashboard"
+          eyebrow="dashboard preview"
+          heading="Every AI visibility signal,"
+          highlight="one workspace"
+          description="Score, citation share, mention trends, sentiment, and platform coverage, at a glance."
+        >
+          <VisibilityDashboardPreview />
+        </SolutionsSection>
 
-      <SolutionsSection
-        id="why-visibility-matters"
-        eyebrow="why it matters"
-        heading="AI search is the new front door"
-        description="Discovery is moving from blue links to synthesized recommendations. AI visibility is the metric that decides whether buyers ever see you."
-        bg="neutral"
-      >
-        <ul className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          {[
-            { k: 'AI search growth', v: 'Billions of queries a month resolve inside AI answers.' },
-            { k: 'Zero-click reality', v: 'Most informational queries never produce a click.' },
-            {
-              k: 'LLM recommendations',
-              v: "Engines now suggest brands by name. That's the new SERP.",
-            },
-            { k: 'Brand discovery', v: 'New audiences meet brands through AI first.' },
-          ].map(c => (
-            <li key={c.k} className="rounded-none border border-black/8 bg-white p-5">
-              <p className="text-primary-ink text-[11px] font-semibold tracking-[0.18em] uppercase">
-                {c.k}
-              </p>
-              <p className="text-accent-foreground mt-2.5 text-sm leading-relaxed font-light">
-                {c.v}
-              </p>
-            </li>
-          ))}
-        </ul>
-      </SolutionsSection>
+        <SolutionsSection
+          id="why-visibility-matters"
+          eyebrow="why it matters"
+          heading="AI search is the new front door"
+          description="Discovery is moving from blue links to synthesized recommendations. AI visibility is the metric that decides whether buyers ever see you."
+          bg="neutral"
+        >
+          <ul className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            {[
+              {
+                k: 'AI search growth',
+                v: 'Billions of queries a month resolve inside AI answers.',
+              },
+              { k: 'Zero-click reality', v: 'Most informational queries never produce a click.' },
+              {
+                k: 'LLM recommendations',
+                v: "Engines now suggest brands by name. That's the new SERP.",
+              },
+              { k: 'Brand discovery', v: 'New audiences meet brands through AI first.' },
+            ].map(c => (
+              <li key={c.k} className="rounded-none border border-black/8 bg-white p-5">
+                <p className="text-primary-ink text-[11px] font-semibold tracking-[0.18em] uppercase">
+                  {c.k}
+                </p>
+                <p className="text-accent-foreground mt-2.5 text-sm leading-relaxed font-light">
+                  {c.v}
+                </p>
+              </li>
+            ))}
+          </ul>
+        </SolutionsSection>
 
-      <SolutionsSection
-        id="visibility-features"
-        eyebrow="features"
-        heading="Built for teams who treat AI visibility as a"
-        highlight="core KPI"
-      >
-        <SolutionsFeatureGrid features={FEATURES} />
-      </SolutionsSection>
+        <SolutionsSection
+          id="visibility-features"
+          eyebrow="features"
+          heading="Built for teams who treat AI visibility as a"
+          highlight="core KPI"
+        >
+          <SolutionsFeatureGrid features={FEATURES} />
+        </SolutionsSection>
 
-      <SolutionsSection
-        id="visibility-how-it-works"
-        eyebrow="how it works"
-        heading="Pasted URL to insight in"
-        highlight="under a minute"
-        bg="neutral"
-      >
-        <SolutionsSteps steps={HOW_IT_WORKS} />
-      </SolutionsSection>
+        <SolutionsSection
+          id="visibility-how-it-works"
+          eyebrow="how it works"
+          heading="Pasted URL to insight in"
+          highlight="under a minute"
+          bg="neutral"
+        >
+          <SolutionsSteps steps={HOW_IT_WORKS} />
+        </SolutionsSection>
 
-      <SolutionsSection
-        id="visibility-benefits"
-        eyebrow="benefits"
-        heading="What measurable visibility"
-        highlight="unlocks"
-      >
-        <SolutionsBenefitsList benefits={BENEFITS} />
-        <div className="mt-10">
-          <SolutionsInlineCTA
-            heading="See your AI visibility score in 60 seconds"
-            description="Paste any URL and get a baseline GEO score, citation breakdown, and prioritized actions, no signup required."
-            primaryCta={{ label: 'Run free audit', href: '/sign-up' }}
-            secondaryCta={{ label: 'Compare plans', href: '/pricing' }}
-          />
-        </div>
-      </SolutionsSection>
+        <SolutionsSection
+          id="visibility-benefits"
+          eyebrow="benefits"
+          heading="What measurable visibility"
+          highlight="unlocks"
+        >
+          <SolutionsBenefitsList benefits={BENEFITS} />
+          <div className="mt-10">
+            <SolutionsInlineCTA
+              heading="See your AI visibility score in 60 seconds"
+              description="Paste any URL and get a baseline GEO score, citation breakdown, and prioritized actions, no signup required."
+              primaryCta={{ label: 'Run free audit', href: '/sign-up' }}
+              secondaryCta={{ label: 'Compare plans', href: '/pricing' }}
+            />
+          </div>
+        </SolutionsSection>
 
-      <SolutionsSection
-        id="visibility-related"
-        eyebrow="explore the platform"
-        heading="Where to go next"
-      >
-        <SolutionsInternalLinks heading="Related solutions and tools" links={INTERNAL_LINKS} />
-      </SolutionsSection>
+        <SolutionsSection
+          id="visibility-related"
+          eyebrow="explore the platform"
+          heading="Where to go next"
+        >
+          <SolutionsInternalLinks heading="Related solutions and tools" links={INTERNAL_LINKS} />
+        </SolutionsSection>
 
-      <LandingFaq
-        sectionId="visibility-faq"
-        headingId="visibility-faq-heading"
-        heading="Visibility FAQs"
-        description="How AI visibility tracking works."
-        items={FAQ_ITEMS}
-      />
+        <HomeFaq items={FAQ_ITEMS} />
 
-      <SolutionsBottomCTA
-        eyebrow="start free"
-        heading="Score your AI visibility today"
-        description="Paste any URL. Get a GEO score, citation breakdown, and prioritized actions, in under a minute."
-        primaryCta={{ label: 'Start free analysis', href: '/sign-up' }}
-        secondaryCta={{ label: 'See pricing', href: '/pricing' }}
-      />
+        <SolutionsBottomCTA
+          eyebrow="start free"
+          heading="Score your AI visibility today"
+          description="Paste any URL. Get a GEO score, citation breakdown, and prioritized actions, in under a minute."
+          primaryCta={{ label: 'Start free analysis', href: '/sign-up' }}
+          secondaryCta={{ label: 'See pricing', href: '/pricing' }}
+        />
+      </ProductPageRail>
     </MarketingShell>
   )
 }

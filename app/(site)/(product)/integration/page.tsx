@@ -4,7 +4,8 @@ import { MarketingShell } from '@/features/landing/components/MarketingShell'
 
 import { IntegrationHero } from '@/features/site/components/landing/integration-hero'
 import { IntegrationMidSection } from '@/features/site/components/landing/integration-mid-section'
-import { LandingFaq } from '@/features/site/components/landing/landing-faq'
+import { HomeFaq } from '@/features/site/components/landing/home-faq'
+import { ProductPageRail } from '@/features/site/components/landing/product-page-rail'
 import { JsonLd } from '@/features/site/components/seo/json-ld'
 import { INTEGRATION_HUB_FAQ } from '@/features/site/lib/landing-integration-content'
 import { breadcrumbJsonLd, buildMetadata, faqJsonLd } from '@/features/site/lib/seo'
@@ -18,7 +19,7 @@ export const metadata: Metadata = buildMetadata({
 
 export default function IntegrationPage() {
   return (
-    <MarketingShell>
+    <MarketingShell backdrop>
       <p className="sr-only">
         SignalorAI connects to Shopify and WordPress so your GEO audits and AI visibility scores
         reflect live catalog and CMS data. The Shopify integration pulls product titles,
@@ -35,15 +36,11 @@ export default function IntegrationPage() {
         ])}
       />
       <JsonLd id="ld-integration-faq" data={faqJsonLd([...INTEGRATION_HUB_FAQ])} />
-      <IntegrationHero />
-      <IntegrationMidSection />
-      <LandingFaq
-        sectionId="integration-faq"
-        headingId="integration-faq-heading"
-        heading="Integration FAQs"
-        description="How connectors work with SignalorAI workspaces, data scope, and billing-friendly defaults."
-        items={[...INTEGRATION_HUB_FAQ]}
-      />
+      <ProductPageRail>
+        <IntegrationHero />
+        <IntegrationMidSection />
+        <HomeFaq items={[...INTEGRATION_HUB_FAQ]} />
+      </ProductPageRail>
     </MarketingShell>
   )
 }
