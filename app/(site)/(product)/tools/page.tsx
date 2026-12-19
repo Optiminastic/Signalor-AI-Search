@@ -8,6 +8,7 @@ import {
   Globe,
   Bot,
   FileText,
+  MessageSquare,
   BarChart3,
   ListChecks,
   Radar,
@@ -66,6 +67,12 @@ const TOOLS: Tool[] = [
     title: 'llms.txt generator',
     desc: 'Build a ready-to-publish llms.txt from your own pages. Copy or download it.',
     icon: FileText,
+  },
+  {
+    href: '/tools/ai-prompt-generator',
+    title: 'AI prompt generator',
+    desc: 'Turn your brand and category into the questions buyers ask AI. Copy the set and track it.',
+    icon: MessageSquare,
   },
   {
     href: '/tools/competitors-analysis',

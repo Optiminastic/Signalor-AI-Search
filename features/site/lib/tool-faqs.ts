@@ -165,3 +165,36 @@ export const LLMS_TXT_GENERATOR_FAQ: ToolFaqItem[] = [
       "An optional companion file with the full text of your key pages in one place. It's mostly used by documentation sites. Most sites only need llms.txt.",
   },
 ]
+
+export const AI_PROMPT_GENERATOR_FAQ: ToolFaqItem[] = [
+  {
+    question: 'How many prompts should I track?',
+    answer:
+      'Start with a small set, around 10 to 20, that covers discovery, comparison, problem and brand questions, then expand where you find gaps.',
+  },
+  {
+    question: 'Are these real user searches?',
+    answer:
+      'No. They are suggestions built from what you enter. Edit them to match how your customers speak.',
+  },
+  {
+    question: 'Is anything I type saved?',
+    answer:
+      'No. The prompts are built in your browser from what you enter. Nothing is sent to SignalorAI or stored.',
+  },
+  {
+    question: 'Should prompts include my brand name?',
+    answer:
+      'Mix both. Unbranded prompts show whether you are discovered, and branded ones show how you are described.',
+  },
+  {
+    question: 'Should I track prompts for each country or language?',
+    answer:
+      'If you sell in more than one market, yes. Add the country or language to the prompt, because answers can differ by location and language.',
+  },
+  {
+    question: 'How is a prompt different from a keyword?',
+    answer:
+      'A keyword is a short phrase typed into a search engine. A prompt is usually a longer, conversational question asked to an AI assistant, so it tells the AI more about what the buyer wants.',
+  },
+]

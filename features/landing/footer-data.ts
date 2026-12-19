@@ -40,6 +40,7 @@ export const FOOTER_COLUMNS: FooterColumn[] = [
       { href: '/tools/url-analyzer', label: 'URL analyzer' },
       { href: '/tools/ai-crawler-checker', label: 'AI crawler checker' },
       { href: '/tools/llms-txt-generator', label: 'llms.txt generator' },
+      { href: '/tools/ai-prompt-generator', label: 'AI prompt generator' },
       { href: '/tools/competitors-analysis', label: 'Competitors analysis' },
       { href: '/tools/schema-validator', label: 'Schema validator' },
     ],

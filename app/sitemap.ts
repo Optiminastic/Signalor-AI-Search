@@ -44,6 +44,7 @@ const PUBLIC_ROUTES: Route[] = [
   { path: '/tools/domain-rating', changeFrequency: 'weekly', priority: 0.7 },
   { path: '/tools/ai-crawler-checker', changeFrequency: 'weekly', priority: 0.7 },
   { path: '/tools/llms-txt-generator', changeFrequency: 'weekly', priority: 0.7 },
+  { path: '/tools/ai-prompt-generator', changeFrequency: 'weekly', priority: 0.8 },
   { path: '/tools/schema-validator', changeFrequency: 'weekly', priority: 0.7 },
   { path: '/tools/url-analyzer', changeFrequency: 'weekly', priority: 0.7 },
   { path: '/creators-program', changeFrequency: 'monthly', priority: 0.6 },

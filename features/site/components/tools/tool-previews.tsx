@@ -98,6 +98,16 @@ function LlmsPreview(): React.JSX.Element {
   )
 }
 
+function PromptPreview(): React.JSX.Element {
+  return (
+    <Frame label="Your prompts">
+      <pre className="text-foreground font-mono text-[11px] leading-relaxed whitespace-pre-wrap">
+        {'DISCOVERY\n- Best running shoe for beginners?\nBRAND\n- Is Acme worth the price?'}
+      </pre>
+    </Frame>
+  )
+}
+
 const SHARE = [
   { name: 'You', value: 42 },
   { name: 'Rival A', value: 31 },
@@ -159,6 +169,7 @@ export const TOOL_PREVIEWS: Record<string, () => React.JSX.Element> = {
   '/tools/url-analyzer': UrlAnalyzerPreview,
   '/tools/ai-crawler-checker': CrawlerPreview,
   '/tools/llms-txt-generator': LlmsPreview,
+  '/tools/ai-prompt-generator': PromptPreview,
   '/tools/competitors-analysis': CompetitorPreview,
   '/tools/schema-validator': SchemaPreview,
   '/tools/domain-rating': DomainRatingPreview,
