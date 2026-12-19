@@ -95,6 +95,17 @@ export const FOOTER_MORE_COLUMNS: FooterColumn[] = [
     ],
   },
   {
+    title: 'AI trackers',
+    links: [
+      { href: '/ai-visibility-tracker/chatgpt', label: 'ChatGPT' },
+      { href: '/ai-visibility-tracker/google-ai-mode', label: 'Google AI Mode' },
+      { href: '/ai-visibility-tracker/google-ai-overviews', label: 'Google AI Overviews' },
+      { href: '/ai-visibility-tracker/perplexity', label: 'Perplexity' },
+      { href: '/ai-visibility-tracker/gemini', label: 'Gemini' },
+      { href: '/ai-visibility-tracker/claude', label: 'Claude' },
+    ],
+  },
+  {
     title: "Who it's for",
     links: [
       { href: '/for-brands', label: 'Brands' },
@@ -281,7 +292,7 @@ export function HomeFooter(): React.JSX.Element {
             <FooterColumnCell key={column.title} column={column} />
           ))}
         </div>
-        <div className="grid grid-cols-2 lg:grid-cols-5">
+        <div className="grid grid-cols-2 lg:grid-cols-6">
           {FOOTER_MORE_COLUMNS.map(column => (
             <FooterColumnCell key={column.title} column={column} />
           ))}

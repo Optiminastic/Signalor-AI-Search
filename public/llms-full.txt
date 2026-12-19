@@ -70,6 +70,8 @@ SignalorAI tracks brand presence and citations across:
 - **Google AI Overviews / Search Generative Experience**
 - **Microsoft Copilot** (Bing-backed)
 
+Per-engine tracker pages: [ChatGPT](https://signalor.ai/ai-visibility-tracker/chatgpt), [Google AI Overviews](https://signalor.ai/ai-visibility-tracker/google-ai-overviews), [Perplexity](https://signalor.ai/ai-visibility-tracker/perplexity), [Gemini](https://signalor.ai/ai-visibility-tracker/gemini), [Claude](https://signalor.ai/ai-visibility-tracker/claude). Google AI Mode tracking is coming; its page covers how to prepare: [Google AI Mode](https://signalor.ai/ai-visibility-tracker/google-ai-mode).
+
 Engine coverage varies by plan. Starter covers Gemini and Google. Pro adds ChatGPT and Perplexity. Max includes all supported engines, including Claude.
 
 ---

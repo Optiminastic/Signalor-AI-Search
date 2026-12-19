@@ -94,6 +94,8 @@ const nextConfig = {
         permanent: true,
       },
       // The llms.txt checker became the llms.txt generator (Dec 2026).
+      // No hub page yet; temporary so a future index page can take the path.
+      { source: '/ai-visibility-tracker', destination: '/ai-visibility', permanent: false },
       { source: '/tools/llms-check', destination: '/tools/llms-txt-generator', permanent: true },
     ]
   },

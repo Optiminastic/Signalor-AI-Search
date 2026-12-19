@@ -10,9 +10,19 @@ export interface ExploreLink {
 }
 
 /** Internal links to sibling tools at the end of a free-tool page. */
-export function KeepExploring({ links }: { links: ExploreLink[] }): React.JSX.Element {
+interface KeepExploringProps {
+  links: ExploreLink[]
+  title?: string
+  eyebrow?: string
+}
+
+export function KeepExploring({
+  links,
+  title = 'More free tools',
+  eyebrow = 'Keep exploring',
+}: KeepExploringProps): React.JSX.Element {
   return (
-    <ToolSection id="keep-exploring" eyebrow="Keep exploring" title="More free tools">
+    <ToolSection id="keep-exploring" eyebrow={eyebrow} title={title}>
       <ul className="grid gap-4 sm:grid-cols-3">
         {links.map(link => (
           <li key={link.href}>

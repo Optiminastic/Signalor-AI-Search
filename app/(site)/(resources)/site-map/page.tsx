@@ -27,6 +27,17 @@ const SITEMAP: SitemapGroup[] = [
     ],
   },
   {
+    title: 'AI visibility trackers',
+    links: [
+      { href: '/ai-visibility-tracker/chatgpt', label: 'ChatGPT tracker' },
+      { href: '/ai-visibility-tracker/google-ai-mode', label: 'Google AI Mode tracker' },
+      { href: '/ai-visibility-tracker/google-ai-overviews', label: 'Google AI Overviews tracker' },
+      { href: '/ai-visibility-tracker/perplexity', label: 'Perplexity tracker' },
+      { href: '/ai-visibility-tracker/gemini', label: 'Gemini tracker' },
+      { href: '/ai-visibility-tracker/claude', label: 'Claude tracker' },
+    ],
+  },
+  {
     title: 'Free tools',
     links: [
       { href: '/tools', label: 'All free tools' },
