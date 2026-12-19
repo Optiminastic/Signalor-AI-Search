@@ -14,7 +14,7 @@ export function PromptResults({ groups, example }: PromptResultsProps): React.JS
   const total = groups.reduce((sum, group) => sum + group.prompts.length, 0)
   return (
     <div className="flex h-full flex-col">
-      <div className="border-border flex items-center justify-between gap-3 border-b px-5 py-3">
+      <div className="border-border flex h-12 items-center justify-between gap-3 border-b px-5">
         <p className="text-muted-foreground text-[11px] font-semibold tracking-[0.14em] uppercase">
           {example ? 'Example' : `Your prompts · ${total}`}
         </p>

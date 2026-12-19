@@ -4,6 +4,8 @@ interface PromptFieldProps {
   label: string
   placeholder: string
   required: boolean
+  /** Hide the "(optional)" tag when the group heading already says so. */
+  showOptional?: boolean
   value: string
   onChange: (value: string) => void
 }
@@ -16,6 +18,7 @@ export function PromptField({
   label,
   placeholder,
   required,
+  showOptional = true,
   value,
   onChange,
 }: PromptFieldProps): React.JSX.Element {
@@ -24,7 +27,9 @@ export function PromptField({
     <div>
       <label htmlFor={id} className="text-foreground mb-1.5 block text-[13px] font-medium">
         {label}
-        {!required && <span className="text-muted-foreground font-normal"> (optional)</span>}
+        {!required && showOptional && (
+          <span className="text-muted-foreground font-normal"> (optional)</span>
+        )}
       </label>
       <input
         id={id}
