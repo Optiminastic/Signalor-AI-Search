@@ -56,7 +56,7 @@ describe('ActionRowCta', () => {
       'Content',
     )
     expect(html).toContain('Draft with Agent')
-    expect(html).toContain('href="/dashboard/bandra/optimisation?tab=drafts&amp;action=7"')
+    expect(html).toContain('href="/dashboard/bandra/content?action=7"')
   })
 
   it('sends an existing-page Content action to the Page Enhancer', () => {

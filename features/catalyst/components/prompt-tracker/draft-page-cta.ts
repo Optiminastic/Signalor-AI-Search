@@ -5,7 +5,7 @@ export function needsDraftPage(prompt: Pick<TrackedPrompt, 'visibility'>): boole
   return prompt.visibility === 0
 }
 
-/** Where a freshly started draft opens: Content Studio's Drafts tab. */
+/** Where a freshly started draft opens: the article on the Content page. */
 export function draftPagePath(brandPath: (sub?: string) => string, draftId: number): string {
-  return brandPath(`optimisation?tab=drafts&draft=${draftId}`)
+  return brandPath(`content?article=${draftId}`)
 }

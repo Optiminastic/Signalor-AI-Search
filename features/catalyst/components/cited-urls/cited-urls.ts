@@ -61,7 +61,7 @@ export function statusCounts(rows: CitedUrl[]): Record<StatusFilter, number> {
  * page that AI trusts, or see what a competitor's page does better.
  */
 export function pageAction(row: CitedUrl): PageAction {
-  if (row.kind === 'owned') return { label: 'Improve page', page: 'optimisation', query: '' }
+  if (row.kind === 'owned') return { label: 'Improve page', page: 'content', query: '' }
   if (row.kind === 'competitor') {
     return { label: 'Compare', page: 'visibility', query: '?tab=competitors' }
   }

@@ -2,11 +2,12 @@
 
 import { DashHeader } from '@/features/catalyst/components/dash/DashStat'
 import { PrimaryButton } from '@/features/catalyst/components/PrimaryButton'
-import { Download, Plus, Send } from '@/lib/icons'
+import { Download, Loader2, Plus, Send } from '@/lib/icons'
 
 import { ArticleView } from './ArticleView'
 import { ContentDialogs, type ContentDialog } from './ContentDialogs'
 import { ContentHome, type ContentTab } from './ContentHome'
+import { useArticleFromAction } from './useArticleFromAction'
 import { useContentPage, type ContentPage } from './useContentPage'
 
 const SUBTITLE =
@@ -53,7 +54,26 @@ function NewButton({ tab, disabled, onOpen }: NewButtonProps): JSX.Element {
   )
 }
 
+function Drafting({ error }: { error: string | null }): JSX.Element {
+  return (
+    <div className="flex items-center gap-2 rounded-xl border border-[var(--cat-card-border)] bg-[var(--cat-card)] px-4 py-6 text-[13.5px] text-[var(--cat-ink-2)]">
+      {error ? (
+        <span className="text-[#b5382d]">{error}</span>
+      ) : (
+        <>
+          <Loader2 className="size-4 animate-spin text-[var(--cat-ink-3)]" />
+          The agent is starting a page for this action…
+        </>
+      )}
+    </div>
+  )
+}
+
 function Body({ page }: { page: ContentPage }): JSX.Element {
+  const fromAction = useArticleFromAction(page.open)
+  if (!page.openId && (fromAction.drafting || fromAction.error)) {
+    return <Drafting error={fromAction.error} />
+  }
   if (page.openId && page.slug) {
     return (
       <ArticleView
