@@ -12,7 +12,7 @@ export default async function BlogPage() {
     .catch(() => [] as SanityBlogPost[])
 
   return (
-    <MarketingShell>
+    <MarketingShell backdrop>
       <BlogListing posts={posts} />
     </MarketingShell>
   )

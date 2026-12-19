@@ -39,7 +39,7 @@ export function BlogListing({ posts }: BlogListingProps): React.ReactElement {
     <section className="@container">
       {/* Hairline-grid frame — 1px vertical rails run the full height of the
           page, with square handles marking every rail/rule intersection. */}
-      <div className="border-border relative mx-auto max-w-5xl border-x">
+      <div className="border-border relative mx-auto max-w-6xl border-x">
         <GridCornerHandles top bottom />
 
         {/* ─── Header ──────────────────────────────────────────────────── */}

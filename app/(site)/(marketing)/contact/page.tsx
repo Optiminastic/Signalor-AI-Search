@@ -2,7 +2,7 @@ import type { Metadata } from 'next'
 
 import { MarketingShell } from '@/features/landing/components/MarketingShell'
 
-import { PageBackdrop } from '@/features/site/components/contact-sales/page-backdrop'
+import { ProductPageRail } from '@/features/site/components/landing/product-page-rail'
 import { GrowthLeadCard } from '@/features/site/components/growth-lead/growth-lead-card'
 import { Search, Sparkles, MessageSquare, type LucideIcon } from '@/features/site/components/icons'
 import { buildMetadata } from '@/features/site/lib/seo'
@@ -51,14 +51,15 @@ function ContactIntro(): JSX.Element {
 
 export default function ContactPage(): JSX.Element {
   return (
-    <MarketingShell>
-      <section className="relative flex items-center px-6 py-10 lg:min-h-[calc(100svh-68px)] lg:px-12 lg:py-4">
-        <PageBackdrop />
-        <div className="relative mx-auto grid w-full max-w-[1200px] items-center gap-12 lg:grid-cols-[minmax(0,4fr)_minmax(0,7fr)] lg:gap-16">
-          <ContactIntro />
-          <GrowthLeadCard />
-        </div>
-      </section>
+    <MarketingShell backdrop>
+      <ProductPageRail>
+        <section className="relative px-6 py-14 lg:px-12 lg:py-16">
+          <div className="relative grid w-full items-center gap-12 lg:grid-cols-[minmax(0,4fr)_minmax(0,7fr)] lg:gap-12">
+            <ContactIntro />
+            <GrowthLeadCard />
+          </div>
+        </section>
+      </ProductPageRail>
     </MarketingShell>
   )
 }

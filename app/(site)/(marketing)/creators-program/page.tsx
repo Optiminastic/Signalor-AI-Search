@@ -3,9 +3,11 @@ import Link from 'next/link'
 
 import { MarketingShell } from '@/features/landing/components/MarketingShell'
 
-import { ArrowRight, ChevronDown } from '@/features/site/components/icons'
+import { ArrowRight } from '@/features/site/components/icons'
+import { HomeFaq } from '@/features/site/components/landing/home-faq'
+import { ProductPageRail } from '@/features/site/components/landing/product-page-rail'
+import { RailDivider } from '@/features/site/components/landing/rail-divider'
 import { JsonLd } from '@/features/site/components/seo/json-ld'
-import { ScreenHR } from '@/features/site/components/ui/intersection-diamonds'
 import { breadcrumbJsonLd, buildMetadata } from '@/features/site/lib/seo'
 
 export const metadata: Metadata = buildMetadata({
@@ -22,14 +24,6 @@ export const metadata: Metadata = buildMetadata({
     'GEO platform commissions',
   ],
 })
-
-function Eyebrow({ children }: { children: React.ReactNode }) {
-  return (
-    <p className="text-muted-foreground text-[11px] font-semibold tracking-[0.22em] uppercase">
-      [ {children} ]
-    </p>
-  )
-}
 
 function HowItWorks() {
   const steps = [
@@ -53,7 +47,7 @@ function HowItWorks() {
     <div className="grid gap-5 sm:grid-cols-3">
       {steps.map(s => (
         <div key={s.n} className="rounded-xl border border-black/8 bg-white p-5">
-          <p className="font-mono text-[11px] text-orange-700">{s.n}</p>
+          <p className="text-primary-ink font-mono text-[11px]">{s.n}</p>
           <p className="text-foreground mt-2 text-base font-semibold">{s.title}</p>
           <p className="text-muted-foreground mt-1 text-[13px] leading-relaxed">{s.body}</p>
         </div>
@@ -101,47 +95,32 @@ function PerksGrid() {
   )
 }
 
-function ProgramFaq() {
-  const items = [
-    {
-      q: 'When do I get paid?',
-      a: 'Commissions are released after the 30-day refund window closes on the original subscription. We process payouts monthly via Wise, PayPal, or bank transfer.',
-    },
-    {
-      q: 'Is the 20% one-time or recurring?',
-      a: 'One-time on the first paid invoice. We focus on quality acquisition rather than ongoing rev-share, so the commission is meaningful upfront.',
-    },
-    {
-      q: 'What does my audience get?',
-      a: 'A 10% discount applied automatically at checkout on SignalorAI subscriptions. The discount stacks with annual billing.',
-    },
-    {
-      q: 'Can I edit my profile later?',
-      a: 'Yes, re-submit the same email on the apply page and your details update. Your code stays the same.',
-    },
-    {
-      q: 'Are there any restrictions?',
-      a: 'No spam, no incentivised clicks (e.g. paying for clicks), no self-referral. We pause partners who violate these and forfeit pending balance.',
-    },
-    {
-      q: 'How do I track my earnings?',
-      a: 'Every creator gets a public dashboard at signalor.ai/creators-program/YOUR-CODE, bookmark it. Clicks, attributions, pending and locked commissions all live there.',
-    },
-  ]
-  return (
-    <div className="mx-auto w-full max-w-2xl space-y-3">
-      {items.map(item => (
-        <details key={item.q} className="group rounded-xl border border-black/8 bg-white px-5 py-4">
-          <summary className="text-foreground flex cursor-pointer list-none items-center justify-between text-sm font-semibold">
-            {item.q}
-            <ChevronDown className="text-muted-foreground size-4 transition-transform group-open:rotate-180" />
-          </summary>
-          <p className="text-muted-foreground mt-2 text-[13px] leading-relaxed">{item.a}</p>
-        </details>
-      ))}
-    </div>
-  )
-}
+const PROGRAM_FAQ = [
+  {
+    q: 'When do I get paid?',
+    a: 'Commissions are released after the 30-day refund window closes on the original subscription. We process payouts monthly via Wise, PayPal, or bank transfer.',
+  },
+  {
+    q: 'Is the 20% one-time or recurring?',
+    a: 'One-time on the first paid invoice. We focus on quality acquisition rather than ongoing rev-share, so the commission is meaningful upfront.',
+  },
+  {
+    q: 'What does my audience get?',
+    a: 'A 10% discount applied automatically at checkout on SignalorAI subscriptions. The discount stacks with annual billing.',
+  },
+  {
+    q: 'Can I edit my profile later?',
+    a: 'Yes, re-submit the same email on the apply page and your details update. Your code stays the same.',
+  },
+  {
+    q: 'Are there any restrictions?',
+    a: 'No spam, no incentivised clicks (e.g. paying for clicks), no self-referral. We pause partners who violate these and forfeit pending balance.',
+  },
+  {
+    q: 'How do I track my earnings?',
+    a: 'Every creator gets a public dashboard at signalor.ai/creators-program/YOUR-CODE, bookmark it. Clicks, attributions, pending and locked commissions all live there.',
+  },
+].map(i => ({ question: i.q, answer: i.a }))
 
 function PrimaryCta({ size = 'lg' }: { size?: 'lg' | 'sm' }) {
   const sizing = size === 'lg' ? 'h-12 px-6 text-sm' : 'h-10 px-5 text-[13px]'
@@ -158,7 +137,7 @@ function PrimaryCta({ size = 'lg' }: { size?: 'lg' | 'sm' }) {
 
 export default function CreatorsProgramPage() {
   return (
-    <MarketingShell>
+    <MarketingShell backdrop>
       <JsonLd
         id="ld-creators-program-breadcrumb"
         data={breadcrumbJsonLd([
@@ -166,109 +145,92 @@ export default function CreatorsProgramPage() {
           { name: 'Creators Program', path: '/creators-program' },
         ])}
       />
-      {/* Hero */}
-      <section className="px-6 py-16 sm:py-20 lg:px-12">
-        <div className="mx-auto max-w-3xl text-center">
-          <Eyebrow>creators program</Eyebrow>
-          <h1 className="text-foreground mt-4 text-3xl font-semibold tracking-tight sm:text-4xl md:text-[2.65rem] md:leading-[1.05]">
-            Earn{' '}
-            <span className="underline decoration-orange-400 decoration-dashed decoration-2 underline-offset-[6px]">
-              20%
-            </span>{' '}
-            for every signup. Your audience saves{' '}
-            <span className="underline decoration-orange-400 decoration-dashed decoration-2 underline-offset-[6px]">
-              10%
-            </span>
-            .
-          </h1>
-          <p className="text-muted-foreground mx-auto mt-4 max-w-xl text-sm leading-relaxed">
-            Get a creator link in 30 seconds. Visitors land on SignalorAI with 10% off; you earn 20%
-            on every first paid subscription. No quotas, no waiting list, no kickoff call.
-          </p>
-          <div className="mt-7 flex flex-wrap items-center justify-center gap-3">
-            <PrimaryCta />
-            <Link
-              href="#how"
-              className="text-foreground hover:bg-muted inline-flex items-center gap-1.5 rounded-md border border-black/12 bg-white px-5 py-2.5 text-[13px] font-semibold"
-            >
-              How it works
-            </Link>
+      <ProductPageRail>
+        {/* Hero */}
+        <section className="px-6 py-16 sm:py-20 lg:px-12">
+          <div className="mx-auto max-w-3xl text-center">
+            <h1 className="text-foreground text-3xl font-semibold tracking-tight sm:text-4xl md:text-[2.65rem] md:leading-[1.05]">
+              Earn <span className="text-primary-ink">20%</span> for every signup. Your audience
+              saves <span className="text-primary-ink">10%</span>.
+            </h1>
+            <p className="text-muted-foreground mx-auto mt-4 max-w-xl text-sm leading-relaxed">
+              Get a creator link in 30 seconds. Visitors land on SignalorAI with 10% off; you earn
+              20% on every first paid subscription. No quotas, no waiting list, no kickoff call.
+            </p>
+            <div className="mt-7 flex flex-wrap items-center justify-center gap-3">
+              <PrimaryCta />
+              <Link
+                href="#how"
+                className="text-foreground hover:bg-muted inline-flex items-center gap-1.5 rounded-md border border-black/12 bg-white px-5 py-2.5 text-[13px] font-semibold"
+              >
+                How it works
+              </Link>
+            </div>
+            <p className="text-muted-foreground mt-4 text-xs">
+              Already a creator?{' '}
+              <Link
+                href="/creator/sign-in"
+                className="text-foreground hover:decoration-foreground font-semibold underline decoration-neutral-300 underline-offset-2"
+              >
+                Sign in
+              </Link>
+            </p>
           </div>
-          <p className="text-muted-foreground mt-4 text-xs">
-            Already a creator?{' '}
-            <Link
-              href="/creator/sign-in"
-              className="text-foreground hover:decoration-foreground font-semibold underline decoration-neutral-300 underline-offset-2"
-            >
-              Sign in
-            </Link>
-          </p>
-        </div>
-      </section>
+        </section>
 
-      <ScreenHR />
+        <RailDivider />
 
-      {/* How it works */}
-      <section id="how" className="px-6 py-16 lg:px-12">
-        <div className="mx-auto max-w-5xl">
-          <Eyebrow>how it works</Eyebrow>
-          <h2 className="text-foreground mt-3 text-2xl font-semibold tracking-tight sm:text-3xl">
-            Three steps. Real revenue share.
-          </h2>
-          <div className="mt-8">
-            <HowItWorks />
+        {/* How it works */}
+        <section id="how" className="px-6 py-16 lg:px-12">
+          <div>
+            <h2 className="text-foreground text-2xl font-semibold tracking-tight sm:text-3xl">
+              Three steps. Real revenue share.
+            </h2>
+            <div className="mt-8">
+              <HowItWorks />
+            </div>
           </div>
-        </div>
-      </section>
+        </section>
 
-      <ScreenHR />
+        <RailDivider />
 
-      {/* Perks */}
-      <section className="px-6 py-16 lg:px-12">
-        <div className="mx-auto max-w-5xl">
-          <Eyebrow>what's in the deal</Eyebrow>
-          <h2 className="text-foreground mt-3 text-2xl font-semibold tracking-tight sm:text-3xl">
-            Built for creators, not for spreadsheets.
-          </h2>
-          <p className="text-muted-foreground mt-3 max-w-2xl text-sm">
-            Transparent commissions, automatic discount, and a public dashboard you can share with
-            your accountant.
-          </p>
-          <div className="mt-8">
-            <PerksGrid />
+        {/* Perks */}
+        <section className="px-6 py-16 lg:px-12">
+          <div>
+            <h2 className="text-foreground text-2xl font-semibold tracking-tight sm:text-3xl">
+              Built for creators, not for spreadsheets.
+            </h2>
+            <p className="text-muted-foreground mt-3 max-w-2xl text-sm">
+              Transparent commissions, automatic discount, and a public dashboard you can share with
+              your accountant.
+            </p>
+            <div className="mt-8">
+              <PerksGrid />
+            </div>
           </div>
-        </div>
-      </section>
+        </section>
 
-      <ScreenHR />
+        <RailDivider />
 
-      {/* FAQ */}
-      <section className="px-6 py-16 lg:px-12">
-        <div className="mx-auto max-w-5xl">
-          <Eyebrow>faq</Eyebrow>
-          <h2 className="text-foreground mt-3 text-2xl font-semibold tracking-tight sm:text-3xl">
-            Common questions
-          </h2>
-          <div className="mt-8">
-            <ProgramFaq />
+        <HomeFaq items={PROGRAM_FAQ} />
+
+        <RailDivider />
+
+        {/* Closing CTA */}
+        <section className="px-6 py-16 lg:px-12">
+          <div className="mx-auto max-w-3xl rounded-2xl border border-black/8 bg-white px-6 py-10 text-center sm:px-10">
+            <h2 className="text-foreground text-2xl font-semibold tracking-tight sm:text-3xl">
+              Ready to share SignalorAI?
+            </h2>
+            <p className="text-muted-foreground mt-2 text-sm">
+              Apply now and get your creator link in 30 seconds.
+            </p>
+            <div className="mt-6 flex justify-center">
+              <PrimaryCta />
+            </div>
           </div>
-        </div>
-      </section>
-
-      {/* Closing CTA */}
-      <section className="px-6 py-16 lg:px-12">
-        <div className="bg-muted/60 mx-auto max-w-3xl rounded-2xl border border-black/8 px-6 py-10 text-center sm:px-10">
-          <h2 className="text-foreground text-2xl font-semibold tracking-tight sm:text-3xl">
-            Ready to share SignalorAI?
-          </h2>
-          <p className="text-muted-foreground mt-2 text-sm">
-            Apply now and get your creator link in 30 seconds.
-          </p>
-          <div className="mt-6 flex justify-center">
-            <PrimaryCta />
-          </div>
-        </div>
-      </section>
+        </section>
+      </ProductPageRail>
     </MarketingShell>
   )
 }
