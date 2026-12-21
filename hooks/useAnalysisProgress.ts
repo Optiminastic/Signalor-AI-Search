@@ -1,5 +1,6 @@
 'use client'
 
+import { useQueryClient } from '@tanstack/react-query'
 import { useRouter } from 'next/navigation'
 import { useEffect, useRef, useState } from 'react'
 
@@ -46,6 +47,7 @@ const MAX_CONSECUTIVE_FAILURES = 20
  */
 export function useAnalysisProgress(): AnalysisProgress {
   const router = useRouter()
+  const queryClient = useQueryClient()
   const { data: session } = useSession()
   const email = session?.user?.email
   const [real, setReal] = useState(0)
@@ -141,11 +143,18 @@ export function useAnalysisProgress(): AnalysisProgress {
   }, [real, complete])
 
   // Auto-advance once the run completes and the bar has filled to 100.
+  // The brand and run lists cached during onboarding still say "no analysis yet".
+  // Drop them first, so the dashboard guard waits for fresh data instead of
+  // reading the old answer and sending the user back to onboarding.
   useEffect(() => {
     if (!complete) return
-    const t = setTimeout(() => router.push(routes.dashboard), 1500)
+    const t = setTimeout(() => {
+      queryClient.removeQueries({ queryKey: ['catalyst', 'orgs'] })
+      queryClient.removeQueries({ queryKey: ['catalyst', 'runs'] })
+      router.push(routes.dashboard)
+    }, 1500)
     return () => clearTimeout(t)
-  }, [complete, router])
+  }, [complete, router, queryClient])
 
   return { progress: Math.round(display), phase, done: complete, failed, status }
 }
