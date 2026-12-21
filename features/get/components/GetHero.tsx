@@ -1,5 +1,3 @@
-import Image from 'next/image'
-
 import {
   GET_FREE_TOOLS_HREF,
   GET_HEADLINE_LINES,
@@ -8,19 +6,13 @@ import {
 } from '../constants'
 
 import { GetButton } from './GetButton'
+import { GetHeroVideo } from './GetHeroVideo'
 
 export function GetHero(): JSX.Element {
   return (
     <section className="flex min-h-0 flex-1 flex-col">
       <div className="bg-muted relative min-h-[120px] w-full flex-1 overflow-hidden">
-        <Image
-          src="/get/hero-canvas.webp"
-          alt="Two figures in white robes stand between marble columns, looking out at a calm sea and a single sailboat"
-          fill
-          priority
-          sizes="100vw"
-          className="object-cover"
-        />
+        <GetHeroVideo />
       </div>
 
       <div className="grid shrink-0 gap-4 px-5 py-5 sm:px-8 md:grid-cols-[1fr_auto] md:items-end md:gap-8 md:py-7">
