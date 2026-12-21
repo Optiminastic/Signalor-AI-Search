@@ -9,7 +9,7 @@ export function GetHero(): JSX.Element {
     <section className="flex min-h-0 flex-1 flex-col">
       <div className="bg-muted relative min-h-[120px] w-full flex-1 overflow-hidden">
         <Image
-          src="/get/hero.webp"
+          src="/get/hero-canvas.webp"
           alt="Two figures in white robes stand between marble columns, looking out at a calm sea and a single sailboat"
           fill
           priority
