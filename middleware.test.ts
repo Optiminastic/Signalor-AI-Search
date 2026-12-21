@@ -20,9 +20,9 @@ import { middleware } from '@/middleware'
 
 const STALE = 'better-auth.session_token=expired-value.signature'
 
-function run(path: string, cookie?: string): Promise<Response> {
-  const request = new NextRequest(`https://signalor.ai${path}`, {
-    headers: cookie ? { cookie } : {},
+function run(path: string, cookie?: string, host = 'signalor.ai'): Promise<Response> {
+  const request = new NextRequest(`https://${host}${path}`, {
+    headers: cookie ? { cookie, host } : { host },
   })
   return Promise.resolve(
     middleware(request, { waitUntil: (): void => undefined } as never),
@@ -63,5 +63,22 @@ describe('middleware auth gate', () => {
     const res = await run('/pricing')
     expect(res.status).toBe(200)
     expect(res.headers.get('location')).toBeNull()
+  })
+})
+
+describe('middleware get.signalor.ai host', () => {
+  it.each(['get.signalor.ai', 'get.localhost:3002'])('rewrites / to /get on %s', async host => {
+    const res = await run('/', undefined, host)
+    expect(res.headers.get('x-middleware-rewrite')).toContain('/get')
+  })
+
+  it('leaves / alone on the main host', async () => {
+    const res = await run('/')
+    expect(res.headers.get('x-middleware-rewrite')).toBeNull()
+  })
+
+  it('does not rewrite other paths on the get host', async () => {
+    const res = await run('/pricing', undefined, 'get.signalor.ai')
+    expect(res.headers.get('x-middleware-rewrite')).toBeNull()
   })
 })
