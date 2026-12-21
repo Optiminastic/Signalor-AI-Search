@@ -6,6 +6,9 @@ export interface GetNavLink {
 /** Hosts that serve the purchase landing page at their root path. */
 export const GET_HOSTS = ['get.signalor.ai', 'get.localhost'] as const
 
+/** The public address of the purchase landing page. */
+export const GET_SITE_URL = 'https://get.signalor.ai'
+
 /** Internal route the purchase landing page is mounted on. */
 export const GET_ROUTE = '/get'
 
