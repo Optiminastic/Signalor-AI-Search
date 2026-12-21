@@ -136,6 +136,11 @@ export function apiDelete<T>(path: string, body?: unknown, opts: RequestOptions 
   return request<T>('DELETE', path, { ...opts, body })
 }
 
+/** GET a file (a PDF export) and read it back as a Blob. */
+export function apiGetBlob(path: string, opts: RequestOptions = {}): Promise<Blob> {
+  return request<Blob>('GET', path, { ...opts, asBlob: true })
+}
+
 /** POST a form (a file upload) and read the answer back as a file. */
 export function apiPostFormForBlob(
   path: string,
