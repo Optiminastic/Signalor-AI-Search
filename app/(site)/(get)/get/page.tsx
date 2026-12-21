@@ -1,7 +1,7 @@
 import type { Metadata } from 'next'
 
 import { GET_SITE_URL } from '@/features/get/constants'
-import { GetEngineStrip } from '@/features/get/components/GetEngineStrip'
+import { GetClientsStrip } from '@/features/get/components/GetClientsStrip'
 import { GetHero } from '@/features/get/components/GetHero'
 import { GetNav } from '@/features/get/components/GetNav'
 import { buildMetadata } from '@/features/site/lib/seo'
@@ -26,7 +26,7 @@ export default function GetPage(): JSX.Element {
     <main className="flex h-svh flex-col overflow-hidden">
       <GetNav />
       <GetHero />
-      <GetEngineStrip />
+      <GetClientsStrip />
     </main>
   )
 }

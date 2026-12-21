@@ -24,16 +24,17 @@ export const GET_NAV_LINKS: readonly GetNavLink[] = [
   { label: 'Contact', href: '/contact' },
 ]
 
-/** The AI engines signalor.ai tracks, shown as muted wordmarks. */
-export const GET_ENGINES: readonly string[] = [
-  'ChatGPT',
-  'Perplexity',
-  'Gemini',
-  'Claude',
-  'Copilot',
-  'Grok',
-  'Google AI',
-  'DeepSeek',
+export interface GetClient {
+  name: string
+  logo: string
+}
+
+/** Clients shown in the "Trusted by" strip: logo files live in public/get/clients. */
+export const GET_CLIENTS: readonly GetClient[] = [
+  { name: 'Mirats Rewards', logo: '/get/clients/rewards.svg' },
+  { name: 'Mirats Owlit', logo: '/get/clients/owlit.png' },
+  { name: 'Mirats Audits', logo: '/get/clients/owlit.png' },
+  { name: 'The 3D Printing Store', logo: '/get/clients/3d-printing-store.jpg' },
 ]
 
 export const GET_HEADLINE_LINES: readonly string[] = [
