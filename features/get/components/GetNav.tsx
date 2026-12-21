@@ -17,7 +17,7 @@ export function GetNav(): JSX.Element {
         aria-label="signalor.ai home"
         className="text-foreground flex items-center gap-2"
       >
-        <SignalorMark className="size-5" />
+        <SignalorMark className="text-primary-ink h-[26px] w-[26px]" />
         <span className="text-[17px] font-medium tracking-tight">signalor.ai</span>
       </Link>
 

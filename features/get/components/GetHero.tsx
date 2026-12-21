@@ -19,7 +19,7 @@ export function GetHero(): JSX.Element {
       </div>
 
       <div className="grid shrink-0 gap-4 px-5 py-5 sm:px-8 md:grid-cols-[1fr_auto] md:items-end md:gap-8 md:py-7">
-        <h1 className="text-foreground font-[family-name:var(--font-get-serif)] text-[clamp(1.875rem,min(5.5vw,7svh),4rem)] leading-[1.04] font-normal tracking-[-0.02em]">
+        <h1 className="text-foreground text-[clamp(1.875rem,min(5.5vw,7svh),4rem)] leading-[1.04] font-semibold tracking-tight">
           {GET_HEADLINE_LINES.map(line => (
             <span key={line} className="block">
               {line}
