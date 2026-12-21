@@ -5,6 +5,7 @@ import { useMemo, useState } from 'react'
 import { Pagination } from '@/components/base/pagination/pagination'
 import { DataState } from '@/features/catalyst/components/DataState'
 import { SiteAuditFacets } from '@/features/catalyst/components/site-audit/SiteAuditFacets'
+import { SiteAuditIssueList } from '@/features/catalyst/components/site-audit/SiteAuditIssueList'
 import { SiteAuditPageTable } from '@/features/catalyst/components/site-audit/SiteAuditPageTable'
 import { SiteAuditSummary } from '@/features/catalyst/components/site-audit/SiteAuditSummary'
 import { SiteOneView } from '@/features/catalyst/components/siteone/SiteOneView'
@@ -48,6 +49,42 @@ function useExplorer(crawl: CodoseoCrawl): {
     setPage(1)
   }
   return { facet, select, search, onSearch, page, setPage, matching }
+}
+
+type ViewMode = 'issues' | 'pages'
+
+/** Issues is the default: it answers "what is wrong and where", the page table answers "what is on page X". */
+function ModeTabs({
+  mode,
+  onChange,
+}: {
+  mode: ViewMode
+  onChange: (m: ViewMode) => void
+}): JSX.Element {
+  const tabs: { id: ViewMode; label: string }[] = [
+    { id: 'issues', label: 'Issues' },
+    { id: 'pages', label: 'Crawled pages' },
+  ]
+  return (
+    <div role="tablist" className="flex gap-1 border-b border-[var(--cat-border)]">
+      {tabs.map(t => (
+        <button
+          key={t.id}
+          type="button"
+          role="tab"
+          aria-selected={mode === t.id}
+          onClick={() => onChange(t.id)}
+          className={`-mb-px border-b-2 px-3 py-2 text-[13px] font-medium ${
+            mode === t.id
+              ? 'border-[var(--cat-ink)] text-[var(--cat-ink)]'
+              : 'border-transparent text-[var(--cat-ink-3)] hover:text-[var(--cat-ink)]'
+          }`}
+        >
+          {t.label}
+        </button>
+      ))}
+    </div>
+  )
 }
 
 function Explorer({ crawl }: { crawl: CodoseoCrawl }): JSX.Element {
@@ -105,6 +142,16 @@ function Pager({ page, total, onChange }: PagerProps): JSX.Element | null {
   )
 }
 
+function Tabbed({ crawl }: { crawl: CodoseoCrawl }): JSX.Element {
+  const [mode, setMode] = useState<ViewMode>('issues')
+  return (
+    <div className="flex flex-col gap-4">
+      <ModeTabs mode={mode} onChange={setMode} />
+      {mode === 'issues' ? <SiteAuditIssueList crawl={crawl} /> : <Explorer crawl={crawl} />}
+    </div>
+  )
+}
+
 /**
  * Website > Health: CodoSEO's crawl of the active brand's site from its latest analysis.
  * Runs made before the Site Audit (or while it is switched off) have no crawl, so they
@@ -126,7 +173,7 @@ export function SiteAuditView(): JSX.Element {
         {data && (
           <>
             <SiteAuditSummary crawl={data} />
-            <Explorer crawl={data} />
+            <Tabbed crawl={data} />
           </>
         )}
       </DataState>

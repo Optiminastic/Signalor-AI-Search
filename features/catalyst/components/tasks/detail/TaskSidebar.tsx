@@ -110,32 +110,67 @@ function ScoreImpactBlock({ pillar }: { pillar: string }): JSX.Element | null {
   )
 }
 
-/** Where this action points on the live web. */
+function ShowAllToggle({
+  showAll,
+  total,
+  onToggle,
+}: {
+  showAll: boolean
+  total: number
+  onToggle: () => void
+}): JSX.Element {
+  return (
+    <button
+      type="button"
+      onClick={onToggle}
+      className="self-start text-[12.5px] font-medium text-[var(--cat-ink-2)] hover:text-[var(--cat-ink)]"
+    >
+      {showAll ? 'Show fewer pages' : `Show all ${total} pages`}
+    </button>
+  )
+}
+
+/** Pages shown before the list asks to be expanded. */
+const PAGES_COLLAPSED = 5
+
+/** Where this action points on the live web. Every page is reachable, none is hidden behind a count. */
 function Links({ task }: { task: TaskDetail }): JSX.Element {
+  const [showAll, setShowAll] = useState(false)
+  const pages = showAll ? task.affectedPages : task.affectedPages.slice(0, PAGES_COLLAPSED)
+  const hidden = task.affectedPages.length - PAGES_COLLAPSED
   if (task.affectedPages.length === 0) {
     return (
       <p className="text-[12.5px] text-[var(--cat-ink-3)]">No page recorded for this finding.</p>
     )
   }
   return (
-    <ul className="flex flex-col gap-1.5">
-      {task.affectedPages.slice(0, 5).map(url => (
-        <li key={url}>
-          <a
-            href={url}
-            target="_blank"
-            rel="noreferrer"
-            title={url}
-            className="inline-flex max-w-full min-w-0 items-center gap-1.5 text-[12.5px] text-[var(--cat-ink-2)] hover:text-[var(--cat-ink)]"
-          >
-            <ExternalLink size={12} className="shrink-0 text-[var(--cat-ink-3)]" />
-            <span className="truncate underline decoration-[var(--cat-border)] underline-offset-2">
-              {url.replace(/^https?:\/\//, '')}
-            </span>
-          </a>
-        </li>
-      ))}
-    </ul>
+    <div className="flex flex-col gap-2">
+      <ul className="flex flex-col gap-1.5">
+        {pages.map(url => (
+          <li key={url}>
+            <a
+              href={url}
+              target="_blank"
+              rel="noreferrer"
+              title={url}
+              className="inline-flex max-w-full min-w-0 items-center gap-1.5 text-[12.5px] text-[var(--cat-ink-2)] hover:text-[var(--cat-ink)]"
+            >
+              <ExternalLink size={12} className="shrink-0 text-[var(--cat-ink-3)]" />
+              <span className="truncate underline decoration-[var(--cat-border)] underline-offset-2">
+                {url.replace(/^https?:\/\//, '')}
+              </span>
+            </a>
+          </li>
+        ))}
+      </ul>
+      {hidden > 0 && (
+        <ShowAllToggle
+          showAll={showAll}
+          total={task.affectedPages.length}
+          onToggle={() => setShowAll(v => !v)}
+        />
+      )}
+    </div>
   )
 }
 
@@ -157,7 +192,13 @@ export function TaskSidebar({ task, fix }: { task: TaskDetail; fix: TaskAutoFix 
           <TaskAutoFixPanel fix={fix} />
         </Block>
       )}
-      <Block title="Affected pages">
+      <Block
+        title={
+          task.affectedPages.length > 1
+            ? `Affected pages (${task.affectedPages.length})`
+            : 'Affected pages'
+        }
+      >
         <Links task={task} />
       </Block>
       <ScoreImpactBlock pillar={task.pillar} />
