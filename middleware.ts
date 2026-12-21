@@ -2,7 +2,9 @@ import { getSessionCookie } from 'better-auth/cookies'
 import type { NextFetchEvent, NextRequest } from 'next/server'
 import { NextResponse } from 'next/server'
 
+import { GET_ROUTE } from '@/features/get/constants'
 import { env } from '@/lib/env'
+import { isGetHost } from '@/lib/get-host'
 
 // User-agent needles for the AI crawlers the backend stores. Kept identical to
 // AI_CRAWLERS in the backend's crawler_bots.py: the ingest endpoint re-derives
@@ -149,6 +151,12 @@ export async function middleware(
     const signInUrl = new URL('/sign-in', request.url)
     signInUrl.searchParams.set('callbackUrl', pathname)
     return NextResponse.redirect(signInUrl)
+  }
+
+  // get.signalor.ai serves the purchase landing page at its root. Every other
+  // path on that host (pricing, sign-up, assets) falls through to the normal app.
+  if (pathname === '/' && isGetHost(request.headers.get('host'))) {
+    return NextResponse.rewrite(new URL(GET_ROUTE, request.url))
   }
 
   if (pathname === '/vendor-request') {
