@@ -13,7 +13,7 @@ export function GetMuteButton({ muted, onToggle }: GetMuteButtonProps): JSX.Elem
       type="button"
       onClick={onToggle}
       aria-label={muted ? 'Turn sound on' : 'Turn sound off'}
-      className="bg-background/90 text-foreground ring-border hover:bg-background focus-visible:outline-foreground absolute right-14 bottom-3 inline-flex size-9 items-center justify-center rounded-full ring-1 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2"
+      className="bg-background/90 text-foreground ring-border hover:bg-background focus-visible:outline-foreground absolute right-3 bottom-3 inline-flex size-9 items-center justify-center rounded-full ring-1 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2"
     >
       <svg viewBox="0 0 24 24" className="size-4" aria-hidden="true">
         <path d={SPEAKER_PATH} fill="currentColor" />
