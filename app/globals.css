@@ -1777,3 +1777,99 @@ html.theme-transitioning .cat-vt-panel {
     animation: none;
   }
 }
+
+/* ── Analysis story (/loading) ───────────────────────────────────────────────
+ * The one sanctioned exception to "motion is entrance only" (DESIGN.md §0.5):
+ * the analysis loading screen tells crawling → preparing → scoring → planning
+ * with small animated pieces of the product. Each element's resting style is its
+ * finished frame; the animations play into it, so reduced motion simply turns
+ * them off. Per-element timing comes from --story-delay (and --story-dx/-dy,
+ * --story-arc). Brand colours only, set on the elements. */
+@keyframes story-scene-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+@keyframes story-scan {
+  0% {
+    transform: translateY(0);
+    opacity: 0;
+  }
+  10% {
+    opacity: 1;
+  }
+  80% {
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(116px);
+    opacity: 0;
+  }
+}
+@keyframes story-pop {
+  from {
+    opacity: 0;
+    transform: scale(0.85);
+  }
+}
+@keyframes story-bubble {
+  0% {
+    transform: translate(-50%, -50%);
+    opacity: 0;
+  }
+  15% {
+    opacity: 1;
+  }
+  85% {
+    opacity: 1;
+  }
+  100% {
+    transform: translate(calc(-50% + var(--story-dx, 0px)), calc(-50% + var(--story-dy, 0px)));
+    opacity: 0;
+  }
+}
+@keyframes story-ring {
+  from {
+    stroke-dasharray: 0 1000;
+  }
+  to {
+    stroke-dasharray: var(--story-arc, 0) 1000;
+  }
+}
+@keyframes story-slide {
+  from {
+    opacity: 0;
+    transform: translateX(16px);
+  }
+}
+.story-scene {
+  animation: story-scene-in 0.4s cubic-bezier(0.22, 0.61, 0.36, 1) both;
+}
+.story-scan {
+  opacity: 0;
+  animation: story-scan 1.8s ease-in-out var(--story-delay, 0s) infinite;
+}
+.story-pop {
+  animation: story-pop 0.35s cubic-bezier(0.22, 0.61, 0.36, 1) var(--story-delay, 0s) both;
+}
+.story-bubble {
+  opacity: 0;
+  animation: story-bubble 1.8s ease-in-out var(--story-delay, 0s) infinite;
+}
+.story-ring {
+  animation: story-ring 0.9s cubic-bezier(0.22, 0.61, 0.36, 1) var(--story-delay, 0s) both;
+}
+.story-slide {
+  animation: story-slide 0.4s cubic-bezier(0.22, 0.61, 0.36, 1) var(--story-delay, 0s) both;
+}
+@media (prefers-reduced-motion: reduce) {
+  .story-scene,
+  .story-scan,
+  .story-pop,
+  .story-bubble,
+  .story-ring,
+  .story-slide {
+    animation: none;
+  }
+}
