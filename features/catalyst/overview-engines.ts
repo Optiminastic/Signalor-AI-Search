@@ -88,7 +88,7 @@ export function engineBreakdownFromAnswers(
 export interface EngineSummary {
   /** Mean of your visibility across engines, one decimal. */
   average: number
-  /** Your strongest engine. */
+  /** Your strongest engine; undefined when no engine names you. */
   best: EngineEntry | undefined
   /** Mean change in points over engines measured last time too; null when none were. */
   change: number | null
@@ -104,7 +104,7 @@ export function engineSummary(engines: EngineEntry[]): EngineSummary {
   const ranks = engines.flatMap(e => (e.rank === null ? [] : [e.rank]))
   return {
     average: mean(engines.map(e => e.value)),
-    best: [...engines].sort((a, b) => b.value - a.value)[0],
+    best: [...engines].filter(e => e.value > 0).sort((a, b) => b.value - a.value)[0],
     change: compared.length ? mean(compared.map(e => e.value - (e.previous ?? 0))) : null,
     averageRank: ranks.length ? mean(ranks) : null,
   }

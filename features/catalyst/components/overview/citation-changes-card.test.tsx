@@ -1,14 +1,9 @@
 import { renderToStaticMarkup } from 'react-dom/server'
-import { describe, expect, it, vi } from 'vitest'
+import { describe, expect, it } from 'vitest'
 
 import { CitationChangesCard } from '@/features/catalyst/components/overview/CitationChangesCard'
 import { citationChanges } from '@/features/catalyst/overview-citation-changes'
 import { DEMO_CITATIONS, DEMO_PREVIOUS_CITATIONS } from '@/features/catalyst/overview-demo-sections'
-
-// The real button starts a draft through the router and the API; here it only shows its topic.
-vi.mock('@/features/catalyst/components/DraftPageButton', () => ({
-  DraftPageButton: ({ topic }: { topic: string }) => <button data-topic={topic}>Draft page</button>,
-}))
 
 const rows = citationChanges(DEMO_CITATIONS, DEMO_PREVIOUS_CITATIONS)
 const ready = { isLoading: false, isError: false }
@@ -38,11 +33,12 @@ describe('CitationChangesCard', () => {
     expect(html).toContain('Increased</span>')
   })
 
-  it('offers a Draft page button on every source except your own', () => {
-    const buttons = html.match(/data-topic="[^"]*"/g) ?? []
-    expect(buttons).toHaveLength(rows.filter(r => !r.isBrand).length)
-    expect(html).toMatch(/data-topic="Why choose us over [^"]+"/)
-    expect(html).toMatch(/data-topic="What [^"]+ is cited for in AI answers"/)
+  it('offers a next step on every source except your own', () => {
+    const steps = html.match(/>(Compare|Get listed)</g) ?? []
+    expect(steps).toHaveLength(rows.filter(r => !r.isBrand).length)
+    expect(steps.filter(s => s === '>Compare<')).toHaveLength(
+      rows.filter(r => r.isCompetitor).length,
+    )
   })
 
   it('explains that changes come later when there is no earlier analysis', () => {
