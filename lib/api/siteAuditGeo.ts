@@ -22,6 +22,12 @@ const botSchema = z.object({
 })
 export type AiBot = z.infer<typeof botSchema>
 
+/** Points taken off for negative signals (0 or less), so the parts add up to the score. */
+const penaltySchema = z.object({
+  points: z.number(),
+  reasons: z.array(z.string()),
+})
+
 const botList = z.array(z.string()).optional().default([])
 
 export const aiReadinessSchema = z.object({
@@ -29,6 +35,7 @@ export const aiReadinessSchema = z.object({
   band: z.string().nullable().optional().default(null),
   url: z.string().nullable().optional().default(null),
   parts: z.array(partSchema),
+  penalty: penaltySchema.optional().default({ points: 0, reasons: [] }),
   bots: z.array(botSchema),
   robots: z.object({
     found: z.boolean(),

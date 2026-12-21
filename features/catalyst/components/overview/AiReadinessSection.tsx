@@ -51,7 +51,7 @@ function Bots({ bots }: { bots: AiReadiness['bots'] }): JSX.Element {
         return (
           <li
             key={b.bot}
-            title={`${b.bot}: ${access.label}`}
+            title={`${b.bot}: ${access.label}. ${access.hint}`}
             className="inline-flex items-center gap-1.5 rounded-full bg-[var(--cat-hover)]/60 py-0.5 pr-2.5 pl-1 text-[11.5px] text-[var(--cat-ink)]"
           >
             <BrandFavicon

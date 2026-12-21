@@ -26,8 +26,13 @@ export function AiBotsList({ bots, robots }: AiBotsListProps): JSX.Element {
           <li key={b.bot} className="flex items-center gap-3 py-1.5 text-[12.5px]">
             <span className="size-1.5 shrink-0 rounded-full" style={{ background: access.color }} />
             <span className="w-[130px] shrink-0 font-medium text-[var(--cat-ink)]">{b.bot}</span>
-            <span style={{ color: access.color }}>{access.label}</span>
-            <span className="text-[var(--cat-ink-3)] tabular-nums">{b.status ?? '-'}</span>
+            {/* A status, not a link: the hint says what it means. */}
+            <span title={access.hint} className="cursor-help" style={{ color: access.color }}>
+              {access.label}
+            </span>
+            <span className="text-[var(--cat-ink-3)] tabular-nums">
+              {b.status ? `HTTP ${b.status}` : '-'}
+            </span>
             <span className="ml-auto truncate text-[var(--cat-ink-3)]">
               {robotsNote(b.bot, robots)}
             </span>

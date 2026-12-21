@@ -68,7 +68,7 @@ export function AiReadinessCard({ slug }: AiReadinessCardProps): JSX.Element | n
       <div className="grid gap-6 px-4 pb-4 lg:grid-cols-2">
         <section className="flex flex-col gap-3">
           <Score data={data} />
-          <AiReadinessParts parts={data.parts} />
+          <AiReadinessParts parts={data.parts} penalty={data.penalty} />
         </section>
         <section className="flex flex-col gap-4">
           <div>

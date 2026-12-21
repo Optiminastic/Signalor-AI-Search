@@ -21,12 +21,21 @@ export const PART_LABELS: Record<string, string> = {
   google_ai: 'Google AI',
 }
 
-export type BotAccess = 'ok' | 'challenge' | 'blocked'
+export type BotAccess = 'ok' | 'redirect' | 'challenge' | 'blocked'
 
-export const BOT_ACCESS: Record<BotAccess, { label: string; color: string }> = {
-  ok: { label: 'Gets the page', color: GREEN },
-  challenge: { label: 'Bot challenge', color: YELLOW },
-  blocked: { label: 'Blocked', color: NEG },
+export const BOT_ACCESS: Record<BotAccess, { label: string; color: string; hint: string }> = {
+  ok: { label: 'Gets the page', color: GREEN, hint: 'The bot was let in and got the page.' },
+  redirect: {
+    label: 'Redirected',
+    color: YELLOW,
+    hint: 'The page sent the bot to another address, so this check did not see what it finally got. The next Site Audit checks the address it lands on.',
+  },
+  challenge: {
+    label: 'Bot challenge',
+    color: YELLOW,
+    hint: 'The bot got a verification page (e.g. Cloudflare) instead of the content.',
+  },
+  blocked: { label: 'Blocked', color: NEG, hint: 'The site refused the bot.' },
 }
 
 /** What happened when the bot fetched the page as itself. */
@@ -34,6 +43,7 @@ export function botAccess(bot: AiBot): BotAccess {
   if (bot.blocked) return 'blocked'
   if (bot.challenge) return 'challenge'
   if (bot.status !== null && bot.status >= 400) return 'blocked'
+  if (bot.status !== null && bot.status >= 300) return 'redirect'
   return 'ok'
 }
 

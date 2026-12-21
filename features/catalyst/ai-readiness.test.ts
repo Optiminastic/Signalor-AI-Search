@@ -19,6 +19,7 @@ describe('ai-readiness', () => {
     expect(botAccess(bot({ challenge: true }))).toBe('challenge')
     expect(botAccess(bot({ blocked: true, challenge: true }))).toBe('blocked')
     expect(botAccess(bot({ status: 403 }))).toBe('blocked')
+    expect(botAccess(bot({ status: 301 }))).toBe('redirect')
   })
 
   it('turns part points into a share and colours scores', () => {
@@ -51,5 +52,6 @@ describe('ai-readiness', () => {
     })
     expect(d.robots.bots_blocked).toEqual([])
     expect(d.llms_txt.validation_warnings).toEqual([])
+    expect(d.penalty).toEqual({ points: 0, reasons: [] })
   })
 })

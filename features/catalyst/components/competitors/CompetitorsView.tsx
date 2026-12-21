@@ -1,7 +1,11 @@
 'use client'
 
-import { useMemo } from 'react'
+import { useMemo, useState } from 'react'
 
+import {
+  DEFAULT_FILTERS,
+  filterCompetitors,
+} from '@/features/catalyst/components/competitors/competitor-filters'
 import { CompetitorsGrid } from '@/features/catalyst/components/competitors/CompetitorsGrid'
 import { CompetitorsToolbar } from '@/features/catalyst/components/competitors/CompetitorsToolbar'
 import { DataState } from '@/features/catalyst/components/DataState'
@@ -21,10 +25,13 @@ export function CompetitorsView(): JSX.Element {
   }, [activeOrg])
 
   const { data, isLoading, isError } = useCompetitors({ slug, mine, leaderboard })
+  const [filters, setFilters] = useState(DEFAULT_FILTERS)
+  const shown = data && filterCompetitors(data, filters)
 
   return (
     <>
-      <div className="cat-rise flex shrink-0 flex-wrap items-center gap-3 border-b border-[var(--cat-border)] pb-4">
+      {/* z-20 keeps the add-competitor form above the cards (cat-rise makes its own layer). */}
+      <div className="cat-rise relative z-20 flex shrink-0 flex-wrap items-center gap-3 border-b border-[var(--cat-border)] pb-4">
         <div className="min-w-0">
           <h1 className="text-[19px] font-bold tracking-tight text-[var(--cat-ink)]">
             Competitors
@@ -33,7 +40,7 @@ export function CompetitorsView(): JSX.Element {
             Benchmark rival brands across AI surfaces.
           </p>
         </div>
-        <CompetitorsToolbar />
+        <CompetitorsToolbar filters={filters} onChange={setFilters} />
       </div>
       <div className="-mx-3 mt-3 flex min-h-0 flex-1 flex-col overflow-y-auto px-3">
         <DataState
@@ -43,7 +50,7 @@ export function CompetitorsView(): JSX.Element {
           emptyTitle="No competitors yet"
           emptyHint="Run an analysis for this project to discover and benchmark rival brands."
         >
-          {data && <CompetitorsGrid competitors={data} />}
+          {shown && <CompetitorsGrid competitors={shown} />}
         </DataState>
       </div>
     </>

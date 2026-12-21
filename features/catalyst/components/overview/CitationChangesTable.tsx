@@ -1,9 +1,8 @@
 import { TickBar } from '@/features/catalyst/components/brands/BrandBits'
 import { BrandFavicon } from '@/features/catalyst/components/competitors/BrandFavicon'
-import { DraftPageButton } from '@/features/catalyst/components/DraftPageButton'
 import { ChangeStatusBadge } from '@/features/catalyst/components/overview/ChangeStatusBadge'
+import { SourceNextStep } from '@/features/catalyst/components/overview/SourceNextStep'
 import { overviewColor } from '@/features/catalyst/constants'
-import { topicForCitedDomain } from '@/features/catalyst/draft-topics'
 import type { ChangeRow } from '@/features/catalyst/overview-citation-changes'
 
 /** Rows shown per tab. */
@@ -107,7 +106,6 @@ interface RowProps {
 }
 
 function Row({ row, rank, top, hasPrevious }: RowProps): JSX.Element {
-  const topic = topicForCitedDomain(row)
   return (
     <tr className="border-t border-[var(--cat-card-border)] text-[13px] transition-colors hover:bg-[var(--cat-hover)]/60">
       <td className={`${TD} w-10 text-[12px] text-[var(--cat-ink-3)] tabular-nums`}>{rank}</td>
@@ -121,7 +119,9 @@ function Row({ row, rank, top, hasPrevious }: RowProps): JSX.Element {
       <td className={`${TD} text-right`}>
         {hasPrevious && <ChangeStatusBadge status={row.status} />}
       </td>
-      <td className={`${TD} text-right`}>{topic && <DraftPageButton topic={topic} />}</td>
+      <td className={`${TD} text-right`}>
+        <SourceNextStep row={row} />
+      </td>
     </tr>
   )
 }
