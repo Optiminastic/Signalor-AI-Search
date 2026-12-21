@@ -23,17 +23,17 @@ export function HeroSection(): JSX.Element {
           </PhotoPill>
         </h1>
         <p className="text-muted-foreground mx-auto mt-6 max-w-xl text-[15px] leading-relaxed text-pretty sm:text-base">
-          Stop guessing why ChatGPT, Claude, Gemini and Perplexity recommend your competitors. See
-          your score in about 60 seconds, then let the agent ship the fixes.
+          Your buyers ask AI before they ask you. signalor.ai tracks every answer across 8 AI
+          engines, finds what&apos;s missing, and drafts the fix for your approval.
         </p>
         <div className="mt-8 flex flex-wrap items-start justify-center gap-3">
           <HeroUrlForm />
           <Link href="/contact-sales" className={`${HOME_OUTLINE_BUTTON} h-[52px] rounded-xl`}>
-            Contact us
+            Book a demo
           </Link>
         </div>
         <p className="text-muted-foreground text-[13px]">
-          Free score in about 60 seconds. No sign-up or card needed.
+          Free summary audit. No account required.
         </p>
       </div>
     </section>
