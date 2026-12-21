@@ -10,11 +10,8 @@ function BrandRow({ brand }: { brand: AnswerBrand }): JSX.Element {
   return (
     <li className="flex items-center justify-between gap-3 border-t border-[var(--cat-border)] py-3 first:border-t-0">
       <BrandName name={brand.name} domain={brand.domain} isBrand={brand.isBrand} muted={absent} />
-      <span className="flex shrink-0 items-baseline gap-2 text-[13px]">
-        {brand.rank !== null && (
-          <span className="font-semibold text-[var(--cat-ink)] tabular-nums">#{brand.rank}</span>
-        )}
-        <span className="text-[var(--cat-ink-3)]">{presenceLabel(brand)}</span>
+      <span className="shrink-0 text-[13px] text-[var(--cat-ink-3)] tabular-nums">
+        {presenceLabel(brand)}
       </span>
     </li>
   )
@@ -41,7 +38,7 @@ interface AnswerSidePanelProps {
   citations: Citation[]
 }
 
-/** Brands in this answer (ranked) and the sources it cited. */
+/** Brands in this answer, each with how many times it is mentioned, and the sources it cited. */
 export function AnswerSidePanel({ brands, citations }: AnswerSidePanelProps): JSX.Element {
   const named = brands.filter(b => b.mentioned).length
   return (
