@@ -94,7 +94,7 @@ export function HomeFaq({ items }: HomeFaqProps): JSX.Element {
                 id="home-faq-heading"
                 className="text-foreground mt-3 max-w-sm text-3xl font-semibold tracking-tight text-balance sm:text-4xl"
               >
-                Your questions, answered
+                Frequently Asked Questions
               </h2>
               <div className="ring-border mt-8 max-w-sm divide-y divide-[var(--border)] rounded-xl bg-white ring-1">
                 <div className="px-4 py-3.5">
