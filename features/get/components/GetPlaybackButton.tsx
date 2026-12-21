@@ -12,7 +12,7 @@ export function GetPlaybackButton({ playing, onToggle }: GetPlaybackButtonProps)
       type="button"
       onClick={onToggle}
       aria-label={playing ? 'Pause video' : 'Play video'}
-      className="bg-background/90 text-foreground ring-border hover:bg-background focus-visible:outline-foreground absolute right-4 bottom-4 inline-flex size-9 items-center justify-center rounded-full ring-1 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2"
+      className="bg-background/90 text-foreground ring-border hover:bg-background focus-visible:outline-foreground absolute right-3 bottom-3 inline-flex size-9 items-center justify-center rounded-full ring-1 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2"
     >
       <svg viewBox="0 0 24 24" className="size-4" fill="currentColor" aria-hidden="true">
         <path d={playing ? PAUSE_ICON_PATH : PLAY_ICON_PATH} />
