@@ -18,6 +18,8 @@ export interface AnswerBrand extends TrackedBrand {
   cited: boolean
   /** 1-based order of first mention among the brands this answer names. */
   rank: number | null
+  /** How many times the answer names the brand, by name or domain. */
+  mentions: number
 }
 
 export interface BrandRate extends TrackedBrand {
@@ -45,6 +47,35 @@ function wordIndex(text: string, term: string): number {
   return match ? match.index + match[1].length : -1
 }
 
+type Span = [start: number, end: number]
+
+function termSpans(text: string, term: string): Span[] {
+  if (term.length < 2) return []
+  const pattern = new RegExp(`(^|[^\\p{L}\\p{N}])${escapeRegExp(term)}(?=$|[^\\p{L}\\p{N}])`, 'giu')
+  return [...text.matchAll(pattern)].map(m => {
+    const start = (m.index ?? 0) + m[1].length
+    return [start, start + term.length]
+  })
+}
+
+/**
+ * How many times the answer names the brand, by name or domain.
+ * A name inside its own domain ("Cint" in "cint.com") is one mention, so
+ * overlapping hits are merged before counting.
+ */
+export function countMentions(text: string, brand: TrackedBrand): number {
+  const spans = [...termSpans(text, brand.name.trim()), ...termSpans(text, brand.domain)].sort(
+    (a, b) => a[0] - b[0],
+  )
+  let count = 0
+  let reach = -1
+  for (const [start, end] of spans) {
+    if (start >= reach) count += 1
+    reach = Math.max(reach, end)
+  }
+  return count
+}
+
 /** Where the answer first names the brand (by name or domain), or -1. */
 export function mentionIndex(text: string, brand: TrackedBrand): number {
   const hits = [wordIndex(text, brand.name.trim()), wordIndex(text, brand.domain)].filter(
@@ -62,17 +93,23 @@ interface Matched {
   brand: TrackedBrand
   index: number
   cited: boolean
+  mentions: number
 }
 
 function match({ text, result }: AnswerInput, brand: TrackedBrand): Matched {
   const index = mentionIndex(text, brand)
-  if (!brand.isBrand) return { brand, index, cited: citesDomain(result, brand.domain) }
+  const found = countMentions(text, brand)
+  if (!brand.isBrand) {
+    return { brand, index, cited: citesDomain(result, brand.domain), mentions: found }
+  }
   // The backend's call wins for your own brand; keep the text position for ranking.
+  // When it says mentioned but the text has no match (an alias), it still counts as one.
   const named = result.mentioned ? Math.max(index, 0) : -1
   return {
     brand,
     index: result.mentioned && index < 0 ? Number.MAX_SAFE_INTEGER : named,
     cited: result.brandCited,
+    mentions: result.mentioned ? Math.max(found, 1) : 0,
   }
 }
 
@@ -99,13 +136,19 @@ export function answerBrands({
       mentioned: m.index >= 0,
       cited: m.cited,
       rank: rankOf.get(m.brand) ?? null,
+      mentions: m.mentions,
     }))
     .sort(order)
 }
 
+function mentionsLabel(count: number): string {
+  return `${count} ${count === 1 ? 'mention' : 'mentions'}`
+}
+
+/** "4 mentions", "1 mention and cited", "Cited" or "Not mentioned". */
 export function presenceLabel(brand: AnswerBrand): string {
-  if (brand.mentioned && brand.cited) return 'Mentioned and cited'
-  if (brand.mentioned) return 'Mentioned'
+  if (brand.mentioned && brand.cited) return `${mentionsLabel(brand.mentions)} and cited`
+  if (brand.mentioned) return mentionsLabel(brand.mentions)
   if (brand.cited) return 'Cited'
   return 'Not mentioned'
 }
