@@ -2,7 +2,7 @@ import Link from 'next/link'
 
 import { SignalorMark } from '@/components/SignalorMark'
 
-import { GET_NAV_LINKS, GET_PRICING_HREF } from '../constants'
+import { GET_NAV_LINKS, GET_SIGN_UP_HREF } from '../constants'
 
 import { GetButton } from './GetButton'
 
@@ -29,7 +29,7 @@ export function GetNav(): JSX.Element {
         ))}
       </nav>
 
-      <GetButton href={GET_PRICING_HREF} variant="soft">
+      <GetButton href={GET_SIGN_UP_HREF} variant="soft">
         Get started
       </GetButton>
     </header>

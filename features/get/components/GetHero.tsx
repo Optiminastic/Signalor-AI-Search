@@ -1,6 +1,11 @@
 import Image from 'next/image'
 
-import { GET_HEADLINE_LINES, GET_PRICING_HREF, GET_SIGN_UP_HREF, GET_SUBLINE } from '../constants'
+import {
+  GET_FREE_TOOLS_HREF,
+  GET_HEADLINE_LINES,
+  GET_SIGN_UP_HREF,
+  GET_SUBLINE,
+} from '../constants'
 
 import { GetButton } from './GetButton'
 
@@ -30,10 +35,10 @@ export function GetHero(): JSX.Element {
         <div className="max-w-xs md:pb-2">
           <p className="text-muted-foreground text-[13px] leading-relaxed">{GET_SUBLINE}</p>
           <div className="mt-5 flex items-center gap-2">
-            <GetButton href={GET_PRICING_HREF} variant="dark">
+            <GetButton href={GET_SIGN_UP_HREF} variant="dark">
               Get signalor.ai
             </GetButton>
-            <GetButton href={GET_SIGN_UP_HREF} variant="soft">
+            <GetButton href={GET_FREE_TOOLS_HREF} variant="soft">
               Try for free
             </GetButton>
           </div>
