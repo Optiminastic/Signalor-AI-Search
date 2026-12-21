@@ -2,6 +2,7 @@ import {
   IconAppsFilled,
   IconCalendarFilled,
   IconClipboardListFilled,
+  IconFileTextFilled,
   IconLayoutGridFilled,
   IconLinkFilled,
   IconPencilFilled,
@@ -167,6 +168,9 @@ export const OPTIMIZATION_NAV: NavEntry[] = [
   { icon: IconPencilFilled, label: 'Content', href: 'content', alsoMatch: ['optimisation'] },
   { icon: IconLinkFilled, label: 'Backlinks', href: 'backlinks' },
 ]
+
+/** Reports: the white-label monthly report for the brand's client. */
+export const REPORTS_NAV: NavEntry = { icon: IconFileTextFilled, label: 'Reports', href: 'reports' }
 
 // Integrations stands alone at the top level (it's the connect-your-stack hub,
 // not an optimisation surface).
