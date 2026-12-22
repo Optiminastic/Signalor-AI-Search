@@ -105,6 +105,9 @@ export interface AnswerBar {
  * you first, grouped by engine in `engineOrder` (so colours line up with the engine
  * card), then the rest. Engines that haven't answered yet are left out.
  */
+/** The engine whose rows are Google search results (backend prompt_kpis.NON_AI_ENGINES). */
+const NON_AI_ENGINE = 'google'
+
 export function answerBars(
   performance: PromptPerformance,
   engineOrder: string[] = [],
@@ -112,7 +115,9 @@ export function answerBars(
   const bars = performance.prompts.flatMap(p =>
     performance.engines.flatMap((engine, i) => {
       const hit = p.hits[i] ?? 'none'
-      if (hit === 'none') return []
+      // Google rows are search results, not AI answers: the AI visibility card leaves
+      // them out too, so both cards count the same answers.
+      if (hit === 'none' || engine === NON_AI_ENGINE) return []
       return [{ key: `${p.id}-${engine}`, prompt: p.prompt, engine, named: hit === 'named' }]
     }),
   )

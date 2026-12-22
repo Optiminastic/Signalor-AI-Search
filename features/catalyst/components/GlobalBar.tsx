@@ -5,6 +5,7 @@ import Link from 'next/link'
 import { AgentChatTrigger } from '@/features/catalyst/components/agent-chat/AgentChatTrigger'
 import { CalendarTopbarLink } from '@/features/catalyst/components/CalendarTopbarLink'
 import { ICON_TILE } from '@/features/catalyst/components/control-styles'
+import { CreditPill } from '@/features/catalyst/components/CreditPill'
 import { FeedbackPopover } from '@/features/catalyst/components/FeedbackPopover'
 import { GlobalSearch } from '@/features/catalyst/components/GlobalSearch'
 import { LiveVisitorsChip } from '@/features/catalyst/components/LiveVisitorsChip'
@@ -43,6 +44,7 @@ export function GlobalBar(): JSX.Element {
         <CalendarTopbarLink />
         <AgentChatTrigger />
         <LiveVisitorsChip />
+        <CreditPill />
         <ThemeToggleButton />
         {/* Lowest-priority chrome: dropped on narrow viewports so the fixed-width
             right cluster can never outgrow the bar. */}

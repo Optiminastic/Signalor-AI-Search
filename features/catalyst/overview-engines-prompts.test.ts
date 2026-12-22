@@ -213,6 +213,28 @@ describe('answerBars', () => {
   })
 })
 
+describe('engineSummary with no mentions', () => {
+  it('names no best engine and no average rank when no engine names you', () => {
+    const summary = engineSummary([
+      { engine: 'chatgpt', value: 0, previous: null, rank: null, of: 6 },
+      { engine: 'google', value: 0, previous: null, rank: null, of: 1 },
+    ])
+    expect(summary.best).toBeUndefined()
+    expect(summary.averageRank).toBeNull()
+  })
+})
+
+describe('answerBars and Google', () => {
+  it('leaves Google search rows out, as the AI visibility card does', () => {
+    const bars = answerBars({
+      engines: ['chatgpt', 'google'],
+      prompts: [{ id: 1, prompt: 'a', visibility: 50, avgPosition: 1, hits: ['missed', 'named'] }],
+      named: 1,
+    })
+    expect(bars.map(b => b.engine)).toEqual(['chatgpt'])
+  })
+})
+
 describe('answerBars engine order', () => {
   it('groups named answers by the engine card order', () => {
     const bars = answerBars(

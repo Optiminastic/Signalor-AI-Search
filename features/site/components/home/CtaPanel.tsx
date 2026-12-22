@@ -26,10 +26,10 @@ export function CtaPanel(): JSX.Element {
           id="home-cta-heading"
           className="mx-auto max-w-2xl text-3xl leading-[1.15] font-medium tracking-tight text-balance text-white sm:text-[2.6rem]"
         >
-          <BlurWords text="See what AI says about your brand today" />
+          <BlurWords text="Win the answer before your buyer reaches your site." />
         </h2>
         <p className="mx-auto mt-4 max-w-lg text-[15px] leading-relaxed text-white/80">
-          Your free GEO score in about 60 seconds. No sign-up and no card needed.
+          Get your free GEO score in about 60 seconds. No account needed.
         </p>
         <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
           <Link href="/tools/url-analyzer" className={WHITE_BUTTON}>

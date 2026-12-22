@@ -98,8 +98,10 @@ export function useActiveProject(): ActiveProject {
     orgSlug: activeOrg?.slug,
     isLoading: orgsQuery.isLoading || runsQuery.isLoading,
     hasData: run?.status === 'complete',
-    orgsResolved: orgsQuery.isSuccess,
-    runsResolved: runsQuery.isSuccess,
+    // Only "resolved" once a fetch has finished: cached data being refetched may be
+    // out of date (e.g. "no runs yet" saved during onboarding), and redirects act on it.
+    orgsResolved: orgsQuery.isSuccess && !orgsQuery.isFetching,
+    runsResolved: runsQuery.isSuccess && !runsQuery.isFetching,
     select: setActiveOrgId,
   }
 }

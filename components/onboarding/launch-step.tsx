@@ -8,10 +8,22 @@ import { useSession } from '@/lib/auth-client'
 import { ArrowLeft, Loader2, Rocket } from '@/lib/icons'
 import { routes } from '@/lib/routes'
 import { launchAnalysis, subscriptionGate } from '@/services/onboarding.service'
-import { clearWizardProgress, useOnboardingWizardStore } from '@/stores/useOnboardingWizardStore'
+import {
+  clearWizardProgress,
+  useOnboardingWizardStore,
+  type Platform,
+} from '@/stores/useOnboardingWizardStore'
 import { useProjectStore } from '@/stores/useProjectStore'
 
 import { RecentAnalysisNotice } from './recent-analysis-notice'
+
+const PLATFORM_LABELS: Record<Platform, string> = {
+  shopify: 'Shopify',
+  wordpress: 'WordPress',
+  webflow: 'Webflow',
+  framer: 'Framer',
+  nextjs: 'Next.js',
+}
 
 const PILLARS = ['Content', 'Schema', 'E-E-A-T', 'Technical', 'Entity', 'AI Visibility']
 
@@ -36,7 +48,7 @@ export function LaunchStep(): JSX.Element {
 
   const summary: Array<{ k: string; v: string; warn?: boolean }> = [
     { k: 'Brand', v: companyName || '—' },
-    { k: 'Platform', v: platform.charAt(0).toUpperCase() + platform.slice(1) },
+    { k: 'Platform', v: PLATFORM_LABELS[platform as Platform] ?? platform },
     { k: 'App installed', v: appInstalled ? 'Yes' : 'Not yet', warn: !appInstalled },
     { k: 'Analytics', v: analyticsConnected ? 'Connected' : 'Skipped' },
     { k: 'Prompts', v: `${prompts.filter(Boolean).length} tracked` },

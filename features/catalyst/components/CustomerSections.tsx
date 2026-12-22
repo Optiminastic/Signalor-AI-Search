@@ -8,6 +8,7 @@ import {
   MAIN_NAV,
   OPTIMIZATION_NAV,
   PLAN_NAV,
+  REPORTS_NAV,
   SIGNALS_NAV,
   SOCIAL_NAV,
 } from '@/features/catalyst/constants'
@@ -31,6 +32,7 @@ export function CustomerSections({ collapsed }: { collapsed: boolean }): JSX.Ele
       </NavSection>
       <NavSection label="Monitor" collapsed={collapsed}>
         <NavItem {...SIGNALS_NAV} collapsed={collapsed} />
+        <NavItem {...REPORTS_NAV} collapsed={collapsed} />
       </NavSection>
       <NavSection label="Optimize" collapsed={collapsed}>
         {OPTIMIZATION_NAV.map(item => (

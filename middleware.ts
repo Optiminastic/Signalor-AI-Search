@@ -2,7 +2,9 @@ import { getSessionCookie } from 'better-auth/cookies'
 import type { NextFetchEvent, NextRequest } from 'next/server'
 import { NextResponse } from 'next/server'
 
+import { GET_ROUTE } from '@/features/get/constants'
 import { env } from '@/lib/env'
+import { isGetHost } from '@/lib/get-host'
 
 // User-agent needles for the AI crawlers the backend stores. Kept identical to
 // AI_CRAWLERS in the backend's crawler_bots.py: the ingest endpoint re-derives
@@ -84,6 +86,24 @@ const protectedRoutes = [
   '/profile',
   '/settings',
 ]
+// The purchase-page host (get.signalor.ai) is a landing page only. Its API calls
+// (auth, backend) are not CORS-enabled for it, and a session cookie is tied to one
+// host, so signing up or using the app there fails or leaves the user signed in on
+// the wrong domain. App routes on that host go to the main site instead, with the
+// query string intact so ad click ids (gclid) and UTM tags survive the hop.
+const GET_HOST_APP_PATHS = [...protectedRoutes, '/sign-in', '/sign-up']
+
+function isGetHostAppPath(pathname: string): boolean {
+  return GET_HOST_APP_PATHS.some(path => pathname === path || pathname.startsWith(`${path}/`))
+}
+
+function getHostAppRedirect(request: NextRequest): NextResponse | null {
+  if (!isGetHost(request.headers.get('host'))) return null
+  const { pathname, search } = request.nextUrl
+  if (!isGetHostAppPath(pathname)) return null
+  return NextResponse.redirect(new URL(`${pathname}${search}`, env.NEXT_PUBLIC_APP_URL))
+}
+
 // /sign-in and /sign-up are deliberately NOT gated, and a visitor who already
 // holds a session cookie is deliberately NOT redirected away from them.
 //
@@ -141,6 +161,9 @@ export async function middleware(
   // the site, and that visit is exactly what Crawler Logs is measuring.
   reportCrawlerHit(request, event)
 
+  const appRedirect = getHostAppRedirect(request)
+  if (appRedirect) return appRedirect
+
   const sessionCookie = getSessionCookie(request)
 
   const isProtected = protectedRoutes.some(route => pathname.startsWith(route))
@@ -149,6 +172,12 @@ export async function middleware(
     const signInUrl = new URL('/sign-in', request.url)
     signInUrl.searchParams.set('callbackUrl', pathname)
     return NextResponse.redirect(signInUrl)
+  }
+
+  // get.signalor.ai serves the purchase landing page at its root. Every other
+  // path on that host (pricing, sign-up, assets) falls through to the normal app.
+  if (pathname === '/' && isGetHost(request.headers.get('host'))) {
+    return NextResponse.rewrite(new URL(GET_ROUTE, request.url))
   }
 
   if (pathname === '/vendor-request') {

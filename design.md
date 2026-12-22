@@ -50,6 +50,7 @@ These hold for the marketing site and the dashboard alike. The Parts below add s
 
 - Everything respects `prefers-reduced-motion: reduce` and disables its animation there.
 - Marketing pages have **no entrance animations**. The dashboard uses a single **rise + fade** on mount (`cat-rise`) and nothing else. No ambient loops beyond the sanctioned marketing ones (`--animate-float` hero bubbles, `--animate-blink` chat caret, the home page's decorative clips and its "Get cited" word band, which both stop with the home pause button and never move under reduced motion), no per-number count-ups, no scroll-triggered motion.
+- **One sanctioned exception: the analysis story on `/loading`.** While an analysis runs, four small scenes made of mock product UI (crawling, preparing, scoring, planning; `app/(site)/(app)/loading/_story/`) may loop (`story-*` keyframes in `app/globals.css`). Brand colours only, no numbers in the illustrations. Every element's resting style is its finished frame, so under `prefers-reduced-motion: reduce` the animations are off and each scene shows its final frame.
 
 ### 0.6 Icons
 

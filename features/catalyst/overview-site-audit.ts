@@ -143,7 +143,9 @@ export function siteAuditEngines(ov: SiteAuditOverview): EngineEntry[] {
     engine: engineKey(e.engine),
     value: e.visibility,
     previous: null,
-    rank: e.rank,
+    // No answer there named you, so there is nothing to rank (it would read #1 when every
+    // brand scored 0).
+    rank: e.visibility > 0 ? e.rank : null,
     of: e.of,
   }))
 }
