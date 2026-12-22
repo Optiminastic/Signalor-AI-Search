@@ -68,10 +68,17 @@ interface CompetitorListProps {
   value: string
   onChange: (value: string) => void
   disabled: boolean
+  /** Shown while competitors for a new market are fetched. */
+  loading?: boolean
 }
 
 /** Competitors as rows, each with its logo, so the owner can see at a glance who we think they are. */
-export function CompetitorList({ value, onChange, disabled }: CompetitorListProps): JSX.Element {
+export function CompetitorList({
+  value,
+  onChange,
+  disabled,
+  loading = false,
+}: CompetitorListProps): JSX.Element {
   const [rows, setRows] = useState<CompetitorRow[]>(() => parseCompetitorRows(value))
   const [focusIndex, setFocusIndex] = useState(NO_ROW_FOCUSED)
 
@@ -106,7 +113,9 @@ export function CompetitorList({ value, onChange, disabled }: CompetitorListProp
           <h2 id="profile-competitors" className="text-foreground text-xs font-medium">
             Direct competitors
           </h2>
-          <span className="ml-auto text-[11px] text-neutral-400 tabular-nums">{rows.length}</span>
+          <span className="ml-auto text-[11px] text-neutral-400 tabular-nums">
+            {loading ? 'Finding competitors in this market…' : rows.length}
+          </span>
         </div>
 
         <ul className="flex-1 space-y-2 overflow-y-auto lg:min-h-0">

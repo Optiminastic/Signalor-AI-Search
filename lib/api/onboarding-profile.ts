@@ -38,3 +38,28 @@ export async function promptHeaders(onboardingToken?: string): Promise<Record<st
     : {}
   return { ...(await authHeaders()), ...token }
 }
+
+const suggestedSchema = z.object({
+  competitors: z.array(z.object({ name: z.string(), url: z.string().default('') })),
+})
+
+export interface SuggestCompetitorsInput {
+  orgId: number
+  market: string
+  /** What the brand does, so the suggestions are direct competitors. */
+  about: string
+}
+
+/** POST /api/analyzer/onboarding/competitors/: direct competitors for the brand in a market. */
+export async function suggestCompetitors({
+  orgId,
+  market,
+  about,
+}: SuggestCompetitorsInput): Promise<{ name: string; url: string }[]> {
+  const raw = await apiPost<unknown>(
+    '/api/analyzer/onboarding/competitors/',
+    { org_id: orgId, market, about },
+    { headers: await authHeaders(), signal: AbortSignal.timeout(DRAFT_TIMEOUT_MS) },
+  )
+  return suggestedSchema.parse(raw).competitors
+}

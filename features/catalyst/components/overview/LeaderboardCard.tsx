@@ -6,6 +6,9 @@ import { ManageCompetitorsLink } from '@/features/catalyst/components/overview/M
 import type { LeaderEntry } from '@/features/catalyst/overview-metrics'
 import type { CompetitorTrend } from '@/hooks/useCompetitorTrend'
 
+/** The Leaderboard's anchor: the Share of voice KPI scrolls here. */
+export const LEADERBOARD_ID = 'overview-leaderboard'
+
 /** Rows shown; the rest of a long field adds little at a glance. */
 const SHOWN = 7
 const TICKS = 18
@@ -127,8 +130,9 @@ export function LeaderboardCard({ trend }: { trend: CompetitorTrend }): JSX.Elem
   }
   return (
     <section
+      id={LEADERBOARD_ID}
       aria-labelledby="overview-leaderboard-heading"
-      className="@container flex min-w-0 flex-col gap-4 rounded-2xl border border-[var(--cat-card-border)] bg-[var(--cat-card)] p-5"
+      className="@container flex min-w-0 scroll-mt-24 flex-col gap-4 rounded-2xl border border-[var(--cat-card-border)] bg-[var(--cat-card)] p-5 transition-shadow duration-500 target:ring-2 target:ring-[var(--primary)]"
     >
       <LeaderboardHeading />
       <DataState

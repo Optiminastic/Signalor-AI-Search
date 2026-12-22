@@ -20,6 +20,8 @@ const editSchema = z.object({
   current: z.string(),
   proposed: z.string(),
   segments: z.array(segmentSchema),
+  /** Why the line should change, in one sentence (scans before this field: empty). */
+  why: z.string().optional(),
 })
 export type SectionEdit = z.infer<typeof editSchema>
 
@@ -41,6 +43,28 @@ const sectionSchema = z.object({
 })
 export type PageSection = z.infer<typeof sectionSchema>
 
+const referenceIdeaSchema = z.object({
+  kind: z.string(),
+  title: z.string(),
+  where: z.string().default(''),
+  why: z.string().default(''),
+  /** Sites of the cited pages that do this. */
+  evidence: z.array(z.string()).default([]),
+  draft: z.string().default(''),
+  missing: z.string().default(''),
+})
+export type ReferenceIdea = z.infer<typeof referenceIdeaSchema>
+
+/** Additions learned from the pages AI engines cite for this page's buyer questions. */
+const referencesSchema = z.object({
+  prompts: z.array(z.string()).default([]),
+  pages: z
+    .array(z.object({ url: z.string(), domain: z.string(), title: z.string().default('') }))
+    .default([]),
+  ideas: z.array(referenceIdeaSchema).default([]),
+})
+export type PageReferences = z.infer<typeof referencesSchema>
+
 const scanSchema = z.object({
   url: z.string(),
   title: z.string().default(''),
@@ -52,6 +76,8 @@ const scanSchema = z.object({
   needs_facts: z.array(z.object({ action_id: z.number(), missing: z.string() })).default([]),
   /** False on scans saved before actions were matched to sections. */
   actions_linked: z.boolean().default(false),
+  /** Null on scans saved before reference ideas existed. */
+  references: referencesSchema.nullish(),
   /** When this scan ran (ISO). Missing only on very old saves. */
   scanned_at: z.string().nullable().default(null),
 })

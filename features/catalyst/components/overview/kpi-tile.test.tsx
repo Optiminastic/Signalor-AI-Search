@@ -89,3 +89,28 @@ describe('formatting', () => {
     expect(formatChange(1200, 'visits')).toBe(`${new Intl.NumberFormat().format(1200)} visits`)
   })
 })
+
+describe('KpiTile source link', () => {
+  it('links the number to the page it is counted from', () => {
+    const html = renderToStaticMarkup(
+      <KpiTile
+        kpi={{ ...BASE, value: 42, state: 'ready' }}
+        integrationsHref="/dashboard/x/integrations"
+        source={{ href: '/dashboard/x/visibility?tab=competitors', label: 'See mentions' }}
+      />,
+    )
+    expect(html).toContain('href="/dashboard/x/visibility?tab=competitors"')
+    expect(html).toContain('title="See mentions"')
+  })
+
+  it('does not link while there is no number', () => {
+    const html = renderToStaticMarkup(
+      <KpiTile
+        kpi={{ ...BASE, value: null, state: 'empty' }}
+        integrationsHref="/dashboard/x/integrations"
+        source={{ href: '/dashboard/x/visibility', label: 'See mentions' }}
+      />,
+    )
+    expect(html).not.toContain('/dashboard/x/visibility')
+  })
+})

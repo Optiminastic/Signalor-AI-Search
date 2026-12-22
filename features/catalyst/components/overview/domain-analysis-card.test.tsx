@@ -12,19 +12,17 @@ describe('DomainAnalysisCard', () => {
     <DomainAnalysisCard view={{ data: domainAnalysis(DEMO_DOMAINS), ...ready }} />,
   )
 
-  it('draws a bubble per top source type in its colour, with its citations inside', () => {
-    expect(html).toContain('background:var(--cat-src-brand)')
-    expect(html).toContain('>50<')
-    expect(html).toContain('Brand')
+  it('draws a donut arc per source type in its colour, with the total citations inside', () => {
+    expect(html).toContain('data-arc="brand"')
+    expect(html).toContain('stroke="var(--cat-src-brand)"')
+    expect(html).toContain('>149<')
     expect(html).toContain('Social media')
   })
 
-  it('lists each cited site with its logo, type and citations instead of category tiles', () => {
-    expect(html).toContain('favicons?domain=g2.com')
-    expect(html).toContain('href="https://g2.com"')
-    expect(html.match(/data-site="true"/g)).toHaveLength(6)
-    expect(html).toMatch(/Show all (<!-- -->)?15(<!-- -->)? sites/)
-    expect(html).not.toContain('cite you across')
+  it('lists each category with its share, and no site table', () => {
+    expect(html).toContain('Blogs &amp; personal sites')
+    expect(html).not.toContain('<table')
+    expect(html).not.toContain('All categories')
   })
 
   it('notes sites still being classified in the header', () => {

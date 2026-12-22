@@ -10,6 +10,7 @@ import { AuditActions } from './AuditActions'
 import { LeftoverActions } from './LeftoverActions'
 import { PagePreview } from './PagePreview'
 import { sectionNumber } from './preview-map'
+import { ReferenceIdeas } from './ReferenceIdeas'
 import { ScanPrompt } from './ScanPrompt'
 import { ScanSwitch } from './ScanSwitch'
 import type { SectionApply } from './SectionCard'
@@ -114,6 +115,24 @@ function previousNote(section: PageSection, applied: boolean): string {
   return applied ? 'Applied' : `${section.edits.length} suggested`
 }
 
+/** Under the sections: Actions no rewrite fixed, then ideas from the pages AI cites. */
+function ListFooter({ props, ws }: Pick<PanelProps, 'props' | 'ws'>): JSX.Element | null {
+  const { findings } = props
+  if (!ws.audit) return null
+  return (
+    <>
+      {!ws.readOnly && (
+        <LeftoverActions
+          audit={ws.audit}
+          findings={findings.findings}
+          onMarkDone={findings.markDone}
+        />
+      )}
+      <ReferenceIdeas references={ws.audit.references} />
+    </>
+  )
+}
+
 /** The list of sections, with the scan switch, score, export and review buttons. */
 function SectionsList({ props, ws, focus, setFocus }: PanelProps): JSX.Element | null {
   const { state, applier, findings } = props
@@ -132,9 +151,6 @@ function SectionsList({ props, ws, focus, setFocus }: PanelProps): JSX.Element |
   const scans = state.audit.previous ? (
     <ScanSwitch latest={state.audit} view={ws.scanView} onView={ws.setScanView} />
   ) : undefined
-  const leftover = ws.readOnly ? undefined : (
-    <LeftoverActions audit={audit} findings={findings.findings} onMarkDone={findings.markDone} />
-  )
   return (
     <SectionsPanel
       sections={audit.sections}
@@ -145,7 +161,7 @@ function SectionsList({ props, ws, focus, setFocus }: PanelProps): JSX.Element |
       tools={tools}
       scans={scans}
       noteOf={ws.readOnly ? previousNote : ws.noteOf}
-      footer={leftover}
+      footer={<ListFooter props={props} ws={ws} />}
     />
   )
 }

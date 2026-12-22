@@ -217,31 +217,7 @@ export async function getDomainAuthority(slug: string): Promise<DomainAuthority>
 
 /* ────────────────────────────────────────────────────────────────── citations */
 
-export const citationsSchema = z.object({
-  total_citations: z.number(),
-  brand_citations: z.number(),
-  competitor_citations: z.number(),
-  /** Every cited site; `domains` lists only the top 40. Missing from older backends. */
-  total_domains: z.number().optional(),
-  domains: z
-    .array(
-      z.object({
-        domain: z.string(),
-        total: z.number(),
-        is_brand: z.boolean().optional().default(false),
-        is_competitor: z.boolean().optional().default(false),
-        sample_url: z.string().optional().default(''),
-      }),
-    )
-    .optional()
-    .default([]),
-})
-export type Citations = z.infer<typeof citationsSchema>
-
-/** GET runs/s/<slug>/citations/ → citation totals (brand vs competitor) + top domains. */
-export async function getCitations(slug: string): Promise<Citations> {
-  return citationsSchema.parse(await apiGet<unknown>(`/api/analyzer/runs/s/${slug}/citations/`))
-}
+export { citationsSchema, getCitations, type Citations } from './citations'
 
 /* ─────────────────────────────────────────────────────────────────── rankings */
 

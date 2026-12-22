@@ -29,7 +29,7 @@ describe('domainAnalysis', () => {
   })
 
   it('is empty without domains', () => {
-    expect(domainAnalysis([])).toEqual({ categories: [], pending: 0, domainCount: 0 })
+    expect(domainAnalysis([])).toEqual({ categories: [], pending: 0, domainCount: 0, total: 0 })
   })
 })
 

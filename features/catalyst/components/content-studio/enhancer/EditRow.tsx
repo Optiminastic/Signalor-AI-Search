@@ -4,7 +4,6 @@ import type { PageSection, SectionEdit } from '@/lib/api/content-sections'
 import { Check, X } from '@/lib/icons'
 
 import {
-  changeKinds,
   finalText,
   isEdited,
   statusOf,
@@ -12,6 +11,7 @@ import {
   whereInSection,
   type EditStatus,
 } from './edit-choices'
+import { EditReason } from './EditReason'
 import { SegmentText } from './SegmentText'
 import type { EditChoices } from './useEditChoices'
 
@@ -150,9 +150,7 @@ export function EditRow({ section, edit, choices, editing, readOnly }: EditRowPr
               />
             </div>
           </div>
-          <p className="pl-4 text-[11.5px] text-[var(--cat-ink-3)]">
-            {changeKinds(edit, choice).join(' · ')}
-          </p>
+          <EditReason section={section} edit={edit} choice={choice} />
         </div>
         {!readOnly && <Choice edit={edit} choices={choices} disabled={status === 'applied'} />}
       </div>

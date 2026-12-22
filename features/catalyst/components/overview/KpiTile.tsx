@@ -9,6 +9,8 @@ interface KpiTileProps {
   kpi: Kpi
   /** Where "Connect Google Analytics" goes, for the AI traffic tile. */
   integrationsHref: string
+  /** The page the number is counted from; the number links there. */
+  source?: { href: string; label: string }
 }
 
 const COUNT = new Intl.NumberFormat()
@@ -69,6 +71,22 @@ function Value({ kpi, integrationsHref }: KpiTileProps): JSX.Element {
   )
 }
 
+/** The number, as a link to the page it is counted from once there is a value. */
+function SourcedValue(props: KpiTileProps): JSX.Element {
+  const { kpi, source } = props
+  if (!source || kpi.state !== 'ready') return <Value {...props} />
+  return (
+    <Link
+      href={source.href}
+      title={source.label}
+      aria-label={`${kpi.label}: ${source.label}`}
+      className="rounded-sm decoration-[var(--cat-ink-3)] underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2"
+    >
+      <Value {...props} />
+    </Link>
+  )
+}
+
 function Relative({ kpi }: { kpi: Kpi }): JSX.Element | null {
   const pct = percentChange(kpi.value, kpi.previous)
   if (pct === null || pct === 0) return null
@@ -104,7 +122,7 @@ function Footer({ kpi }: { kpi: Kpi }): JSX.Element {
 }
 
 /** One headline number: accent bar, label and info tip; value with % change; the absolute change below. */
-export function KpiTile({ kpi, integrationsHref }: KpiTileProps): JSX.Element {
+export function KpiTile({ kpi, integrationsHref, source }: KpiTileProps): JSX.Element {
   return (
     <div className="flex h-full flex-col bg-[var(--cat-card)]">
       <div className="flex flex-col gap-3 px-4 pt-4 pb-3.5">
@@ -118,7 +136,7 @@ export function KpiTile({ kpi, integrationsHref }: KpiTileProps): JSX.Element {
           <InfoTip text={kpi.help} />
         </div>
         <div className="flex min-h-7 items-baseline gap-2">
-          <Value kpi={kpi} integrationsHref={integrationsHref} />
+          <SourcedValue kpi={kpi} integrationsHref={integrationsHref} source={source} />
           <Relative kpi={kpi} />
         </div>
         {kpi.detail && (

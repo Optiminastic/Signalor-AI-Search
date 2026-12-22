@@ -7,6 +7,8 @@ import { getCitations } from '@/lib/api/analyzer'
 export interface CitationDomain {
   domain: string
   total: number
+  /** Share of AI answers citing this site, 0-100; undefined from older backends. */
+  coverage?: number
   isBrand: boolean
   isCompetitor: boolean
   url: string
@@ -45,6 +47,7 @@ export function useCitations(slug: string | undefined): UseCitationsResult {
         domains: c.domains.map(d => ({
           domain: d.domain,
           total: d.total,
+          coverage: d.coverage,
           isBrand: d.is_brand,
           isCompetitor: d.is_competitor,
           url: d.sample_url,

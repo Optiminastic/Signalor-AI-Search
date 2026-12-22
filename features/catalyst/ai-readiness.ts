@@ -74,7 +74,7 @@ export function readinessKpi(geo: AiReadiness | null, loading: boolean): Kpi {
   return {
     key: 'readiness',
     label: 'AI readiness',
-    help: 'How ready your site is for AI crawlers and answer engines, 0 to 100: bot access, llms.txt, structured data, content and trust signals (latest Site Audit).',
+    help: 'How ready your site is for AI crawlers and answer engines, scored 0 to 100 based on bot access, llms.txt, structured data, content and trust signals from your latest Site Audit.',
     color: overviewColor(READINESS_INDEX),
     value: score,
     previous: null,

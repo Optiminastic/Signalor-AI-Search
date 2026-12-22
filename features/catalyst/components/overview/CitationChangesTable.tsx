@@ -1,12 +1,12 @@
 import { TickBar } from '@/features/catalyst/components/brands/BrandBits'
 import { BrandFavicon } from '@/features/catalyst/components/competitors/BrandFavicon'
 import { ChangeStatusBadge } from '@/features/catalyst/components/overview/ChangeStatusBadge'
-import { SourceNextStep } from '@/features/catalyst/components/overview/SourceNextStep'
 import { overviewColor } from '@/features/catalyst/constants'
+import { formatShare } from '@/features/catalyst/format-share'
 import type { ChangeRow } from '@/features/catalyst/overview-citation-changes'
 
-/** Rows shown per tab. */
-export const CHANGES_SHOWN = 8
+/** Sources per page. */
+export const CHANGES_SHOWN = 15
 const LOGO = 20
 const TICKS = 20
 /** Your site wears your brand's chart colour; everyone else is neutral. */
@@ -107,7 +107,7 @@ interface RowProps {
 
 function Row({ row, rank, top, hasPrevious }: RowProps): JSX.Element {
   return (
-    <tr className="border-t border-[var(--cat-card-border)] text-[13px] transition-colors hover:bg-[var(--cat-hover)]/60">
+    <tr className="border-t border-[var(--cat-card-border)] text-[13px]">
       <td className={`${TD} w-10 text-[12px] text-[var(--cat-ink-3)] tabular-nums`}>{rank}</td>
       <td className={`${TD} max-w-0`}>
         <SourceCell row={row} />
@@ -119,8 +119,11 @@ function Row({ row, rank, top, hasPrevious }: RowProps): JSX.Element {
       <td className={`${TD} text-right`}>
         {hasPrevious && <ChangeStatusBadge status={row.status} />}
       </td>
-      <td className={`${TD} text-right`}>
-        <SourceNextStep row={row} />
+      <td
+        className={`${TD} text-right font-semibold text-[var(--cat-ink)] tabular-nums`}
+        title="Share of AI answers that cite this source at least once"
+      >
+        {row.coverage === null ? '—' : formatShare(row.coverage)}
       </td>
     </tr>
   )
@@ -130,9 +133,13 @@ function Row({ row, rank, top, hasPrevious }: RowProps): JSX.Element {
 export function CitationChangesTable({
   rows,
   hasPrevious,
+  rankFrom = 1,
 }: {
+  /** The rows on this page. */
   rows: ChangeRow[]
   hasPrevious: boolean
+  /** The rank of the first row (16 on page 2). */
+  rankFrom?: number
 }): JSX.Element {
   const top = Math.max(0, ...rows.map(r => r.share))
   return (
@@ -144,12 +151,12 @@ export function CitationChangesTable({
           <th className={`${TH} w-[64px] text-right lg:w-[220px]`}>Share of citations</th>
           <th className={`${TH} w-[130px] text-right`}>Change</th>
           <th className={`${TH} w-[120px] text-right`}>Status</th>
-          <th className={`${TH} w-[120px] text-right`}>Next step</th>
+          <th className={`${TH} w-[100px] text-right`}>Coverage</th>
         </tr>
       </thead>
       <tbody>
-        {rows.slice(0, CHANGES_SHOWN).map((row, i) => (
-          <Row key={row.domain} row={row} rank={i + 1} top={top} hasPrevious={hasPrevious} />
+        {rows.map((row, i) => (
+          <Row key={row.domain} row={row} rank={rankFrom + i} top={top} hasPrevious={hasPrevious} />
         ))}
       </tbody>
     </table>

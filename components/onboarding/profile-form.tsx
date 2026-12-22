@@ -4,9 +4,10 @@ import { ONBOARDING_INPUT_CLASS } from '@/components/onboarding/input-class'
 import { cn } from '@/lib/utils'
 
 import { CompetitorList } from './competitor-list'
+import { MarketSelect } from './market-select'
 import type { ProfileValues } from './profile-fields'
 
-type FieldKey = Exclude<keyof ProfileValues, 'competitors'>
+type FieldKey = Exclude<keyof ProfileValues, 'competitors' | 'markets'>
 
 interface FieldSpec {
   key: FieldKey
@@ -29,12 +30,6 @@ const FIELDS: FieldSpec[] = [
   { key: 'buyers', label: 'Who buys', hint: 'For example "CIOs at large banks".' },
   { key: 'products', label: 'Products and services', hint: 'One per line.', rows: 3 },
   { key: 'differentiators', label: 'What sets you apart', hint: 'One per line.', rows: 3 },
-  {
-    key: 'markets',
-    label: 'Markets',
-    hint: 'Countries or regions, separated by commas.',
-    wide: true,
-  },
 ]
 
 const TEXTAREA_CLASS = 'h-auto py-2 leading-relaxed resize-none'
@@ -74,10 +69,17 @@ interface ProfileFormProps {
   values: ProfileValues
   onChange: (values: ProfileValues) => void
   disabled: boolean
+  /** Competitors for a newly picked market are being fetched. */
+  suggesting?: boolean
 }
 
 /** Editable brand profile: the facts on the left, competitors with their logos on the right. */
-export function ProfileForm({ values, onChange, disabled }: ProfileFormProps): JSX.Element {
+export function ProfileForm({
+  values,
+  onChange,
+  disabled,
+  suggesting = false,
+}: ProfileFormProps): JSX.Element {
   return (
     <div className="grid gap-3 lg:grid-cols-5">
       <div className="grid content-start gap-3 sm:grid-cols-2 lg:col-span-3">
@@ -90,11 +92,17 @@ export function ProfileForm({ values, onChange, disabled }: ProfileFormProps): J
             onChange={value => onChange({ ...values, [spec.key]: value })}
           />
         ))}
+        <MarketSelect
+          value={values.markets}
+          disabled={disabled}
+          onChange={markets => onChange({ ...values, markets })}
+        />
       </div>
       <div className="lg:col-span-2">
         <CompetitorList
           value={values.competitors}
-          disabled={disabled}
+          disabled={disabled || suggesting}
+          loading={suggesting}
           onChange={competitors => onChange({ ...values, competitors })}
         />
       </div>

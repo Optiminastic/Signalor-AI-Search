@@ -210,6 +210,7 @@ describe('overview-site-audit', () => {
           isCompetitor: false,
           count: 3,
           share: 10,
+          coverage: null,
           previousShare: 12.5,
           change: -2.5,
           status: 'decreased',

@@ -18,6 +18,8 @@ export interface ChangeRow {
   count: number
   /** Share of all citations now, 0-100, one decimal. */
   share: number
+  /** Share of AI answers that cite this source at least once, 0-100; null when unknown. */
+  coverage: number | null
   /** Share in the analysis before; null when the site wasn't cited then. */
   previousShare: number | null
   /** Points moved since then; null for a new source. */
@@ -54,6 +56,7 @@ export function citationChanges(
         isCompetitor: d.isCompetitor,
         count: d.total,
         share,
+        coverage: d.coverage ?? null,
         previousShare,
         change,
         status: previous ? statusOf(change) : 'stable',
