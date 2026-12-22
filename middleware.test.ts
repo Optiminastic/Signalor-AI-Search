@@ -82,3 +82,37 @@ describe('middleware get.signalor.ai host', () => {
     expect(res.headers.get('x-middleware-rewrite')).toBeNull()
   })
 })
+
+describe('middleware get.signalor.ai app routes', () => {
+  const GET_HOST = 'get.signalor.ai'
+
+  it.each(['/sign-up', '/sign-in', '/onboarding', '/dashboard/acme', '/payments/success'])(
+    'sends %s to the main site',
+    async path => {
+      const res = await run(path, undefined, GET_HOST)
+      expect(res.status).toBe(307)
+      const location = new URL(res.headers.get('location') ?? '')
+      expect(location.pathname).toBe(path)
+      expect(location.host).not.toBe(GET_HOST)
+    },
+  )
+
+  it('keeps the ad click id and UTM tags on the redirect', async () => {
+    const res = await run('/sign-up?gclid=abc123&utm_source=google', undefined, GET_HOST)
+    const location = new URL(res.headers.get('location') ?? '')
+    expect(location.searchParams.get('gclid')).toBe('abc123')
+    expect(location.searchParams.get('utm_source')).toBe('google')
+  })
+
+  it('does not redirect the landing page or marketing pages', async () => {
+    for (const path of ['/', '/pricing', '/tools']) {
+      const res = await run(path, undefined, GET_HOST)
+      expect(res.headers.get('location')).toBeNull()
+    }
+  })
+
+  it('does not touch app routes on the main host', async () => {
+    const res = await run('/sign-up')
+    expect(res.status).toBe(200)
+  })
+})
