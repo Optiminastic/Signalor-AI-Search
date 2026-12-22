@@ -34,10 +34,55 @@ export function adsTagReady(): boolean {
   return Boolean(loaded?.[GOOGLE_ADS_ID])
 }
 
+const ADS_READY_POLL_MS = 250
+const ADS_READY_GIVE_UP_MS = 15_000
+
+/**
+ * Runs `send` once the Ads tag has loaded; gives up quietly if it never does
+ * (e.g. blocked by the browser). Returns a function that cancels the wait.
+ */
+export function whenAdsReady(send: () => void): () => void {
+  const startedAt = Date.now()
+  const timer = window.setInterval(() => {
+    if (adsTagReady()) {
+      window.clearInterval(timer)
+      send()
+    } else if (Date.now() - startedAt > ADS_READY_GIVE_UP_MS) {
+      window.clearInterval(timer)
+    }
+  }, ADS_READY_POLL_MS)
+  return () => window.clearInterval(timer)
+}
+
 /** Reports one "Sign-up" conversion. Never pass personal data here. */
 export function reportSignUpConversion(): void {
   if (typeof window === 'undefined') return
   window.gtag?.('event', 'conversion', { ...SIGN_UP_CONVERSION })
+}
+
+/** The "Purchase" conversion action in Google Ads: a subscription payment was confirmed. */
+const PURCHASE_CONVERSION_SEND_TO = `${GOOGLE_ADS_ID}/IUHdCPSiqtEdEIqY56JF`
+
+export interface PurchaseConversion {
+  value: number
+  currency: string
+  /** Unique per payment; Google Ads uses it to drop duplicate conversions. */
+  transactionId: string
+}
+
+/** Reports one "Purchase" conversion. Never pass personal data here. */
+export function reportPurchaseConversion({
+  value,
+  currency,
+  transactionId,
+}: PurchaseConversion): void {
+  if (typeof window === 'undefined') return
+  window.gtag?.('event', 'conversion', {
+    send_to: PURCHASE_CONVERSION_SEND_TO,
+    value,
+    currency,
+    transaction_id: transactionId,
+  })
 }
 
 /** The "Submit lead form" conversion action in Google Ads. */

@@ -6,7 +6,9 @@ import {
   FRESH_SIGN_UP_MS,
   isFreshSignUp,
   reportLeadConversion,
+  reportPurchaseConversion,
   reportSignUpConversion,
+  whenAdsReady,
 } from '@/features/site/lib/google-ads'
 
 describe('reportLeadConversion', () => {
@@ -26,6 +28,67 @@ describe('reportLeadConversion', () => {
   it('does nothing when the tag has not loaded', () => {
     vi.stubGlobal('window', {})
     expect(() => reportLeadConversion()).not.toThrow()
+  })
+})
+
+describe('reportPurchaseConversion', () => {
+  afterEach(() => vi.unstubAllGlobals())
+
+  it('sends the Purchase conversion with value, currency and transaction id', () => {
+    const gtag = vi.fn()
+    vi.stubGlobal('window', { gtag })
+    reportPurchaseConversion({ value: 79.99, currency: 'GBP', transactionId: 'sub_123' })
+    expect(gtag).toHaveBeenCalledWith('event', 'conversion', {
+      send_to: 'AW-18595040266/IUHdCPSiqtEdEIqY56JF',
+      value: 79.99,
+      currency: 'GBP',
+      transaction_id: 'sub_123',
+    })
+  })
+
+  it('does nothing when the tag has not loaded', () => {
+    vi.stubGlobal('window', {})
+    expect(() =>
+      reportPurchaseConversion({ value: 1, currency: 'GBP', transactionId: 'x' }),
+    ).not.toThrow()
+  })
+})
+
+describe('whenAdsReady', () => {
+  afterEach(() => {
+    vi.useRealTimers()
+    vi.unstubAllGlobals()
+  })
+
+  function stubWindow(ready: boolean): { markReady: () => void } {
+    const win: Record<string, unknown> = {
+      setInterval: globalThis.setInterval.bind(globalThis),
+      clearInterval: globalThis.clearInterval.bind(globalThis),
+      google_tag_manager: ready ? { 'AW-18595040266': {} } : {},
+    }
+    vi.stubGlobal('window', win)
+    return { markReady: () => (win.google_tag_manager = { 'AW-18595040266': {} }) }
+  }
+
+  it('sends once the Ads tag has loaded', () => {
+    vi.useFakeTimers()
+    const { markReady } = stubWindow(false)
+    const send = vi.fn()
+    whenAdsReady(send)
+    vi.advanceTimersByTime(1000)
+    expect(send).not.toHaveBeenCalled()
+    markReady()
+    vi.advanceTimersByTime(500)
+    expect(send).toHaveBeenCalledTimes(1)
+  })
+
+  it('gives up quietly when the tag never loads', () => {
+    vi.useFakeTimers()
+    stubWindow(false)
+    const send = vi.fn()
+    whenAdsReady(send)
+    vi.advanceTimersByTime(30_000)
+    expect(send).not.toHaveBeenCalled()
   })
 })
 
