@@ -1,0 +1,84 @@
+/**
+ * "Citation changes" for the Overview: every source cited in the latest analysis,
+ * compared with the analysis before. Pure: no React.
+ */
+import type { CitationStats } from '@/hooks/useCitations'
+
+export type ChangeStatus = 'new' | 'increased' | 'decreased' | 'stable'
+export type ChangeTab = 'top' | ChangeStatus
+
+/** A share that moved less than this many points counts as stable. */
+export const STABLE_WITHIN = 0.5
+
+export interface ChangeRow {
+  domain: string
+  isBrand: boolean
+  isCompetitor: boolean
+  /** Citations in the latest analysis. */
+  count: number
+  /** Share of all citations now, 0-100, one decimal. */
+  share: number
+  /** Share in the analysis before; null when the site wasn't cited then. */
+  previousShare: number | null
+  /** Points moved since then; null for a new source. */
+  change: number | null
+  status: ChangeStatus
+}
+
+const round = (v: number): number => Math.round(v * 10) / 10
+const shareOf = (count: number, total: number): number =>
+  total > 0 ? round((count / total) * 100) : 0
+
+function statusOf(change: number | null): ChangeStatus {
+  if (change === null) return 'new'
+  if (Math.abs(change) < STABLE_WITHIN) return 'stable'
+  return change > 0 ? 'increased' : 'decreased'
+}
+
+/** Every source cited now, with its share then and now, biggest first. */
+export function citationChanges(
+  current: CitationStats,
+  previous: CitationStats | undefined,
+): ChangeRow[] {
+  const before = new Map(
+    (previous?.domains ?? []).map(d => [d.domain, shareOf(d.total, previous?.total ?? 0)]),
+  )
+  return current.domains
+    .map(d => {
+      const share = shareOf(d.total, current.total)
+      const previousShare = previous ? (before.get(d.domain) ?? null) : null
+      const change = previousShare === null ? null : round(share - previousShare)
+      return {
+        domain: d.domain,
+        isBrand: d.isBrand,
+        isCompetitor: d.isCompetitor,
+        count: d.total,
+        share,
+        previousShare,
+        change,
+        status: previous ? statusOf(change) : 'stable',
+      }
+    })
+    .sort((a, b) => b.share - a.share)
+}
+
+/** The rows for a tab: all by share for "top", else that status, biggest move first. */
+export function rowsForTab(rows: ChangeRow[], tab: ChangeTab): ChangeRow[] {
+  if (tab === 'top') return rows
+  const picked = rows.filter(r => r.status === tab)
+  if (tab === 'increased') return [...picked].sort((a, b) => (b.change ?? 0) - (a.change ?? 0))
+  if (tab === 'decreased') return [...picked].sort((a, b) => (a.change ?? 0) - (b.change ?? 0))
+  return picked
+}
+
+/** How many rows each tab holds. */
+export function tabCounts(rows: ChangeRow[]): Record<ChangeTab, number> {
+  const count = (status: ChangeStatus): number => rows.filter(r => r.status === status).length
+  return {
+    top: rows.length,
+    new: count('new'),
+    increased: count('increased'),
+    decreased: count('decreased'),
+    stable: count('stable'),
+  }
+}

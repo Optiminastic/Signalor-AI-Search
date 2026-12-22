@@ -10,12 +10,15 @@ const GEO_FACTS: Record<WizardStep, string> = {
   platform:
     'Adding schema.org markup makes a page up to 30% more likely to be cited by AI answer engines.',
   url: 'Crawlers like GPTBot and PerplexityBot read your site directly — one blocked URL can erase you from the answer.',
+  profile:
+    'AI engines describe a brand from what its own site and the web say about it. A clear profile keeps that description right.',
   install:
     'Clean, fast-loading HTML gets pulled into AI answers far more often than heavy client-rendered pages.',
   prompts:
     '70%+ of buying research now starts inside an AI chat — tracking the exact prompts is your real share of voice.',
   analytics:
     'Visitors from AI answers convert 4–6× higher than classic organic search — they arrive pre-qualified.',
+  apps: 'An agent that can read your own docs and tools answers from what is true about your brand, not from guesses.',
   launch:
     'GEO scores shift weekly — brands that monitor and fix continuously outrank those that audit once.',
 }

@@ -8,8 +8,22 @@ import { useSession } from '@/lib/auth-client'
 import { ArrowLeft, Loader2, Rocket } from '@/lib/icons'
 import { routes } from '@/lib/routes'
 import { launchAnalysis, subscriptionGate } from '@/services/onboarding.service'
-import { useOnboardingWizardStore } from '@/stores/useOnboardingWizardStore'
+import {
+  clearWizardProgress,
+  useOnboardingWizardStore,
+  type Platform,
+} from '@/stores/useOnboardingWizardStore'
 import { useProjectStore } from '@/stores/useProjectStore'
+
+import { RecentAnalysisNotice } from './recent-analysis-notice'
+
+const PLATFORM_LABELS: Record<Platform, string> = {
+  shopify: 'Shopify',
+  wordpress: 'WordPress',
+  webflow: 'Webflow',
+  framer: 'Framer',
+  nextjs: 'Next.js',
+}
 
 const PILLARS = ['Content', 'Schema', 'E-E-A-T', 'Technical', 'Entity', 'AI Visibility']
 
@@ -30,10 +44,11 @@ export function LaunchStep(): JSX.Element {
   const setActiveOrgId = useProjectStore(s => s.setActiveOrgId)
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
+  const [retryAt, setRetryAt] = useState('')
 
   const summary: Array<{ k: string; v: string; warn?: boolean }> = [
     { k: 'Brand', v: companyName || '—' },
-    { k: 'Platform', v: platform.charAt(0).toUpperCase() + platform.slice(1) },
+    { k: 'Platform', v: PLATFORM_LABELS[platform as Platform] ?? platform },
     { k: 'App installed', v: appInstalled ? 'Yes' : 'Not yet', warn: !appInstalled },
     { k: 'Analytics', v: analyticsConnected ? 'Connected' : 'Skipped' },
     { k: 'Prompts', v: `${prompts.filter(Boolean).length} tracked` },
@@ -77,6 +92,11 @@ export function LaunchStep(): JSX.Element {
         brandName: companyName,
         prompts: prompts.filter(Boolean),
       })
+      if (result.retryAt) {
+        if (orgId) setActiveOrgId(orgId)
+        setRetryAt(result.retryAt)
+        return
+      }
       if (!result.ok) {
         setError(result.error ?? 'Failed to launch. Please try again.')
         return
@@ -86,6 +106,7 @@ export function LaunchStep(): JSX.Element {
       // run) rather than a stale/default one — otherwise the guard can bounce a
       // multi-brand user back to onboarding.
       if (orgId) setActiveOrgId(orgId)
+      clearWizardProgress()
       // Hand off to the analysing screen, which polls the run and lands on the
       // dashboard when the first analysis completes.
       router.push(routes.loading)
@@ -94,6 +115,17 @@ export function LaunchStep(): JSX.Element {
     } finally {
       setLoading(false)
     }
+  }
+
+  const site = siteUrl.replace(/^https?:\/\//, '').replace(/\/$/, '')
+  if (retryAt) {
+    return (
+      <RecentAnalysisNotice
+        site={site || companyName}
+        retryAt={retryAt}
+        onOpenDashboard={clearWizardProgress}
+      />
+    )
   }
 
   return (
@@ -161,7 +193,7 @@ export function LaunchStep(): JSX.Element {
 
       <button
         type="button"
-        onClick={() => setStep('analytics')}
+        onClick={() => setStep('apps')}
         disabled={loading}
         className="hover:text-foreground flex h-9 w-full items-center justify-center gap-1.5 text-[13px] text-neutral-500 transition disabled:opacity-60"
       >

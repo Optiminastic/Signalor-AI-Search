@@ -1,4 +1,5 @@
 import { GridCornerHandles, GridHandle } from '@/features/site/components/landing/home-grid'
+import { Reveal } from '@/features/site/components/motion/reveal'
 
 // Same figures the homepage stats band claims - keep the two in sync.
 const ABOUT_STATS = [
@@ -52,22 +53,24 @@ function AboutStats(): JSX.Element {
                 scored, tracked, and tied to shipped fixes.
               </p>
             </div>
-            <dl className="grid gap-x-10 gap-y-10 px-6 py-14 sm:grid-cols-2 sm:px-10 lg:py-20">
-              {ABOUT_STATS.map(stat => (
-                <div
-                  key={stat.lead}
-                  className="border-foreground/15 hover:border-primary border-l-2 pl-4 transition-colors duration-200"
-                >
-                  <dd className="text-foreground text-3xl font-semibold tracking-tight tabular-nums sm:text-4xl">
-                    {stat.value}
-                  </dd>
-                  <dt className="text-muted-foreground mt-2 max-w-[16rem] text-sm leading-relaxed text-pretty">
-                    <strong className="text-foreground font-semibold">{stat.lead}</strong>{' '}
-                    {stat.rest}
-                  </dt>
-                </div>
-              ))}
-            </dl>
+            <Reveal>
+              <dl className="grid gap-x-10 gap-y-10 px-6 py-14 sm:grid-cols-2 sm:px-10 lg:py-20">
+                {ABOUT_STATS.map(stat => (
+                  <div
+                    key={stat.lead}
+                    className="border-foreground/15 hover:border-primary border-l-2 pl-4 transition-colors duration-200"
+                  >
+                    <dd className="text-foreground text-3xl font-semibold tracking-tight tabular-nums sm:text-4xl">
+                      {stat.value}
+                    </dd>
+                    <dt className="text-muted-foreground mt-2 max-w-[16rem] text-sm leading-relaxed text-pretty">
+                      <strong className="text-foreground font-semibold">{stat.lead}</strong>{' '}
+                      {stat.rest}
+                    </dt>
+                  </div>
+                ))}
+              </dl>
+            </Reveal>
           </div>
         </div>
       </div>

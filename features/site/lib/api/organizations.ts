@@ -68,9 +68,5 @@ export async function updateOrganization(
   return organizationSchema.parse(data)
 }
 
-export async function deleteOrganization(id: number): Promise<void> {
-  await apiClient.delete(`/api/organizations/${id}/`)
-}
-
 // Exposed in case other modules want to validate the same shape.
 export { updatedListSchema }

@@ -1,0 +1,79 @@
+/**
+ * "Sentiment" for the Overview: the tone of the AI answers that name you, overall
+ * and per engine. Pure: no React.
+ */
+import type { TrackedPrompt } from '@/features/catalyst/prompt-tracker-data'
+
+export type Tone = 'positive' | 'neutral' | 'negative'
+export const TONES: Tone[] = ['positive', 'neutral', 'negative']
+
+export interface ToneSplit {
+  positive: number
+  neutral: number
+  negative: number
+  /** Answers counted (those that name you). */
+  total: number
+}
+
+export interface EngineTone {
+  engine: string
+  split: ToneSplit
+}
+
+export interface SentimentBreakdown {
+  overall: ToneSplit
+  byEngine: EngineTone[]
+}
+
+/** Anything that isn't clearly positive or negative counts as neutral. */
+export function toneOf(sentiment: string): Tone {
+  const value = sentiment.trim().toLowerCase()
+  if (value === 'positive') return 'positive'
+  return value === 'negative' ? 'negative' : 'neutral'
+}
+
+const empty = (): ToneSplit => ({ positive: 0, neutral: 0, negative: 0, total: 0 })
+
+function add(split: ToneSplit, tone: Tone): void {
+  split[tone] += 1
+  split.total += 1
+}
+
+/**
+ * The tone of every answer that names you, overall and per engine. Engines follow
+ * `engineOrder` (the engine card's order) where they appear in it.
+ */
+export function sentimentBreakdown(
+  prompts: TrackedPrompt[],
+  engineOrder: string[] = [],
+): SentimentBreakdown {
+  const overall = empty()
+  const engines = new Map<string, ToneSplit>()
+  for (const result of prompts.flatMap(p => p.results)) {
+    if (!result.mentioned) continue
+    const tone = toneOf(result.sentiment)
+    add(overall, tone)
+    const split = engines.get(result.engine) ?? empty()
+    add(split, tone)
+    engines.set(result.engine, split)
+  }
+  const rank = (engine: string): number => {
+    const at = engineOrder.indexOf(engine)
+    return at < 0 ? engineOrder.length : at
+  }
+  const byEngine = [...engines.entries()]
+    .map(([engine, split]) => ({ engine, split }))
+    .sort((a, b) => rank(a.engine) - rank(b.engine))
+  return { overall, byEngine }
+}
+
+/** A tone's share of a split, 0-100, whole number. */
+export function toneShare(split: ToneSplit, tone: Tone): number {
+  return split.total > 0 ? Math.round((split[tone] / split.total) * 100) : 0
+}
+
+/** The band a 0-100 sentiment score falls in. */
+export function scoreBand(score: number): Tone {
+  if (score >= 60) return 'positive'
+  return score < 40 ? 'negative' : 'neutral'
+}

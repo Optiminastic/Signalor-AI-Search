@@ -3,15 +3,19 @@
 import { useCallback, useEffect, useRef, useState, type RefObject } from 'react'
 
 import { AgentRichText } from '@/features/catalyst/components/agent-page/AgentRichText'
+import { CopyReply } from '@/features/catalyst/components/agent-page/CopyReply'
+import { OutreachCards } from '@/features/catalyst/components/agent-page/OutreachCards'
 import { replyActions } from '@/features/catalyst/components/agent-page/reply-actions'
 import { ReplyActionChips } from '@/features/catalyst/components/agent-page/ReplyActionChips'
+import { ReplyHeader } from '@/features/catalyst/components/agent-page/ReplyHeader'
+import { WorkingReply } from '@/features/catalyst/components/agent-page/WorkingReply'
 import { useTypewriter } from '@/hooks/useTypewriter'
 import type { AgentChatMessage } from '@/lib/api/agent-mode-chat'
 
+// A flat tinted block on the right: the two sides separate by position and surface alone.
 const USER_BUBBLE =
-  'max-w-[85%] whitespace-pre-line rounded-2xl rounded-br-md bg-[var(--cat-ink)]/[0.06] px-3.5 py-2 text-[13px] text-[var(--cat-ink)] dark:bg-white/10'
-const AGENT_BUBBLE = 'max-w-[95%] text-[13px] leading-relaxed text-[var(--cat-ink)]'
-const AGENT_META = 'mb-1 text-[11px] text-[var(--cat-ink-3)]'
+  'max-w-[80%] whitespace-pre-wrap rounded-md bg-[var(--cat-hover)] px-3.5 py-2 text-[14px] leading-[1.6] text-[var(--cat-ink)]'
+const AGENT_BUBBLE = 'group min-w-0 w-full text-[14px] leading-[1.65] text-[var(--cat-ink)]'
 
 interface AgentThreadProps {
   messages: AgentChatMessage[]
@@ -36,6 +40,28 @@ interface AgentReplyProps {
   actions: { asked: string[]; onAsk: (question: string) => void } | null
 }
 
+/** Under a finished reply: the drafts it started, what it changed, copy, and next steps. */
+function ReplyExtras({ message, onGrow, actions }: AgentReplyProps): JSX.Element {
+  const complete = message.status === 'complete'
+  return (
+    <>
+      {message.cardTaskIds.length > 0 && (
+        <OutreachCards taskIds={message.cardTaskIds} onGrow={onGrow} />
+      )}
+      {message.changedPlan && (
+        <p className="text-primary-ink mt-2 text-[11px] font-medium">Plan updated</p>
+      )}
+      {complete && <CopyReply text={message.content} />}
+      {complete && actions && (
+        <ReplyActionChips
+          actions={replyActions(message.tools, message.content, actions.asked)}
+          onAsk={actions.onAsk}
+        />
+      )}
+    </>
+  )
+}
+
 function AgentReply({ message, onGrow, actions }: AgentReplyProps): JSX.Element {
   // A reply that mounts while pending is being written during this visit, so it
   // types out when it lands; replies loaded from history render at once.
@@ -45,26 +71,12 @@ function AgentReply({ message, onGrow, actions }: AgentReplyProps): JSX.Element 
     if (typing) onGrow()
   }, [visible, typing, onGrow])
 
-  if (message.status === 'pending') {
-    return (
-      <p role="status" className="cat-agent-shimmer text-[13px] font-medium">
-        Thinking…
-      </p>
-    )
-  }
+  if (message.status === 'pending') return <WorkingReply message={message} />
   return (
     <div className={AGENT_BUBBLE}>
-      {message.tools.length > 0 && <p className={AGENT_META}>Checked your data</p>}
+      <ReplyHeader message={message} />
       <AgentRichText text={typing ? closeOpenBold(visible) : visible} />
-      {!typing && message.changedPlan && (
-        <p className="text-primary-ink mt-2 text-[11px] font-medium">Plan updated</p>
-      )}
-      {!typing && actions && message.status === 'complete' && (
-        <ReplyActionChips
-          actions={replyActions(message.tools, message.content, actions.asked)}
-          onAsk={actions.onAsk}
-        />
-      )}
+      {!typing && <ReplyExtras message={message} onGrow={onGrow} actions={actions} />}
     </div>
   )
 }
@@ -100,10 +112,7 @@ export function AgentThread({ messages, error, onAsk, busy }: AgentThreadProps):
   const { end, scrollToEnd } = useScrollToEnd(messages)
 
   return (
-    <div
-      className="flex min-h-0 flex-1 flex-col gap-5 overflow-y-auto px-5 py-4"
-      aria-live="polite"
-    >
+    <div className="flex flex-1 flex-col gap-6 pt-3 pb-8" aria-live="polite">
       {messages.map(message => (
         <div
           key={message.id}

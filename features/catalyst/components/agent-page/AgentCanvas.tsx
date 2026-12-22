@@ -1,89 +1,49 @@
 'use client'
 
-import { awaitingCount, unknownCount } from '@/features/catalyst/agent-approvals'
-import { AgentActivityFeed } from '@/features/catalyst/components/agent-page/AgentActivityFeed'
 import { AgentLog } from '@/features/catalyst/components/agent-page/AgentLog'
 import { useAgentUi } from '@/features/catalyst/components/agent-page/AgentUiContext'
 import { AgentApprovalsPanel } from '@/features/catalyst/components/agent-page/approvals/AgentApprovalsPanel'
+import { EditingArticleCard } from '@/features/catalyst/components/agent-page/ArticleChatBar'
 import { ArticlesPanel } from '@/features/catalyst/components/agent-page/articles/ArticlesPanel'
 import {
   BoardTabs,
   boardPanelId,
-  type BoardBadges,
   type BoardTab,
 } from '@/features/catalyst/components/agent-page/BoardTabs'
+import { BusinessProfilePanel } from '@/features/catalyst/components/agent-page/business/BusinessProfilePanel'
 import { GuestPostsPanel } from '@/features/catalyst/components/agent-page/guest-posts/GuestPostsPanel'
 import { IndexingPanel } from '@/features/catalyst/components/agent-page/indexing/IndexingPanel'
 import { KeywordsPanel } from '@/features/catalyst/components/agent-page/keywords/KeywordsPanel'
 import { PromptPresencePanel } from '@/features/catalyst/components/agent-page/prompts/PromptPresencePanel'
+import { RunsPanel } from '@/features/catalyst/components/agent-page/runs/RunsPanel'
 import { SocialPanel } from '@/features/catalyst/components/agent-page/social/SocialPanel'
 import { RankTrackingPanel } from '@/features/catalyst/components/agent-page/tracking/RankTrackingPanel'
-import { isSatelliteDraft } from '@/features/catalyst/satellite-topics'
+import { SideSheet } from '@/features/catalyst/components/SideSheet'
 import { useAgentApprovals, type AgentApprovals } from '@/hooks/useAgentApprovals'
-import { useGuestPosts } from '@/hooks/useGuestPosts'
-import { useKeywords } from '@/hooks/useKeywords'
-import type { GuestStage } from '@/lib/api/agent-mode-guest-posts'
+import { useBoardBadges } from '@/hooks/useBoardBadges'
 import { Sparkles } from '@/lib/icons'
 
 interface AgentCanvasProps {
   orgSlug: string
-  thinking: boolean
-  lastTools: string[]
 }
 
-function heading(tab: BoardTab, thinking: boolean): string {
-  if (tab === 'approvals') return 'Approvals'
-  if (tab === 'indexing') return 'Indexing on Google'
-  if (tab === 'articles') return 'Articles on signalor.ai sites'
-  if (tab === 'social') return 'Social presence'
-  if (tab === 'prompts') return 'Prompt presence'
-  if (tab === 'guest') return 'Guest posts'
-  if (tab === 'keywords') return 'Keywords on Google'
-  if (tab === 'tracking') return 'Tracking'
-  return thinking ? 'Working on it' : 'What the agent did'
+/** Each tab's heading. */
+const HEADINGS: Record<BoardTab, string> = {
+  activity: 'What the agent did',
+  approvals: 'Approvals',
+  indexing: 'Indexing on Google',
+  articles: 'Articles on signalor.ai sites',
+  social: 'Social presence',
+  business: 'Google Business Profile',
+  prompts: 'Prompt presence',
+  guest: 'Guest posts',
+  keywords: 'Keywords on Google',
+  tracking: 'Tracking',
+  runs: 'What the agent did on its own',
 }
 
-function BoardHeading({ tab, thinking }: { tab: BoardTab; thinking: boolean }): JSX.Element {
-  return (
-    <div className="mt-4 flex items-center justify-between">
-      <h2 className="text-[17px] font-semibold text-[var(--cat-ink)]">{heading(tab, thinking)}</h2>
-      {thinking && tab === 'activity' && (
-        <span className="cat-agent-scan h-1 w-24 rounded-full" aria-hidden="true" />
-      )}
-    </div>
-  )
-}
-
-/** Guest-post stages where the owner has something to do. */
-const GUEST_NEEDS_YOU = new Set<GuestStage>(['pitch_waiting', 'needs_contact', 'replied'])
-
-interface ExtraBadges {
-  guestNeedsYou: number
-  newKeywordGaps: number
-}
-
-function boardBadges(approvals: AgentApprovals, extra: ExtraBadges): BoardBadges {
-  const waitingSocial = approvals.pending.filter(
-    a => a.kind === 'publish_social_post' && a.state === 'awaiting_approval',
-  )
-  return {
-    awaiting: awaitingCount(approvals.pending),
-    outcomeUnknown: unknownCount(approvals.results) > 0,
-    articles: approvals.pending.filter(isSatelliteDraft).length,
-    social: waitingSocial.length,
-    guest: extra.guestNeedsYou,
-    keywords: extra.newKeywordGaps,
-  }
-}
-
-/** Count badges for every tab, from the data each tab already loads. */
-function useBoardBadges(orgSlug: string, approvals: AgentApprovals): BoardBadges {
-  const guest = useGuestPosts(orgSlug)
-  const keywords = useKeywords(orgSlug)
-  return boardBadges(approvals, {
-    guestNeedsYou: guest.report?.sites.filter(s => GUEST_NEEDS_YOU.has(s.stage)).length ?? 0,
-    newKeywordGaps: keywords.report?.newGaps ?? 0,
-  })
+function BoardHeading({ tab }: { tab: BoardTab }): JSX.Element {
+  return <h2 className="text-[17px] font-semibold text-[var(--cat-ink)]">{HEADINGS[tab]}</h2>
 }
 
 interface BoardPanelProps extends AgentCanvasProps {
@@ -91,58 +51,74 @@ interface BoardPanelProps extends AgentCanvasProps {
   approvals: AgentApprovals
 }
 
-/** The open tab's content. */
-function BoardPanel({
-  tab,
-  orgSlug,
-  approvals,
-  thinking,
-  lastTools,
-}: BoardPanelProps): JSX.Element {
-  if (tab === 'articles') return <ArticlesPanel orgSlug={orgSlug} approvals={approvals} />
-  if (tab === 'guest') return <GuestPostsPanel orgSlug={orgSlug} />
-  if (tab === 'keywords') return <KeywordsPanel orgSlug={orgSlug} />
-  if (tab === 'social') return <SocialPanel orgSlug={orgSlug} approvals={approvals} />
-  if (tab === 'prompts') return <PromptPresencePanel orgSlug={orgSlug} />
-  if (tab === 'approvals') return <AgentApprovalsPanel orgSlug={orgSlug} approvals={approvals} />
-  if (tab === 'indexing') return <IndexingPanel orgSlug={orgSlug} />
-  if (tab === 'tracking') return <RankTrackingPanel orgSlug={orgSlug} />
-  return (
+type PanelProps = Pick<BoardPanelProps, 'orgSlug' | 'approvals'>
+
+/** One panel per tab. Typed over every tab, so a new tab without a panel fails to compile. */
+const PANELS: Record<BoardTab, (props: PanelProps) => JSX.Element> = {
+  articles: ({ orgSlug, approvals }) => (
     <>
-      <AgentActivityFeed thinking={thinking} lastTools={lastTools} />
-      <AgentLog orgSlug={orgSlug} />
+      <EditingArticleCard orgSlug={orgSlug} />
+      <ArticlesPanel orgSlug={orgSlug} approvals={approvals} />
     </>
+  ),
+  guest: ({ orgSlug }) => <GuestPostsPanel orgSlug={orgSlug} />,
+  keywords: ({ orgSlug }) => <KeywordsPanel orgSlug={orgSlug} />,
+  social: ({ orgSlug, approvals }) => <SocialPanel orgSlug={orgSlug} approvals={approvals} />,
+  prompts: ({ orgSlug }) => <PromptPresencePanel orgSlug={orgSlug} />,
+  business: ({ orgSlug }) => <BusinessProfilePanel orgSlug={orgSlug} />,
+  approvals: ({ orgSlug, approvals }) => (
+    <AgentApprovalsPanel orgSlug={orgSlug} approvals={approvals} />
+  ),
+  indexing: ({ orgSlug }) => <IndexingPanel orgSlug={orgSlug} />,
+  tracking: ({ orgSlug }) => <RankTrackingPanel orgSlug={orgSlug} />,
+  runs: ({ orgSlug }) => <RunsPanel orgSlug={orgSlug} />,
+  activity: ({ orgSlug }) => <AgentLog orgSlug={orgSlug} />,
+}
+
+/** The open tab's content. */
+function BoardPanel({ tab, orgSlug, approvals }: BoardPanelProps): JSX.Element {
+  return PANELS[tab]({ orgSlug, approvals })
+}
+
+function SheetHeader(): JSX.Element {
+  return (
+    <div className="flex items-center justify-between gap-3">
+      <p className="text-[15px] font-semibold text-[var(--cat-ink)]">Workspace</p>
+      <p className="flex items-center gap-1.5 text-[11px] text-[var(--cat-ink-3)]">
+        <Sparkles size={12} /> Updated automatically
+      </p>
+    </div>
   )
 }
 
 /**
- * The whiter board beside the chat: a live view of what the agent is doing,
- * and the drafts waiting for the owner's approval.
+ * The board: everything the agent did and the drafts waiting for approval. It opens
+ * as a panel over the chat (from the chat's shortcuts, a reply's chips, or a
+ * `?tab=` link), so the chat stays the one main surface.
  */
-export function AgentCanvas({ orgSlug, thinking, lastTools }: AgentCanvasProps): JSX.Element {
-  const { tab, setTab } = useAgentUi()
+export function AgentCanvas({ orgSlug }: AgentCanvasProps): JSX.Element | null {
+  const { tab, setTab, panelOpen, closePanel } = useAgentUi()
   const approvals = useAgentApprovals(orgSlug)
   const badges = useBoardBadges(orgSlug, approvals)
+  if (!panelOpen) return null
   return (
-    <section
-      aria-label="Agent board"
-      className="cat-agent-canvas hidden min-h-0 flex-1 flex-col overflow-y-auto rounded-[22px] border border-white/80 bg-[var(--cat-content)]/90 px-8 py-6 shadow-[0_10px_40px_rgba(120,60,30,.08)] backdrop-blur-xl lg:flex dark:border-white/10"
-    >
-      <div className="flex items-center justify-between gap-3">
-        <BoardTabs value={tab} onChange={setTab} badges={badges} />
-        <p className="flex items-center gap-1.5 text-[11px] text-[var(--cat-ink-3)]">
-          <Sparkles size={12} /> Updated automatically
-        </p>
+    <SideSheet label="Agent board" header={<SheetHeader />} onClose={closePanel}>
+      <div className="flex min-h-full flex-col md:flex-row">
+        <aside className="shrink-0 border-b border-[var(--cat-border)] p-3 md:w-52 md:border-r md:border-b-0">
+          <BoardTabs value={tab} onChange={setTab} badges={badges} />
+        </aside>
+        <div className="min-w-0 flex-1 px-6 py-5">
+          <BoardHeading tab={tab} />
+          <div
+            className="mt-4"
+            role="tabpanel"
+            id={boardPanelId(tab)}
+            aria-labelledby={`agent-board-tab-${tab}`}
+          >
+            <BoardPanel {...{ tab, orgSlug, approvals }} />
+          </div>
+        </div>
       </div>
-      <BoardHeading tab={tab} thinking={thinking} />
-      <div
-        className="mt-4"
-        role="tabpanel"
-        id={boardPanelId(tab)}
-        aria-labelledby={`agent-board-tab-${tab}`}
-      >
-        <BoardPanel {...{ tab, orgSlug, approvals, thinking, lastTools }} />
-      </div>
-    </section>
+    </SideSheet>
   )
 }

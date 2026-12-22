@@ -29,6 +29,7 @@ import {
   IconCreditCardFilled,
   IconEyeFilled,
   IconFileFilled,
+  IconFileSpreadsheet,
   IconFileTextFilled,
   IconFlagFilled,
   IconFolderFilled,
@@ -89,6 +90,7 @@ export const Facebook = f(IconBrandFacebookFilled)
 export const FileCheck2 = f(IconFileFilled)
 export const FileClock = f(IconFileFilled)
 export const FileText = f(IconFileTextFilled)
+export const FileSpreadsheet = f(IconFileSpreadsheet)
 export const Flag = f(IconFlagFilled)
 export const FolderKanban = f(IconFolderFilled)
 export const Gauge = f(IconGaugeFilled)
@@ -140,18 +142,21 @@ export {
   ArrowUpRight,
   Asterisk,
   Bot,
+  CalendarRange,
+  Brain,
   Building2,
   Check,
   ChevronDown,
   ChevronLeft,
   ChevronRight,
-  ChevronUp,
   ChevronsUpDown,
+  ChevronUp,
   Code2,
   Copy,
   CornerDownRight,
   Crosshair,
   Download,
+  DraftingCompass,
   ExternalLink,
   GitPullRequest,
   GripVertical,
@@ -163,9 +168,11 @@ export {
   LogOut,
   Map,
   Maximize2,
+  Megaphone,
   Menu,
   Minimize2,
   Minus,
+  Monitor,
   MoreHorizontal,
   MoreVertical,
   PanelLeft,
@@ -178,6 +185,8 @@ export {
   Rocket,
   RotateCw,
   Search,
+  Send,
+  Smartphone,
   Store,
   Swords,
   TrendingUp,

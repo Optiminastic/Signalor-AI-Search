@@ -33,7 +33,8 @@ export interface ActionCounts {
  * 0 the user hasn't earned.
  */
 export function useActionCounts(): ActionCounts {
-  const { email } = useActiveProject()
+  const { email, activeOrg } = useActiveProject()
+  const orgId = activeOrg?.id
   const { plan } = useAgentPlan()
   const { report: checks } = useTechnicalChecks()
   const passed = checks ? checks.passed : null
@@ -41,10 +42,10 @@ export function useActionCounts(): ActionCounts {
   const { data } = useQuery({
     // Own key: this is a summary, not the board's row data, and it must stay
     // readable on filters that render no rows.
-    queryKey: ['catalyst', 'action-counts', email ?? ''],
-    enabled: Boolean(email),
+    queryKey: ['catalyst', 'action-counts', email ?? '', orgId ?? 0],
+    enabled: Boolean(email && orgId),
     queryFn: async (): Promise<{ open: number; done: number; total: number }> => {
-      const actions = await getActions(email as string)
+      const actions = await getActions(email as string, orgId)
       const done = actions.filter(a => DONE.has(a.status)).length
       return { open: actions.length - done, done, total: actions.length }
     },

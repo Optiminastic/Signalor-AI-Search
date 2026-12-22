@@ -12,6 +12,8 @@ import { DataState } from '@/features/catalyst/components/DataState'
 import { useActiveProject } from '@/hooks/useActiveProject'
 import { useBrandPath } from '@/hooks/useBrandPath'
 import { useCompetitorDetail } from '@/hooks/useCompetitorDetail'
+import { brandScore, rivalScore } from '@/hooks/useCompetitors'
+import { useOverviewKpis } from '@/hooks/useOverviewKpis'
 import type { Competitor } from '@/lib/api/analyzer'
 import { ChevronLeft } from '@/lib/icons'
 
@@ -66,7 +68,8 @@ function DetailHeader({ competitor }: { competitor: Competitor }): JSX.Element {
 export function CompetitorDetailView(): JSX.Element {
   const params = useParams()
   const competitorId = Number(typeof params?.competitorId === 'string' ? params.competitorId : NaN)
-  const { slug, run, isLoading: projectLoading } = useActiveProject()
+  const { slug, isLoading: projectLoading } = useActiveProject()
+  const { leaderboard } = useOverviewKpis()
   const { competitor, isLoading, isError, notFound } = useCompetitorDetail(slug, competitorId)
 
   return (
@@ -85,7 +88,10 @@ export function CompetitorDetailView(): JSX.Element {
           {competitor && (
             <div className="cat-stagger flex flex-col gap-2">
               <div className="grid grid-cols-1 gap-2 xl:grid-cols-3">
-                <CompetitorScoreCard competitor={competitor} myScore={run?.composite_score ?? 0} />
+                <CompetitorScoreCard
+                  score={rivalScore(competitor, leaderboard)}
+                  myScore={brandScore(leaderboard)}
+                />
                 <CompetitorCompareCard competitor={competitor} />
               </div>
               <CompetitorProfileCard competitor={competitor} />

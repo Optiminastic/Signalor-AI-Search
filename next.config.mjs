@@ -44,6 +44,11 @@ const nextConfig = {
     root: projectRoot,
   },
   reactStrictMode: true,
+  // The staff console uploads domain price lists through a server action (the
+  // backend caps the file at 1 MB); the default action body limit is 1 MB.
+  experimental: {
+    serverActions: { bodySizeLimit: '2mb' },
+  },
   poweredByHeader: false,
   images: {
     // Optimization ON. It was disabled, which meant every next/image served the
@@ -64,6 +69,17 @@ const nextConfig = {
         source: '/:path*',
         headers: securityHeaders,
       },
+      // Staff console (admin.signalor.ai): never indexed, never framed. Listed after
+      // the site-wide headers so its X-Frame-Options wins.
+      {
+        source: '/:path*',
+        has: [{ type: 'host', value: 'admin\\..*' }],
+        headers: [
+          { key: 'X-Robots-Tag', value: 'noindex, nofollow' },
+          { key: 'X-Frame-Options', value: 'DENY' },
+          { key: 'Referrer-Policy', value: 'same-origin' },
+        ],
+      },
     ]
   },
   // Canonical domain: send all www traffic to the apex so Better Auth (which
@@ -77,6 +93,10 @@ const nextConfig = {
         destination: 'https://signalor.ai/:path*',
         permanent: true,
       },
+      // The llms.txt checker became the llms.txt generator (Dec 2026).
+      // No hub page yet; temporary so a future index page can take the path.
+      { source: '/ai-visibility-tracker', destination: '/ai-visibility', permanent: false },
+      { source: '/tools/llms-check', destination: '/tools/llms-txt-generator', permanent: true },
     ]
   },
 }

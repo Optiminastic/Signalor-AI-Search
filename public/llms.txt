@@ -49,12 +49,22 @@ Traditional SEO optimizes for ranked links in classic search results. GEO/AEO op
 - [Fix playbook](https://signalor.ai/solutions/fix-playbook): the prioritized GEO fix playbook - missing entities, weak citation signals, and schema gaps ranked by impact.
 - [GEO Explorer](https://signalor.ai/explorer): AI citation analytics and reporting across engines.
 
+## AI visibility trackers
+
+- [ChatGPT tracker](https://signalor.ai/ai-visibility-tracker/chatgpt): whether ChatGPT names your brand, your position, sentiment and cited pages.
+- [Google AI Mode tracker](https://signalor.ai/ai-visibility-tracker/google-ai-mode): how Google AI Mode picks brands, and free checks to run before tracking arrives.
+- [Google AI Overviews tracker](https://signalor.ai/ai-visibility-tracker/google-ai-overviews): Google searches whose AI Overview mentions or links your brand.
+- [Perplexity tracker](https://signalor.ai/ai-visibility-tracker/perplexity): which of your pages Perplexity cites and where they sit in its source list.
+- [Gemini tracker](https://signalor.ai/ai-visibility-tracker/gemini): whether Gemini recommends your brand and how accurately it describes you.
+- [Claude tracker](https://signalor.ai/ai-visibility-tracker/claude): whether Claude includes your brand in comparisons, and the caveats it attaches.
+
 ## Tools
 
 - [Tools overview](https://signalor.ai/tools): index of SignalorAI's free GEO and AI visibility tools.
 - [URL analyzer](https://signalor.ai/tools/url-analyzer): free GEO/AEO score for any URL.
 - [Schema validator](https://signalor.ai/tools/schema-validator): validate Schema.org JSON-LD on a page.
-- [llms.txt check](https://signalor.ai/tools/llms-check): verify a site's llms.txt file is well-formed.
+- [AI crawler checker](https://signalor.ai/tools/ai-crawler-checker): see which AI bots a site's robots.txt allows or blocks.
+- [llms.txt generator](https://signalor.ai/tools/llms-txt-generator): build an llms.txt file from a site's own pages.
 - [Competitor analysis](https://signalor.ai/tools/competitors-analysis): see how competing brands rank in AI answers.
 - [Domain Rating checker](https://signalor.ai/tools/domain-rating): free Domain Rating (DR) and authority score for any domain.
 

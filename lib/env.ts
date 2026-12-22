@@ -25,6 +25,14 @@ export const env = createEnv({
     // NEXT_PUBLIC_ name would hand that capability to every browser. Unset =
     // crawler reporting stays dormant.
     SIGNALOR_CRAWLER_INGEST_TOKEN: z.string().optional(),
+    // Comma-separated staff emails allowed to sign up / sign in with a password
+    // (accounts with no inbox, e.g. the read-only platform viewer). Empty = nobody:
+    // everyone else signs in with an emailed code or Google, as before.
+    STAFF_PASSWORD_EMAILS: z.string().optional(),
+    // Optional demo sign-in (lib/demo-login.ts): this one email always gets this 6-digit
+    // code, so a demo or reviewer can log in without an inbox. Both empty = off.
+    DEMO_LOGIN_EMAIL: z.string().optional(),
+    DEMO_LOGIN_CODE: z.string().optional(),
   },
   client: {
     NEXT_PUBLIC_APP_URL: z.string().url(),
@@ -33,6 +41,9 @@ export const env = createEnv({
     // When 'true', the onboarding service returns mocked data instead of calling
     // the backend/OTP — lets the full UI be clicked through without infra.
     NEXT_PUBLIC_USE_STUBS: z.enum(['true', 'false']).default('false'),
+    // When 'true', the dashboard Overview shows labelled sample data instead of the
+    // brand's numbers - for design previews only. Never set it in production.
+    NEXT_PUBLIC_OVERVIEW_DEMO: z.enum(['true', 'false']).default('false'),
     // Analytics — all optional; each tracker stays dormant (or falls back to a
     // built-in default) when its key is unset, and none fire until the user
     // grants consent via the cookie banner.
@@ -50,9 +61,13 @@ export const env = createEnv({
     RESEND_API_KEY: process.env.RESEND_API_KEY,
     FROM_EMAIL: process.env.FROM_EMAIL,
     SIGNALOR_CRAWLER_INGEST_TOKEN: process.env.SIGNALOR_CRAWLER_INGEST_TOKEN,
+    STAFF_PASSWORD_EMAILS: process.env.STAFF_PASSWORD_EMAILS,
+    DEMO_LOGIN_EMAIL: process.env.DEMO_LOGIN_EMAIL,
+    DEMO_LOGIN_CODE: process.env.DEMO_LOGIN_CODE,
     NEXT_PUBLIC_APP_URL: process.env.NEXT_PUBLIC_APP_URL,
     NEXT_PUBLIC_API_URL: process.env.NEXT_PUBLIC_API_URL,
     NEXT_PUBLIC_USE_STUBS: process.env.NEXT_PUBLIC_USE_STUBS,
+    NEXT_PUBLIC_OVERVIEW_DEMO: process.env.NEXT_PUBLIC_OVERVIEW_DEMO,
     NEXT_PUBLIC_AMPLITUDE_API_KEY: process.env.NEXT_PUBLIC_AMPLITUDE_API_KEY,
     NEXT_PUBLIC_CLARITY_PROJECT_ID: process.env.NEXT_PUBLIC_CLARITY_PROJECT_ID,
   },

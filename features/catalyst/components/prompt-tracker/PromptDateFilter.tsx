@@ -57,7 +57,7 @@ const CALENDAR_CLASSNAMES = {
 
 // Matches the dropdown convention in OverviewActions rather than introducing a
 // second popover style.
-const PANEL = `absolute right-0 z-50 mt-1.5 rounded-md bg-background-primary-default p-1 shadow-lg ${CONTROL_RING}`
+export const DATE_PANEL = `absolute right-0 z-50 mt-1.5 rounded-md bg-background-primary-default p-1 shadow-lg ${CONTROL_RING}`
 const ROW =
   'flex w-full items-center gap-2 rounded-sm px-2.5 py-1.5 text-left text-[13px] text-[var(--cat-ink)] transition-colors hover:bg-background-secondary-default'
 
@@ -90,7 +90,7 @@ function isActive(filter: DateFilter, option: DateFilter): boolean {
 }
 
 /** Close on an outside click, but only while the panel is open. */
-function useClickAway<T extends HTMLElement>(
+export function useClickAway<T extends HTMLElement>(
   active: boolean,
   onAway: () => void,
 ): RefObject<T | null> {
@@ -136,13 +136,13 @@ function PresetMenu({ filter, onPick, onCustom }: MenuProps): JSX.Element {
   )
 }
 
-interface RangeProps {
+export interface RangeProps {
   filter: DateFilter
   onPick: (filter: DateFilter) => void
   onBack: () => void
 }
 
-function RangePanel({ filter, onPick, onBack }: RangeProps): JSX.Element {
+export function RangePanel({ filter, onPick, onBack }: RangeProps): JSX.Element {
   // Held locally because a range takes two clicks: the first yields
   // {from, to: undefined}, which is not a committable filter but must still
   // render as selected. Committing only on a complete range meant the first
@@ -213,7 +213,7 @@ export function PromptDateFilter({
         <ChevronDown size={14} className="text-[var(--cat-ink-3)]" />
       </button>
       {open && (
-        <div className={PANEL}>
+        <div className={DATE_PANEL}>
           {custom ? (
             <RangePanel filter={filter} onPick={handlePick} onBack={() => setCustom(false)} />
           ) : (

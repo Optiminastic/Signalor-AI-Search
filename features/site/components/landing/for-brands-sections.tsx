@@ -5,6 +5,7 @@ import { HomeSectionHeader } from '@/features/site/components/landing/home-secti
 import { HOME_WELL } from '@/features/site/components/landing/home-styles'
 import { FOR_BRANDS_PROOF_METRICS } from '@/features/site/lib/landing-for-brands-content'
 import { cn } from '@/features/site/lib/utils'
+import { Reveal } from '@/features/site/components/motion/reveal'
 
 /** How an AI answer actually mentions the brand — sentiment included. */
 function AnswerSpotlightIllo(): JSX.Element {
@@ -192,21 +193,23 @@ function BrandStats(): JSX.Element {
               .
             </p>
           </div>
-          <dl className="grid gap-x-10 gap-y-10 px-6 py-14 sm:grid-cols-2 sm:px-10 lg:py-20">
-            {FOR_BRANDS_PROOF_METRICS.map(stat => (
-              <div
-                key={stat.label}
-                className="border-foreground/15 hover:border-primary border-l-2 pl-4 transition-colors duration-200"
-              >
-                <dd className="text-foreground text-3xl font-semibold tracking-tight tabular-nums sm:text-4xl">
-                  {stat.value}
-                </dd>
-                <dt className="text-muted-foreground mt-2 max-w-[15rem] text-sm leading-relaxed text-pretty">
-                  {stat.label}
-                </dt>
-              </div>
-            ))}
-          </dl>
+          <Reveal>
+            <dl className="grid gap-x-10 gap-y-10 px-6 py-14 sm:grid-cols-2 sm:px-10 lg:py-20">
+              {FOR_BRANDS_PROOF_METRICS.map(stat => (
+                <div
+                  key={stat.label}
+                  className="border-foreground/15 hover:border-primary border-l-2 pl-4 transition-colors duration-200"
+                >
+                  <dd className="text-foreground text-3xl font-semibold tracking-tight tabular-nums sm:text-4xl">
+                    {stat.value}
+                  </dd>
+                  <dt className="text-muted-foreground mt-2 max-w-[15rem] text-sm leading-relaxed text-pretty">
+                    {stat.label}
+                  </dt>
+                </div>
+              ))}
+            </dl>
+          </Reveal>
         </div>
       </div>
     </section>

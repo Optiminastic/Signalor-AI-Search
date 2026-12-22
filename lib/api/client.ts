@@ -1,4 +1,6 @@
+import { getAuthToken } from '@/lib/auth-token'
 import { config } from '@/lib/config'
+import { asOwner, getViewAsOwner, VIEW_AS_HEADER } from '@/lib/view-as'
 
 /** Error thrown for any non-2xx response from the backend, with the parsed message. */
 export class ApiError extends Error {
@@ -18,10 +20,14 @@ interface RequestOptions {
   params?: Record<string, string | undefined>
   headers?: Record<string, string>
   signal?: AbortSignal
+  /** Send as the signed-in user even while viewing a customer (the all-brands list). */
+  ownAccount?: boolean
 }
 
 interface RequestConfig extends RequestOptions {
   body?: unknown
+  /** Read the response as a file instead of JSON. */
+  asBlob?: boolean
 }
 
 function buildUrl(path: string, params?: RequestOptions['params']): string {
@@ -63,16 +69,42 @@ async function parseError(res: Response): Promise<{ message: string; body: unkno
   }
 }
 
-async function request<T>(method: string, path: string, cfg: RequestConfig = {}): Promise<T> {
-  const { params, headers, signal, body } = cfg
+/**
+ * Send the signed-in user's login token on every call, so actions the backend
+ * only allows for a confirmed login (adding a comparison domain, for example)
+ * work. Without it they were refused as "not signed in" and the page sent the
+ * user to sign in again and again.
+ *
+ * While a platform viewer is viewing a customer, also send the view-as header
+ * and the customer's email. The backend enforces read-only.
+ */
+async function withViewAs(cfg: RequestConfig): Promise<RequestConfig> {
+  const owner = cfg.ownAccount ? null : getViewAsOwner()
+  const token = await getAuthToken()
+  const headers: Record<string, string> = { ...cfg.headers }
+  if (token) headers.Authorization = `Bearer ${token}`
+  if (!owner) return { ...cfg, headers }
+  headers[VIEW_AS_HEADER] = owner
+  return { ...asOwner(cfg, owner), headers }
+}
+
+function serializeBody(body: unknown): BodyInit | undefined {
+  if (body === undefined || body === null) return undefined
+  return body instanceof FormData ? body : JSON.stringify(body)
+}
+
+async function request<T>(method: string, path: string, rawCfg: RequestConfig = {}): Promise<T> {
+  const { params, headers, signal, body, asBlob } = await withViewAs(rawCfg)
+  const isForm = body instanceof FormData
   let res: Response
   try {
     res = await fetch(buildUrl(path, params), {
       method,
-      headers: { 'Content-Type': 'application/json', ...headers },
+      // A form sets its own multipart boundary; forcing JSON here would break the upload.
+      headers: isForm ? headers : { 'Content-Type': 'application/json', ...headers },
       // Send better-auth session cookies to the backend when same-site.
       credentials: 'include',
-      body: body !== undefined && body !== null ? JSON.stringify(body) : undefined,
+      body: serializeBody(body),
       // Fail fast (esp. for server-side fetches to an unreachable backend).
       signal: signal ?? AbortSignal.timeout(10_000),
     })
@@ -84,6 +116,7 @@ async function request<T>(method: string, path: string, cfg: RequestConfig = {})
     throw new ApiError(message, res.status, body)
   }
   if (res.status === 204) return undefined as T
+  if (asBlob) return (await res.blob()) as T
   return res.json() as Promise<T>
 }
 
@@ -101,4 +134,18 @@ export function apiPatch<T>(path: string, body?: unknown, opts: RequestOptions =
 
 export function apiDelete<T>(path: string, body?: unknown, opts: RequestOptions = {}): Promise<T> {
   return request<T>('DELETE', path, { ...opts, body })
+}
+
+/** GET a file (a PDF export) and read it back as a Blob. */
+export function apiGetBlob(path: string, opts: RequestOptions = {}): Promise<Blob> {
+  return request<Blob>('GET', path, { ...opts, asBlob: true })
+}
+
+/** POST a form (a file upload) and read the answer back as a file. */
+export function apiPostFormForBlob(
+  path: string,
+  form: FormData,
+  opts: RequestOptions = {},
+): Promise<Blob> {
+  return request<Blob>('POST', path, { ...opts, body: form, asBlob: true })
 }

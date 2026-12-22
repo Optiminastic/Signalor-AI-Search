@@ -24,7 +24,7 @@ function SectionLabel({ children }: { children: string }): JSX.Element {
 
 function IconTile({ icon: Icon }: { icon: TablerIcon }): JSX.Element {
   return (
-    <span className="ring-foreground/10 grid h-10 w-10 shrink-0 place-items-center rounded-sm bg-white shadow ring-1">
+    <span className="ring-foreground/10 bg-popover grid h-10 w-10 shrink-0 place-items-center rounded-sm shadow ring-1">
       <Icon size={18} stroke={1.75} className="text-primary-ink" />
     </span>
   )
@@ -34,19 +34,19 @@ function ItemRow({ link }: { link: MenuLink }): JSX.Element {
   return (
     <Link
       href={link.href}
-      className="flex items-center gap-3 rounded-lg p-2 transition-colors duration-150 hover:bg-black/3"
+      className="hover:bg-foreground/5 flex items-center gap-3 rounded-lg p-2 transition-colors duration-150"
     >
       <IconTile icon={link.icon} />
       <span className="min-w-0">
         <span className="flex items-center gap-1.5">
-          <span className="text-[14px] font-medium text-[#171717]">{link.label}</span>
+          <span className="text-foreground text-[14px] font-medium">{link.label}</span>
           {link.badge && (
-            <span className="rounded-full bg-[#e9f9ef] px-1.5 py-px text-[10px] font-semibold text-[#12a150]">
+            <span className="rounded-full bg-[#e9f9ef] px-1.5 py-px text-[10px] font-semibold text-[#12a150] dark:bg-[#12a150]/15">
               {link.badge}
             </span>
           )}
         </span>
-        <span className="block truncate text-[11px] text-[#71717a]">{link.desc}</span>
+        <span className="text-muted-foreground block truncate text-[11px]">{link.desc}</span>
       </span>
     </Link>
   )
@@ -60,7 +60,7 @@ function SectionCard({
   className?: string
 }): JSX.Element {
   return (
-    <div className={`ring-foreground/10 rounded-xl bg-white p-2 shadow ring-1 ${className}`}>
+    <div className={`ring-foreground/10 bg-popover rounded-xl p-2 shadow ring-1 ${className}`}>
       <SectionLabel>{section.title}</SectionLabel>
       <div className={section.cols === 2 ? 'grid grid-cols-2 gap-x-1' : 'grid'}>
         {section.links.map(l => (
@@ -79,9 +79,9 @@ function QuickList({ title, links }: { title: string; links: QuickLink[] }): JSX
         <Link
           key={l.label}
           href={l.href}
-          className="flex items-center gap-2.5 rounded-lg p-2 text-[14px] font-medium text-[#171717] transition-colors duration-150 hover:bg-black/3"
+          className="text-foreground hover:bg-foreground/5 flex items-center gap-2.5 rounded-lg p-2 text-[14px] font-medium transition-colors duration-150"
         >
-          <l.icon size={16} stroke={1.75} className="text-[#52525b]" />
+          <l.icon size={16} stroke={1.75} className="text-muted-foreground" />
           {l.label}
         </Link>
       ))}
@@ -93,7 +93,7 @@ function FeaturedCard(): JSX.Element {
   return (
     <Link
       href="/api"
-      className="flex w-74 shrink-0 flex-col justify-between overflow-hidden rounded-xl border border-black/6 bg-gradient-to-b from-[#fdf1ef] to-[#f7f7f8] transition-colors duration-150 hover:border-black/12"
+      className="border-border dark:from-primary/10 dark:to-card flex w-74 shrink-0 flex-col justify-between overflow-hidden rounded-xl border bg-gradient-to-b from-[#fdf1ef] to-[#f7f7f8] transition-colors duration-150 hover:border-black/12"
     >
       <div className="flex h-34 items-start justify-center overflow-hidden pt-2">
         <div className="origin-top scale-[0.72]">
@@ -101,8 +101,8 @@ function FeaturedCard(): JSX.Element {
         </div>
       </div>
       <div className="px-4 pb-4">
-        <p className="text-[14px] font-medium text-[#171717]">API &amp; MCP</p>
-        <p className="mt-0.5 truncate text-[13px] text-[#71717a]">
+        <p className="text-foreground text-[14px] font-medium">API &amp; MCP</p>
+        <p className="text-muted-foreground mt-0.5 truncate text-[13px]">
           Plug your AI stack into SignalorAI data
         </p>
       </div>
@@ -112,7 +112,7 @@ function FeaturedCard(): JSX.Element {
 
 export function ProductPanel(): JSX.Element {
   return (
-    <div className="flex w-220 gap-1 bg-[#FAFAFA] p-1">
+    <div className="bg-muted/60 flex w-220 gap-1 p-1">
       <SectionCard section={PRODUCT_FEATURES} className="flex-1" />
       <SectionCard section={PRODUCT_MORE} className="flex-1" />
       <FeaturedCard />
@@ -122,7 +122,7 @@ export function ProductPanel(): JSX.Element {
 
 export function ResourcesPanel(): JSX.Element {
   return (
-    <div className="flex w-230 gap-1 bg-[#FAFAFA] p-1">
+    <div className="bg-muted/60 flex w-230 gap-1 p-1">
       <SectionCard section={RESOURCE_MAIN} className="flex-1" />
       <SectionCard section={RESOURCE_PRODUCT} className="w-56 shrink-0" />
       <QuickList title={RESOURCE_SUPPORT.title} links={RESOURCE_SUPPORT.links} />
@@ -132,7 +132,7 @@ export function ResourcesPanel(): JSX.Element {
 
 export function PricingPanel(): JSX.Element {
   return (
-    <div className="w-78 bg-[#FAFAFA] p-1">
+    <div className="bg-muted/60 w-78 p-1">
       <SectionCard section={PRICING_SECTION} />
     </div>
   )

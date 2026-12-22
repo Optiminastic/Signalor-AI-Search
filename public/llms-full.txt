@@ -70,6 +70,8 @@ SignalorAI tracks brand presence and citations across:
 - **Google AI Overviews / Search Generative Experience**
 - **Microsoft Copilot** (Bing-backed)
 
+Per-engine tracker pages: [ChatGPT](https://signalor.ai/ai-visibility-tracker/chatgpt), [Google AI Overviews](https://signalor.ai/ai-visibility-tracker/google-ai-overviews), [Perplexity](https://signalor.ai/ai-visibility-tracker/perplexity), [Gemini](https://signalor.ai/ai-visibility-tracker/gemini), [Claude](https://signalor.ai/ai-visibility-tracker/claude). Google AI Mode tracking is coming; its page covers how to prepare: [Google AI Mode](https://signalor.ai/ai-visibility-tracker/google-ai-mode).
+
 Engine coverage varies by plan. Starter covers Gemini and Google. Pro adds ChatGPT and Perplexity. Max includes all supported engines, including Claude.
 
 ---
@@ -98,7 +100,8 @@ See https://signalor.ai/pricing for the live page.
 
 - **URL analyzer (`/tools/url-analyzer`)**: submit a single URL and get a GEO/AEO score with the top three fixes.
 - **Schema validator (`/tools/schema-validator`)**: paste a URL or JSON-LD blob to validate Schema.org markup against expected types and required fields.
-- **llms.txt check (`/tools/llms-check`)**: verify a site's `llms.txt` file is present and well-formed per the llmstxt.org spec.
+- **AI crawler checker (`/tools/ai-crawler-checker`)**: read a live or pasted robots.txt and see, for 12 AI and search bots, whether each may crawl and which rule decided it.
+- **llms.txt generator (`/tools/llms-txt-generator`)**: build an llms.txt file in the llmstxt.org format from a site's sitemap, page titles and descriptions.
 - **Competitor analysis (`/tools/competitors-analysis`)**: surface which competing brands AI engines cite for prompts in your category.
 
 ---

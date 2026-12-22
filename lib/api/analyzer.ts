@@ -1,6 +1,7 @@
 import { z } from 'zod'
 
 import { apiGet, apiPost } from './client'
+import { promptHeaders } from './onboarding-profile'
 import { recommendationSchema } from './recommendations'
 
 /**
@@ -89,6 +90,8 @@ export async function startAnalysis(input: StartAnalysisInput): Promise<StartAna
 export interface GeneratePromptsInput {
   brandName: string
   brandUrl: string
+  /** The brand created in onboarding: its approved profile grounds the prompts. */
+  orgId?: number | null
 }
 
 const generatePromptsSchema = z.object({ prompts: z.array(z.string()) })
@@ -100,8 +103,8 @@ export async function generatePrompts(
 ): Promise<string[]> {
   const data = await apiPost<unknown>(
     '/api/analyzer/generate-prompts/',
-    { brand_name: input.brandName, brand_url: input.brandUrl },
-    { headers: onboardingToken ? { 'X-Onboarding-Token': onboardingToken } : undefined },
+    { brand_name: input.brandName, brand_url: input.brandUrl, org_id: input.orgId ?? undefined },
+    { headers: await promptHeaders(onboardingToken) },
   )
   return generatePromptsSchema.parse(data).prompts
 }
@@ -218,6 +221,8 @@ export const citationsSchema = z.object({
   total_citations: z.number(),
   brand_citations: z.number(),
   competitor_citations: z.number(),
+  /** Every cited site; `domains` lists only the top 40. Missing from older backends. */
+  total_domains: z.number().optional(),
   domains: z
     .array(
       z.object({
@@ -236,6 +241,27 @@ export type Citations = z.infer<typeof citationsSchema>
 /** GET runs/s/<slug>/citations/ → citation totals (brand vs competitor) + top domains. */
 export async function getCitations(slug: string): Promise<Citations> {
   return citationsSchema.parse(await apiGet<unknown>(`/api/analyzer/runs/s/${slug}/citations/`))
+}
+
+/* ─────────────────────────────────────────────────────────────────── rankings */
+
+/** Only the fields the Overview reads; the endpoint returns more per row. */
+export const rankingsSchema = z.object({
+  rows: z
+    .array(
+      z.object({
+        is_you: z.boolean().optional().default(false),
+        /** 0-100 over answers that name the player; absent when none do. */
+        sentiment: z.number().nullable().optional(),
+      }),
+    )
+    .default([]),
+})
+export type Rankings = z.infer<typeof rankingsSchema>
+
+/** GET runs/s/<slug>/rankings/ → brand + competitors ranked by visibility (brand row has sentiment). */
+export async function getRankings(slug: string): Promise<Rankings> {
+  return rankingsSchema.parse(await apiGet<unknown>(`/api/analyzer/runs/s/${slug}/rankings/`))
 }
 
 /** Per-page pillar breakdown. The brand's root page mirrors the run composite. */
@@ -423,10 +449,10 @@ export const userActionSchema = z.object({
 export type UserAction = z.infer<typeof userActionSchema>
 
 /** GET /api/analyzer/actions/?email= → role-scoped GEO tasks (admin: all agency; member: assigned). */
-export async function getActions(email: string): Promise<UserAction[]> {
+/** The caller's tasks; with ``orgId`` only that brand's (the dashboard's active brand). */
+export async function getActions(email: string, orgId?: number): Promise<UserAction[]> {
+  const params = { email: normalizeEmail(email), ...(orgId ? { org_id: String(orgId) } : {}) }
   return z
     .array(userActionSchema)
-    .parse(
-      await apiGet<unknown>('/api/analyzer/actions/', { params: { email: normalizeEmail(email) } }),
-    )
+    .parse(await apiGet<unknown>('/api/analyzer/actions/', { params }))
 }

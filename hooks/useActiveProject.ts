@@ -33,6 +33,8 @@ export interface ActiveProject {
   hasData: boolean
   /** The orgs list fetch has resolved successfully (safe to act on emptiness). */
   orgsResolved: boolean
+  /** The active org's runs, newest first (all statuses). */
+  runs: RunSummary[]
   /** The active org's runs fetch has resolved successfully. */
   runsResolved: boolean
   select: (orgId: number) => void
@@ -91,12 +93,15 @@ export function useActiveProject(): ActiveProject {
     activeOrg,
     run,
     latestRun: runs[0],
+    runs,
     slug: run?.slug,
     orgSlug: activeOrg?.slug,
     isLoading: orgsQuery.isLoading || runsQuery.isLoading,
     hasData: run?.status === 'complete',
-    orgsResolved: orgsQuery.isSuccess,
-    runsResolved: runsQuery.isSuccess,
+    // Only "resolved" once a fetch has finished: cached data being refetched may be
+    // out of date (e.g. "no runs yet" saved during onboarding), and redirects act on it.
+    orgsResolved: orgsQuery.isSuccess && !orgsQuery.isFetching,
+    runsResolved: runsQuery.isSuccess && !runsQuery.isFetching,
     select: setActiveOrgId,
   }
 }

@@ -63,6 +63,8 @@ interface AuthShellProps {
   contentClassName?: string
   /** Override the right-hand panel. Defaults to the marketing panel. */
   rightPanel?: ReactNode
+  /** Full-screen form: no right-hand panel, the form column spans the whole width. */
+  wide?: boolean
 }
 
 /**
@@ -73,9 +75,15 @@ export function AuthShell({
   children,
   contentClassName = '',
   rightPanel,
+  wide = false,
 }: AuthShellProps): JSX.Element {
   return (
-    <div className="min-h-svh w-full bg-[#fafafa] text-[13px] leading-normal lg:grid lg:h-svh lg:grid-cols-2 lg:overflow-hidden">
+    <div
+      className={cn(
+        'min-h-svh w-full bg-[#fafafa] text-[13px] leading-normal lg:grid lg:h-svh lg:overflow-hidden',
+        wide ? 'lg:grid-cols-1' : 'lg:grid-cols-2',
+      )}
+    >
       {/* LEFT — scrolls independently so the right illustration stays fixed. */}
       <div className="relative flex min-h-svh flex-col px-4 py-6 sm:px-6 lg:h-svh lg:min-h-0 lg:overflow-y-auto lg:px-10 xl:px-14">
         <Link href="/" className="flex w-fit shrink-0 items-center gap-2">
@@ -85,7 +93,7 @@ export function AuthShell({
           </span>
         </Link>
 
-        <div className="flex flex-1 flex-col justify-center py-8">
+        <div className={cn('flex flex-1 flex-col justify-center', wide ? 'py-3' : 'py-8')}>
           <div className={cn('relative z-10 mx-auto w-[380px] max-w-full', contentClassName)}>
             {/* Measured frame — the landing hero's annotated-box motif. */}
             <div className="bg-foreground/5 relative p-2">
@@ -132,7 +140,7 @@ export function AuthShell({
       </div>
 
       {/* RIGHT */}
-      {rightPanel ?? <AuthMarketingPanel />}
+      {!wide && (rightPanel ?? <AuthMarketingPanel />)}
     </div>
   )
 }

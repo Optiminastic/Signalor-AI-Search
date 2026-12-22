@@ -1,6 +1,6 @@
 'use client'
 
-import { usePathname } from 'next/navigation'
+import { usePathname, useSearchParams } from 'next/navigation'
 
 import { AgentBackdrop } from '@/features/catalyst/components/agent-page/AgentBackdrop'
 import { AgentCanvas } from '@/features/catalyst/components/agent-page/AgentCanvas'
@@ -8,11 +8,12 @@ import { AgentChatPanel } from '@/features/catalyst/components/agent-page/AgentC
 import { AgentHome } from '@/features/catalyst/components/agent-page/AgentHome'
 import { AgentTopBar } from '@/features/catalyst/components/agent-page/AgentTopBar'
 import { AgentUiProvider } from '@/features/catalyst/components/agent-page/AgentUiContext'
-import { TrackingRail } from '@/features/catalyst/components/agent-page/tracking/TrackingRail'
+import { ArticleChatBar } from '@/features/catalyst/components/agent-page/ArticleChatBar'
+import { boardTabFrom } from '@/features/catalyst/components/agent-page/BoardTabs'
 import { useAgentChats } from '@/hooks/useAgentChats'
 import { useAgentModeChat } from '@/hooks/useAgentModeChat'
 import { useAgentModeProgram } from '@/hooks/useAgentModeProgram'
-import type { AgentChatMessage, AgentChatSummary } from '@/lib/api/agent-mode-chat'
+import type { AgentChatSummary } from '@/lib/api/agent-mode-chat'
 
 interface AgentWorkspaceProps {
   orgSlug: string
@@ -39,11 +40,6 @@ function ProgramNotice({ message }: { message: string }): JSX.Element {
   )
 }
 
-function lastReplyTools(messages: AgentChatMessage[]): string[] {
-  const reply = [...messages].reverse().find(m => m.role === 'assistant' && m.status !== 'pending')
-  return reply?.tools ?? []
-}
-
 /** URL of the brand's Agent mode, e.g. /dashboard/<slug>/agent-mode. */
 function agentModeHref(orgSlug: string): string {
   return `/dashboard/${orgSlug}/agent-mode`
@@ -61,18 +57,22 @@ function chatIdFromPath(pathname: string, agentHref: string): string | undefined
 
 /**
  * Centred home for a new chat. Once a chat starts (or a saved one is opened), the
- * conversation docks into a left column and the live activity board animates in.
+ * conversation fills the page; the board opens over it as a panel when asked for.
  * A new chat moves to its own URL without remounting, so the dock animation plays once.
  */
 function AgentMain({ orgSlug, brandName, chatId, agentHref, chats }: AgentMainProps): JSX.Element {
   const program = useAgentModeProgram(orgSlug)
+  // A link such as ?tab=approvals opens the board directly, with no chat needed first.
+  const linkedTab = boardTabFrom(useSearchParams().get('tab'))
   const chat = useAgentModeChat({
     orgSlug,
     chatId,
     onStarted: id => window.history.pushState(null, '', `${agentHref}/${id}`),
   })
   if (program.error) return <ProgramNotice message={program.error} />
-  if (!chatId && !chat.thinking && chat.messages.length === 0) {
+  // Opened from a ?tab= link with no chat: closing the panel returns to the home screen.
+  const opensHomeOnClose = Boolean(linkedTab) && !chatId && chat.messages.length === 0
+  if (!linkedTab && !chatId && !chat.thinking && chat.messages.length === 0) {
     return (
       <AgentHome
         orgSlug={orgSlug}
@@ -84,15 +84,16 @@ function AgentMain({ orgSlug, brandName, chatId, agentHref, chats }: AgentMainPr
     )
   }
   return (
-    <AgentUiProvider orgSlug={orgSlug}>
+    <AgentUiProvider
+      orgSlug={orgSlug}
+      initialTab={linkedTab}
+      onPanelClosed={
+        opensHomeOnClose ? () => window.history.replaceState(null, '', agentHref) : undefined
+      }
+    >
       <div className="flex min-h-0 flex-1 gap-3 px-4 pb-4">
         <AgentChatPanel orgSlug={orgSlug} brandName={brandName} chat={chat} />
-        <AgentCanvas
-          orgSlug={orgSlug}
-          thinking={chat.thinking}
-          lastTools={lastReplyTools(chat.messages)}
-        />
-        <TrackingRail orgSlug={orgSlug} />
+        <AgentCanvas orgSlug={orgSlug} />
       </div>
     </AgentUiProvider>
   )
@@ -119,6 +120,7 @@ export function AgentWorkspace({
         onReplayIntro={onReplayIntro}
       />
       <div className="relative flex min-h-0 flex-1 flex-col">
+        <ArticleChatBar orgSlug={orgSlug} chat={chats.find(c => c.id === chatId)} />
         <AgentMain {...{ orgSlug, brandName, chatId, agentHref, chats }} />
       </div>
     </main>

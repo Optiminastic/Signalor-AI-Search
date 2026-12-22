@@ -1,34 +1,22 @@
 'use client'
 
 import { useQuery } from '@tanstack/react-query'
+import { useMemo } from 'react'
 
-import { BLUE, BRAND, GREEN, PURPLE, YELLOW } from '@/features/catalyst/constants'
+import {
+  BLUE,
+  BRAND,
+  ENGINE_PALETTE,
+  GREEN,
+  YELLOW,
+  engineColor,
+} from '@/features/catalyst/constants'
 import { engineLabel } from '@/features/catalyst/engine-logos'
 import type { StatCard } from '@/features/catalyst/tasks-data'
+import { useOverviewKpis, type Kpi } from '@/hooks/useOverviewKpis'
 import { getCitations, getTopSources, type Citations, type TopSources } from '@/lib/api/analyzer'
 import { getCitationTrend, type CitationTrendPoint } from '@/lib/api/insights'
 import { Bot, Globe2, Link2, Quote, TrendingUp } from '@/lib/icons'
-
-/**
- * One colour per engine the backend can report (PromptResult.Engine has nine).
- *
- * This was six colours capped at five series, so a brand measured across seven
- * engines had two dropped from the plot with no note - directly contradicting
- * the "Engines Tracked" stat card sitting beside the same chart. Which two
- * vanished was arbitrary too: the sort is by peak value, so engines tied on 0%
- * fell back to whatever order the API happened to return.
- */
-const SERIES_COLORS = [
-  BRAND,
-  BLUE,
-  PURPLE,
-  YELLOW,
-  GREEN,
-  '#0EA5A4',
-  '#EC4899',
-  '#F97316',
-  '#64748B',
-]
 
 export interface TrendSeries {
   key: string
@@ -42,7 +30,6 @@ export interface InsightsData {
   weeks: string[]
   series: TrendSeries[]
   engines: TopSources['sources']
-  domains: Citations['domains']
 }
 
 function shortWeek(iso: string): string {
@@ -66,16 +53,15 @@ function buildSeries(points: CitationTrendPoint[]): { weeks: string[]; series: T
   }))
   series.sort((a, b) => Math.max(0, ...b.points) - Math.max(0, ...a.points))
   // Bounded by the palette, not by an arbitrary cap, so every engine the run
-  // actually measured is plotted and keeps a distinct colour.
+  // actually measured is plotted. Each engine wears its own colour, the same one
+  // it has on every other chart.
   const top = series
-    .slice(0, SERIES_COLORS.length)
-    .map((s, i) => ({ ...s, color: SERIES_COLORS[i] }))
+    .slice(0, ENGINE_PALETTE.length)
+    .map((s, i) => ({ ...s, color: engineColor(s.key, i) }))
   return { weeks: weeks.map(shortWeek), series: top }
 }
 
-function buildStats(citations: Citations, sources: TopSources, series: TrendSeries[]): StatCard[] {
-  const latest = series.map(s => s.points[s.points.length - 1] ?? 0)
-  const avgRate = latest.length ? Math.round(latest.reduce((a, v) => a + v, 0) / latest.length) : 0
+function buildStats(citations: Citations, sources: TopSources): StatCard[] {
   return [
     { icon: Quote, color: BRAND, label: 'AI Citations', value: String(citations.total_citations) },
     {
@@ -84,10 +70,23 @@ function buildStats(citations: Citations, sources: TopSources, series: TrendSeri
       label: 'Brand Citations',
       value: String(citations.brand_citations),
     },
-    { icon: Link2, color: BLUE, label: 'Cited Domains', value: String(citations.domains.length) },
+    {
+      icon: Link2,
+      color: BLUE,
+      label: 'Cited Domains',
+      value: String(citations.total_domains ?? citations.domains.length),
+    },
     { icon: Bot, color: YELLOW, label: 'Engines Tracked', value: String(sources.sources.length) },
-    { icon: Globe2, color: GREEN, label: 'Avg Mention Rate', value: `${avgRate}%` },
   ]
+}
+
+/**
+ * The brand's AI visibility: the same number as the Overview tile (one formula over
+ * the live prompt answers), not a mean of per-engine weekly rates.
+ */
+export function visibilityStat(kpi: Kpi | undefined): StatCard {
+  const value = kpi?.state === 'ready' && kpi.value !== null ? `${kpi.value}%` : '-'
+  return { icon: Globe2, color: GREEN, label: 'AI Visibility', value }
 }
 
 interface UseInsightsResult {
@@ -109,13 +108,21 @@ export function useInsights(slug: string | undefined): UseInsightsResult {
       ])
       const { weeks, series } = buildSeries(trend)
       return {
-        stats: buildStats(citations, sources, series),
+        stats: buildStats(citations, sources),
         weeks,
         series,
         engines: sources.sources,
-        domains: citations.domains.slice(0, 8),
       }
     },
   })
-  return { data: query.data, isLoading: query.isLoading, isError: query.isError }
+  const { kpis } = useOverviewKpis()
+  const visibility = kpis.find(k => k.key === 'visibility')
+  const data = useMemo(
+    () =>
+      query.data
+        ? { ...query.data, stats: [...query.data.stats, visibilityStat(visibility)] }
+        : undefined,
+    [query.data, visibility],
+  )
+  return { data, isLoading: query.isLoading, isError: query.isError }
 }

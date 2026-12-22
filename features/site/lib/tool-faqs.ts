@@ -31,29 +31,6 @@ export const URL_ANALYZER_FAQ: ToolFaqItem[] = [
   },
 ]
 
-export const LLMS_CHECK_FAQ: ToolFaqItem[] = [
-  {
-    question: 'What is llms.txt and why does it matter?',
-    answer:
-      'llms.txt is a plain-text manifest that tells AI models which pages contain your most important content, similar to how robots.txt guides search crawlers. Publishing a well-structured llms.txt helps ChatGPT, Claude, and other language models locate your best content faster and increases the chance of accurate citations.',
-  },
-  {
-    question: 'Which AI crawlers are checked in robots.txt?',
-    answer:
-      'The checker parses robots.txt for GPTBot (ChatGPT), ClaudeBot (Claude / Anthropic), PerplexityBot (Perplexity), Google-Extended (Google AI Overviews / Gemini), OAI-SearchBot, and other known LLM user-agent strings. Blocked crawlers can silently prevent AI citations even when your content is excellent.',
-  },
-  {
-    question: 'What on-page signals does the LLM checker verify?',
-    answer:
-      'The checker scans for Organization schema, Article schema, canonical tags, Open Graph metadata, title and meta description presence, sitemap reachability, and HTTPS enforcement, the signals AI systems rely on to establish trust before citing a page.',
-  },
-  {
-    question: 'Does passing the LLM check guarantee AI citations?',
-    answer:
-      "It removes the technical blockers that silently prevent AI engines from reading and citing your content. Earning citations also requires strong content quality, topical authority, and clear entity definitions, all areas SignalorAI's full GEO audit covers.",
-  },
-]
-
 export const COMPETITORS_FAQ: ToolFaqItem[] = [
   {
     question: 'How are competitors identified?',
@@ -109,7 +86,7 @@ export const DOMAIN_RATING_FAQ: ToolFaqItem[] = [
   {
     question: 'How is the Domain Rating calculated?',
     answer:
-      'The checker sources open backlink data (built on Common Crawl, the same basis as popular DR-style metrics) and normalizes it to a familiar 0-100 Domain Rating. It reflects how many authoritative sites link to the domain.',
+      "The checker uses DataForSEO's backlink index: the domain's rank there, scaled to a familiar 0-100 Domain Rating, plus how many unique domains link to it. Each domain's data is refreshed weekly. It's comparable to, but not the same number as, other providers' DR scores.",
   },
   {
     question: 'What is the global rank?',
@@ -120,5 +97,104 @@ export const DOMAIN_RATING_FAQ: ToolFaqItem[] = [
     question: 'Does a high Domain Rating guarantee AI citations?',
     answer:
       "No. Backlink authority is one off-page trust signal among many. Earning AI citations also requires strong content quality, clear entity definitions, schema, and topical authority, all areas SignalorAI's full GEO audit covers.",
+  },
+]
+
+export const AI_CRAWLER_FAQ: ToolFaqItem[] = [
+  {
+    question: 'Should I block AI crawlers?',
+    answer:
+      "Block training bots such as GPTBot, ClaudeBot and Google-Extended if you don't want your pages used to train models. Keep search and user bots such as OAI-SearchBot, Claude-SearchBot and PerplexityBot allowed if you want AI answers to cite and link to you. Blocking those hides you from that traffic.",
+  },
+  {
+    question: 'Does an allowed result mean AI will cite me?',
+    answer:
+      'No. Allowed only means a bot may fetch your pages. Whether an AI answer cites you depends on how clear and useful your content is, how other sites talk about you, and the question being asked.',
+  },
+  {
+    question: 'Do all bots follow robots.txt?',
+    answer:
+      'The bots on this list say they follow it. robots.txt is a request, not a lock, so a badly behaved scraper can ignore it. To truly keep a page private, put it behind a login.',
+  },
+  {
+    question: 'Where do I find my robots.txt file?',
+    answer:
+      'It always sits at the root of your domain, for example yourbrand.com/robots.txt. If that address shows a 404, you have no robots.txt and every bot may crawl the whole site.',
+  },
+  {
+    question: 'Does robots.txt hide my content from AI?',
+    answer:
+      'Only from bots that follow it, and only going forward. Pages a bot already collected stay in its data, and AI tools can still learn about you from other sites that quote or link to you.',
+  },
+  {
+    question: 'How often should I re-check my robots.txt?',
+    answer:
+      'After every site launch, redesign or platform move, since those often replace the file. Otherwise every few months, because AI companies add new bot names from time to time.',
+  },
+]
+
+export const LLMS_TXT_GENERATOR_FAQ: ToolFaqItem[] = [
+  {
+    question: 'What is llms.txt?',
+    answer:
+      'A Markdown file at the root of your site that points AI tools to your most useful pages, with a short note on each. It was proposed in 2024 by Jeremy Howard and follows the format at llmstxt.org.',
+  },
+  {
+    question: 'Will llms.txt improve my AI rankings?',
+    answer:
+      "Probably not on its own. It's a community proposal rather than an official standard, and no major AI company has said it uses the file to rank or cite pages. Treat it as cheap housekeeping, not a growth strategy.",
+  },
+  {
+    question: 'Is llms.txt the same as robots.txt?',
+    answer:
+      'No. robots.txt tells bots which paths they may fetch. llms.txt suggests which pages are worth reading and what each one holds. It grants or blocks nothing.',
+  },
+  {
+    question: 'Where does the llms.txt file go?',
+    answer:
+      'At the root of your domain, so it opens at yourbrand.com/llms.txt as plain text. Most site builders let you upload a file or add a redirect to one.',
+  },
+  {
+    question: 'How often should I update llms.txt?',
+    answer:
+      'Whenever you add, rename or remove a key page, such as pricing, a product line or a main guide. Run the generator again and compare it with your current file.',
+  },
+  {
+    question: 'What is llms-full.txt?',
+    answer:
+      "An optional companion file with the full text of your key pages in one place. It's mostly used by documentation sites. Most sites only need llms.txt.",
+  },
+]
+
+export const AI_PROMPT_GENERATOR_FAQ: ToolFaqItem[] = [
+  {
+    question: 'How many prompts should I track?',
+    answer:
+      'Start with a small set, around 10 to 20, that covers discovery, comparison, problem and brand questions, then expand where you find gaps.',
+  },
+  {
+    question: 'Are these real user searches?',
+    answer:
+      'No. They are suggestions built from what you enter. Edit them to match how your customers speak.',
+  },
+  {
+    question: 'Is anything I type saved?',
+    answer:
+      'No. The prompts are built in your browser from what you enter. Nothing is sent to SignalorAI or stored.',
+  },
+  {
+    question: 'Should prompts include my brand name?',
+    answer:
+      'Mix both. Unbranded prompts show whether you are discovered, and branded ones show how you are described.',
+  },
+  {
+    question: 'Should I track prompts for each country or language?',
+    answer:
+      'If you sell in more than one market, yes. Add the country or language to the prompt, because answers can differ by location and language.',
+  },
+  {
+    question: 'How is a prompt different from a keyword?',
+    answer:
+      'A keyword is a short phrase typed into a search engine. A prompt is usually a longer, conversational question asked to an AI assistant, so it tells the AI more about what the buyer wants.',
   },
 ]

@@ -49,12 +49,12 @@ function Trigger({
       onMouseEnter={onOpen}
       onFocus={onOpen}
       onClick={onOpen}
-      className={`inline-flex h-9 items-center gap-1 rounded-lg px-3.5 text-[14px] font-medium transition-colors duration-150 ${active ? 'bg-[#f4f4f5] text-[#171717]' : 'text-[#3f3f46] hover:text-[#171717]'}`}
+      className={`inline-flex h-9 items-center gap-1 rounded-lg px-3.5 text-[14px] font-medium transition-colors duration-150 ${active ? 'bg-muted text-foreground' : 'text-foreground/80 hover:text-foreground'}`}
     >
       {label}
       <ChevronDown
         size={15}
-        className={`transition-transform duration-200 ${active ? 'rotate-180 text-[#71717a]' : 'text-[#a1a1aa]'}`}
+        className={`transition-transform duration-200 ${active ? 'text-muted-foreground rotate-180' : 'text-muted-foreground/70'}`}
       />
     </button>
   )
@@ -84,7 +84,7 @@ function TriggerRow({
             key={t.label}
             href={t.href ?? '#'}
             onMouseEnter={onClose}
-            className="inline-flex h-9 items-center rounded-lg px-3.5 text-[14px] font-medium text-[#3f3f46] transition-colors duration-150 hover:text-[#171717]"
+            className="text-foreground/80 hover:text-foreground inline-flex h-9 items-center rounded-lg px-3.5 text-[14px] font-medium transition-colors duration-150"
           >
             {t.label}
           </Link>
@@ -123,7 +123,7 @@ function Viewport(props: ViewportProps): JSX.Element {
         height: dims.h || undefined,
         transition: VIEWPORT_TRANSITION,
       }}
-      className={`absolute top-[calc(100%+8px)] left-1/2 z-50 origin-top -translate-x-1/2 overflow-hidden rounded-2xl border border-black/8 bg-white shadow-[0_10px_15px_-3px_rgba(0,0,0,0.07),0_4px_6px_-4px_rgba(0,0,0,0.07)] ${active ? 'scale-100 opacity-100' : 'pointer-events-none scale-95 opacity-0'}`}
+      className={`border-border bg-popover absolute top-[calc(100%+8px)] left-1/2 z-50 origin-top -translate-x-1/2 overflow-hidden rounded-2xl border shadow-[0_10px_15px_-3px_rgba(0,0,0,0.07),0_4px_6px_-4px_rgba(0,0,0,0.07)] ${active ? 'scale-100 opacity-100' : 'pointer-events-none scale-95 opacity-0'}`}
     >
       {PANELS.map((p, i) => (
         <div

@@ -4,18 +4,20 @@ import type { LucideIcon } from '@/features/site/components/icons'
 import { ArrowRight } from '@/features/site/components/icons'
 import { Button } from '@/features/site/components/ui/button'
 import { LANDING_PRIMARY_CTA_CLASS } from '@/features/site/components/landing/constants'
-import { ScreenHR } from '@/features/site/components/ui/intersection-diamonds'
+import { RailDivider } from '@/features/site/components/landing/rail-divider'
 import { cn } from '@/features/site/lib/utils'
+import { Reveal } from '@/features/site/components/motion/reveal'
+import { RiseIn } from '@/features/site/components/motion/rise-in'
 
 export function SolutionsHero({
-  eyebrow,
   heading,
   highlight,
   description,
   primaryCta,
   secondaryCta,
 }: {
-  eyebrow: string
+  /** No longer rendered; kept so existing callers still type-check. */
+  eyebrow?: string
   heading: ReactNode
   highlight?: string
   description: string
@@ -24,29 +26,20 @@ export function SolutionsHero({
 }) {
   return (
     <section className="relative bg-transparent" aria-labelledby="solutions-hero-heading">
-      <div className="mx-auto max-w-7xl px-6 pt-10 pb-12 lg:px-12 lg:pt-14 lg:pb-16">
-        <p className="text-muted-foreground text-[11px] font-medium tracking-[0.22em] uppercase">
-          [ {eyebrow} ]
-        </p>
+      <div className="px-6 pt-10 pb-12 lg:px-12 lg:pt-14 lg:pb-16">
         <h1
           id="solutions-hero-heading"
-          className="text-foreground mt-5 max-w-4xl text-4xl leading-[1.08] font-bold tracking-tight sm:text-5xl lg:text-[3.25rem]"
+          className="site-hero-enter text-foreground max-w-4xl text-4xl leading-[1.08] font-bold tracking-tight sm:text-5xl lg:text-[3.25rem]"
         >
           {heading}
           {highlight ? (
             <>
               {' '}
-              <span className="text-primary-ink relative whitespace-nowrap">
-                {highlight}
-                <span
-                  className="border-primary/45 absolute right-0 -bottom-1 left-0 border-b-2 border-dashed"
-                  aria-hidden
-                />
-              </span>
+              <span className="text-primary-ink">{highlight}</span>
             </>
           ) : null}
         </h1>
-        <p className="text-accent-foreground mt-6 max-w-2xl text-base leading-relaxed font-light lg:text-lg">
+        <p className="site-hero-enter-late text-accent-foreground mt-6 max-w-2xl text-base leading-relaxed font-light lg:text-lg">
           {description}
         </p>
         <div className="mt-8 flex flex-col items-start gap-3 sm:flex-row sm:items-center sm:gap-4">
@@ -72,7 +65,6 @@ export function SolutionsHero({
 
 export function SolutionsSection({
   id,
-  eyebrow,
   heading,
   highlight,
   description,
@@ -80,7 +72,8 @@ export function SolutionsSection({
   bg = 'transparent',
 }: {
   id?: string
-  eyebrow: string
+  /** No longer rendered; kept so existing callers still type-check. */
+  eyebrow?: string
   heading: ReactNode
   highlight?: string
   description?: string
@@ -94,35 +87,32 @@ export function SolutionsSection({
       aria-labelledby={headingId}
       className={cn('relative', bg === 'neutral' ? 'bg-muted' : 'bg-transparent')}
     >
-      <ScreenHR />
-      <div className="mx-auto max-w-7xl px-6 pt-14 pb-12 lg:px-12 lg:pt-16 lg:pb-16">
-        <p className="text-muted-foreground text-[11px] font-medium tracking-[0.22em] uppercase">
-          [ {eyebrow} ]
-        </p>
-        <h2
-          id={headingId}
-          className="text-foreground mt-4 max-w-4xl text-3xl leading-[1.12] font-bold tracking-tight sm:text-4xl lg:text-[2.5rem]"
-        >
-          {heading}
-          {highlight ? (
-            <>
-              {' '}
-              <span className="text-primary-ink relative whitespace-nowrap">
-                {highlight}
-                <span
-                  className="border-primary/45 absolute right-0 -bottom-1 left-0 border-b-2 border-dashed"
-                  aria-hidden
-                />
-              </span>
-            </>
+      <RailDivider />
+      <div className="px-6 pt-14 pb-12 lg:px-12 lg:pt-16 lg:pb-16">
+        <Reveal>
+          <h2
+            id={headingId}
+            className="text-foreground max-w-4xl text-3xl leading-[1.12] font-bold tracking-tight sm:text-4xl lg:text-[2.5rem]"
+          >
+            {heading}
+            {highlight ? (
+              <>
+                {' '}
+                <span className="text-primary-ink">{highlight}</span>
+              </>
+            ) : null}
+          </h2>
+          {description ? (
+            <p className="text-accent-foreground mt-5 max-w-2xl text-base leading-relaxed font-light lg:text-lg">
+              {description}
+            </p>
           ) : null}
-        </h2>
-        {description ? (
-          <p className="text-accent-foreground mt-5 max-w-2xl text-base leading-relaxed font-light lg:text-lg">
-            {description}
-          </p>
+        </Reveal>
+        {children ? (
+          <Reveal className="mt-10 lg:mt-12" delay={0.08}>
+            {children}
+          </Reveal>
         ) : null}
-        {children ? <div className="mt-10 lg:mt-12">{children}</div> : null}
       </div>
     </section>
   )
@@ -224,13 +214,13 @@ export function SolutionsBenefitsList({ benefits }: { benefits: SolutionsBenefit
 }
 
 export function SolutionsBottomCTA({
-  eyebrow,
   heading,
   description,
   primaryCta,
   secondaryCta,
 }: {
-  eyebrow: string
+  /** No longer rendered; kept so existing callers still type-check. */
+  eyebrow?: string
   heading: string
   description: string
   primaryCta: { label: string; href: string }
@@ -238,15 +228,12 @@ export function SolutionsBottomCTA({
 }) {
   return (
     <section className="relative bg-transparent" aria-labelledby="solutions-bottom-cta-heading">
-      <ScreenHR />
-      <div className="mx-auto max-w-7xl px-6 py-14 lg:px-12 lg:py-20">
-        <div className="relative overflow-hidden rounded-none border border-black/8 bg-white p-8 shadow-lg sm:p-12 lg:p-14">
-          <p className="text-muted-foreground text-[11px] font-medium tracking-[0.22em] uppercase">
-            [ {eyebrow} ]
-          </p>
+      <RailDivider />
+      <div className="px-6 py-14 lg:px-12 lg:py-20">
+        <RiseIn className="relative overflow-hidden rounded-none border border-black/8 bg-white p-8 shadow-lg sm:p-12 lg:p-14">
           <h2
             id="solutions-bottom-cta-heading"
-            className="text-foreground mt-3 max-w-3xl text-3xl leading-[1.1] font-bold tracking-tight sm:text-4xl lg:text-[2.25rem]"
+            className="text-foreground max-w-3xl text-3xl leading-[1.1] font-bold tracking-tight sm:text-4xl lg:text-[2.25rem]"
           >
             {heading}
           </h2>
@@ -277,7 +264,7 @@ export function SolutionsBottomCTA({
                 'linear-gradient(90deg, transparent 0%, #e04a3d 20%, #f4748f 50%, #fbbf24 80%, transparent 100%)',
             }}
           />
-        </div>
+        </RiseIn>
       </div>
     </section>
   )

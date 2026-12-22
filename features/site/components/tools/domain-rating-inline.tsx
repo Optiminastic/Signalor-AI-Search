@@ -165,7 +165,11 @@ function ResultView({ data, onReset }: { data: DomainRatingResult; onReset: () =
           <span className="text-muted-foreground text-xl font-semibold">/100</span>
         </p>
         <p className="text-muted-foreground mt-1 text-xs">
-          Authority score (0&ndash;100) from Ahrefs.
+          {data.found
+            ? data.referring_domains != null
+              ? `Authority score (0–100) from DataForSEO's backlink index · ${data.referring_domains.toLocaleString('en-US')} referring ${data.referring_domains === 1 ? 'domain' : 'domains'}.`
+              : 'Authority score (0–100).'
+            : 'No backlinks found for this domain yet, so its rating is 0.'}
         </p>
       </div>
 

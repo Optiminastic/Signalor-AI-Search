@@ -5,6 +5,7 @@ import { toast } from 'sonner'
 
 import { ApiError } from '@/lib/api/client'
 import { addPrompt, deletePrompt, recheckPrompt } from '@/lib/api/prompts'
+import { invalidatePromptDerived } from '@/lib/prompt-derived'
 import { queryKeys } from '@/lib/query-keys'
 
 interface UsePromptMutationsResult {
@@ -29,6 +30,8 @@ export function usePromptMutations(slug: string | undefined): UsePromptMutations
 
   const invalidate = (): void => {
     void queryClient.invalidateQueries({ queryKey: queryKeys.catalyst.prompts(slug ?? '') })
+    // The KPIs, leaderboard and cited sites are computed from the same tracked prompts.
+    invalidatePromptDerived(queryClient, slug ?? '')
   }
 
   const addMutation = useMutation({

@@ -1,9 +1,10 @@
 'use client'
 
 import { TransitionLink } from '@/components/TransitionLink'
-import type { Competitor, Relation } from '@/features/catalyst/competitors-data'
+import type { Competitor } from '@/features/catalyst/competitors-data'
 import { BrandFavicon } from '@/features/catalyst/components/competitors/BrandFavicon'
 import { RelationPill } from '@/features/catalyst/components/competitors/RelationPill'
+import { RemoveCompetitorButton } from '@/features/catalyst/components/competitors/RemoveCompetitorButton'
 import { GaugeRing } from '@/features/catalyst/components/visibility/GaugeRing'
 import { BRAND_SOFT } from '@/features/catalyst/constants'
 import { scoreColor, scoreStatus } from '@/features/catalyst/visibility-data'
@@ -54,10 +55,12 @@ function ScoreGauge({ score }: { score: number }): JSX.Element {
   )
 }
 
-function Footer({ relation }: { relation: Relation }): JSX.Element {
+function Footer({ competitor }: { competitor: Competitor }): JSX.Element {
+  const { id, name, relation } = competitor
   return (
     <div className="relative mt-3.5 flex items-center justify-between gap-2 border-t border-[var(--cat-border-soft)] pt-3">
       <RelationPill relation={relation} />
+      {id !== undefined && <RemoveCompetitorButton id={id} name={name} />}
       <button className="inline-flex items-center gap-1 rounded-md border border-dashed border-[var(--cat-border)] px-2.5 py-1 text-[12px] text-[var(--cat-ink-3)] transition-colors hover:bg-[var(--cat-hover)] hover:text-[var(--cat-ink)]">
         <Plus size={12} /> Add tags
       </button>
@@ -85,7 +88,7 @@ export function CompetitorCard({ competitor }: { competitor: Competitor }): JSX.
       <p className="mt-3 line-clamp-2 min-h-[34px] text-[12px] leading-relaxed text-[var(--cat-ink-3)]">
         {positioning || 'No positioning summary yet.'}
       </p>
-      <Footer relation={relation} />
+      <Footer competitor={competitor} />
     </div>
   )
 }

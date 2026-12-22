@@ -4,21 +4,24 @@ import { useEffect, useState } from 'react'
 
 import { ArrowLeft, ArrowRight, Loader2, Pencil, Plus, X } from '@/lib/icons'
 import { suggestPrompts } from '@/services/onboarding.service'
-import { useOnboardingWizardStore } from '@/stores/useOnboardingWizardStore'
+import { promptsMatchSite, useOnboardingWizardStore } from '@/stores/useOnboardingWizardStore'
 
 const MAX_PROMPTS = 15
 
 /** Step 5: review/edit the prompts we'll track across AI engines. */
 export function PromptsStep(): JSX.Element {
-  const { companyName, siteUrl, prompts, setPrompts, setStep } = useOnboardingWizardStore()
-  const [loading, setLoading] = useState(prompts.length === 0)
+  const { companyName, siteUrl, orgId, prompts, promptsFor, setPrompts, setStep } =
+    useOnboardingWizardStore()
+  // Prompts saved for another website (an earlier brand in this tab) are rewritten.
+  const fresh = promptsMatchSite({ prompts, promptsFor, siteUrl })
+  const [loading, setLoading] = useState(!fresh)
   const [editingIdx, setEditingIdx] = useState<number | null>(null)
   const [editText, setEditText] = useState('')
 
   useEffect(() => {
-    if (prompts.length > 0) return
+    if (fresh) return
     let active = true
-    void suggestPrompts({ brandName: companyName, brandUrl: siteUrl }).then(suggested => {
+    void suggestPrompts({ brandName: companyName, brandUrl: siteUrl, orgId }).then(suggested => {
       if (active) {
         setPrompts(suggested)
         setLoading(false)
@@ -68,35 +71,52 @@ export function PromptsStep(): JSX.Element {
         </div>
       ) : (
         <>
-          <div className="shadow-input overflow-hidden rounded-xl border border-neutral-200 bg-white">
+          {prompts.length === 0 && (
+            <p className="rounded-xl border border-neutral-200 bg-white px-4 py-5 text-center text-[13px] text-neutral-500">
+              We couldn&apos;t suggest prompts for this site. Add the questions a buyer would ask an
+              AI assistant when looking for what you offer.
+            </p>
+          )}
+          <div
+            className={
+              prompts.length === 0
+                ? 'hidden'
+                : 'shadow-input overflow-hidden rounded-xl border border-neutral-200 bg-white'
+            }
+          >
             {prompts.map((prompt, idx) => (
               <div key={idx} className={idx > 0 ? 'border-t border-neutral-200' : ''}>
                 {editingIdx === idx ? (
-                  <div className="flex items-center gap-2 px-3 py-2">
-                    <input
+                  <div className="flex items-start gap-2 px-3 py-2">
+                    <textarea
                       value={editText}
+                      rows={2}
                       autoFocus
+                      aria-label={`Edit prompt ${idx + 1}`}
                       onChange={e => setEditText(e.target.value)}
                       onKeyDown={e => {
-                        if (e.key === 'Enter') saveEdit(idx)
+                        if (e.key === 'Enter' && !e.shiftKey) {
+                          e.preventDefault()
+                          saveEdit(idx)
+                        }
                         if (e.key === 'Escape') setEditingIdx(null)
                       }}
-                      className="text-foreground focus:border-primary focus:ring-ring/50 h-8 flex-1 rounded-md border border-neutral-200 bg-white px-2 text-[13px] outline-none focus:ring-2 focus:ring-offset-2 focus:ring-offset-white"
+                      className="text-foreground focus:border-primary focus:ring-ring/50 field-sizing-content min-h-8 flex-1 resize-none rounded-md border border-neutral-200 bg-white px-2 py-1.5 text-[13px] leading-5 outline-none focus:ring-2 focus:ring-offset-2 focus:ring-offset-white"
                     />
                     <button
                       type="button"
                       onClick={() => saveEdit(idx)}
-                      className="text-foreground px-2 text-xs font-medium hover:underline"
+                      className="text-foreground px-2 py-1.5 text-xs font-medium hover:underline"
                     >
                       Save
                     </button>
                   </div>
                 ) : (
-                  <div className="group flex items-center gap-3 px-3 py-2.5">
-                    <span className="w-4 shrink-0 text-right font-mono text-[11px] text-neutral-400">
+                  <div className="group flex items-start gap-3 px-3 py-2.5">
+                    <span className="w-4 shrink-0 text-right font-mono text-[11px] leading-5 text-neutral-400">
                       {idx + 1}
                     </span>
-                    <span className="text-foreground min-w-0 flex-1 truncate text-[13px]">
+                    <span className="text-foreground min-w-0 flex-1 text-[13px] leading-5 break-words">
                       {prompt}
                     </span>
                     <div className="flex shrink-0 gap-0.5 opacity-0 transition group-hover:opacity-100">

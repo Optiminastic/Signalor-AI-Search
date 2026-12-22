@@ -15,6 +15,10 @@ const config = [
   {
     ignores: [
       '.next/**',
+      // Staff console (served on admin.signalor.ai). It came in from its own app with
+      // its own conventions; still type-checked by tsc, just not linted here.
+      'app/admin-console/**',
+      'features/admin/**',
       'node_modules/**',
       'out/**',
       'dist/**',

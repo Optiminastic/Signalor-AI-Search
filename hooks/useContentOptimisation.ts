@@ -17,6 +17,7 @@ import {
   type ContentPage,
   type ContentPageFields,
   type PreviewElement,
+  type TextLink,
 } from '@/features/site/lib/api/content-optimisation'
 import { getGithubStatus, openContentPr } from '@/features/site/lib/api/github'
 
@@ -51,6 +52,8 @@ export interface ContentOptimisation {
   onRefresh: () => void
   onRewrite: (instruction: string) => Promise<string>
   onApply: (newText: string) => Promise<void>
+  /** Apply a text change to the current page the same way a single edit is applied (CMS or GitHub PR). */
+  applyText: (originalText: string, newText: string, links?: TextLink[]) => Promise<boolean>
 }
 
 function toOrigin(raw: string): string {
@@ -171,8 +174,8 @@ export function useContentOptimisation({
   const applyMode: ApplyMode = pluginConnected ? 'cms' : githubConnected ? 'github' : 'none'
 
   const applyViaGithub = useCallback(
-    async (originalText: string, newText: string) => {
-      if (!slug) return
+    async (originalText: string, newText: string): Promise<boolean> => {
+      if (!slug) return false
       setApplying(true)
       setError(null)
       setNotice(null)
@@ -193,8 +196,10 @@ export function useContentOptimisation({
           onTimeout: () =>
             setNotice('The pull request is still being prepared — check the Fixes page shortly.'),
         })
+        return true
       } catch (err) {
         setError(errField(err, 'error') || "Couldn't open a pull request for this change.")
+        return false
       } finally {
         setApplying(false)
       }
@@ -203,19 +208,19 @@ export function useContentOptimisation({
   )
 
   const applyViaCms = useCallback(
-    async (originalText: string, newText: string) => {
-      if (!slug) return
+    async (originalText: string, newText: string, links: TextLink[] = []): Promise<boolean> => {
+      if (!slug) return false
       setApplying(true)
       setError(null)
       setNotice(null)
       try {
-        const result = await applyElementEdit(slug, url, originalText, newText)
+        const result = await applyElementEdit(slug, { url, originalText, newText, links })
         const ok = (result.saved?.length || 0) > 0 && (result.failed?.length || 0) === 0
         if (!ok) {
           setError(
             `Couldn't apply edit: ${result.failed?.[0]?.message || 'Plugin returned an error.'}`,
           )
-          return
+          return false
         }
         setSelectedElement(null)
         setNotice('Applied to live site. Refreshing preview…')
@@ -231,10 +236,12 @@ export function useContentOptimisation({
             ? 'Preview refreshed.'
             : 'Edit applied. The CDN is still serving cached content — refresh in a moment.',
         )
+        return true
       } catch (err) {
         const hint =
           errStatus(err) === 503 ? 'Connect WordPress or Shopify to apply this change.' : undefined
         setError(errField(err) || hint || "Couldn't apply this edit.")
+        return false
       } finally {
         setApplying(false)
       }
@@ -242,13 +249,22 @@ export function useContentOptimisation({
     [slug, url],
   )
 
+  const applyText = useCallback(
+    async (originalText: string, newText: string, links: TextLink[] = []): Promise<boolean> => {
+      if (!url || applyMode === 'none') return false
+      // A pull request edits source files as plain text; links are only inserted through the plugin.
+      if (applyMode === 'github') return applyViaGithub(originalText, newText)
+      return applyViaCms(originalText, newText, links)
+    },
+    [url, applyMode, applyViaGithub, applyViaCms],
+  )
+
   const onApply = useCallback(
     async (newText: string) => {
-      if (!selectedElement || !url) return
-      if (applyMode === 'github') return applyViaGithub(selectedElement.text, newText)
-      return applyViaCms(selectedElement.text, newText)
+      if (!selectedElement) return
+      await applyText(selectedElement.text, newText)
     },
-    [selectedElement, url, applyMode, applyViaGithub, applyViaCms],
+    [selectedElement, applyText],
   )
 
   const goto = useCallback(
@@ -300,5 +316,6 @@ export function useContentOptimisation({
     onRefresh: () => url && void loadPage(url),
     onRewrite,
     onApply,
+    applyText,
   }
 }

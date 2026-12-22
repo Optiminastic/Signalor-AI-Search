@@ -3,8 +3,8 @@
 import type { HighlightTerm } from '@/features/catalyst/brand-terms'
 
 /**
- * Renders an AI engine answer with its original structure — headings, bullets and
- * `**bold**` runs — and marks every place the brand surfaces.
+ * Renders an AI engine answer with its original structure — headings, bullets,
+ * `**bold**` runs and `[text](url)` links — and marks every place the brand surfaces.
  *
  * Deliberately builds React elements rather than HTML: the text is model output
  * relayed through our API, so `dangerouslySetInnerHTML` (even via `marked`) would
@@ -13,6 +13,8 @@ import type { HighlightTerm } from '@/features/catalyst/brand-terms'
 
 const HEADING_RE = /^#{1,6}\s+/
 const BULLET_RE = /^[-*]\s+/
+// [label](https://...) - only http(s) targets become links; anything else stays text.
+const LINK_RE = /\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/g
 
 const MARK_CLASS: Record<HighlightTerm['kind'], string> = {
   // Domain cited = the site is a source. Green, matching the "Cited" chip.
@@ -70,14 +72,38 @@ function InlineBold({ text, terms }: { text: string; terms: HighlightTerm[] }): 
       {parts.map((part, i) =>
         i % 2 === 1 ? (
           <strong key={i} className="font-semibold text-[var(--cat-ink)]">
-            <Highlighted text={part} terms={terms} />
+            <InlineLinks text={part} terms={terms} />
           </strong>
         ) : (
           <span key={i}>
-            <Highlighted text={part} terms={terms} />
+            <InlineLinks text={part} terms={terms} />
           </span>
         ),
       )}
+    </>
+  )
+}
+
+/** `[label](url)` becomes a link showing the label; split puts label, url pairs after each text part. */
+function InlineLinks({ text, terms }: { text: string; terms: HighlightTerm[] }): JSX.Element {
+  const parts = text.split(LINK_RE)
+  return (
+    <>
+      {parts.map((part, i) => {
+        if (i % 3 === 0) return <Highlighted key={i} text={part} terms={terms} />
+        if (i % 3 === 2) return null
+        return (
+          <a
+            key={i}
+            href={parts[i + 1]}
+            target="_blank"
+            rel="noopener noreferrer nofollow"
+            className="underline decoration-[var(--cat-ink-3)]/50 underline-offset-2 hover:decoration-[var(--cat-ink)]"
+          >
+            <Highlighted text={part} terms={terms} />
+          </a>
+        )
+      })}
     </>
   )
 }
@@ -97,7 +123,7 @@ export function ResponseText({ text, terms = [] }: ResponseTextProps): JSX.Eleme
         if (HEADING_RE.test(trimmed)) {
           return (
             <p key={i} className="text-[12px] font-semibold text-[var(--cat-ink)]">
-              <Highlighted text={trimmed.replace(HEADING_RE, '')} terms={terms} />
+              <InlineBold text={trimmed.replace(HEADING_RE, '')} terms={terms} />
             </p>
           )
         }

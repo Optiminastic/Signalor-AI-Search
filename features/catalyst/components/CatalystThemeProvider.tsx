@@ -3,6 +3,10 @@
 import { createContext, useCallback, useContext, useEffect, useState } from 'react'
 import type { ReactNode } from 'react'
 
+/** The page colours behind the dashboard; keep in sync with --cat-canvas in globals.css. */
+const LIGHT_CANVAS = '#f5f5f6'
+const DARK_CANVAS = '#09090b'
+
 interface ThemeContextValue {
   dark: boolean
   toggle: () => void
@@ -45,7 +49,7 @@ export function CatalystThemeProvider({ children }: ProviderProps): JSX.Element 
   //
   // Both are restored on unmount so the marketing site keeps its own theme.
   useEffect(() => {
-    const canvas = dark ? '#09090b' : '#ffffff'
+    const canvas = dark ? DARK_CANVAS : LIGHT_CANVAS
     const root = document.documentElement
     const prevRoot = root.style.backgroundColor
     const prevBody = document.body.style.backgroundColor

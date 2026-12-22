@@ -25,14 +25,9 @@ export function GoogleAnalytics() {
         strategy="afterInteractive"
       />
       <Script id="google-analytics" strategy="afterInteractive">
-        {`
-          window.dataLayer = window.dataLayer || [];
-          function gtag(){dataLayer.push(arguments);}
-          gtag('js', new Date());
-          gtag('config', '${GA_ID}', {
-            page_path: window.location.pathname,
-          });
-        `}
+        {/* No page_path: it would pin every later page view to the landing page.
+            GA4 reads the URL itself, and records in-site navigations on its own. */}
+        {`window.gtag('config', '${GA_ID}');`}
       </Script>
     </>
   )

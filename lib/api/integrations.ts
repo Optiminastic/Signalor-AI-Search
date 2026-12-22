@@ -237,10 +237,18 @@ export type GAData = z.infer<typeof gaDataSchema>
  * for that window. Returns null when GA isn't connected or has never synced (404s,
  * normal states, not errors worth surfacing).
  */
-export async function getGAData(email: string, days?: number): Promise<GAData | null> {
+export async function getGAData(
+  email: string,
+  { days, orgId }: { days?: number; orgId?: number } = {},
+): Promise<GAData | null> {
   try {
     const data = await apiGet<unknown>('/api/integrations/google-analytics/data/', {
-      params: { email: normalizeEmail(email), ...(days ? { days: String(days) } : {}) },
+      params: {
+        email: normalizeEmail(email),
+        ...(days ? { days: String(days) } : {}),
+        // The selected brand: without it the backend used the account's first brand.
+        ...(orgId ? { org_id: String(orgId) } : {}),
+      },
     })
     return gaDataSchema.parse(data)
   } catch (err) {

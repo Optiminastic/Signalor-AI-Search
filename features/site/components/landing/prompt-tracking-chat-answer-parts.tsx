@@ -1,25 +1,29 @@
-import type { PromptTrackingChatAnswerPart } from "@/features/site/lib/landing-prompt-tracking-content";
+import type { PromptTrackingChatAnswerPart } from '@/features/site/lib/landing-prompt-tracking-content'
 
-export function PromptTrackingChatAnswerParts({ parts }: { parts: readonly PromptTrackingChatAnswerPart[] }) {
+export function PromptTrackingChatAnswerParts({
+  parts,
+}: {
+  parts: readonly PromptTrackingChatAnswerPart[]
+}) {
   return (
     <>
       {parts.map((part, i) => {
-        if ("variant" in part && part.variant === "brand") {
+        if ('variant' in part && part.variant === 'brand') {
           return (
             <span key={i} className="font-semibold text-orange-400">
               {part.t}
             </span>
-          );
+          )
         }
-        if ("variant" in part && part.variant === "link") {
+        if ('variant' in part && part.variant === 'link') {
           return (
             <span key={i} className="text-white underline decoration-white/40">
               {part.t}
             </span>
-          );
+          )
         }
-        return <span key={i}>{part.t}</span>;
+        return <span key={i}>{part.t}</span>
       })}
     </>
-  );
+  )
 }

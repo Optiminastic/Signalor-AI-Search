@@ -1,10 +1,14 @@
 'use client'
 
 import Link from 'next/link'
+import { useSearchParams } from 'next/navigation'
 import { useState, type ReactNode } from 'react'
 
 import { GithubPrLink } from '@/features/catalyst/components/autofix/GithubPrLink'
 import { DataState } from '@/features/catalyst/components/DataState'
+import { AiBotAccess } from '@/features/catalyst/components/optimisation/AiBotAccess'
+import { EnhancerRail } from '@/features/catalyst/components/optimisation/EnhancerRail'
+import { LlmsTxtDrafter } from '@/features/catalyst/components/optimisation/LlmsTxtDrafter'
 import { QuickFixesRail } from '@/features/catalyst/components/optimisation/QuickFixesRail'
 import { AlertCircle, ExternalLink, FileText, X } from '@/features/site/components/icons'
 import { BrowserChrome } from '@/features/site/components/optimisation/browser-chrome'
@@ -15,7 +19,7 @@ import type { PreviewElement } from '@/features/site/lib/api/content-optimisatio
 import { useActiveProject } from '@/hooks/useActiveProject'
 import { useBrandPath } from '@/hooks/useBrandPath'
 import { useContentOptimisation, type ContentOptimisation } from '@/hooks/useContentOptimisation'
-import { Zap } from '@/lib/icons'
+import { Sparkles, Zap } from '@/lib/icons'
 
 interface PreviewFields {
   previewImage: string
@@ -75,18 +79,30 @@ function RailToggle({ on, onClick, title, children }: RailToggleProps): JSX.Elem
 interface ChromeHeaderProps {
   co: ContentOptimisation
   fixesOpen: boolean
+  enhancerOpen: boolean
   onToggleFixes: () => void
   onToggleRaw: () => void
+  onToggleEnhancer: () => void
 }
 
 function HeaderToggles({
   co,
   fixesOpen,
+  enhancerOpen,
   onToggleFixes,
   onToggleRaw,
+  onToggleEnhancer,
 }: ChromeHeaderProps): JSX.Element {
   return (
     <>
+      <RailToggle
+        on={enhancerOpen}
+        onClick={onToggleEnhancer}
+        title="Whole-page copy suggestions from the content agent"
+      >
+        <Sparkles className="size-3.5" />
+        Enhance page
+      </RailToggle>
       <RailToggle
         on={fixesOpen}
         onClick={onToggleFixes}
@@ -179,30 +195,40 @@ function NoticeBar({ co }: { co: ContentOptimisation }): JSX.Element | null {
 interface RightRailProps {
   co: ContentOptimisation
   slug: string
-  showFixes: boolean
-  onCloseFixes: () => void
+  rails: RailState
 }
 
-function RightRail({ co, slug, showFixes, onCloseFixes }: RightRailProps): JSX.Element | null {
-  if (co.showRawFiles) {
-    return (
-      <div className="bg-background w-[380px] min-w-[320px] shrink-0 overflow-y-auto">
-        <div className="border-border flex items-center justify-between border-b px-3 py-2">
-          <p className="text-foreground text-xs font-semibold">Crawler &amp; AI files</p>
-          <button
-            type="button"
-            onClick={co.toggleRawFiles}
-            className="text-muted-foreground hover:bg-muted/50 hover:text-foreground rounded-md p-1"
-            aria-label="Close"
-          >
-            <X className="size-3.5" />
-          </button>
-        </div>
-        <RawFilesPanel slug={slug} pluginConnected={co.pluginConnected} />
+/** Crawler & AI files: bot access, an agent-drafted llms.txt, then Shopify file editing. */
+function CrawlerFilesRail({ co, slug }: { co: ContentOptimisation; slug: string }): JSX.Element {
+  return (
+    <div className="bg-background w-[380px] min-w-[320px] shrink-0 overflow-y-auto">
+      <div className="border-border flex items-center justify-between border-b px-3 py-2">
+        <p className="text-foreground text-xs font-semibold">Crawler &amp; AI files</p>
+        <button
+          type="button"
+          onClick={co.toggleRawFiles}
+          className="text-muted-foreground hover:bg-muted/50 hover:text-foreground rounded-md p-1"
+          aria-label="Close"
+        >
+          <X className="size-3.5" />
+        </button>
       </div>
-    )
+      <AiBotAccess slug={slug} />
+      <LlmsTxtDrafter slug={slug} />
+      <p className="px-3 pt-3 text-[12px] font-semibold text-[var(--cat-ink)]">
+        Edit files (Shopify)
+      </p>
+      <RawFilesPanel slug={slug} pluginConnected={co.pluginConnected} />
+    </div>
+  )
+}
+
+function RightRail({ co, slug, rails }: RightRailProps): JSX.Element | null {
+  if (rails.showEnhancer) {
+    return <EnhancerRail key={co.url} co={co} slug={slug} onClose={rails.closeEnhancer} />
   }
-  if (showFixes) return <QuickFixesRail slug={slug} onClose={onCloseFixes} />
+  if (co.showRawFiles) return <CrawlerFilesRail co={co} slug={slug} />
+  if (rails.showFixes) return <QuickFixesRail slug={slug} onClose={rails.closeFixes} />
   if (!co.selectedElement) return null
   return (
     <div className="w-[360px] min-w-[300px] shrink-0">
@@ -221,8 +247,9 @@ function RightRail({ co, slug, showFixes, onCloseFixes }: RightRailProps): JSX.E
   )
 }
 
-function PreviewPane({ co, slug, showFixes, onCloseFixes }: RightRailProps): JSX.Element {
-  const railOpen = Boolean(co.selectedElement) || co.showRawFiles || showFixes
+function PreviewPane({ co, slug, rails }: RightRailProps): JSX.Element {
+  const railOpen =
+    Boolean(co.selectedElement) || co.showRawFiles || rails.showFixes || rails.showEnhancer
   return (
     <div className="flex min-h-0 flex-1">
       <div className={`min-w-0 flex-1 ${railOpen ? 'border-border border-r' : ''}`}>
@@ -233,32 +260,41 @@ function PreviewPane({ co, slug, showFixes, onCloseFixes }: RightRailProps): JSX
           onSelectElement={co.setSelectedElement}
         />
       </div>
-      <RightRail co={co} slug={slug} showFixes={showFixes} onCloseFixes={onCloseFixes} />
+      <RightRail co={co} slug={slug} rails={rails} />
     </div>
   )
 }
 
 interface RailState {
   showFixes: boolean
+  showEnhancer: boolean
   toggleFixes: () => void
   toggleRaw: () => void
+  toggleEnhancer: () => void
   closeFixes: () => void
+  closeEnhancer: () => void
 }
 
-/** Quick-fixes rail visibility, kept mutually exclusive with the raw-files rail. */
+/** Right-rail visibility: quick fixes, crawler files and the enhancer are mutually exclusive. */
 function useRailState(co: ContentOptimisation): RailState {
-  const [showFixes, setShowFixes] = useState(false)
+  // Actions' "Open Page Enhancer" links here with ?enhance=1 to open the enhancer straight away.
+  const startOpen = useSearchParams().get('enhance') === '1' ? 'enhancer' : null
+  const [open, setOpen] = useState<'fixes' | 'enhancer' | null>(startOpen)
+  const only = (next: 'fixes' | 'enhancer'): void => {
+    if (co.showRawFiles) co.toggleRawFiles()
+    setOpen(o => (o === next ? null : next))
+  }
   return {
-    showFixes,
-    toggleFixes: () => {
-      if (!showFixes && co.showRawFiles) co.toggleRawFiles()
-      setShowFixes(o => !o)
-    },
+    showFixes: open === 'fixes',
+    showEnhancer: open === 'enhancer',
+    toggleFixes: () => only('fixes'),
+    toggleEnhancer: () => only('enhancer'),
     toggleRaw: () => {
-      if (!co.showRawFiles) setShowFixes(false)
+      if (!co.showRawFiles) setOpen(null)
       co.toggleRawFiles()
     },
-    closeFixes: () => setShowFixes(false),
+    closeFixes: () => setOpen(null),
+    closeEnhancer: () => setOpen(null),
   }
 }
 
@@ -286,16 +322,13 @@ export function ContentOptimisationView(): JSX.Element {
       <ChromeHeader
         co={co}
         fixesOpen={rails.showFixes}
+        enhancerOpen={rails.showEnhancer}
         onToggleFixes={rails.toggleFixes}
         onToggleRaw={rails.toggleRaw}
+        onToggleEnhancer={rails.toggleEnhancer}
       />
       <NoticeBar co={co} />
-      <PreviewPane
-        co={co}
-        slug={slug}
-        showFixes={rails.showFixes}
-        onCloseFixes={rails.closeFixes}
-      />
+      <PreviewPane co={co} slug={slug} rails={rails} />
     </div>
   )
 }

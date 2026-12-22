@@ -15,12 +15,12 @@ interface ReplyActionChipsProps {
   onAsk: (question: string) => void
 }
 
-const CHIP =
-  'inline-flex items-center gap-1.5 rounded-full border border-[var(--cat-card-border)] bg-[var(--cat-content)]/80 px-3 py-1 text-[12px] text-[var(--cat-ink-2)] transition-colors hover:border-[#e04a3d]/40 hover:bg-[var(--cat-hover)] hover:text-[var(--cat-ink)]'
-// The board only shows on wide screens, so tab buttons are hidden below that.
-const TAB_CHIP = `${CHIP} hidden lg:inline-flex font-medium text-primary-ink`
+const ACTION =
+  'inline-flex h-7 items-center gap-1.5 rounded-md border border-[var(--cat-border)] bg-[var(--cat-card)] px-2.5 text-[12px] font-medium text-[var(--cat-ink)] transition-colors hover:bg-[var(--cat-hover)] focus-visible:ring-2 focus-visible:ring-[#e04a3d] focus-visible:outline-none'
 const CONNECT_CHIP =
-  'inline-flex items-center gap-1.5 rounded-full bg-primary-strong px-3 py-1 text-[12px] font-semibold text-white transition-opacity hover:opacity-90'
+  'inline-flex h-7 items-center gap-1.5 rounded-md bg-primary-strong px-2.5 text-[12px] font-semibold text-white transition-opacity hover:opacity-90'
+const FOLLOW_UP =
+  'flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-left text-[12.5px] text-[var(--cat-ink-2)] transition-colors hover:bg-[var(--cat-hover)] hover:text-[var(--cat-ink)] focus-visible:ring-2 focus-visible:ring-[#e04a3d] focus-visible:outline-none'
 
 interface ConnectChipProps {
   tool: ConnectTool
@@ -39,25 +39,42 @@ function ConnectChip({ tool }: ConnectChipProps): JSX.Element | null {
   )
 }
 
-/** Next steps under the latest reply: connect a tool, open a board tab, or ask a follow-up. */
+/** Next steps under the latest reply: actions first (connect a tool, open a board tab), then questions to ask. */
 export function ReplyActionChips({ actions, onAsk }: ReplyActionChipsProps): JSX.Element | null {
   const { setTab } = useAgentUi()
   const { tabs, followUps, connect } = actions
   if (!connect && tabs.length === 0 && followUps.length === 0) return null
+  const hasActions = Boolean(connect) || tabs.length > 0
   return (
-    <div className="cat-stagger mt-3 flex flex-wrap gap-1.5" aria-label="Suggested next steps">
-      {connect && <ConnectChip tool={connect} />}
-      {tabs.map(tab => (
-        <button key={tab} type="button" className={TAB_CHIP} onClick={() => setTab(tab)}>
-          Open {TAB_LABELS[tab]} <ArrowUpRight size={12} strokeWidth={2.2} />
-        </button>
-      ))}
-      {followUps.map(question => (
-        <button key={question} type="button" className={CHIP} onClick={() => onAsk(question)}>
-          <CornerDownRight size={12} strokeWidth={2} aria-hidden="true" />
-          {question}
-        </button>
-      ))}
+    <div className="mt-4 flex flex-col gap-3" aria-label="Suggested next steps">
+      {hasActions && (
+        <div className="flex flex-wrap gap-1.5">
+          {connect && <ConnectChip tool={connect} />}
+          {tabs.map(tab => (
+            <button key={tab} type="button" className={ACTION} onClick={() => setTab(tab)}>
+              Open {TAB_LABELS[tab]} <ArrowUpRight size={12} strokeWidth={2.2} aria-hidden="true" />
+            </button>
+          ))}
+        </div>
+      )}
+      {followUps.length > 0 && (
+        <div className="flex max-w-[520px] flex-col border-t border-[var(--cat-border)] pt-2">
+          <p className="px-2 pb-1 text-[11px] font-semibold tracking-wider text-[var(--cat-ink-3)] uppercase">
+            Ask next
+          </p>
+          {followUps.map(question => (
+            <button
+              key={question}
+              type="button"
+              className={FOLLOW_UP}
+              onClick={() => onAsk(question)}
+            >
+              <CornerDownRight size={12} strokeWidth={2} aria-hidden="true" className="shrink-0" />
+              {question}
+            </button>
+          ))}
+        </div>
+      )}
     </div>
   )
 }

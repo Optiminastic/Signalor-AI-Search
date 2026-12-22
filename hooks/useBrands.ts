@@ -33,6 +33,7 @@ function toBrand(org: Organization, runs: RunSummary[]): Brand {
   const run = pickRun(runs)
   const score = Math.round(run?.composite_score ?? 0)
   return {
+    id: org.id,
     // The ORG slug, not the run slug: `/dashboard/<slug>` is resolved against
     // `org.slug` by useActiveProject, and an unmatched slug silently falls back
     // to the first brand rather than 404ing.

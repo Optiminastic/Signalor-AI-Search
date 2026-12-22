@@ -5,7 +5,7 @@ import { ActionCtaButton } from '@/features/catalyst/components/agent/ActionCtaB
 import { SiteFavicon } from '@/features/catalyst/components/SiteFavicon'
 import { TaskShareMenu } from '@/features/catalyst/components/tasks/detail/TaskShareMenu'
 import { TaskGlyph } from '@/features/catalyst/components/tasks/TaskGlyph'
-import { sourceOf } from '@/features/catalyst/task-source'
+import { publicFindingCode, sourceOf } from '@/features/catalyst/task-source'
 import {
   formatEffort,
   formatStatus,
@@ -107,10 +107,10 @@ function Breadcrumb({ task }: { task: TaskDetail }): JSX.Element {
       <span className="flex min-w-0 items-center gap-1.5">
         <TaskGlyph title={task.title} description={task.description} size={14} />
         <span
-          title={task.findingCode || undefined}
+          title={publicFindingCode(task.findingCode) || undefined}
           className="max-w-[28ch] truncate font-medium text-[var(--cat-ink)] sm:max-w-[44ch]"
         >
-          {task.findingCode || `ACTION-${task.id}`}
+          {publicFindingCode(task.findingCode) || `ACTION-${task.id}`}
         </span>
       </span>
     </nav>

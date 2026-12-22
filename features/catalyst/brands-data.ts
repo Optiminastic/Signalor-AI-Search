@@ -4,6 +4,8 @@ export type Role = 'Owner' | 'Admin' | 'Member'
 export type BrandStatus = 'active' | 'paused'
 
 export interface Brand {
+  /** The organization's id: what the brand's API calls (e.g. delete) take. */
+  id: number
   slug: string
   name: string
   url: string

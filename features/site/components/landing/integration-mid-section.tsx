@@ -1,6 +1,9 @@
 import { Plug, RefreshCw, Shield } from '@/features/site/components/icons'
+import { RailDivider } from '@/features/site/components/landing/rail-divider'
 
 import { INTEGRATION_HUB_STATS } from '@/features/site/lib/landing-integration-content'
+import { Stagger, StaggerItem } from '@/features/site/components/motion/stagger'
+import { Reveal } from '@/features/site/components/motion/reveal'
 
 const VALUE_ROWS = [
   {
@@ -23,10 +26,11 @@ const VALUE_ROWS = [
 export function IntegrationMidSection() {
   return (
     <>
-      <section className="border-border/60 bg-background/80 border-t px-6 py-14 backdrop-blur-sm lg:px-12">
-        <div className="mx-auto grid max-w-5xl gap-6 sm:grid-cols-3">
+      <RailDivider />
+      <section className="relative px-6 py-14 lg:px-12">
+        <Stagger className="mx-auto grid max-w-5xl gap-6 sm:grid-cols-3">
           {INTEGRATION_HUB_STATS.map(s => (
-            <div
+            <StaggerItem
               key={s.label}
               className="rounded-none border border-black/8 bg-white/80 px-5 py-6 text-center shadow-sm"
             >
@@ -37,13 +41,14 @@ export function IntegrationMidSection() {
               <p className="text-muted-foreground mt-2 text-sm leading-snug font-light">
                 {s.detail}
               </p>
-            </div>
+            </StaggerItem>
           ))}
-        </div>
+        </Stagger>
       </section>
 
-      <section className="border-border/60 border-t px-6 py-20 lg:px-12">
-        <div className="mx-auto max-w-3xl text-center">
+      <RailDivider />
+      <section className="relative px-6 py-20 lg:px-12">
+        <Reveal className="mx-auto max-w-3xl text-center">
           <h2 className="text-foreground font-sans text-3xl font-bold tracking-tighter sm:text-4xl">
             Why teams wire integrations first
           </h2>
@@ -51,10 +56,11 @@ export function IntegrationMidSection() {
             GEO scoring is only as honest as the content and commerce layer it reads. Connectors
             keep SignalorAI aligned with the systems you already trust to publish and sell.
           </p>
-        </div>
-        <ul className="mx-auto mt-14 grid max-w-5xl gap-6 md:grid-cols-3">
+        </Reveal>
+        <Stagger as="ul" className="mx-auto mt-14 grid max-w-5xl gap-6 md:grid-cols-3">
           {VALUE_ROWS.map(({ icon: Icon, title, body }) => (
-            <li
+            <StaggerItem
+              as="li"
               key={title}
               className="border-border bg-card flex flex-col rounded-none border p-6 text-left shadow-sm"
             >
@@ -65,9 +71,9 @@ export function IntegrationMidSection() {
               <p className="text-muted-foreground mt-2 text-sm leading-relaxed font-light">
                 {body}
               </p>
-            </li>
+            </StaggerItem>
           ))}
-        </ul>
+        </Stagger>
       </section>
     </>
   )

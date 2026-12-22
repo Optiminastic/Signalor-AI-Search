@@ -61,7 +61,22 @@ const contentSaveResultSchema = z.object({
 
 const applyElementResultSchema = contentSaveResultSchema.extend({
   noop: z.boolean().optional(),
+  links_added: z.number().optional(),
 })
+
+/** An internal link to put on part of the new text: the anchor words and a same-site path. */
+export interface TextLink {
+  text: string
+  path: string
+}
+
+export interface ElementEdit {
+  url: string
+  originalText: string
+  newText: string
+  /** Links to insert; only added where the text sits in the page's body HTML. */
+  links?: TextLink[]
+}
 
 const pagesResponseSchema = z.object({ pages: z.array(contentPageSchema).optional() })
 const suggestionsResponseSchema = z.object({
@@ -142,13 +157,11 @@ export async function rewriteElement(
 
 export async function applyElementEdit(
   slug: string,
-  url: string,
-  originalText: string,
-  newText: string,
-): Promise<ContentSaveResult & { noop?: boolean }> {
+  { url, originalText, newText, links = [] }: ElementEdit,
+): Promise<ContentSaveResult & { noop?: boolean; links_added?: number }> {
   const { data } = await apiClientLong.post(
     `/api/analyzer/runs/s/${slug}/content/apply-element/`,
-    { url, original_text: originalText, new_text: newText },
+    { url, original_text: originalText, new_text: newText, links },
     { timeout: 45_000 },
   )
   return applyElementResultSchema.parse(data)

@@ -1,8 +1,10 @@
 'use client'
 
+import { useSearchParams } from 'next/navigation'
 import { useState, type FormEvent } from 'react'
 import { z } from 'zod'
 
+import { returnPath } from '@/lib/auth-redirect'
 import { ArrowLeft, Loader2 } from '@/lib/icons'
 import { isWorkEmail } from '@/lib/work-email'
 import { checkOrganizationExists, sendVerificationOtp } from '@/services/onboarding.service'
@@ -23,6 +25,7 @@ export function AuthMethodForm(): JSX.Element {
   const [error, setError] = useState('')
 
   const isSignUp = authMode === 'sign-up'
+  const signInReturn = returnPath(useSearchParams().get('callbackUrl'))
   // Agency sign-ups must use a company email — personal providers are rejected.
   const requireWorkEmail = isSignUp && accountType === 'agency'
 
@@ -85,7 +88,7 @@ export function AuthMethodForm(): JSX.Element {
 
       {/* Sign-ups land on onboarding so the stashed account type is persisted and
           the brand gets created; sign-ins go straight to the dashboard. */}
-      <GoogleButton callbackUrl={isSignUp ? '/onboarding' : '/dashboard'} />
+      <GoogleButton callbackUrl={isSignUp ? '/onboarding' : signInReturn} />
 
       <div className="flex items-center gap-3">
         <span className="bg-border h-px flex-1" />
@@ -102,6 +105,9 @@ export function AuthMethodForm(): JSX.Element {
             id="email"
             type="email"
             autoComplete="email"
+            inputMode="email"
+            autoCapitalize="none"
+            spellCheck={false}
             placeholder="you@company.com"
             value={emailInput}
             onChange={e => setEmailInput(e.target.value)}

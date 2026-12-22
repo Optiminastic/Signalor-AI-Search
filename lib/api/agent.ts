@@ -31,6 +31,12 @@ export const agentActionSchema = z.object({
   }),
   status: z.string(),
   kind: z.enum(['auto', 'draft', 'open']).default('open'),
+  /** Linked to a deliverable on the brand's Plan (its scope of work). */
+  in_sow: z.boolean().default(false),
+  /** The page the finding was seen on (empty when none); Open Page Enhancer opens it. */
+  page_url: z.string().default(''),
+  /** A saved Page Enhancer rewrite already fixes it. */
+  rewrite_ready: z.boolean().default(false),
 })
 export type AgentAction = z.infer<typeof agentActionSchema>
 
@@ -40,7 +46,9 @@ export const agentPlanSchema = z.object({
   brief: z.object({
     website: z.string().default(''),
     brand_name: z.string().default(''),
-    score: z.number().nullable(),
+    /** Share of AI answers naming the brand (the Overview KPI). Older backends sent the retired GEO `score` instead. */
+    ai_visibility: z.number().nullable().optional().default(null),
+    score: z.number().nullable().optional(),
     last_analyzed_at: z.string().nullable(),
     next_analysis_at: z.string().nullable(),
   }),
@@ -49,6 +57,13 @@ export const agentPlanSchema = z.object({
   counts: z.object({ today: z.number(), backlog: z.number(), done: z.number() }),
   // Null ⇒ refresh allowed now; otherwise the ISO time it next becomes allowed.
   refresh_available_at: z.string().nullable().optional().default(null),
+  // False while the analysis is still building its Actions (they follow the score).
+  actions_ready: z.boolean().optional().default(true),
+  // What the brand has finished that First 3 Wins cannot see for itself.
+  wins: z
+    .object({ h1_or_schema_fixed: z.boolean() })
+    .optional()
+    .default({ h1_or_schema_fixed: false }),
 })
 export type AgentPlan = z.infer<typeof agentPlanSchema>
 

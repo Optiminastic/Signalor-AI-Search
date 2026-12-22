@@ -80,7 +80,7 @@ export function AboutHero(): JSX.Element {
             </p>
             <h1
               id="about-hero-heading"
-              className="text-foreground mt-3 text-4xl font-semibold tracking-tight text-balance sm:text-5xl"
+              className="site-hero-enter text-foreground mt-3 text-4xl font-semibold tracking-tight text-balance sm:text-5xl"
             >
               We help brands become the ones{' '}
               <span className="decoration-primary/60 underline decoration-dashed decoration-2 underline-offset-4">

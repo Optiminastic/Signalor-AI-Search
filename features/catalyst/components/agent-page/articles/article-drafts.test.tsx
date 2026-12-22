@@ -27,11 +27,12 @@ describe('Articles tab', () => {
       social: 0,
       guest: 2,
       keywords: 0,
+      business: 0,
     }
     const html = renderToStaticMarkup(
       <BoardTabs value="articles" onChange={noop} badges={badges} />,
     )
-    expect(html).toMatch(/aria-selected="true"[^>]*>Articles/)
+    expect(html).toMatch(/data-tab="articles" aria-selected="true"/)
     expect(html).toContain('1 article drafts to review')
     const none = renderToStaticMarkup(
       <BoardTabs value="activity" onChange={noop} badges={{ ...badges, articles: 0, social: 0 }} />,
@@ -47,9 +48,10 @@ describe('Articles tab', () => {
       social: 0,
       guest: 2,
       keywords: 0,
+      business: 0,
     }
     const html = renderToStaticMarkup(<BoardTabs value="guest" onChange={noop} badges={badges} />)
-    expect(html).toMatch(/aria-selected="true"[^>]*>Guest posts/)
+    expect(html).toMatch(/data-tab="guest" aria-selected="true"/)
     expect(html).toContain('2 guest posts waiting for you')
   })
 })

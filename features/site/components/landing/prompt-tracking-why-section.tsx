@@ -2,6 +2,7 @@ import Link from 'next/link'
 import { ArrowRight } from '@/features/site/components/icons'
 
 import { Button } from '@/features/site/components/ui/button'
+import { RailDivider } from '@/features/site/components/landing/rail-divider'
 import { LANDING_PRIMARY_CTA_CLASS } from '@/features/site/components/landing/constants'
 import { PromptTrackingChatAnswerParts } from '@/features/site/components/landing/prompt-tracking-chat-answer-parts'
 import {
@@ -12,6 +13,7 @@ import {
   PROMPT_TRACKING_WHY,
 } from '@/features/site/lib/landing-prompt-tracking-content'
 import type { LucideIcon } from '@/features/site/components/icons'
+import { Reveal } from '@/features/site/components/motion/reveal'
 
 /**
  * Same structural pattern as {@link LandingWhySignalor}: eyebrow, headline with dashed primary span,
@@ -51,43 +53,26 @@ export function PromptTrackingWhySection({
   const w = { ...PROMPT_TRACKING_WHY, ...content }
   return (
     <section className="bg-background relative" aria-labelledby={headingId}>
-      <div
-        aria-hidden
-        className="relative left-1/2 w-screen -translate-x-1/2 border-t border-black/6"
-      />
+      <RailDivider />
 
-      <div className="mx-auto max-w-7xl px-6 pt-14 pb-12 lg:px-12 lg:pt-16 lg:pb-14">
-        <p className="text-muted-foreground text-[11px] font-medium tracking-[0.22em] uppercase">
-          {w.eyebrow}
-        </p>
+      <Reveal className="px-6 pt-14 pb-12 lg:px-12 lg:pt-16 lg:pb-14">
         <h2
           id={headingId}
-          className="text-foreground mt-4 max-w-4xl text-3xl leading-[1.12] font-bold tracking-tight sm:text-4xl lg:text-[2.65rem] xl:text-5xl"
+          className="text-foreground max-w-4xl text-3xl leading-[1.12] font-bold tracking-tight sm:text-4xl lg:text-[2.65rem] xl:text-5xl"
         >
-          {w.titleBefore}{' '}
-          <span className="text-primary-ink relative whitespace-nowrap">
-            {w.titleAccent}
-            <span
-              className="border-primary/45 absolute right-0 -bottom-1 left-0 border-b-2 border-dashed"
-              aria-hidden
-            />
-          </span>{' '}
-          {w.titleAfter}
+          {w.titleBefore} <span className="text-primary-ink">{w.titleAccent}</span> {w.titleAfter}
         </h2>
         <p className="text-accent-foreground mt-5 max-w-2xl text-base leading-relaxed font-light lg:text-lg">
           {w.intro}
         </p>
-      </div>
+      </Reveal>
 
-      <div
-        aria-hidden
-        className="relative left-1/2 w-screen -translate-x-1/2 border-t border-black/6"
-      />
+      <RailDivider />
 
-      <div className="bg-black-10 mx-auto max-w-7xl">
-        <div className="grid grid-cols-1 divide-y divide-black/6 md:grid-cols-2 md:divide-x md:divide-y-0 md:divide-black/6">
+      <div className="bg-black-10">
+        <Reveal className="grid grid-cols-1 divide-y divide-black/6 md:grid-cols-2 md:divide-x md:divide-y-0 md:divide-black/6">
           {/* Proof + CTAs */}
-          <div className="flex flex-col gap-8 rounded-none border border-black/6 bg-white px-6 py-12 md:px-8 md:py-16 lg:px-10">
+          <div className="flex flex-col gap-8 bg-white px-6 py-12 md:py-16 lg:px-12">
             <div>
               <h3 className="text-foreground text-lg font-semibold tracking-tight md:text-xl">
                 {w.proofTitle}
@@ -131,7 +116,7 @@ export function PromptTrackingWhySection({
           </div>
 
           {/* Live preview */}
-          <div className="flex flex-col gap-8 rounded-none border border-black/6 bg-white px-6 py-12 md:px-8 md:py-16 lg:px-10">
+          <div className="flex flex-col gap-8 bg-white px-6 py-12 md:py-16 lg:px-12">
             <div>
               <h3 className="text-foreground text-lg font-semibold tracking-tight md:text-xl">
                 {w.liveTitle}
@@ -157,7 +142,7 @@ export function PromptTrackingWhySection({
           </div>
 
           {/* Prompt coverage breakdown */}
-          <div className="flex flex-col gap-8 rounded-none border border-black/6 bg-white px-6 py-12 md:px-8 md:py-16 lg:px-10">
+          <div className="flex flex-col gap-8 bg-white px-6 py-12 md:py-16 lg:px-12">
             <div>
               <h3 className="text-foreground text-lg font-semibold tracking-tight md:text-xl">
                 {w.coverageTitle}
@@ -224,7 +209,7 @@ export function PromptTrackingWhySection({
           </div>
 
           {/* What you ship */}
-          <div className="flex flex-col gap-8 rounded-none border border-black/6 bg-white px-6 py-12 md:px-8 md:py-16 lg:px-10">
+          <div className="flex flex-col gap-8 bg-white px-6 py-12 md:py-16 lg:px-12">
             <div>
               <h3 className="text-foreground text-lg font-semibold tracking-tight md:text-xl">
                 {w.shipTitle}
@@ -255,13 +240,8 @@ export function PromptTrackingWhySection({
               </div>
             </div>
           </div>
-        </div>
+        </Reveal>
       </div>
-
-      <div
-        aria-hidden
-        className="relative left-1/2 w-screen -translate-x-1/2 border-t border-black/6"
-      />
     </section>
   )
 }

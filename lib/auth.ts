@@ -2,8 +2,10 @@ import { betterAuth } from 'better-auth'
 import { emailOTP, jwt } from 'better-auth/plugins'
 import { Pool } from 'pg'
 
+import { demoLogin, demoOtp, isDemoEmail } from '@/lib/demo-login'
 import { sendOtpEmail } from '@/lib/email'
 import { env } from '@/lib/env'
+import { staffPasswordOnly } from '@/lib/staff-password'
 
 // better-auth talks to Postgres directly via a pg Pool (Kysely under the hood),
 // using the same `user`/`session`/`account`/`verification` tables as before —
@@ -35,6 +37,9 @@ const socialProviders =
       }
     : undefined
 
+// Null unless DEMO_LOGIN_EMAIL and DEMO_LOGIN_CODE are both set; see lib/demo-login.ts.
+const demo = demoLogin(env)
+
 export const auth = betterAuth({
   database: pool,
   secret: env.BETTER_AUTH_SECRET,
@@ -44,6 +49,8 @@ export const auth = betterAuth({
     requireEmailVerification: false,
     minPasswordLength: 8,
   },
+  // Passwords only for listed staff accounts; see lib/staff-password.ts.
+  hooks: { before: staffPasswordOnly(env.STAFF_PASSWORD_EMAILS) },
   // Allow account self-deletion (immediate, no email step) — the Profile
   // danger zone calls authClient.deleteUser() then the backend hard-delete.
   user: {
@@ -56,7 +63,11 @@ export const auth = betterAuth({
     emailOTP({
       otpLength: 6,
       expiresIn: 10 * 60, // 10 minutes
+      // The demo email gets its fixed code; everyone else gets the usual random one.
+      generateOTP: ({ email }) => demoOtp(email, demo),
       async sendVerificationOTP({ email, otp }) {
+        // No email for the demo account: its code is fixed, and the inbox is not ours.
+        if (isDemoEmail(email, demo)) return
         await sendOtpEmail(email, otp)
       },
     }),

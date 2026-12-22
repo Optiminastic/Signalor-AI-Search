@@ -151,7 +151,7 @@ export function ForAgenciesHero(): JSX.Element {
             </p>
             <h1
               id="for-agencies-hero-heading"
-              className="text-foreground mt-3 text-4xl font-semibold tracking-tight text-balance sm:text-5xl"
+              className="site-hero-enter text-foreground mt-3 text-4xl font-semibold tracking-tight text-balance sm:text-5xl"
             >
               AI search visibility for{' '}
               <span className="decoration-primary/60 underline decoration-dashed decoration-2 underline-offset-4">

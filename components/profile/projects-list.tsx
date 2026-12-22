@@ -1,3 +1,5 @@
+import Link from 'next/link'
+
 import { formatDate } from '@/lib/format'
 import { Plus } from '@/lib/icons'
 import type { AccountProject } from '@/services/account.service'
@@ -5,6 +7,32 @@ import type { AccountProject } from '@/services/account.service'
 import { DeleteProjectButton } from './delete-project-button'
 import { SectionCard } from './section-card'
 import { SectionEmpty, SectionUnavailable } from './section-state'
+
+// Where a new brand is created (the switcher's "Create new brand" goes there too).
+const NEW_BRAND_HREF = '/dashboard/brands'
+const ADD_CLASS =
+  'inline-flex h-8 items-center gap-1.5 rounded-md border border-[var(--cat-border)] bg-[var(--cat-card)] px-3 text-[13px] font-medium text-[var(--cat-ink)] transition hover:bg-[var(--cat-hover)]'
+
+function AddProject({ atCapacity }: { atCapacity: boolean }): JSX.Element {
+  if (atCapacity) {
+    return (
+      <span
+        aria-disabled
+        title="You have used every brand slot on your plan."
+        className={`${ADD_CLASS} cursor-not-allowed opacity-50`}
+      >
+        <Plus className="h-3.5 w-3.5" />
+        New
+      </span>
+    )
+  }
+  return (
+    <Link href={NEW_BRAND_HREF} className={ADD_CLASS}>
+      <Plus className="h-3.5 w-3.5" />
+      New
+    </Link>
+  )
+}
 
 function ProjectRow({ project }: { project: AccountProject }): JSX.Element {
   return (
@@ -45,16 +73,7 @@ export function ProjectsList({
     max === undefined
       ? `${projects.length} ${projects.length === 1 ? 'project' : 'projects'}`
       : `${projects.length} of ${max} used`
-  const addButton = (
-    <button
-      type="button"
-      className="inline-flex h-8 items-center gap-1.5 rounded-md border border-[var(--cat-border)] bg-[var(--cat-card)] px-3 text-[13px] font-medium text-[var(--cat-ink)] transition hover:bg-[var(--cat-hover)] disabled:opacity-50"
-      disabled={atCapacity}
-    >
-      <Plus className="h-3.5 w-3.5" />
-      New
-    </button>
-  )
+  const addButton = <AddProject atCapacity={atCapacity} />
   if (unavailable || projects.length === 0) {
     return (
       <SectionCard title="Projects" description={unavailable ? '' : usageLabel} action={addButton}>

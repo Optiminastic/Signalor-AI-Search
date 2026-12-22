@@ -1,8 +1,9 @@
 import { z } from 'zod'
 
 import { getAuthToken } from '@/lib/auth-token'
+import { ensureUrlScheme } from '@/lib/site-url'
 
-import { apiDelete, apiGet, apiPost } from './client'
+import { apiDelete, apiGet, apiPatch, apiPost } from './client'
 
 const organizationSchema = z.object({
   id: z.number(),
@@ -48,12 +49,30 @@ export async function getOrganizations(email: string): Promise<Organization[]> {
  * DELETE /api/organizations/<id>/ → permanently delete a brand/project + its runs.
  *
  * Sends the caller's bearer token: the backend only deletes a brand for its
- * verified owner, so a request without one is refused.
+ * verified owner, so a request without one is refused. `code` is the one-time
+ * code emailed by `requestBrandDeleteCode`; without it the backend refuses too.
  */
-export async function deleteOrganization(id: number): Promise<void> {
+export async function deleteOrganization(id: number, code: string): Promise<void> {
+  await apiDelete<unknown>(`/api/organizations/${id}/`, { code }, { headers: await authHeaders() })
+}
+
+/** The caller's bearer token: brand edits are only accepted from its verified owner. */
+export async function authHeaders(): Promise<Record<string, string> | undefined> {
   const token = await getAuthToken()
-  const headers = token ? { Authorization: `Bearer ${token}` } : undefined
-  await apiDelete<unknown>(`/api/organizations/${id}/`, undefined, { headers })
+  return token ? { Authorization: `Bearer ${token}` } : undefined
+}
+
+export interface BrandDetails {
+  name: string
+  url: string
+}
+
+/** PATCH /api/organizations/<id>/ → rename a brand or change its website. */
+export async function updateOrganization(id: number, details: BrandDetails): Promise<Organization> {
+  const data = await apiPatch<unknown>(`/api/organizations/${id}/`, details, {
+    headers: await authHeaders(),
+  })
+  return organizationSchema.parse(data)
 }
 
 /** POST /api/organizations/onboard/ → create the org (single-use onboarding token). */
@@ -63,7 +82,7 @@ export async function createOrganization(
 ): Promise<Organization> {
   const data = await apiPost<unknown>(
     '/api/organizations/onboard/',
-    { ...payload, email: normalizeEmail(payload.email) },
+    { ...payload, url: ensureUrlScheme(payload.url), email: normalizeEmail(payload.email) },
     { headers: onboardingToken ? { 'X-Onboarding-Token': onboardingToken } : undefined },
   )
   return organizationSchema.parse(data)

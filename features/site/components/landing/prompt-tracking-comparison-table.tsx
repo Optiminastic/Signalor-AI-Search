@@ -1,5 +1,7 @@
 import Link from 'next/link'
 import { Check, X } from '@/features/site/components/icons'
+import { RailDivider } from '@/features/site/components/landing/rail-divider'
+import { Reveal } from '@/features/site/components/motion/reveal'
 
 type ComparisonRow = {
   feature: string
@@ -71,13 +73,10 @@ export function PromptTrackingComparisonTable(): JSX.Element {
       className="bg-background scroll-mt-20"
       aria-labelledby="comparison-heading"
     >
-      <div
-        aria-hidden
-        className="relative left-1/2 w-screen -translate-x-1/2 border-t border-black/6"
-      />
+      <RailDivider />
 
-      <div className="mx-auto max-w-7xl px-6 pt-14 pb-16 lg:px-12 lg:pt-16 lg:pb-20">
-        <div className="mb-10">
+      <div className="px-6 pt-14 pb-16 lg:px-12 lg:pt-16 lg:pb-20">
+        <Reveal className="mb-10">
           <h2
             id="comparison-heading"
             className="text-foreground text-3xl leading-tight font-bold tracking-tight sm:text-4xl"
@@ -88,10 +87,13 @@ export function PromptTrackingComparisonTable(): JSX.Element {
             Traditional brand monitoring tools track web mentions. Signalor tracks AI-generated
             answers where 60% of search traffic now lands.
           </p>
-        </div>
+        </Reveal>
 
         {/* Desktop table */}
-        <div className="hidden overflow-hidden rounded-lg border border-black/10 lg:block">
+        <Reveal
+          className="hidden overflow-hidden rounded-lg border border-black/10 lg:block"
+          delay={0.08}
+        >
           <div className="overflow-x-auto">
             <table className="w-full border-collapse">
               <thead>
@@ -145,7 +147,7 @@ export function PromptTrackingComparisonTable(): JSX.Element {
               </tbody>
             </table>
           </div>
-        </div>
+        </Reveal>
 
         {/* Mobile cards */}
         <div className="space-y-6 lg:hidden">

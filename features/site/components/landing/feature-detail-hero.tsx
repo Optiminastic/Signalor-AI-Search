@@ -36,7 +36,7 @@ export function FeatureDetailHero({
             <p className="text-muted-foreground text-xs font-semibold tracking-widest uppercase">
               {eyebrow}
             </p>
-            <h1 className="text-foreground mt-1 text-3xl font-bold tracking-tight sm:text-4xl">
+            <h1 className="site-hero-enter text-foreground mt-1 text-3xl font-bold tracking-tight sm:text-4xl">
               {copy.headline}
             </h1>
           </div>

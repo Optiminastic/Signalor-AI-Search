@@ -49,7 +49,8 @@ These hold for the marketing site and the dashboard alike. The Parts below add s
 ### 0.5 Motion baseline
 
 - Everything respects `prefers-reduced-motion: reduce` and disables its animation there.
-- Marketing pages have **no entrance animations**. The dashboard uses a single **rise + fade** on mount (`cat-rise`) and nothing else. No ambient loops beyond the two sanctioned marketing ones (`--animate-float` hero bubbles, `--animate-blink` chat caret), no per-number count-ups, no scroll-triggered motion.
+- Marketing pages have **no entrance animations**. The dashboard uses a single **rise + fade** on mount (`cat-rise`) and nothing else. No ambient loops beyond the sanctioned marketing ones (`--animate-float` hero bubbles, `--animate-blink` chat caret, the home page's decorative clips and its "Get cited" word band, which both stop with the home pause button and never move under reduced motion), no per-number count-ups, no scroll-triggered motion.
+- **One sanctioned exception: the analysis story on `/loading`.** While an analysis runs, four small scenes made of mock product UI (crawling, preparing, scoring, planning; `app/(site)/(app)/loading/_story/`) may loop (`story-*` keyframes in `app/globals.css`). Brand colours only, no numbers in the illustrations. Every element's resting style is its finished frame, so under `prefers-reduced-motion: reduce` the animations are off and each scene shows its final frame.
 
 ### 0.6 Icons
 
@@ -285,8 +286,10 @@ MarketingShell
 
 ### 6e. Home page
 
-Reference: `app/page.tsx`. Rail system throughout; section order is fixed:
-Hero -> LogoCloud -> Features -> FeatureShowcase -> HowItWorks -> Stats -> Testimonials -> Integrations -> Pricing -> Faq -> Cta -> Footer.
+Reference: `app/(site)/(marketing)/page.tsx`, components in `features/site/components/home/`. Section order:
+Hero (website box) -> ProductShowcase -> Overview (statement, product facts, engines) -> BentoGrid (mock product UI, every card tagged "Example") -> AnswerBand -> HowItWorksDark -> CitedBand (solid words sliding right like a news ticker, small photo pills between) -> PricingTeaser (plans from `features/site/components/pricing/plans.ts`, never a copy) -> Faq -> Cta -> Footer ("signalor.ai" wordmark filled with its own clip, same blend).
+Every clip plays in one place only; never reuse a clip in a second section.
+Photos: only free-licence photos (Unsplash License), credited in a comment next to their use; product claims stay real, no testimonials until real approved quotes exist.
 New home sections must use `HomeSectionHeader` + `HOME_CARD`/`HOME_WELL` and sit inside the rail.
 
 ## A7. Header + mega menu (the nav system)
@@ -309,7 +312,7 @@ Files: `LandingNav.tsx` (bar), `LandingNavMenu.tsx` (triggers + morphing viewpor
 ## A8. Motion rules (site-wide)
 
 - Hover: `motion-safe:hover:-translate-y-px` on buttons, `hover:-translate-y-0.5` on link cards. Nothing else moves on hover.
-- Ambient: only the existing `--animate-float` (hero logo bubbles) and `--animate-blink` (chat caret). No new ambient loops.
+- Ambient: only the existing `--animate-float` (hero logo bubbles), `--animate-blink` (chat caret), and on the home page the decorative clips (`LoopVideo`) and the `.home-marquee` word band (`CitedBand`). Home loops load only near the screen, follow the shared pause button (`MotionToggle`) and start paused under reduced motion; pressing play starts them. No new ambient loops.
 - Entrances: none on marketing pages (the dashboard's `cat-rise` stays in the dashboard).
 - Everything respects `prefers-reduced-motion`.
 
@@ -447,6 +450,14 @@ Tuned for a compact, calm feel: **one uniform medium radius, tight padding, mini
 `CardHead` (muted title + right-aligned text action) -> `Metric` (big value + colored Badge).
 The action link ("Report" / "Details") is always top-right, `neutral-500`, hover -> `neutral-900`.
 
+### KPI strip (redesigned Overview)
+
+One card holding the tiles, divided by 1px hairlines (`gap-px` on a `--cat-border` background).
+Each tile: a 3px accent bar in its `overviewColor`, a 13px label and an `InfoTip`; the value
+(24px semibold, `tabular-nums`) with its % change beside it; then a hairline and the absolute
+change ("3.2 pts vs last analysis") with a small tinted arrow. When there is nothing real to
+compare with, the row says so ("No earlier data") instead of showing a change. Use `KpiTile`.
+
 ### Badge vs Delta
 
 - **Badge** - the headline-number indicator chip: **white, `rounded-md`, `neutral-200` border**, a faint `1px` shadow, a **thin vertical accent bar** (`3px` wide, green up / red down) then the value in **dark `neutral-900` text**. The color lives only in the bar, not the text/background - a calm, tabular look next to the big metric.
@@ -490,7 +501,48 @@ Used for time range (`1D...1Y`) and the radar series toggle.
 - Compute geometry from data in code (see `LineChart`, `Radar`) - never hand-place points.
 - Gridlines are `#EDEDED`, 1px; ticks are `10px neutral-400`.
 - Series fill opacity `0.12`; series stroke `2px` solid.
-- Primary series = brand; a second series may use green. No third series color in one chart.
+- Primary series = brand; a second series may use green.
+- Exception, the Overview's brand-vs-competitor chart (`StackedBarChart`): series use
+  `overviewColor(i)` - your brand first, then at most 4 competitors. Bars are pastel (30%
+  opacity); the active bar (hovered, or the latest) is full colour with diagonal stripes and a
+  light tooltip (card, hairline border, soft shadow) listing every brand with its colour and logo. A Bars / Lines switch offers the same data as lines
+  (`TrendLineChart`): smooth curves that never overshoot a value, each with a gradient fill in
+  its colour fading to the baseline (brand 22%, rivals 12% at the line), the brand drawn last and
+  thicker. Instead of a tooltip, the hovered analysis pins each brand's logo and value on its
+  own line (`LineMarkers`, nudged apart by `spreadLabels` where lines run close). No black
+  readout boxes on the Overview. SVG ids for gradients and clips must be built from safe characters only (strip
+  everything but letters, digits, `-`, `_`) - a space in `url(#id)` silently fills black.
+- The Overview row is chart 65% / leaderboard 35%. The leaderboard's rows set the row height
+  and the chart fills it (floor 200px), so neither card ends with empty space. Your row is
+  marked only by the "You" tag, no background box.
+- Sidebar (quiet & flat): no floating card - it sits on the page canvas. The selected
+  page is a white pill with a hairline ring and dark semibold text (the Overview card
+  surface), never a brand-colour fill; other rows are muted ink until hovered. Pages are
+  grouped under small caps section labels (Monitor / Optimize / Connect) instead of
+  collapsible groups; in the collapsed rail a label becomes a short hairline.
+- Nothing on the Overview may be wider than its card: hidden popovers still count towards the
+  page's scroll width. `InfoTip`s near a card's right edge use `align="end"`; leaderboard names
+  flex and truncate, and its tick meter shows only when the card is wide enough (container
+  query). The 65/35 row starts at `xl`; below it the cards stack.
+- Second Overview row: Visibility by engine 30% / Sentiment 20% / Prompt performance
+  50% from `2xl`; at `xl` engine and sources share a row and prompts spans it below. Shorter
+  cards fill the row height (the pie grows, the per-engine tone rows spread) so none ends with empty space.
+  Sentiment uses its own diverging green / grey / red (`TONE_COLOR`), darker than and
+  distinct from the engine colours, and every tone is named in words beside its colour.
+- Domain analysis (beside Citation changes, 40%): overlapping bubbles, one per source type
+  (Brand, Blogs & personal sites, News / media, Social media, Encyclopedia, Education,
+  Unclassified), area = citations, fill = the type's fixed `--cat-src-*` token (validated
+  all-pairs for CVD and contrast, separately for light and dark)
+  (colour follows the category, never its rank), each with a name tag; stacked tiles with
+  citations (share) and a thin colour bar; a strip of the most-cited sites' logos with the
+  totals. Bubbles and tiles sit side by side only when the card is 600px+ (container query).
+  Pending classification shows as a status chip in the header.
+  The engine card is an editorial pie: each wedge angled by its share and reaching further
+  out the stronger the engine, the strongest pulled out; big % labels sit on leader lines,
+  spread so none overlap. Colours are the `--cat-engine-1..5` tokens, validated (lightness,
+  CVD, contrast) separately for light and dark; wedges keep a 2px card-colour seam and every
+  wedge is labelled directly, as secondary encoding. After editing `globals.css`, restart the dev server
+  if new tokens don't appear - Turbopack can keep serving the old stylesheet.
 
 ## B7b. Multi-page shell and the Tasks page
 
@@ -559,7 +611,7 @@ Consequences when you put a dropdown, popover or menu inside one:
 - The fix is to raise the **animated ancestor**, not the menu: give it `relative z-30` (or similar). Raising the menu itself does nothing.
 - Keep that value under the top bar's `z-40` so overlays never cover app chrome.
 
-Known instances already fixed this way: the task-detail header (`relative z-20`) and the Overview greeting row that hosts `OverviewActions` (`relative z-30`).
+Known instance already fixed this way: the task-detail header (`relative z-20`).
 
 ## B9. Extending this dashboard
 

@@ -6,7 +6,7 @@ import { HomeFooterRecentPosts } from '@/features/site/components/landing/home-f
 import LogoComp from '@/features/site/components/LogoComp'
 import { MailLink } from '@/features/site/components/mail-link'
 
-type FooterLink = {
+export type FooterLink = {
   href: string
   label: string
   external?: boolean
@@ -15,13 +15,13 @@ type FooterLink = {
   mailSubject?: string
 }
 
-type FooterColumn = {
+export type FooterColumn = {
   title: string
   links: FooterLink[]
   withRecentPosts?: boolean
 }
 
-const FOOTER_COLUMNS: FooterColumn[] = [
+export const FOOTER_COLUMNS: FooterColumn[] = [
   {
     title: 'Platform',
     links: [
@@ -40,6 +40,7 @@ const FOOTER_COLUMNS: FooterColumn[] = [
       { href: '/solutions/competitive-lens', label: 'Agencies' },
       { href: '/solutions/visibility', label: 'Brands' },
       { href: '/solutions/fix-playbook', label: 'SEO & growth teams' },
+      { href: '/solutions/ecommerce', label: 'Ecommerce' },
       {
         href: '#contact-sales',
         label: 'Contact sales',
@@ -54,7 +55,9 @@ const FOOTER_COLUMNS: FooterColumn[] = [
     links: [
       { href: '/tools', label: 'All free tools' },
       { href: '/tools/url-analyzer', label: 'URL analyzer' },
-      { href: '/tools/llms-check', label: 'LLM checker' },
+      { href: '/tools/ai-crawler-checker', label: 'AI crawler checker' },
+      { href: '/tools/llms-txt-generator', label: 'llms.txt generator' },
+      { href: '/tools/ai-prompt-generator', label: 'AI prompt generator' },
       { href: '/tools/competitors-analysis', label: 'Competitors analysis' },
       { href: '/tools/schema-validator', label: 'Schema validator' },
       { href: '/tools/domain-rating', label: 'Domain rating' },
@@ -62,24 +65,92 @@ const FOOTER_COLUMNS: FooterColumn[] = [
   },
   {
     title: 'Resources',
-    links: [{ href: '/blog', label: 'Blog' }],
+    links: [
+      { href: '/blog', label: 'Blog' },
+      { href: '/guides', label: 'Guides' },
+      { href: '/videos', label: 'Videos' },
+      { href: '/docs', label: 'Docs' },
+      { href: '/help', label: 'Help center' },
+      { href: '/changelog', label: 'Changelog' },
+    ],
+  },
+]
+
+/** Second footer row: company, guides, audiences, integrations and the latest posts. */
+export const FOOTER_MORE_COLUMNS: FooterColumn[] = [
+  {
+    title: 'Company',
+    links: [
+      { href: '/about-us', label: 'About' },
+      { href: '/careers', label: 'Careers' },
+      { href: '/community', label: 'Community' },
+      { href: '/contact', label: 'Contact' },
+      { href: '/security', label: 'Security' },
+      { href: '/creators-program', label: 'Creators program' },
+    ],
+  },
+  {
+    title: 'Guides',
+    links: [
+      { href: '/guides/best-geo-platforms-enterprise', label: 'Best GEO platforms for enterprise' },
+      { href: '/guides/monitor-brand-mentions-ai-search', label: 'Monitor brand mentions in AI' },
+      { href: '/guides', label: 'All guides' },
+    ],
+  },
+  {
+    title: 'AI trackers',
+    links: [
+      { href: '/ai-visibility-tracker/chatgpt', label: 'ChatGPT' },
+      { href: '/ai-visibility-tracker/google-ai-mode', label: 'Google AI Mode' },
+      { href: '/ai-visibility-tracker/google-ai-overviews', label: 'Google AI Overviews' },
+      { href: '/ai-visibility-tracker/perplexity', label: 'Perplexity' },
+      { href: '/ai-visibility-tracker/gemini', label: 'Gemini' },
+      { href: '/ai-visibility-tracker/claude', label: 'Claude' },
+    ],
+  },
+  {
+    title: "Who it's for",
+    links: [
+      { href: '/for-brands', label: 'Brands' },
+      { href: '/for-agencies', label: 'Agencies' },
+      { href: '/contact-sales', label: 'Enterprise' },
+    ],
+  },
+  {
+    title: 'Integrations',
+    links: [
+      { href: '/integration', label: 'Shopify' },
+      { href: '/integration', label: 'WordPress' },
+      { href: '/explorer', label: 'GEO explorer' },
+      { href: '/site-map', label: 'Site map' },
+    ],
+  },
+  {
+    title: 'From the blog',
+    links: [{ href: '/blog', label: 'All posts' }],
     withRecentPosts: true,
   },
 ]
 
-const SOCIAL_LINKS = [
+export const SOCIAL_LINKS = [
   { href: 'https://x.com/SignalorAI', label: 'X (Twitter)', icon: Twitter },
   { href: 'https://www.linkedin.com/in/signalorai/', label: 'LinkedIn', icon: Linkedin },
   { href: 'https://github.com/signalorai', label: 'GitHub', icon: Github },
 ] as const
 
-const LEGAL_LINKS = [
+export const LEGAL_LINKS = [
   { href: '/policy', label: 'Privacy policy' },
   { href: '/terms', label: 'Terms of service' },
   { href: '/about-us', label: 'About' },
 ] as const
 
-function FooterLinkRow({ href, label, external, mailUser, mailSubject }: FooterLink): JSX.Element {
+export function FooterLinkRow({
+  href,
+  label,
+  external,
+  mailUser,
+  mailSubject,
+}: FooterLink): JSX.Element {
   const className =
     'inline-flex items-center gap-1 text-sm text-muted-foreground transition-colors hover:text-foreground'
   if (mailUser) {
@@ -187,31 +258,46 @@ function FooterLegalBar(): JSX.Element {
   )
 }
 
-export function HomeFooter(): JSX.Element {
+interface FooterColumnCellProps {
+  column: FooterColumn
+}
+
+function FooterColumnCell({ column }: FooterColumnCellProps): React.JSX.Element {
+  return (
+    <nav
+      aria-label={column.title}
+      className="border-border relative min-w-0 border-t px-6 py-8 sm:px-8 lg:border-l lg:py-10"
+    >
+      <GridHandle className="-top-[3.5px] -left-[3.5px] hidden lg:block" />
+      <p className="text-foreground text-[13px] font-semibold">{column.title}</p>
+      <ul className="mt-4 space-y-2.5">
+        {column.links.map(link => (
+          <li key={`${link.href}-${link.label}`}>
+            <FooterLinkRow {...link} />
+          </li>
+        ))}
+        {column.withRecentPosts ? <HomeFooterRecentPosts /> : null}
+      </ul>
+    </nav>
+  )
+}
+
+export function HomeFooter(): React.JSX.Element {
   return (
     <footer className="border-border border-t">
-      <div className="border-border max-w-8xl relative mx-auto border-x">
+      <div className="border-border relative mx-auto max-w-6xl border-x">
         <GridCornerHandles top />
-        <div className="lg:divide-border grid lg:grid-cols-[1.3fr_1fr_1fr_1fr_1fr] lg:divide-x">
-          <FooterBrandCell />
+        <div className="grid grid-cols-2 lg:grid-cols-[1.3fr_1fr_1fr_1fr_1fr]">
+          <div className="col-span-2 lg:col-span-1">
+            <FooterBrandCell />
+          </div>
           {FOOTER_COLUMNS.map(column => (
-            <div
-              key={column.title}
-              className="max-lg:border-border relative px-6 py-10 max-lg:border-t sm:px-8 lg:py-12"
-            >
-              <GridHandle className="-top-[3.5px] -left-[3.5px] hidden lg:block" />
-              <p className="text-foreground text-[11px] font-semibold tracking-[0.18em] uppercase">
-                {column.title}
-              </p>
-              <ul className="mt-4 space-y-2.5">
-                {column.links.map(link => (
-                  <li key={link.label}>
-                    <FooterLinkRow {...link} />
-                  </li>
-                ))}
-                {column.withRecentPosts ? <HomeFooterRecentPosts /> : null}
-              </ul>
-            </div>
+            <FooterColumnCell key={column.title} column={column} />
+          ))}
+        </div>
+        <div className="grid grid-cols-2 lg:grid-cols-6">
+          {FOOTER_MORE_COLUMNS.map(column => (
+            <FooterColumnCell key={column.title} column={column} />
           ))}
         </div>
         <FooterLegalBar />

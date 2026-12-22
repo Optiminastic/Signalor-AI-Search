@@ -1,11 +1,14 @@
 'use client'
 
+import Link from 'next/link'
 import { useState } from 'react'
 
 import { ChevronDown } from '@/features/site/components/icons'
 import { GridCornerHandles, GridHandle } from '@/features/site/components/landing/home-grid'
 import { MailLink } from '@/features/site/components/mail-link'
 import { cn } from '@/features/site/lib/utils'
+import { Reveal } from '@/features/site/components/motion/reveal'
+import { Stagger, StaggerItem } from '@/features/site/components/motion/stagger'
 
 type FaqItem = { question: string; answer: string }
 
@@ -26,10 +29,13 @@ function FaqRow({ item, index, isOpen, onToggle }: FaqRowProps): JSX.Element {
   const panelId = `home-faq-panel-${index}`
   const buttonId = `home-faq-trigger-${index}`
   return (
-    <li
+    <StaggerItem
+      as="li"
       className={cn(
         'rounded-lg transition-all duration-200',
-        isOpen ? 'bg-card ring-primary/40 shadow-sm ring-1 shadow-black/5' : 'hover:bg-muted/40',
+        isOpen
+          ? 'bg-card ring-primary/40 shadow-sm ring-1 shadow-black/5'
+          : 'border-border hover:bg-muted/40 rounded-none border-b last:border-b-0',
       )}
     >
       <h3 className="text-foreground m-0 text-[15px] leading-snug font-medium">
@@ -66,7 +72,7 @@ function FaqRow({ item, index, isOpen, onToggle }: FaqRowProps): JSX.Element {
           </p>
         </div>
       </div>
-    </li>
+    </StaggerItem>
   )
 }
 
@@ -80,7 +86,7 @@ export function HomeFaq({ items }: HomeFaqProps): JSX.Element {
         <GridHandle className="-top-[3.5px] left-[40%] -ml-[3.5px] hidden lg:block" />
         <div className="lg:divide-border grid lg:grid-cols-[2fr_3fr] lg:divide-x">
           <div className="max-lg:border-border relative max-lg:border-b">
-            <div className="px-6 py-14 sm:px-10 lg:sticky lg:top-24 lg:py-20">
+            <Reveal className="px-6 py-12 lg:px-12 lg:py-14">
               <p className="text-primary-ink text-[12px] font-semibold tracking-[0.18em] uppercase">
                 FAQ
               </p>
@@ -90,21 +96,31 @@ export function HomeFaq({ items }: HomeFaqProps): JSX.Element {
               >
                 Your questions, answered
               </h2>
-              <p className="text-muted-foreground mt-4 max-w-sm text-base leading-relaxed text-pretty">
-                Can&rsquo;t find what you&rsquo;re looking for?{' '}
-                <MailLink
-                  user="hello"
-                  subject="Question about SignalorAI"
-                  className="text-primary-ink hover:text-primary-ink/80 font-semibold transition-colors"
-                >
-                  Contact our support team
-                </MailLink>
-                .
-              </p>
-            </div>
+              <div className="ring-border mt-8 max-w-sm divide-y divide-[var(--border)] rounded-xl bg-white ring-1">
+                <div className="px-4 py-3.5">
+                  <p className="text-foreground text-sm font-semibold">Still have a question?</p>
+                  <MailLink
+                    user="hello"
+                    subject="Question about SignalorAI"
+                    className="text-primary-ink hover:text-primary-ink/80 mt-0.5 inline-block text-sm font-medium transition-colors"
+                  >
+                    Contact our support team
+                  </MailLink>
+                </div>
+                <div className="px-4 py-3.5">
+                  <p className="text-foreground text-sm font-semibold">Want a walkthrough?</p>
+                  <Link
+                    href="/contact-sales"
+                    className="text-primary-ink hover:text-primary-ink/80 mt-0.5 inline-block text-sm font-medium transition-colors"
+                  >
+                    Talk to sales
+                  </Link>
+                </div>
+              </div>
+            </Reveal>
           </div>
-          <div className="px-4 py-10 sm:px-8 lg:py-14">
-            <ul className="space-y-1.5">
+          <div className="px-4 py-10 sm:px-8 lg:py-14 lg:pr-12">
+            <Stagger as="ul" className="space-y-1">
               {items.map((item, index) => (
                 <FaqRow
                   key={item.question}
@@ -114,7 +130,7 @@ export function HomeFaq({ items }: HomeFaqProps): JSX.Element {
                   onToggle={() => setOpenIndex(openIndex === index ? null : index)}
                 />
               ))}
-            </ul>
+            </Stagger>
           </div>
         </div>
       </div>

@@ -2,7 +2,9 @@ import { getSessionCookie } from 'better-auth/cookies'
 import type { NextFetchEvent, NextRequest } from 'next/server'
 import { NextResponse } from 'next/server'
 
+import { GET_ROUTE } from '@/features/get/constants'
 import { env } from '@/lib/env'
+import { isGetHost } from '@/lib/get-host'
 
 // User-agent needles for the AI crawlers the backend stores. Kept identical to
 // AI_CRAWLERS in the backend's crawler_bots.py: the ingest endpoint re-derives
@@ -100,17 +102,48 @@ const protectedRoutes = [
 // and reverted: a server-to-server call to get-session carries cookies without
 // a matching Origin, which fails better-auth's CSRF check (see lib/auth.ts),
 // so every genuine fresh login came back as "expired".
+//
+// The convenience redirect lives in app/(site)/(auth)/sign-in/page.tsx instead: it
+// validates the session in-process (auth.api.getSession, no HTTP/Origin check)
+// and only then redirects, so a dead cookie still reaches the form.
+
+// Staff console. admin.signalor.ai (admin.localhost in development) serves the pages
+// under app/admin-console at its root; nothing else of this app is reachable there,
+// API routes included. The customer site answers those internal paths as unknown.
+const ADMIN_CONSOLE_PREFIX = '/admin-console'
+
+function isAdminConsoleHost(request: NextRequest): boolean {
+  return (request.headers.get('host') ?? '').toLowerCase().startsWith('admin.')
+}
+
+function adminConsoleRewrite(request: NextRequest): NextResponse {
+  const url = request.nextUrl.clone()
+  const { pathname } = request.nextUrl
+  url.pathname = pathname === '/' ? ADMIN_CONSOLE_PREFIX : `${ADMIN_CONSOLE_PREFIX}${pathname}`
+  return NextResponse.rewrite(url)
+}
+
+function isAdminConsolePath(pathname: string): boolean {
+  return pathname === ADMIN_CONSOLE_PREFIX || pathname.startsWith(`${ADMIN_CONSOLE_PREFIX}/`)
+}
 
 export async function middleware(
   request: NextRequest,
   event: NextFetchEvent,
 ): Promise<NextResponse> {
+  if (isAdminConsoleHost(request)) return adminConsoleRewrite(request)
+
+  const { pathname } = request.nextUrl
+  if (isAdminConsolePath(pathname)) {
+    const url = request.nextUrl.clone()
+    url.pathname = '/not-found'
+    return NextResponse.rewrite(url)
+  }
   // Before any redirect: a bot that gets bounced from /dashboard still visited
   // the site, and that visit is exactly what Crawler Logs is measuring.
   reportCrawlerHit(request, event)
 
   const sessionCookie = getSessionCookie(request)
-  const { pathname } = request.nextUrl
 
   const isProtected = protectedRoutes.some(route => pathname.startsWith(route))
 
@@ -120,11 +153,27 @@ export async function middleware(
     return NextResponse.redirect(signInUrl)
   }
 
+  // get.signalor.ai serves the purchase landing page at its root. Every other
+  // path on that host (pricing, sign-up, assets) falls through to the normal app.
+  if (pathname === '/' && isGetHost(request.headers.get('host'))) {
+    return NextResponse.rewrite(new URL(GET_ROUTE, request.url))
+  }
+
+  if (pathname === '/vendor-request') {
+    // A vendor's private work page: never indexed, never leaks its address onward.
+    const res = NextResponse.next()
+    res.headers.set('X-Robots-Tag', 'noindex, nofollow')
+    res.headers.set('Referrer-Policy', 'no-referrer')
+    return res
+  }
+
   return NextResponse.next()
 }
 
 export const config = {
   matcher: [
     '/((?!api|_next/static|_next/image|favicon.ico|.*\\.(?:svg|png|jpg|jpeg|gif|webp)$).*)',
+    // On the staff console's host only, so it can refuse the site's API routes.
+    { source: '/api/:path*', has: [{ type: 'header', key: 'host', value: 'admin\\..*' }] },
   ],
 }

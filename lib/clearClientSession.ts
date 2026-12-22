@@ -19,12 +19,14 @@ const ACCOUNT_LOCAL_KEYS = [
   'signalor.onboarding.dismissed',
   'signalor.onboarding.open',
   'signalor.onboarding.position',
+  'signalor.notifications.seen', // useNotifications (last time the bell was opened)
 ] as const
 
 const ACCOUNT_SESSION_KEYS = [
   'signalor_post_checkout_redirect',
   'signalor_onboarding_draft',
   'signalor_pending_analysis_after_payment',
+  'signalor.onboarding.wizard', // useOnboardingWizardStore (persist)
 ] as const
 
 function removeKeys(store: Storage, keys: readonly string[]): void {

@@ -13,6 +13,7 @@ import {
 } from '@/features/site/lib/landing-blog-content'
 import { cn } from '@/features/site/lib/utils'
 import type { SanityBlogPost } from '@/features/site/sanity/lib/queries'
+import { Stagger, StaggerItem } from '@/features/site/components/motion/stagger'
 
 const ALL_FILTER = 'All' as const
 type Filter = typeof ALL_FILTER | BlogCategory
@@ -39,14 +40,14 @@ export function BlogListing({ posts }: BlogListingProps): React.ReactElement {
     <section className="@container">
       {/* Hairline-grid frame — 1px vertical rails run the full height of the
           page, with square handles marking every rail/rule intersection. */}
-      <div className="border-border relative mx-auto max-w-5xl border-x">
+      <div className="border-border relative mx-auto max-w-6xl border-x">
         <GridCornerHandles top bottom />
 
         {/* ─── Header ──────────────────────────────────────────────────── */}
         <div className="px-6 pt-16 pb-10 md:pt-24">
           <div className="max-w-md">
             <span className="text-muted-foreground">Blog</span>
-            <h1 className="text-muted-foreground mt-4 text-4xl font-semibold text-balance">
+            <h1 className="site-hero-enter text-muted-foreground mt-4 text-4xl font-semibold text-balance">
               News, insights and more from{' '}
               <strong className="text-foreground font-semibold">SignalorAI</strong>
             </h1>
@@ -96,11 +97,13 @@ export function BlogListing({ posts }: BlogListingProps): React.ReactElement {
             {featured.length > 0 && (
               <div className="border-border relative border-t px-6 py-12 md:py-16">
                 <GridCornerHandles top />
-                <div className="grid gap-6 sm:gap-8 md:grid-cols-2 lg:gap-12">
+                <Stagger className="grid gap-6 sm:gap-8 md:grid-cols-2 lg:gap-12">
                   {featured.map(post => (
-                    <FeaturedBlogCard key={post.slug} post={post} />
+                    <StaggerItem key={post.slug}>
+                      <FeaturedBlogCard post={post} />
+                    </StaggerItem>
                   ))}
-                </div>
+                </Stagger>
               </div>
             )}
 
@@ -110,11 +113,13 @@ export function BlogListing({ posts }: BlogListingProps): React.ReactElement {
                 <GridCornerHandles top />
                 <div className="space-y-8">
                   <h2 className="text-foreground text-2xl font-semibold">More Articles</h2>
-                  <div className="grid gap-6 sm:grid-cols-2 sm:gap-x-8 sm:gap-y-12 lg:grid-cols-3">
+                  <Stagger className="grid gap-6 sm:grid-cols-2 sm:gap-x-8 sm:gap-y-12 lg:grid-cols-3">
                     {rest.map(post => (
-                      <BlogPostCard key={post.slug} post={post} />
+                      <StaggerItem key={post.slug}>
+                        <BlogPostCard post={post} />
+                      </StaggerItem>
                     ))}
-                  </div>
+                  </Stagger>
                 </div>
               </div>
             )}

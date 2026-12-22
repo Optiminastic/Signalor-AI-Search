@@ -13,6 +13,12 @@ export const queryKeys = {
     orgs: (email: string) => ['catalyst', 'orgs', email] as const,
     runs: (orgId: number, email: string) => ['catalyst', 'runs', orgId, email] as const,
     visibility: (slug: string) => ['catalyst', 'visibility', slug] as const,
+    contentDrafts: (slug: string) => ['catalyst', 'content-drafts', slug] as const,
+    contentGaps: (slug: string) => ['catalyst', 'content-gaps', slug] as const,
+    masterSow: (slug: string) => ['catalyst', 'master-sow', slug] as const,
+    contentCalendar: (slug: string, start: string) =>
+      ['catalyst', 'content-calendar', slug, start] as const,
+    contentDraft: (slug: string, id: number) => ['catalyst', 'content-draft', slug, id] as const,
     competitors: (slug: string) => ['catalyst', 'competitors', slug] as const,
     brandProfile: (orgSlug: string) => ['catalyst', 'brand-profile', orgSlug] as const,
     prompts: (slug: string) => ['catalyst', 'prompts', slug] as const,
@@ -30,6 +36,9 @@ export const queryKeys = {
     integrations: (email: string, orgId: number) =>
       ['catalyst', 'integrations', email, orgId] as const,
     worldVisibility: (slug: string) => ['catalyst', 'world-visibility', slug] as const,
+    /** The raw competitor matrix (useCompetitorMatrix caches a reshaped copy under its own key). */
+    visibilityMatrix: (slug: string) => ['catalyst', 'visibility-matrix', slug] as const,
+    rankings: (slug: string) => ['catalyst', 'rankings', slug] as const,
   },
   runs: {
     byOrg: (orgId: number) => ['runs', 'org', orgId] as const,
@@ -43,6 +52,14 @@ export const queryKeys = {
     chat: (orgSlug: string, chatId: string) => ['agent-mode', orgSlug, 'chats', chatId] as const,
     approvals: (orgSlug: string) => ['agent-mode', orgSlug, 'approvals'] as const,
     planActions: (orgSlug: string) => ['agent-mode', orgSlug, 'plan-actions'] as const,
+    planCalendar: (orgSlug: string) => ['agent-mode', orgSlug, 'plan-calendar'] as const,
+    runs: (orgSlug: string) => ['agent-mode', orgSlug, 'runs'] as const,
+    run: (orgSlug: string, runId: number) => ['agent-mode', orgSlug, 'runs', runId] as const,
+    routines: (orgSlug: string) => ['agent-mode', orgSlug, 'routines'] as const,
+    status: (orgSlug: string) => ['agent-mode', orgSlug, 'status'] as const,
+    moreApps: (orgSlug: string) => ['agent-mode', orgSlug, 'more-apps'] as const,
+    taskFlow: (orgSlug: string, taskId: number) =>
+      ['agent-mode', orgSlug, 'task-flow', taskId] as const,
     activity: (orgSlug: string) => ['agent-mode', orgSlug, 'activity'] as const,
     finders: (orgSlug: string) => ['agent-mode', orgSlug, 'finders'] as const,
     gmail: (orgSlug: string) => ['agent-mode', orgSlug, 'gmail'] as const,
@@ -55,6 +72,11 @@ export const queryKeys = {
     satelliteRanks: (orgSlug: string) => ['agent-mode', orgSlug, 'satellite-ranks'] as const,
     social: (orgSlug: string) => ['agent-mode', orgSlug, 'social'] as const,
     promptPresence: (orgSlug: string) => ['agent-mode', orgSlug, 'prompt-presence'] as const,
+    communityReplies: (orgSlug: string, platform: string) =>
+      ['agent-mode', orgSlug, 'community-replies', platform] as const,
+    community: (orgSlug: string, platform: string) =>
+      ['agent-mode', orgSlug, 'community', platform] as const,
+    businessProfile: (orgSlug: string) => ['agent-mode', orgSlug, 'business-profile'] as const,
     action: (orgSlug: string, actionId: string) =>
       ['agent-mode', orgSlug, 'actions', actionId] as const,
   },

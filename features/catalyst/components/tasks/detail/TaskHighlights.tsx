@@ -1,6 +1,6 @@
 'use client'
 
-import { sourceOf } from '@/features/catalyst/task-source'
+import { publicFindingCode, sourceOf } from '@/features/catalyst/task-source'
 import { humanizeTerm } from '@/features/catalyst/tasks-data'
 import type { TaskDetail } from '@/hooks/useTaskDetail'
 
@@ -91,7 +91,7 @@ function factsFor(task: TaskDetail): Fact[] {
   return [
     // The finding code stays verbatim and monospace: it is an identifier the
     // user may quote back to support, not prose to be prettified.
-    { key: 'Finding', value: task.findingCode, mono: true },
+    { key: 'Finding', value: publicFindingCode(task.findingCode), mono: true },
     { key: 'Pillar', value: humanizeTerm(task.pillar) },
     // The backend mirrors pillar into category for most findings; printing the
     // same value under two labels made the table look padded.

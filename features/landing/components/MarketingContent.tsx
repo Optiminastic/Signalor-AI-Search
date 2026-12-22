@@ -1,6 +1,8 @@
 import Link from 'next/link'
 
 import { MarketingShell } from '@/features/landing/components/MarketingShell'
+import { ProductPageRail } from '@/features/site/components/landing/product-page-rail'
+import { Stagger, StaggerItem } from '@/features/site/components/motion/stagger'
 
 export interface MarketingSection {
   heading: string
@@ -26,10 +28,12 @@ function Hero({
       <p className="text-primary-ink text-[13px] font-semibold tracking-wider uppercase">
         {eyebrow}
       </p>
-      <h1 className="mt-3 text-4xl font-semibold tracking-tight text-[#171717] md:text-5xl">
+      <h1 className="site-hero-enter mt-3 text-4xl font-semibold tracking-tight text-[#171717] md:text-5xl">
         {title}
       </h1>
-      <p className="mt-4 max-w-2xl text-[15px] leading-relaxed text-[#52525b]">{subtitle}</p>
+      <p className="site-hero-enter-late mt-4 max-w-2xl text-[15px] leading-relaxed text-[#52525b]">
+        {subtitle}
+      </p>
       {cta ? (
         <Link
           href={cta.href}
@@ -44,14 +48,14 @@ function Hero({
 
 function Sections({ sections }: { sections: MarketingSection[] }): JSX.Element {
   return (
-    <div className="mt-14 grid gap-10 md:grid-cols-2">
+    <Stagger className="mt-14 grid gap-10 md:grid-cols-2">
       {sections.map(s => (
-        <section key={s.heading}>
+        <StaggerItem key={s.heading}>
           <h2 className="text-[17px] font-semibold text-[#171717]">{s.heading}</h2>
           <p className="mt-2 text-[14px] leading-relaxed text-[#52525b]">{s.body}</p>
-        </section>
+        </StaggerItem>
       ))}
-    </div>
+    </Stagger>
   )
 }
 
@@ -63,11 +67,13 @@ function Sections({ sections }: { sections: MarketingSection[] }): JSX.Element {
 export function MarketingContent(props: MarketingContentProps): JSX.Element {
   const { sections, ...hero } = props
   return (
-    <MarketingShell>
-      <main className="mx-auto w-full max-w-4xl px-6 py-16 md:px-10 md:py-24">
-        <Hero {...hero} />
-        <Sections sections={sections} />
-      </main>
+    <MarketingShell backdrop>
+      <ProductPageRail>
+        <main className="w-full px-6 py-16 md:py-24 lg:px-12">
+          <Hero {...hero} />
+          <Sections sections={sections} />
+        </main>
+      </ProductPageRail>
     </MarketingShell>
   )
 }

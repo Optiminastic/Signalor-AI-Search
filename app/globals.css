@@ -1,4 +1,7 @@
 @import 'tailwindcss';
+/* The staff console (admin.signalor.ai) has its own stylesheet. */
+@source not './admin-console';
+@source not '../features/admin';
 @import 'tw-animate-css';
 /* BoardUI (ui.boardui.com) design tokens — copy-in components under
  * components/base. Tokens are namespaced (--color-background-primary-default …)
@@ -903,22 +906,42 @@
    sidebar (background/secondary) → cards (background/primary, the elevated
    surface) → inputs (background/tertiary); text/icons at neutral 500 / 400. */
 :root {
-  /* BoardUI light ladder: the main content is WHITE, cards are a soft grey, the
-     sidebar is grey. (Dark inverts: darkest main, lighter cards.) */
-  --cat-canvas: #ffffff; /* page / main content — white */
-  --cat-content: #ffffff;
-  --cat-card: #f4f4f5; /* cards — soft grey on the white main */
+  /* Redesign light ladder: a soft grey page with WHITE cards outlined by a
+     hairline (dark keeps darkest page, lighter cards). Keep --cat-canvas in sync
+     with LIGHT_CANVAS in CatalystThemeProvider. */
+  --cat-canvas: #f5f5f6; /* page / main content — soft grey */
+  --cat-content: #f5f5f6;
+  --cat-card: #ffffff; /* cards — white on the grey page */
   --cat-track: #e5e5e5; /* meter tracks */
-  --cat-hover: #ebebeb; /* row hover on a grey card */
+  --cat-hover: #f2f2f3; /* row hover on a white card */
   --cat-border: #e5e5e5; /* neutral-200 */
   /* Slightly stronger than --cat-border: the flat (shadow-less) border that
      defines selects, dropdowns and icon tiles on the white page. */
   --cat-control-border: #e0e0e0;
   --cat-border-soft: #ededed;
-  /* Floating cards match the sidebar, whose border is white (invisible on the
-     near-white fill) so only the shadow defines the edge. Nested elements keep
-     the visible --cat-border-soft. */
-  --cat-card-border: #ffffff;
+  /* White cards on the grey page are outlined by a visible hairline. */
+  --cat-card-border: #e8e8ea;
+  /* Overview engine donut: one hue per engine, validated (CVD/contrast) per theme. */
+  --cat-engine-1: #3b9ae0;
+  --cat-engine-2: #f59e42;
+  --cat-engine-3: #8b7cf6;
+  --cat-engine-4: #2fbe7e;
+  --cat-engine-5: #e5604d;
+  --cat-engine-6: #14a39a; /* Google: teal */
+  --cat-engine-7: #d1489b; /* Grok: magenta */
+  --cat-engine-8: #4f6bd8; /* DeepSeek: indigo */
+  --cat-engine-9: #a1782b; /* Llama: ochre */
+  /* Domain analysis source types, validated (all pairs, CVD, contrast) per theme. */
+  --cat-src-brand: #2563eb;
+  --cat-src-blogs: #b78af2;
+  --cat-src-news: #c4372a;
+  --cat-src-social: #e8971a;
+  --cat-src-encyclopedia: #62cf8f;
+  --cat-src-education: #0e9fb5;
+  --cat-src-forums: #db2777;
+  --cat-src-vendors: #a1782b;
+  --cat-src-marketplaces: #6366f1;
+  --cat-src-docs: #64748b;
   --cat-grid: #e5e5e5;
   --cat-ink: #0a0a0a; /* text/primary */
   /* ink-2 / ink-3 darkened for WCAG AA (4.5:1) on every light surface: ink-3 was
@@ -954,6 +977,25 @@
   --cat-control-border: #2e2e33; /* dark: a touch stronger than --cat-border */
   --cat-border-soft: #1c1c1f;
   --cat-card-border: #1c1c1f; /* dark keeps the visible card seam */
+  --cat-engine-1: #3b9ae0;
+  --cat-engine-2: #d17a1f;
+  --cat-engine-3: #8b7cf6;
+  --cat-engine-4: #25a46a;
+  --cat-engine-5: #e5604d;
+  --cat-engine-6: #2bbfb4;
+  --cat-engine-7: #e46aae;
+  --cat-engine-8: #7489e6;
+  --cat-engine-9: #c09a52;
+  --cat-src-brand: #2563eb;
+  --cat-src-blogs: #a070e0;
+  --cat-src-news: #c4372a;
+  --cat-src-social: #d4800f;
+  --cat-src-encyclopedia: #3fb468;
+  --cat-src-education: #1394ae;
+  --cat-src-forums: #ec4899;
+  --cat-src-vendors: #c09a52;
+  --cat-src-marketplaces: #818cf8;
+  --cat-src-docs: #94a3b8;
   --cat-grid: #27272a;
   --cat-ink: #fafafa; /* zinc-50 */
   --cat-ink-2: #a1a1aa; /* zinc-400 */
@@ -1440,6 +1482,108 @@
   color: transparent;
   animation: cat-agent-shimmer 1.6s linear infinite;
 }
+/* Calendar agent visuals: a radar-like "signal core" (a sweep that lights up the
+   sites it finds), a flowing connector in the task flow, and a live waveform. */
+@keyframes cat-signal-sweep {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@keyframes cat-flow-stream {
+  from {
+    background-position: 0 0;
+  }
+  to {
+    background-position: 0 16px;
+  }
+}
+@keyframes cat-dot-bounce {
+  0%,
+  80%,
+  100% {
+    transform: translateY(0);
+    opacity: 0.45;
+  }
+  40% {
+    transform: translateY(-3px);
+    opacity: 1;
+  }
+}
+@keyframes cat-pop {
+  0% {
+    transform: scale(0.4);
+  }
+  70% {
+    transform: scale(1.15);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+.cat-signal-spin-slow {
+  animation: cat-signal-sweep 3.2s linear infinite;
+}
+.cat-flow-stream {
+  background-image: linear-gradient(to bottom, #e04a3d 0 50%, transparent 50% 100%);
+  background-size: 100% 8px;
+  animation: cat-flow-stream 0.8s linear infinite;
+}
+.cat-dot-bounce {
+  animation: cat-dot-bounce 1.2s ease-in-out infinite;
+}
+.cat-pop {
+  animation: cat-pop 0.35s ease-out both;
+}
+/* The Signalor mark at work: a brightness wave runs through its own curved lines,
+   innermost first, like a signal going out. Each line swells a touch as the wave
+   passes, then dims slowly back, so the whole mark always stays visible. */
+@keyframes cat-logo-signal {
+  0% {
+    opacity: 0.4;
+    transform: scale(1);
+  }
+  18% {
+    opacity: 1;
+    transform: scale(1.045);
+  }
+  100% {
+    opacity: 0.4;
+    transform: scale(1);
+  }
+}
+.cat-logo-signal {
+  transform-box: view-box;
+  transform-origin: 485px 575px;
+  animation: cat-logo-signal 3.2s cubic-bezier(0.3, 0.5, 0.4, 1) infinite both;
+}
+/* A slow, soft sheen that drifts across a working chip. */
+@keyframes cat-chip-sheen {
+  0% {
+    transform: translateX(-100%);
+  }
+  60%,
+  100% {
+    transform: translateX(100%);
+  }
+}
+.cat-chip-sheen {
+  background: linear-gradient(100deg, transparent 20%, rgb(224 74 61 / 0.1) 50%, transparent 80%);
+  animation: cat-chip-sheen 4s ease-in-out infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .cat-logo-signal,
+  .cat-chip-sheen {
+    animation: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cat-signal-spin-slow,
+  .cat-flow-stream,
+  .cat-dot-bounce,
+  .cat-pop {
+    animation: none;
+  }
+}
 @media (prefers-reduced-motion: reduce) {
   .cat-agent-dock,
   .cat-agent-canvas,
@@ -1482,6 +1626,250 @@ html.theme-transitioning .cat-vt-panel {
 @media (prefers-reduced-motion: reduce) {
   ::view-transition-old(cat-panel),
   ::view-transition-new(cat-panel) {
+    animation: none;
+  }
+}
+
+/* ── Home redesign ─────────────────────────────────────────────────────────
+   The home page carries its own light/dark theme on a wrapper (.home-scope),
+   never on <html>: a root `.dark` would flip every `dark:` utility in shared
+   components and the dashboard keeps its own theme. The shadcn tokens below
+   cascade into every utility inside the wrapper. */
+.home-scope {
+  --home-canvas: #ffffff;
+  --home-panel: #f5f5f5;
+  --home-line: rgb(0 0 0 / 0.06);
+  background-color: var(--home-canvas);
+  color: var(--foreground);
+}
+.home-scope.dark {
+  --background: #09090b;
+  --foreground: #fafafa;
+  --card: #111113;
+  --card-foreground: #fafafa;
+  --popover: #111113;
+  --popover-foreground: #fafafa;
+  --secondary: #18181b;
+  --secondary-foreground: #fafafa;
+  --muted: #18181b;
+  --muted-foreground: #a1a1aa;
+  --accent: #18181b;
+  --accent-foreground: #fafafa;
+  --border: rgb(255 255 255 / 0.1);
+  --input: rgb(255 255 255 / 0.14);
+  --primary-ink: #ef6a5e;
+  /* Status colours stay readable as small text on the dark cards (light-mode values are ~3:1 here). */
+  --success: #34d399;
+  --info: #60a5fa;
+  --home-canvas: #09090b;
+  --home-panel: #111113;
+  --home-line: rgb(255 255 255 / 0.06);
+  color-scheme: dark;
+}
+/* The "Get cited" word band: two identical runs slide right by one run's width, so the
+   loop has no seam. Play/pause comes from the shared home motion state (CitedBand), which
+   starts paused under reduced motion; pressing play is the visitor's explicit choice. */
+@keyframes home-marquee {
+  from {
+    translate: -50% 0;
+  }
+  to {
+    translate: 0 0;
+  }
+}
+.home-marquee {
+  animation: home-marquee 40s linear infinite;
+}
+/* Here, not as a utility: the `animation` shorthand above would reset a utility's play state. */
+.home-marquee[data-paused='true'] {
+  animation-play-state: paused;
+}
+/* The faint square grid behind the hero, fading out from the centre. */
+.home-grid-bg {
+  background-image:
+    linear-gradient(to right, var(--home-line) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--home-line) 1px, transparent 1px);
+  background-size: 56px 56px;
+  mask-image: radial-gradient(ellipse 75% 70% at 50% 35%, #000 35%, transparent 100%);
+}
+
+/* Content > article preview: rendered Markdown in the dashboard's ink and rules. */
+.cat-article h1,
+.cat-article h2 {
+  margin: 1.6em 0 0.5em;
+  font-size: 1.25rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+.cat-article h3 {
+  margin: 1.3em 0 0.4em;
+  font-size: 1.05rem;
+  font-weight: 600;
+}
+.cat-article > :first-child {
+  margin-top: 0;
+}
+.cat-article p,
+.cat-article ul,
+.cat-article ol,
+.cat-article table,
+.cat-article blockquote {
+  margin: 0 0 1em;
+}
+.cat-article ul {
+  list-style: disc;
+  padding-left: 1.4em;
+}
+.cat-article ol {
+  list-style: decimal;
+  padding-left: 1.4em;
+}
+.cat-article li {
+  margin: 0.25em 0;
+}
+.cat-article a {
+  color: #e04a3d;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+.cat-article blockquote {
+  border-left: 3px solid #e04a3d;
+  padding: 0.2em 0 0.2em 1em;
+  color: var(--cat-ink-2);
+}
+.cat-article table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.9em;
+}
+.cat-article th,
+.cat-article td {
+  border: 1px solid var(--cat-border);
+  padding: 0.45em 0.7em;
+  text-align: left;
+}
+.cat-article th {
+  background: var(--cat-hover);
+  font-weight: 600;
+}
+.cat-article strong {
+  font-weight: 600;
+}
+
+/* Marketing hero entrance: plays on load, from soft and slightly blurred to sharp.
+   Starts above zero opacity so the headline still counts as painted for LCP. */
+@keyframes site-hero-enter {
+  from {
+    opacity: 0.2;
+    filter: blur(8px);
+    transform: translateY(8px);
+  }
+}
+.site-hero-enter {
+  animation: site-hero-enter 0.7s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.site-hero-enter-late {
+  animation: site-hero-enter 0.7s cubic-bezier(0.22, 1, 0.36, 1) 0.12s both;
+}
+@media (prefers-reduced-motion: reduce) {
+  .site-hero-enter,
+  .site-hero-enter-late {
+    animation: none;
+  }
+}
+
+/* ── Analysis story (/loading) ───────────────────────────────────────────────
+ * The one sanctioned exception to "motion is entrance only" (DESIGN.md §0.5):
+ * the analysis loading screen tells crawling → preparing → scoring → planning
+ * with small animated pieces of the product. Each element's resting style is its
+ * finished frame; the animations play into it, so reduced motion simply turns
+ * them off. Per-element timing comes from --story-delay (and --story-dx/-dy,
+ * --story-arc). Brand colours only, set on the elements. */
+@keyframes story-scene-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+@keyframes story-scan {
+  0% {
+    transform: translateY(0);
+    opacity: 0;
+  }
+  10% {
+    opacity: 1;
+  }
+  80% {
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(116px);
+    opacity: 0;
+  }
+}
+@keyframes story-pop {
+  from {
+    opacity: 0;
+    transform: scale(0.85);
+  }
+}
+@keyframes story-bubble {
+  0% {
+    transform: translate(-50%, -50%);
+    opacity: 0;
+  }
+  15% {
+    opacity: 1;
+  }
+  85% {
+    opacity: 1;
+  }
+  100% {
+    transform: translate(calc(-50% + var(--story-dx, 0px)), calc(-50% + var(--story-dy, 0px)));
+    opacity: 0;
+  }
+}
+@keyframes story-ring {
+  from {
+    stroke-dasharray: 0 1000;
+  }
+  to {
+    stroke-dasharray: var(--story-arc, 0) 1000;
+  }
+}
+@keyframes story-slide {
+  from {
+    opacity: 0;
+    transform: translateX(16px);
+  }
+}
+.story-scene {
+  animation: story-scene-in 0.4s cubic-bezier(0.22, 0.61, 0.36, 1) both;
+}
+.story-scan {
+  opacity: 0;
+  animation: story-scan 1.8s ease-in-out var(--story-delay, 0s) infinite;
+}
+.story-pop {
+  animation: story-pop 0.35s cubic-bezier(0.22, 0.61, 0.36, 1) var(--story-delay, 0s) both;
+}
+.story-bubble {
+  opacity: 0;
+  animation: story-bubble 1.8s ease-in-out var(--story-delay, 0s) infinite;
+}
+.story-ring {
+  animation: story-ring 0.9s cubic-bezier(0.22, 0.61, 0.36, 1) var(--story-delay, 0s) both;
+}
+.story-slide {
+  animation: story-slide 0.4s cubic-bezier(0.22, 0.61, 0.36, 1) var(--story-delay, 0s) both;
+}
+@media (prefers-reduced-motion: reduce) {
+  .story-scene,
+  .story-scan,
+  .story-pop,
+  .story-bubble,
+  .story-ring,
+  .story-slide {
     animation: none;
   }
 }

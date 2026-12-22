@@ -17,6 +17,11 @@ export const brandProfileSchema = z
     canonical_facts: sectionObject.optional().default({}),
     competitors: z.array(sectionObject).optional().default([]),
     sources: sectionObject.optional().default({}),
+    /** Byline for agent-written pages; empty until a person sets it. */
+    author: z
+      .object({ name: z.string().optional(), bio: z.string().optional() })
+      .optional()
+      .default({}),
   })
   .passthrough()
 
@@ -28,7 +33,7 @@ export type BrandProfileSections = Partial<
     BrandProfile,
     'identity' | 'positioning' | 'audience' | 'voice' | 'canonical_facts' | 'competitors'
   >
->
+> & { author?: { name: string; bio: string } }
 
 export type ReviewDecision = 'approve' | 'reject'
 

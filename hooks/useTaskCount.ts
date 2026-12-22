@@ -8,17 +8,18 @@ import { getActions } from '@/lib/api/analyzer'
 const DONE = new Set(['completed', 'verified'])
 
 /**
- * Number of open (not-done) GEO tasks for the signed-in user, matching the
- * scope of the Tasks board (admin: all agency tasks, member: their assigned,
- * individual: their own). Drives the sidebar badge; 0 hides it.
+ * Number of open (not-done) GEO tasks of the active brand, matching the Actions
+ * board (admin: the agency's tasks, member: their assigned, individual: their own;
+ * then that brand's). Drives the sidebar badge; 0 hides it.
  */
 export function useTaskCount(): number {
-  const { email } = useActiveProject()
+  const { email, activeOrg } = useActiveProject()
+  const orgId = activeOrg?.id
   const { data } = useQuery({
-    queryKey: ['catalyst', 'task-count', email ?? ''],
-    enabled: Boolean(email),
+    queryKey: ['catalyst', 'task-count', email ?? '', orgId ?? 0],
+    enabled: Boolean(email && orgId),
     queryFn: async (): Promise<number> => {
-      const actions = await getActions(email as string)
+      const actions = await getActions(email as string, orgId)
       return actions.filter(a => !DONE.has(a.status)).length
     },
   })

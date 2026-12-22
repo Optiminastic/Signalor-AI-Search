@@ -2,6 +2,7 @@
 
 import { Card } from '@/features/catalyst/components/Card'
 import { CardHead } from '@/features/catalyst/components/CardHead'
+import { AiReadinessCard } from '@/features/catalyst/components/crawlers/AiReadinessCard'
 import { CrawlerAccessCard } from '@/features/catalyst/components/crawlers/CrawlerAccessCard'
 import { CrawlerActivityChart } from '@/features/catalyst/components/crawlers/CrawlerActivityChart'
 import {
@@ -100,6 +101,7 @@ export function CrawlerLogsView(): JSX.Element {
             how you get engines to look. Nested inside, a logs fetch that failed
             or returned nothing hid the explanation along with the data. */}
         <div className="cat-stagger mb-2 flex flex-col gap-2">
+          <AiReadinessCard slug={slug} />
           <CrawlerAccessCard slug={slug} />
           <IndexNowCard slug={slug} />
         </div>
