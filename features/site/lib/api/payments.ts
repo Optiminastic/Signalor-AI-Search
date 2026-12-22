@@ -1,5 +1,7 @@
 import { z } from 'zod'
 
+import { getAuthToken } from '@/lib/auth-token'
+
 import { apiClient } from './client'
 
 /** Backend `dodo_mode` when checkout fails (no secrets). */
@@ -145,12 +147,22 @@ export type CancelSubscriptionResult = z.infer<typeof cancelSubscriptionResponse
 
 // ─── API calls ──────────────────────────────────────────────────────────────
 
+/**
+ * The backend refuses checkout when the signed-in token and the email in the
+ * request name different accounts. Its message ("another account") reads like an
+ * attack to a customer who only signed in twice, so say what to do instead.
+ */
+const ACCOUNT_MISMATCH_MESSAGE =
+  'You appear to be signed in as a different account than the one on this page. Reload the page and try again, or sign out and back in.'
+
 export async function createCheckoutSession(
   email: string,
   plan: string = 'starter',
   opts: { country?: string; currency?: string; partnerCode?: string; brands?: number } = {},
 ): Promise<{ checkout_url: string }> {
   try {
+    // Pin the token to whoever is signed in now, so it names the same account as `email`.
+    await getAuthToken({ fresh: true })
     const { data } = await apiClient.post('/api/payments/create-checkout/', {
       email,
       plan,
@@ -162,7 +174,7 @@ export async function createCheckoutSession(
     return checkoutSessionResponseSchema.parse(data)
   } catch (err: unknown) {
     const ax = err as {
-      response?: { data?: { error?: string; dodo_mode?: string } }
+      response?: { status?: number; data?: { error?: string; dodo_mode?: string } }
       message?: string
     }
     // Only a message the SERVER wrote is fit to show. `ax.message` is axios's
@@ -171,6 +183,7 @@ export async function createCheckoutSession(
     // moment they were trying to pay. Anything without a server message gets
     // copy that says what happened and what to do.
     const msg =
+      (ax.response?.status === 403 ? ACCOUNT_MISMATCH_MESSAGE : undefined) ||
       ax.response?.data?.error ||
       (ax.response
         ? 'We could not start checkout. Please try again.'
