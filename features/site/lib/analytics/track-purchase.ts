@@ -1,12 +1,9 @@
 import { getSubscriptionStatus } from '@/features/site/lib/api/payments'
+import { reportPurchaseConversion, whenAdsReady } from '@/features/site/lib/google-ads'
 
 const TRACKED_KEY_PREFIX = 'signalor-purchase-tracked:'
 /** Plan prices are defined in GBP on the backend (`price_gbp`). */
 const PURCHASE_CURRENCY = 'GBP'
-
-interface DataLayerWindow extends Window {
-  dataLayer?: Record<string, unknown>[]
-}
 
 interface TrackPurchaseOptions {
   email: string
@@ -26,14 +23,14 @@ function markTracked(key: string): void {
   try {
     localStorage.setItem(key, new Date().toISOString())
   } catch {
-    /* storage unavailable: worst case the event fires again on refresh */
+    /* storage unavailable: worst case the conversion is sent again on refresh */
   }
 }
 
 /**
- * Push a GA4-standard `purchase` event to the GTM dataLayer once per
- * subscription. GTM decides which tags (GA4 key event, Google Ads conversion)
- * fire and enforces consent. Never throws: tracking must not break checkout.
+ * Report the Google Ads "Purchase" conversion once per subscription, after
+ * checkout is confirmed. Consent Mode (set up by `GoogleAdsTag`) decides what
+ * Google may store. Never throws: tracking must not break checkout.
  */
 export async function trackPurchase({
   email,
@@ -45,25 +42,14 @@ export async function trackPurchase({
 
   try {
     const status = await getSubscriptionStatus(email)
-    const w = window as DataLayerWindow
-    w.dataLayer = w.dataLayer || []
-    w.dataLayer.push({
-      event: 'purchase',
-      ecommerce: {
-        transaction_id: transactionId,
+    whenAdsReady(() => {
+      markTracked(storageKey)
+      reportPurchaseConversion({
         value: status.limits.price_gbp,
         currency: PURCHASE_CURRENCY,
-        items: [
-          {
-            item_id: status.plan,
-            item_name: status.plan_label,
-            price: status.limits.price_gbp,
-            quantity: 1,
-          },
-        ],
-      },
+        transactionId,
+      })
     })
-    markTracked(storageKey)
   } catch {
     /* swallow: a failed status lookup must not block the post-payment flow */
   }
