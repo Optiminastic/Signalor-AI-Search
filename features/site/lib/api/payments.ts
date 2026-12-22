@@ -215,9 +215,24 @@ export async function getSubscriptionStatus(email: string): Promise<Subscription
   return subscriptionStatusSchema.parse(data)
 }
 
+const checkoutPurchaseSchema = z.object({
+  transaction_id: z.string().min(1),
+  plan: z.string(),
+  /** A free trial started: nothing has been charged yet. */
+  trial: z.boolean(),
+  /** What the checkout charged; null when the backend could not tell yet. */
+  value: z.number().nullable(),
+  currency: z.string().nullable(),
+})
+
+export type CheckoutPurchase = z.infer<typeof checkoutPurchaseSchema>
+
 const verifyCheckoutSchema = z.object({
   is_active: z.boolean(),
   status: z.string(),
+  // Only returned to the holder of the subscription id, once it is active.
+  // Feeds the Google Ads "Purchase" conversion.
+  purchase: checkoutPurchaseSchema.optional(),
 })
 
 export type VerifyCheckoutResult = z.infer<typeof verifyCheckoutSchema>
