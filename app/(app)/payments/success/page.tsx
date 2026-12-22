@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation'
 import { useEffect, useRef, useState } from 'react'
 
 import { CheckCircle2, Loader2 } from '@/features/site/components/icons'
+import { trackPurchase } from '@/features/site/lib/analytics/track-purchase'
 import { startAnalysis } from '@/features/site/lib/api/analyzer'
 import { verifyCheckout } from '@/features/site/lib/api/payments'
 import { useSession } from '@/features/site/lib/auth-client'
@@ -109,6 +110,7 @@ export default function PaymentSuccessPage() {
 
         clearInterval(poll)
         setSlow(false)
+        void trackPurchase({ email: userEmail, subscriptionId: dodoSubscriptionId })
 
         const pending = readPendingAnalysisAfterPayment()
         const emailMatch = pending && pending.email.toLowerCase() === userEmail.toLowerCase()
