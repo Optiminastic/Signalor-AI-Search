@@ -63,8 +63,12 @@ async function fetchToken(): Promise<string | null> {
       credentials: 'include',
       headers: { Accept: 'application/json' },
     })
-    // 401 is the ordinary signed-out case, not an error worth logging.
-    if (!res.ok) return null
+    // 401 is the ordinary signed-out case, not an error worth logging. Drop any
+    // cached token too: it belongs to a session that no longer exists.
+    if (!res.ok) {
+      cached = null
+      return null
+    }
 
     const parsed = tokenResponseSchema.safeParse(await res.json())
     if (!parsed.success) {
@@ -81,18 +85,30 @@ async function fetchToken(): Promise<string | null> {
   }
 }
 
+interface GetAuthTokenOptions {
+  /**
+   * Skip the cache and mint a token for whoever is signed in right now. Use it
+   * before an action that must run as the account on screen, such as checkout:
+   * the cached token can outlive a sign-in change made in the same tab or
+   * another one, and the backend rejects a token that names a different account.
+   */
+  fresh?: boolean
+}
+
 /**
  * A valid bearer token, or `null` when the visitor is signed out or better-auth
  * is unreachable. Callers must treat `null` as "send no Authorization header"
  * rather than as a failure: the backend still accepts anonymous requests until
  * `REQUIRE_VERIFIED_IDENTITY` is switched on.
  */
-export async function getAuthToken(): Promise<string | null> {
+export async function getAuthToken({ fresh = false }: GetAuthTokenOptions = {}): Promise<
+  string | null
+> {
   // The token is authorised by the session cookie, which only exists in the
   // browser. On the server there is nothing to send, so skip the round trip
   // rather than spending one per render to be handed a 401.
   if (typeof window === 'undefined') return null
-  if (cached && Date.now() < cached.expiresAt - REFRESH_MARGIN_MS) return cached.token
+  if (!fresh && cached && Date.now() < cached.expiresAt - REFRESH_MARGIN_MS) return cached.token
   if (inFlight) return inFlight
 
   inFlight = fetchToken().finally(() => {
