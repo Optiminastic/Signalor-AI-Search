@@ -86,6 +86,24 @@ const protectedRoutes = [
   '/profile',
   '/settings',
 ]
+// The purchase-page host (get.signalor.ai) is a landing page only. Its API calls
+// (auth, backend) are not CORS-enabled for it, and a session cookie is tied to one
+// host, so signing up or using the app there fails or leaves the user signed in on
+// the wrong domain. App routes on that host go to the main site instead, with the
+// query string intact so ad click ids (gclid) and UTM tags survive the hop.
+const GET_HOST_APP_PATHS = [...protectedRoutes, '/sign-in', '/sign-up']
+
+function isGetHostAppPath(pathname: string): boolean {
+  return GET_HOST_APP_PATHS.some(path => pathname === path || pathname.startsWith(`${path}/`))
+}
+
+function getHostAppRedirect(request: NextRequest): NextResponse | null {
+  if (!isGetHost(request.headers.get('host'))) return null
+  const { pathname, search } = request.nextUrl
+  if (!isGetHostAppPath(pathname)) return null
+  return NextResponse.redirect(new URL(`${pathname}${search}`, env.NEXT_PUBLIC_APP_URL))
+}
+
 // /sign-in and /sign-up are deliberately NOT gated, and a visitor who already
 // holds a session cookie is deliberately NOT redirected away from them.
 //
@@ -142,6 +160,9 @@ export async function middleware(
   // Before any redirect: a bot that gets bounced from /dashboard still visited
   // the site, and that visit is exactly what Crawler Logs is measuring.
   reportCrawlerHit(request, event)
+
+  const appRedirect = getHostAppRedirect(request)
+  if (appRedirect) return appRedirect
 
   const sessionCookie = getSessionCookie(request)
 

@@ -20,6 +20,6 @@ export default defineConfig({
     exclude: ['node_modules/**', '.next/**'],
     // lib/env.ts validates on import and throws without a full secret set, so
     // importing anything that touches it (middleware, auth) would fail here.
-    env: { SKIP_ENV_VALIDATION: '1' },
+    env: { SKIP_ENV_VALIDATION: '1', NEXT_PUBLIC_APP_URL: 'https://signalor.ai' },
   },
 })
