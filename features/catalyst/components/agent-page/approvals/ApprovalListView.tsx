@@ -1,3 +1,5 @@
+'use client'
+
 import {
   CircleCheck,
   CircleX,
@@ -7,25 +9,35 @@ import {
   UserPlus,
   type LucideIcon,
 } from 'lucide-react'
+import { useState } from 'react'
 
 import {
+  awaitingCount,
   splitResults,
   type ActionResult,
   type NeedsContactItem,
 } from '@/features/catalyst/agent-approvals'
 import {
+  filterOptions,
+  matchesFilter,
+  type ApprovalFilter,
+} from '@/features/catalyst/approval-filters'
+import {
   approvalSummary,
   SECTION_IDS,
   splitPending,
   splitSettled,
-  type DraftGroup,
 } from '@/features/catalyst/approval-groups'
 import {
   MUTED_TEXT,
   SECONDARY_BUTTON,
   SECTION_TITLE,
 } from '@/features/catalyst/components/agent-page/approvals/approval-styles'
+import { ApprovalCard } from '@/features/catalyst/components/agent-page/approvals/ApprovalCard'
+import { ApprovalFilters } from '@/features/catalyst/components/agent-page/approvals/ApprovalFilters'
 import { ApprovalRow } from '@/features/catalyst/components/agent-page/approvals/ApprovalRow'
+import { ApprovalsEmpty } from '@/features/catalyst/components/agent-page/approvals/ApprovalsEmpty'
+import { ApprovalsHeader } from '@/features/catalyst/components/agent-page/approvals/ApprovalsHeader'
 import { ApprovalSummary } from '@/features/catalyst/components/agent-page/approvals/ApprovalSummary'
 import { NeedsContactRow } from '@/features/catalyst/components/agent-page/approvals/NeedsContactRow'
 import type { ContactChoice } from '@/lib/api/agent-mode-activity'
@@ -134,29 +146,24 @@ function DraftRows({
 }
 
 interface PendingSectionProps {
-  groups: DraftGroup[]
+  drafts: AgentAction[]
   onOpen: (id: string) => void
 }
 
-/** Drafts the owner still has to decide on, one sub-list per type. */
-function PendingSection({ groups, onOpen }: PendingSectionProps): JSX.Element {
+/** Drafts the owner still has to decide on, as cards that open the full draft. */
+function PendingSection({ drafts, onOpen }: PendingSectionProps): JSX.Element {
   return (
     <section id={SECTION_IDS.approve} aria-label="Waiting for you" className="scroll-mt-4">
       <SectionTitle icon={Inbox}>Waiting for you</SectionTitle>
-      {groups.length === 0 && (
+      {drafts.length === 0 ? (
         <p className={`mt-2 ${MUTED_TEXT}`}>Nothing is waiting for your approval.</p>
+      ) : (
+        <ul className="mt-2 flex flex-col gap-2">
+          {drafts.map(action => (
+            <ApprovalCard key={action.id} action={action} onOpen={onOpen} />
+          ))}
+        </ul>
       )}
-      {groups.map(group => (
-        <div key={group.key} className="mt-3">
-          <h4 className="flex items-center gap-2 text-[12.5px] text-[var(--cat-ink-2)]">
-            {group.label}
-            <span className="rounded-sm bg-[var(--cat-hover)] px-1.5 text-[11px] font-semibold text-[var(--cat-ink)] tabular-nums">
-              {group.actions.length}
-            </span>
-          </h4>
-          <DraftRows actions={group.actions} onOpen={onOpen} />
-        </div>
-      ))}
     </section>
   )
 }
@@ -219,18 +226,6 @@ function ResultsSection({
   )
 }
 
-function EmptyState(): JSX.Element {
-  return (
-    <div className="flex flex-col gap-1.5">
-      <p className="text-[13px] font-medium text-[var(--cat-ink)]">Nothing to approve yet</p>
-      <p className={MUTED_TEXT}>
-        When the agent drafts an outreach email or an article, it appears here first. Nothing is
-        sent or published until you approve that exact draft.
-      </p>
-    </div>
-  )
-}
-
 function isEmpty(data: ApprovalListViewProps['data']): boolean {
   const nothing = data.pending.length === 0 && data.results.length === 0
   return nothing && (data.needsContact ?? []).length === 0 && !data.resultsError
@@ -262,16 +257,27 @@ function Finished({
   )
 }
 
-/** The list: a summary, then what needs the owner, what is going out, and what happened. */
-function ListSections({ data, onOpen, contact }: ApprovalListViewProps): JSX.Element {
-  const needsContact = data.needsContact ?? []
-  const { attention, settled } = splitResults(data.results)
-  const { toApprove, goingOut } = splitPending(data.pending)
+/** Every action kind on the tab, for the type filters. */
+function kindsOf(data: ApprovalListViewProps['data']): string[] {
+  return [...data.pending.map(a => a.kind), ...data.results.map(r => r.kind)]
+}
+
+interface FilteredProps extends ApprovalListViewProps {
+  filter: ApprovalFilter
+}
+
+/** The sections for one filter: what needs the owner, what is going out, what happened. */
+function ListSections({ data, onOpen, contact, filter }: FilteredProps): JSX.Element {
+  // Sites missing a contact are outreach, so they show under All and Outreach emails.
+  const needsContact = filter === 'all' || filter === 'email' ? (data.needsContact ?? []) : []
+  const pending = data.pending.filter(a => matchesFilter(filter, a.kind))
+  const { attention, settled } = splitResults(
+    data.results.filter(r => matchesFilter(filter, r.kind)),
+  )
+  const { toApprove, goingOut } = splitPending(pending)
   return (
     <div className="flex flex-col gap-6">
-      <ApprovalSummary
-        items={approvalSummary({ pending: data.pending, attention, needsContact })}
-      />
+      <ApprovalSummary items={approvalSummary({ pending, attention, needsContact })} />
       {needsContact.length > 0 && contact && (
         <NeedsInputSection items={needsContact} contact={contact} />
       )}
@@ -285,7 +291,7 @@ function ListSections({ data, onOpen, contact }: ApprovalListViewProps): JSX.Ele
           onOpen={onOpen}
         />
       )}
-      <PendingSection groups={toApprove} onOpen={onOpen} />
+      <PendingSection drafts={toApprove.flatMap(group => group.actions)} onOpen={onOpen} />
       {goingOut.length > 0 && <GoingOutSection actions={goingOut} onOpen={onOpen} />}
       <Finished settled={settled} onOpen={onOpen} />
       {data.resultsError && (
@@ -297,8 +303,23 @@ function ListSections({ data, onOpen, contact }: ApprovalListViewProps): JSX.Ele
   )
 }
 
-/** The Approvals tab's list: owner input first, then unknown outcomes, drafts, results. */
-export function ApprovalListView(props: ApprovalListViewProps): JSX.Element {
+/** The loaded tab: nothing at all, or the type filters over the sections. */
+function ListBody(props: ApprovalListViewProps): JSX.Element {
+  const [filter, setFilter] = useState<ApprovalFilter>('all')
+  if (isEmpty(props.data)) return <ApprovalsEmpty />
+  return (
+    <>
+      <ApprovalFilters
+        options={filterOptions(kindsOf(props.data))}
+        value={filter}
+        onChange={setFilter}
+      />
+      <ListSections {...props} filter={filter} />
+    </>
+  )
+}
+
+function ListState(props: ApprovalListViewProps): JSX.Element {
   const { data, onReload } = props
   if (data.isLoading) {
     return (
@@ -308,6 +329,17 @@ export function ApprovalListView(props: ApprovalListViewProps): JSX.Element {
     )
   }
   if (data.error) return <LoadError message={data.error} onReload={onReload} />
-  if (isEmpty(data)) return <EmptyState />
-  return <ListSections {...props} />
+  return <ListBody {...props} />
+}
+
+/** The Approvals tab: its header, then owner input, unknown outcomes, drafts and results. */
+export function ApprovalListView(props: ApprovalListViewProps): JSX.Element {
+  const { data } = props
+  const loaded = !data.isLoading && !data.error
+  return (
+    <div className="flex flex-col gap-5">
+      <ApprovalsHeader waiting={loaded ? awaitingCount(data.pending) : null} />
+      <ListState {...props} />
+    </div>
+  )
 }

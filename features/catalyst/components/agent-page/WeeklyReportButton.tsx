@@ -4,12 +4,11 @@ import { useSearchParams } from 'next/navigation'
 import { useState } from 'react'
 
 import { AgentRichText } from '@/features/catalyst/components/agent-page/AgentRichText'
+import { TOP_BAR_CHIP } from '@/features/catalyst/components/agent-page/top-bar-styles'
 import { useWeeklyReports } from '@/hooks/useWeeklyReports'
 import type { WeeklyReports } from '@/lib/api/agent-mode-weekly-reports'
 import { CalendarDays } from '@/lib/icons'
 
-const CHIP =
-  'flex h-[34px] items-center gap-1.5 rounded-md border border-[var(--cat-card-border)] bg-[var(--cat-content)]/85 px-3 text-[13px] text-[var(--cat-ink-2)] backdrop-blur-sm hover:text-[var(--cat-ink)]'
 const PANEL =
   'absolute right-0 z-50 mt-2 max-h-[75vh] w-[min(560px,calc(100vw-2rem))] overflow-y-auto rounded-xl border border-[var(--cat-card-border)] bg-[var(--cat-content)] p-5 shadow-lg'
 const CURRENT = 'current'
@@ -99,7 +98,12 @@ export function WeeklyReportButton({ orgSlug }: WeeklyReportButtonProps): JSX.El
   const [open, setOpen] = useState(Boolean(linked))
   return (
     <div className="relative">
-      <button type="button" className={CHIP} onClick={() => setOpen(o => !o)} aria-expanded={open}>
+      <button
+        type="button"
+        className={TOP_BAR_CHIP}
+        onClick={() => setOpen(o => !o)}
+        aria-expanded={open}
+      >
         <CalendarDays size={15} /> Weekly report
       </button>
       {open && (

@@ -1,5 +1,6 @@
 import { z } from 'zod'
 
+import { dashboardCardSchema, type DashboardCard } from '@/lib/api/agent-mode-cards'
 import { agentModeRequest, programPath } from '@/lib/api/agent-mode-request'
 
 /** Agent mode chat: one conversation per brand, answered by ranking-be's agent. */
@@ -17,6 +18,8 @@ const chatMessageSchema = z
         ok: z.boolean().catch(true),
         stat: z.string().optional(),
         task_ids: z.array(z.number()).optional(),
+        // A card that does not match a known shape is dropped; the reply still shows.
+        card: dashboardCardSchema.optional().catch(undefined),
       }),
     ),
     // How long a finished reply took; null while it is being written.
@@ -38,6 +41,8 @@ const chatMessageSchema = z
     durationMs: m.duration_ms,
     /** Tasks a drafting tool started for this reply, shown as live cards under it. */
     cardTaskIds: m.tool_trace.flatMap(t => t.task_ids ?? []),
+    /** What the Agent read from the dashboard for this reply, shown as cards under it. */
+    dashboardCards: m.tool_trace.flatMap((t): DashboardCard[] => (t.card ? [t.card] : [])),
   }))
 
 const chatEnvelope = z.object({ messages: z.array(chatMessageSchema) })
@@ -79,13 +84,25 @@ export interface ChatTurnOptions {
 
 export const DEFAULT_TURN: ChatTurnOptions = { think: false, search: false }
 
+/** The dashboard page a new chat was opened from; the server ignores names it does not know. */
+export interface ChatOrigin {
+  page: string
+  item?: number
+}
+
+interface StartChatOptions {
+  turn?: ChatTurnOptions
+  origin?: ChatOrigin | null
+}
+
 /** Starts a new chat with its first question; returns the chat and its thread. */
 export async function startChat(
   orgSlug: string,
   message: string,
-  turn: ChatTurnOptions = DEFAULT_TURN,
+  { turn = DEFAULT_TURN, origin = null }: StartChatOptions = {},
 ): Promise<{ chat: AgentChatSummary; messages: AgentChatMessage[] }> {
-  const options = { method: 'POST' as const, body: { message, ...turn } }
+  const body = { message, ...turn, ...(origin ?? {}) }
+  const options = { method: 'POST' as const, body }
   const data = await agentModeRequest(programPath(orgSlug, 'chats'), startedEnvelope, options)
   return { chat: data.conversation, messages: data.messages }
 }

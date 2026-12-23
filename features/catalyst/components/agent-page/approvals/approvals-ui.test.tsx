@@ -112,7 +112,7 @@ describe('Approvals list', () => {
     const html = renderToStaticMarkup(
       <ApprovalListView data={data} onOpen={noop} onReload={noop} />,
     )
-    expect(html).toContain('Nothing to approve yet')
+    expect(html).toContain('all caught up')
     expect(html).toContain('Nothing is')
   })
 

@@ -3,12 +3,11 @@
 import Link from 'next/link'
 import { useState } from 'react'
 
+import { TOP_BAR_CHIP } from '@/features/catalyst/components/agent-page/top-bar-styles'
 import type { AgentChatSummary } from '@/lib/api/agent-mode-chat'
 import { ChevronDown, MessageSquare } from '@/lib/icons'
 
 const MAX_LISTED = 20
-const CHIP =
-  'flex h-[34px] items-center gap-1.5 rounded-md border border-[var(--cat-card-border)] bg-[var(--cat-content)]/85 px-3 text-[13px] text-[var(--cat-ink-2)] backdrop-blur-sm hover:text-[var(--cat-ink)]'
 const PANEL =
   'absolute right-0 z-50 mt-2 max-h-[60vh] w-[300px] overflow-y-auto rounded-xl border border-[var(--cat-card-border)] bg-[var(--cat-content)] p-1 shadow-lg'
 
@@ -60,7 +59,12 @@ export function AgentChatHistory({
   const [open, setOpen] = useState(false)
   return (
     <div className="relative">
-      <button type="button" className={CHIP} onClick={() => setOpen(o => !o)} aria-expanded={open}>
+      <button
+        type="button"
+        className={TOP_BAR_CHIP}
+        onClick={() => setOpen(o => !o)}
+        aria-expanded={open}
+      >
         <MessageSquare size={15} /> History <ChevronDown size={14} />
       </button>
       {open && (

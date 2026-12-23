@@ -147,7 +147,7 @@ function moveFocus(event: KeyboardEvent<HTMLDivElement>, onChange: (tab: BoardTa
 const GROUPS: { label: string; tabs: BoardTab[] }[] = [
   { label: 'Needs you', tabs: ['approvals'] },
   { label: 'Content', tabs: ['articles', 'guest', 'social', 'business'] },
-  { label: 'Results', tabs: ['tracking', 'prompts', 'indexing', 'keywords'] },
+  { label: 'Results', tabs: ['prompts', 'indexing', 'tracking', 'keywords'] },
   { label: 'Agent', tabs: ['activity', 'runs'] },
 ]
 
@@ -163,6 +163,31 @@ const ICONS: Record<BoardTab, LucideIcon> = {
   activity: Activity,
   runs: Play,
   business: Building2,
+}
+
+// The selected tab is a soft fill with an accent bar on its leading edge. Keyboard focus
+// is an inset ring, so a focused tab never looks like an outlined button.
+const TAB =
+  'relative flex h-8 shrink-0 items-center gap-2 rounded-md px-2.5 text-left text-[13px] whitespace-nowrap transition-colors focus-visible:ring-2 focus-visible:ring-[#e04a3d]/60 focus-visible:outline-none focus-visible:ring-inset md:w-full'
+const TAB_ON = 'bg-[var(--cat-hover)] font-semibold text-[var(--cat-ink)]'
+const TAB_OFF = 'text-[var(--cat-ink-2)] hover:bg-[var(--cat-hover)] hover:text-[var(--cat-ink)]'
+
+type CountKey = 'articles' | 'guest' | 'keywords' | 'social' | 'business'
+
+/** Which badge count each tab shows, and how it is read out. */
+const WAITING: Partial<Record<BoardTab, { count: CountKey; label: string }>> = {
+  articles: { count: 'articles', label: 'article drafts to review' },
+  guest: { count: 'guest', label: 'guest posts waiting for you' },
+  keywords: { count: 'keywords', label: 'new keyword gaps' },
+  social: { count: 'social', label: 'post drafts to review' },
+  business: { count: 'business', label: 'business listing to create' },
+}
+
+/** The count beside a tab, when that tab has something waiting. */
+function TabCounts({ id, badges }: { id: BoardTab; badges: BoardBadges }): JSX.Element | null {
+  if (id === 'approvals') return <TabBadges badges={badges} />
+  const waiting = WAITING[id]
+  return waiting ? <CountBadge count={badges[waiting.count]} label={waiting.label} /> : null
 }
 
 interface TabButtonProps {
@@ -185,26 +210,22 @@ function TabButton({ tab, selected, badges, onChange }: TabButtonProps): JSX.Ele
       // Roving tabindex: only the selected tab is a Tab stop; arrows move within.
       tabIndex={selected ? 0 : -1}
       onClick={() => onChange(tab.id)}
-      className={`flex h-8 w-full shrink-0 items-center gap-2 rounded-md px-2 text-left text-[13px] whitespace-nowrap transition-colors focus-visible:ring-2 focus-visible:ring-[#e04a3d] focus-visible:outline-none ${
-        selected
-          ? 'bg-[var(--cat-hover)] font-semibold text-[var(--cat-ink)]'
-          : 'text-[var(--cat-ink-2)] hover:bg-[var(--cat-hover)] hover:text-[var(--cat-ink)]'
-      }`}
+      className={`${TAB} ${selected ? TAB_ON : TAB_OFF}`}
     >
-      <Icon size={15} strokeWidth={1.8} aria-hidden="true" className="shrink-0" />
+      {selected && (
+        <span
+          aria-hidden
+          className="absolute inset-y-1.5 left-0 hidden w-0.5 rounded-full bg-[#e04a3d] md:block"
+        />
+      )}
+      <Icon
+        size={15}
+        strokeWidth={selected ? 2 : 1.8}
+        aria-hidden="true"
+        className={`shrink-0 ${selected ? 'text-primary-ink' : ''}`}
+      />
       <span className="flex-1">{tab.label}</span>
-      {tab.id === 'approvals' && <TabBadges badges={badges} />}
-      {tab.id === 'articles' && (
-        <CountBadge count={badges.articles} label="article drafts to review" />
-      )}
-      {tab.id === 'guest' && (
-        <CountBadge count={badges.guest} label="guest posts waiting for you" />
-      )}
-      {tab.id === 'keywords' && <CountBadge count={badges.keywords} label="new keyword gaps" />}
-      {tab.id === 'social' && <CountBadge count={badges.social} label="post drafts to review" />}
-      {tab.id === 'business' && (
-        <CountBadge count={badges.business} label="business listing to create" />
-      )}
+      <TabCounts id={tab.id} badges={badges} />
     </button>
   )
 }
@@ -217,14 +238,14 @@ export function BoardTabs({ value, onChange, badges }: BoardTabsProps): JSX.Elem
       aria-label="Agent board"
       aria-orientation="vertical"
       onKeyDown={event => moveFocus(event, onChange)}
-      className="flex flex-col gap-4"
+      className="flex gap-1 overflow-x-auto pb-2 [scrollbar-width:none] md:flex-col md:gap-5 md:overflow-visible md:pb-0"
     >
       {GROUPS.map(group => {
         const tabs = TABS.filter(t => group.tabs.includes(t.id) && !HIDDEN_TABS.has(t.id))
         if (tabs.length === 0) return null
         return (
-          <div key={group.label} role="presentation" className="flex flex-col gap-0.5">
-            <p className="px-2 pb-1 text-[11px] font-semibold tracking-wider text-[var(--cat-ink-3)] uppercase">
+          <div key={group.label} role="presentation" className="flex gap-1 md:flex-col md:gap-0.5">
+            <p className="hidden px-2.5 pb-1.5 text-[10.5px] font-semibold tracking-[0.08em] text-[var(--cat-ink-3)] uppercase md:block">
               {group.label}
             </p>
             {tabs.map(tab => (

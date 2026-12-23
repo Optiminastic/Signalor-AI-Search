@@ -24,7 +24,7 @@ export function AgentRecentChats({ chats, href }: RecentChatsProps): JSX.Element
       <h2 className="mb-2 text-[11px] font-semibold tracking-wider text-[var(--cat-ink-3)] uppercase">
         Recent chats
       </h2>
-      <ul className="divide-y divide-[var(--cat-border)] overflow-hidden rounded-xl border border-[var(--cat-border)] bg-[var(--cat-content)]/85">
+      <ul className="divide-y divide-[var(--cat-border)] overflow-hidden rounded-xl border border-[var(--cat-border)] bg-[var(--cat-card)]">
         {chats.slice(0, MAX_RECENT).map(chat => (
           <li key={chat.id}>
             <Link

@@ -1390,16 +1390,6 @@
 
 /* Agent mode docked layout: the chat slides from the centre into a left column
    and the live activity canvas rises in on the right. */
-@keyframes cat-agent-dock {
-  from {
-    opacity: 0.4;
-    transform: translateX(min(30vw, 420px)) scale(0.98);
-  }
-  to {
-    opacity: 1;
-    transform: none;
-  }
-}
 @keyframes cat-agent-canvas {
   from {
     opacity: 0;
@@ -1440,8 +1430,20 @@
     transform: rotate(360deg);
   }
 }
-.cat-agent-dock {
-  animation: cat-agent-dock 0.7s cubic-bezier(0.22, 1, 0.36, 1) both;
+/* The chat's one entrance: a short fade and 4px rise for the conversation, each new
+   message and the working line. Small and quick, so nothing slides across the screen. */
+@keyframes cat-agent-enter {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.cat-agent-enter {
+  animation: cat-agent-enter 0.22s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 .cat-agent-canvas {
   animation: cat-agent-canvas 0.7s cubic-bezier(0.22, 1, 0.36, 1) 0.2s both;
@@ -1585,7 +1587,7 @@
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .cat-agent-dock,
+  .cat-agent-enter,
   .cat-agent-canvas,
   .cat-agent-step,
   .cat-agent-step-live,

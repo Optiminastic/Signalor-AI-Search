@@ -26,7 +26,7 @@ export function AgentChatPanel({ orgSlug, brandName, chat }: AgentChatPanelProps
   return (
     <section
       aria-label="Conversation"
-      className="cat-agent-dock flex min-h-0 w-full flex-1 flex-col"
+      className="cat-agent-enter flex min-h-0 w-full flex-1 flex-col"
     >
       <header className={`${COLUMN} flex items-center justify-between gap-3 pt-2 pb-3`}>
         <div className="flex min-w-0 items-center gap-2.5">
@@ -40,19 +40,16 @@ export function AgentChatPanel({ orgSlug, brandName, chat }: AgentChatPanelProps
         </div>
         <BoardLauncher />
       </header>
-      <div className="flex min-h-0 flex-1 flex-col overflow-y-auto">
-        <div className={`${COLUMN} flex flex-1 flex-col`}>
-          <AgentThread
-            messages={chat.messages}
-            error={chat.error}
-            onAsk={chat.send}
-            busy={chat.thinking}
-          />
-        </div>
-      </div>
+      <AgentThread
+        column={COLUMN}
+        messages={chat.messages}
+        error={chat.error}
+        onAsk={chat.send}
+        busy={chat.thinking}
+      />
       <div className={`${COLUMN} shrink-0 pt-2 pb-3`}>
         <AgentComposer orgSlug={orgSlug} onSend={chat.send} disabled={chat.thinking} />
-        <p className="mt-1.5 text-center text-[10.5px] text-[var(--cat-ink-3)]">
+        <p className="mt-2 text-center text-[11px] text-[var(--cat-ink-3)]">
           Replies are generated and can be wrong. Nothing is sent without your approval.
         </p>
       </div>

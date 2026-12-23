@@ -95,6 +95,20 @@ const FOLLOW_UPS: Record<string, string[]> = {
   get_progress: ['What worked best so far?', 'What should I do next?'],
   get_activity: ['Did any of it work?', 'What is the agent doing next?'],
   propose_article_edit: ['Make it friendlier', 'Shorten the introduction'],
+  // One entry per dashboard area the reply read (see cardToolKeys).
+  'read_dashboard:visibility': ['Why did my AI visibility change?', 'Which prompts am I losing?'],
+  'read_dashboard:prompts': [
+    'What would get us named for the weakest prompt?',
+    'Which sites do AI engines cite instead of us?',
+  ],
+  'read_dashboard:competitors': ['Where does the top competitor beat us?'],
+  'read_dashboard:recommendations': ['Which fix has the biggest impact?'],
+  'read_dashboard:tasks': ['Which task should I do first?'],
+  'read_dashboard:analytics': ['Which pages bring the most traffic?'],
+  'read_dashboard:content': ['Which topic should we write next?'],
+  'read_dashboard:site_audit': ['Which pages need the most work?'],
+  'read_dashboard:crawlers': ['Are AI crawlers reaching my key pages?'],
+  'read_dashboard:backlinks': ['How do our backlinks compare with competitors?'],
   get_article: ['What would make this article stronger?'],
 }
 

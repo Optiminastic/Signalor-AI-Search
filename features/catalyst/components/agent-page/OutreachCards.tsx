@@ -28,7 +28,7 @@ export function OutreachCards({ taskIds, onGrow }: OutreachCardsProps): JSX.Elem
     <div className="mt-3 flex flex-col gap-2">
       <p className="flex items-center gap-2 text-[12.5px] text-[var(--cat-ink-3)]">
         <DraftingCompass size={14} strokeWidth={1.8} aria-hidden className="shrink-0" />
-        <span className={progress.working ? 'cat-agent-shimmer' : ''}>{progress.text}</span>
+        <span className={progress.working ? 'cat-agent-pulse' : ''}>{progress.text}</span>
       </p>
       <ul className="divide-y divide-[var(--cat-border)] overflow-hidden rounded-xl border border-[var(--cat-border)] bg-[var(--cat-card)]">
         {cards.map(card => (
