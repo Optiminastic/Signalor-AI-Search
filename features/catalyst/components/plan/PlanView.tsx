@@ -39,8 +39,6 @@ function Toolbar({ page }: { page: PlanPage }): JSX.Element {
       onFilter={page.setFilter}
       showStats={page.showStats}
       onShowStats={page.setShowStats}
-      simulating={page.simulated !== null}
-      onToggleSimulator={page.toggleSimulator}
       onImport={page.importFile}
       onExport={page.exportCsv}
       onAdd={() => page.setAdding(true)}

@@ -32,7 +32,6 @@ export interface PlanPage {
   pickup: Pickup | null
   simulated: PillarLags | null
   setSimulated: (lags: PillarLags | null) => void
-  toggleSimulator: () => void
   view: PlanViewMode
   setView: (view: PlanViewMode) => void
   showStats: boolean
@@ -137,7 +136,6 @@ export function usePlanPage(): PlanPage {
     pickup: pickup.data,
     simulated,
     setSimulated,
-    toggleSimulator: () => setSimulated(simulated ? null : learned.lags),
     view,
     setView,
     showStats,

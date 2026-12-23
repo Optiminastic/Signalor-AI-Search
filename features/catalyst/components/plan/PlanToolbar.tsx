@@ -8,7 +8,7 @@ import { PlanSwitch } from '@/features/catalyst/components/plan/PlanSwitch'
 import { PrimaryButton } from '@/features/catalyst/components/PrimaryButton'
 import { ToolbarSelect } from '@/features/catalyst/components/ToolbarSelect'
 import { PLAN_FILTERS, type PlanFilter } from '@/features/catalyst/plan/plan-view-model'
-import { ArrowUp, Download, Plus, SlidersHorizontal } from '@/lib/icons'
+import { ArrowUp, Download, Plus } from '@/lib/icons'
 
 export type PlanViewMode = 'forecast' | 'sow' | 'master'
 
@@ -19,8 +19,6 @@ interface PlanToolbarProps {
   onFilter: (filter: PlanFilter) => void
   showStats: boolean
   onShowStats: (show: boolean) => void
-  simulating: boolean
-  onToggleSimulator: () => void
   onImport: (file: File) => void
   onExport: () => void
   onAdd: () => void
@@ -84,15 +82,6 @@ export function PlanToolbar(p: PlanToolbarProps): JSX.Element {
             onChange={p.onFilter}
           />
         )}
-        <button
-          type="button"
-          onClick={p.onToggleSimulator}
-          aria-pressed={p.simulating}
-          className={`${PLAN_OUTLINE_BUTTON} ${p.simulating ? 'border-[#e04a3d] text-[#c13b2f] dark:text-[#ef6a5e]' : ''}`}
-        >
-          <SlidersHorizontal size={14} strokeWidth={2} />
-          Simulate lag
-        </button>
         <span className="mx-1 hidden h-5 w-px bg-[var(--cat-card-border)] sm:block" aria-hidden />
         <PlanSwitch label="Show statistics" on={p.showStats} onChange={p.onShowStats} />
       </div>
