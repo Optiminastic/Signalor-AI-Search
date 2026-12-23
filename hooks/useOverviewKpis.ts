@@ -49,7 +49,7 @@ const COPY: KpiCopy[] = [
   {
     key: 'visibility',
     label: 'AI visibility',
-    help: 'Share of tracked AI answers in this period that mention you.',
+    help: 'Share of tracked AI answers this period that mention your brand (including aliases). One prompt checked on one AI engine counts as one answer.',
     unit: '%',
     changeUnit: 'pts',
     comparedWith: VS_PERIOD,
@@ -57,7 +57,7 @@ const COPY: KpiCopy[] = [
   {
     key: 'sov',
     label: 'Share of voice',
-    help: 'Your share of all brand mentions in the tracked AI answers this period: you and your tracked competitors together make 100%. Same number as your row in the Leaderboard.',
+    help: 'Your share of all brand mentions across tracked AI answers this period. You and your tracked competitors total 100%, matching your row in the Competitors leaderboard. Cite-only answers do not count.',
     unit: '%',
     changeUnit: 'pts',
     comparedWith: VS_PERIOD,
@@ -65,7 +65,7 @@ const COPY: KpiCopy[] = [
   {
     key: 'citations',
     label: 'Citation share',
-    help: 'Sources on your site, as a share of all sources cited in the tracked answers.',
+    help: 'Links to your domain as a share of all sources cited across tracked AI answers this period.',
     unit: '%',
     changeUnit: 'pts',
     comparedWith: VS_PERIOD,
@@ -73,7 +73,7 @@ const COPY: KpiCopy[] = [
   {
     key: 'sentiment',
     label: 'Sentiment',
-    help: 'How positively AI describes you, 0 to 100, over the answers that mention you. 50 is neutral.',
+    help: 'How positively AI describes your brand across answers that mention it this period, scored 0 to 100 (0 = negative, 50 = neutral, 100 = positive).',
     unit: '',
     changeUnit: 'pts',
     comparedWith: VS_PERIOD,
@@ -81,7 +81,7 @@ const COPY: KpiCopy[] = [
   {
     key: 'traffic',
     label: 'AI traffic',
-    help: 'Visits referred by ChatGPT, Perplexity, Gemini, Claude and Copilot (Google Analytics).',
+    help: 'Sessions referred from ChatGPT, Perplexity, Gemini, Claude and Copilot, tracked via Google Analytics.',
     unit: '',
     changeUnit: 'visits',
     comparedWith: 'Google Analytics',

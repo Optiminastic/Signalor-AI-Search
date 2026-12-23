@@ -9,7 +9,7 @@ import { useBrandPath } from '@/hooks/useBrandPath'
 import type { PageFinding, PageSection } from '@/lib/api/content-sections'
 import { ArrowLeft, Check, Pencil } from '@/lib/icons'
 
-import { countStatuses, finalText, statusOf } from './edit-choices'
+import { countStatuses, finalText, isEdited, statusOf } from './edit-choices'
 import { EditRow } from './EditRow'
 import { gapsLabel, sectionNumber } from './preview-map'
 import { FixesStrip, type SectionApply } from './SectionCard'
@@ -66,7 +66,9 @@ function Header({ props, view, onView }: HeaderProps): JSX.Element {
           </span>
           {section.heading}
         </h3>
-        <Segmented options={VIEWS} value={view} onChange={onView} label="Show the section as" />
+        {section.edits.length > 0 && (
+          <Segmented options={VIEWS} value={view} onChange={onView} label="Show the section as" />
+        )}
       </div>
       <div className="flex flex-wrap items-center gap-1.5">
         <FormatChip label={section.format_label} />
@@ -79,11 +81,17 @@ function Header({ props, view, onView }: HeaderProps): JSX.Element {
   )
 }
 
-/** Preview: the whole section with the changes that would go on the site in place. */
+/** Preview: the whole section as it would read with every change not skipped in place
+ * (the owner's own wording where they edited one). */
 function previewSection(section: PageSection, choices: EditChoices): PageSection {
   const kept = section.edits
-    .filter(e => ['accepted', 'applied'].includes(statusOf(choices.lookup(e))))
-    .map(e => ({ ...e, proposed: finalText(e, choices.lookup(e)), segments: [] }))
+    .filter(e => statusOf(choices.lookup(e)) !== 'skipped')
+    .map(e => {
+      const choice = choices.lookup(e)
+      const text = finalText(e, choice)
+      const segments = isEdited(e, choice) ? [{ kind: 'text' as const, text }] : e.segments
+      return { ...e, proposed: text, segments }
+    })
   return { ...section, edits: kept }
 }
 
@@ -95,8 +103,16 @@ interface BodyProps {
 
 function Body({ props, view, editing }: BodyProps): JSX.Element {
   const { section, choices, readOnly } = props
-  if (view === 'preview' || section.edits.length === 0) {
-    return <SectionContent section={previewSection(section, choices)} />
+  if (section.edits.length === 0) return <SectionContent section={section} />
+  if (view === 'preview') {
+    return (
+      <>
+        <p className="px-5 pt-3 text-[12px] text-[var(--cat-ink-3)]">
+          How this section reads with the changes in place. Skipped changes are left out.
+        </p>
+        <SectionContent section={previewSection(section, choices)} final />
+      </>
+    )
   }
   return (
     <div className="divide-y divide-[var(--cat-border-soft)] px-5">

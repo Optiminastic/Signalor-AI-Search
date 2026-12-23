@@ -27,15 +27,15 @@ const PROFILE = brandProfileSchema.parse({
 describe('onboarding brand profile fields', () => {
   it('shows the saved profile as editable text', () => {
     const v = toValues(PROFILE)
-    expect(v.markets).toBe('US, UK')
+    expect(v.markets).toBe('United States')
     expect(v.competitors).toBe('Accenture, https://accenture.com\nInfosys')
   })
 
   it('round-trips edits and keeps fields the form does not show', () => {
-    const values = { ...toValues(PROFILE), products: 'Cloud\n\n Data ', markets: 'US,India' }
+    const values = { ...toValues(PROFILE), products: 'Cloud\n\n Data ', markets: 'India' }
     const s = toSections(values, PROFILE)
     expect(s.canonical_facts).toEqual({ products: ['Cloud', 'Data'], country: 'IN' })
-    expect(s.audience?.target_markets).toEqual(['US', 'India'])
+    expect(s.audience?.target_markets).toEqual(['India'])
     expect(s.positioning?.one_liner).toBe('keep me')
     expect(s.identity?.url).toBe('https://ltm.com')
     expect(s.competitors).toEqual([

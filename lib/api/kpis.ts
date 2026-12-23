@@ -14,6 +14,9 @@ const leaderSchema = z.object({
   url: z.string(),
   is_you: z.boolean(),
   visibility: z.number().nullable(),
+  /** The counts behind `visibility` (older backends do not send them). */
+  naming: z.number().optional(),
+  answers: z.number().optional(),
 })
 export type VisibilityLeader = z.infer<typeof leaderSchema>
 

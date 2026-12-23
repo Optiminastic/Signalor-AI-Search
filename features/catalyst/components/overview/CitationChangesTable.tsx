@@ -1,12 +1,13 @@
 import { TickBar } from '@/features/catalyst/components/brands/BrandBits'
 import { BrandFavicon } from '@/features/catalyst/components/competitors/BrandFavicon'
 import { ChangeStatusBadge } from '@/features/catalyst/components/overview/ChangeStatusBadge'
-import { SourceNextStep } from '@/features/catalyst/components/overview/SourceNextStep'
 import { overviewColor } from '@/features/catalyst/constants'
+import { DOMAIN_CATEGORIES } from '@/features/catalyst/domain-categories'
+import { formatShare } from '@/features/catalyst/format-share'
 import type { ChangeRow } from '@/features/catalyst/overview-citation-changes'
 
-/** Rows shown per tab. */
-export const CHANGES_SHOWN = 8
+/** Sources per page. */
+export const CHANGES_SHOWN = 10
 const LOGO = 20
 const TICKS = 20
 /** Your site wears your brand's chart colour; everyone else is neutral. */
@@ -30,7 +31,26 @@ function Chip({ children, tone }: { children: string; tone: 'you' | 'neutral' })
   )
 }
 
-/** Logo, domain with a you/competitor chip, and the citation count underneath. */
+/** "Marketplaces & reviews · 53 citations"; the dot is the type's colour in Domain analysis. */
+function SourceMeta({ row }: { row: ChangeRow }): JSX.Element {
+  const type = row.category ? DOMAIN_CATEGORIES[row.category] : null
+  return (
+    <span className="flex min-w-0 items-center gap-1.5 text-[11.5px] text-[var(--cat-ink-3)] tabular-nums">
+      {type ? (
+        <>
+          <span className="size-2 shrink-0 rounded-[2px]" style={{ background: type.color }} />
+          <span className="truncate text-[var(--cat-ink-2)]">{type.label}</span>
+          <span aria-hidden>·</span>
+        </>
+      ) : null}
+      <span className="shrink-0">
+        {row.count} {row.count === 1 ? 'citation' : 'citations'}
+      </span>
+    </span>
+  )
+}
+
+/** Logo, domain with a you/competitor chip, then its site type and citation count. */
 function SourceCell({ row }: { row: ChangeRow }): JSX.Element {
   return (
     <span className="flex min-w-0 items-center gap-3">
@@ -46,9 +66,7 @@ function SourceCell({ row }: { row: ChangeRow }): JSX.Element {
           {row.isBrand && <Chip tone="you">You</Chip>}
           {row.isCompetitor && <Chip tone="neutral">Competitor</Chip>}
         </span>
-        <span className="block text-[11.5px] text-[var(--cat-ink-3)] tabular-nums">
-          {row.count} {row.count === 1 ? 'citation' : 'citations'}
-        </span>
+        <SourceMeta row={row} />
       </span>
     </span>
   )
@@ -107,7 +125,7 @@ interface RowProps {
 
 function Row({ row, rank, top, hasPrevious }: RowProps): JSX.Element {
   return (
-    <tr className="border-t border-[var(--cat-card-border)] text-[13px] transition-colors hover:bg-[var(--cat-hover)]/60">
+    <tr className="border-t border-[var(--cat-card-border)] text-[13px]">
       <td className={`${TD} w-10 text-[12px] text-[var(--cat-ink-3)] tabular-nums`}>{rank}</td>
       <td className={`${TD} max-w-0`}>
         <SourceCell row={row} />
@@ -119,8 +137,11 @@ function Row({ row, rank, top, hasPrevious }: RowProps): JSX.Element {
       <td className={`${TD} text-right`}>
         {hasPrevious && <ChangeStatusBadge status={row.status} />}
       </td>
-      <td className={`${TD} text-right`}>
-        <SourceNextStep row={row} />
+      <td
+        className={`${TD} text-right font-semibold text-[var(--cat-ink)] tabular-nums`}
+        title="Share of AI answers that cite this source at least once"
+      >
+        {row.coverage === null ? '—' : formatShare(row.coverage)}
       </td>
     </tr>
   )
@@ -130,9 +151,13 @@ function Row({ row, rank, top, hasPrevious }: RowProps): JSX.Element {
 export function CitationChangesTable({
   rows,
   hasPrevious,
+  rankFrom = 1,
 }: {
+  /** The rows on this page. */
   rows: ChangeRow[]
   hasPrevious: boolean
+  /** The rank of the first row (16 on page 2). */
+  rankFrom?: number
 }): JSX.Element {
   const top = Math.max(0, ...rows.map(r => r.share))
   return (
@@ -144,12 +169,12 @@ export function CitationChangesTable({
           <th className={`${TH} w-[64px] text-right lg:w-[220px]`}>Share of citations</th>
           <th className={`${TH} w-[130px] text-right`}>Change</th>
           <th className={`${TH} w-[120px] text-right`}>Status</th>
-          <th className={`${TH} w-[120px] text-right`}>Next step</th>
+          <th className={`${TH} w-[130px] text-right`}>Domain coverage</th>
         </tr>
       </thead>
       <tbody>
-        {rows.slice(0, CHANGES_SHOWN).map((row, i) => (
-          <Row key={row.domain} row={row} rank={i + 1} top={top} hasPrevious={hasPrevious} />
+        {rows.map((row, i) => (
+          <Row key={row.domain} row={row} rank={rankFrom + i} top={top} hasPrevious={hasPrevious} />
         ))}
       </tbody>
     </table>

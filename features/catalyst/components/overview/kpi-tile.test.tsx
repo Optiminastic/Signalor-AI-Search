@@ -89,3 +89,65 @@ describe('formatting', () => {
     expect(formatChange(1200, 'visits')).toBe(`${new Intl.NumberFormat().format(1200)} visits`)
   })
 })
+
+const SOURCE = {
+  href: '/dashboard/x/visibility?tab=prompts',
+  label: 'See the answers for each prompt',
+  cta: 'See answers',
+}
+
+function renderWithSource(kpi: Partial<Kpi>): string {
+  return renderToStaticMarkup(
+    <KpiTile
+      kpi={{ ...BASE, ...kpi }}
+      integrationsHref="/dashboard/x/integrations"
+      source={SOURCE}
+    />,
+  )
+}
+
+const linksTo = (html: string, href: string): number => html.split(`href="${href}"`).length - 1
+
+describe('KpiTile source link', () => {
+  it('shows a visible link in the footer to the page the number is counted from', () => {
+    const html = renderWithSource({ value: 42, state: 'ready' })
+    expect(html).toContain('>See answers<')
+    expect(html).toContain('title="See the answers for each prompt"')
+  })
+
+  it('still links the number itself, without a second stop for keyboard users', () => {
+    const html = renderWithSource({ value: 42, state: 'ready' })
+    expect(linksTo(html, SOURCE.href)).toBe(2)
+    expect(html).toContain('tabindex="-1"')
+  })
+
+  it('keeps the link when there is no number, so you can see why', () => {
+    const html = renderWithSource({ value: null, previous: null, state: 'empty' })
+    expect(html).toContain('No data yet')
+    expect(html).toContain('>See answers<')
+    // only the footer link: the empty value is not a link
+    expect(linksTo(html, SOURCE.href)).toBe(1)
+  })
+
+  it('keeps the link on a measured zero', () => {
+    const html = renderWithSource({ value: 0, previous: null, state: 'ready' })
+    expect(html).toContain('>0%<')
+    expect(html).toContain('>See answers<')
+  })
+
+  it('does not add a second link to the traffic tile that already says Connect', () => {
+    const html = renderWithSource({ key: 'traffic', state: 'connect', value: null, previous: null })
+    expect(html).toContain('Connect Google Analytics')
+    expect(html).not.toContain('>See answers<')
+    expect(linksTo(html, SOURCE.href)).toBe(0)
+  })
+
+  it('shows no link while the numbers load', () => {
+    const html = renderWithSource({ state: 'loading', value: null, previous: null })
+    expect(html).not.toContain('>See answers<')
+  })
+
+  it('has no footer link when the tile is given no source', () => {
+    expect(render({})).not.toContain('See ')
+  })
+})

@@ -100,6 +100,8 @@ export interface DomainAnalysis {
   pending: number
   /** Distinct classified domains. */
   domainCount: number
+  /** Citations across every classified domain. */
+  total: number
 }
 
 /** Group cited domains by category, biggest first; ones still classifying are counted as pending. */
@@ -125,5 +127,5 @@ export function domainAnalysis(domains: CitedDomain[]): DomainAnalysis {
       }
     })
     .sort((a, b) => b.citations - a.citations)
-  return { categories, pending, domainCount: domains.length - pending }
+  return { categories, pending, domainCount: domains.length - pending, total }
 }

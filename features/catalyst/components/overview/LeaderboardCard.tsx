@@ -3,8 +3,13 @@ import { BrandFavicon } from '@/features/catalyst/components/competitors/BrandFa
 import { DataState } from '@/features/catalyst/components/DataState'
 import { InfoTip } from '@/features/catalyst/components/overview/InfoTip'
 import { ManageCompetitorsLink } from '@/features/catalyst/components/overview/ManageCompetitorsLink'
+import { rankLeaders, type RankedLeader } from '@/features/catalyst/leaderboard-rank'
+import { sharesOfHundred } from '@/features/catalyst/leaderboard-shares'
 import type { LeaderEntry } from '@/features/catalyst/overview-metrics'
 import type { CompetitorTrend } from '@/hooks/useCompetitorTrend'
+
+/** The Leaderboard's anchor: the Share of voice KPI scrolls here. */
+export const LEADERBOARD_ID = 'overview-leaderboard'
 
 /** Rows shown; the rest of a long field adds little at a glance. */
 const SHOWN = 7
@@ -22,9 +27,9 @@ const COL = {
   meter: 'hidden shrink-0 @[420px]:block',
 } as const
 const VISIBILITY_HELP =
-  'AI visibility: the share of AI answers (ChatGPT, Gemini, Claude and others) that name this brand, in your latest analysis.'
+  'Ranked by AI visibility: the share of tracked AI answers (ChatGPT, Gemini, Claude and others) that name this brand, highest first. Brands with the same visibility share a rank. Share of voice never changes the order.'
 const SOV_HELP =
-  'Share of voice: this brand’s part of all brand mentions in the same answers (you and your competitors together make 100%).'
+  'Share of voice: this brand’s part of the visibility shown here. You and your competitors together make 100%.'
 
 /** The column names above the rows: what each number is. */
 function ColumnHeadings(): JSX.Element {
@@ -45,11 +50,6 @@ function ColumnHeadings(): JSX.Element {
     </div>
   )
 }
-/** A brand's share of all brand mentions among the leaders, to one decimal. */
-export function shareOfVoice(value: number, total: number): number {
-  return total > 0 ? Math.round((value / total) * 1000) / 10 : 0
-}
-
 /** How close a brand is to the leader, as a 0-100 meter value. */
 function share(value: number, top: number): number {
   return top > 0 ? Math.round((value / top) * 100) : 0
@@ -67,21 +67,24 @@ function Name({ entry }: { entry: LeaderEntry }): JSX.Element {
 }
 
 interface LeaderRowProps {
-  entry: LeaderEntry
-  rank: number
-  /** The leader's visibility (meter scale) and the sum of everyone's (for share of voice). */
-  scale: { top: number; total: number }
+  ranked: RankedLeader
+  /** The leader's visibility, which sets the meter scale. */
+  top: number
+  /** This brand's part of 100, out of the rows shown; the column totals exactly 100. */
+  percent: number
 }
 
-function LeaderRow({ entry, rank, scale }: LeaderRowProps): JSX.Element {
+function LeaderRow({ ranked, top, percent }: LeaderRowProps): JSX.Element {
+  const { entry, rank, why } = ranked
   return (
-    <li className="flex items-center gap-2.5 px-2.5 py-2 text-[13px]">
+    <li title={why} className="flex items-center gap-2.5 px-2.5 py-2 text-[13px]">
+      <span className="sr-only">{why}</span>
       <span className={`${COL.rank} text-[12px] text-[var(--cat-ink-3)] tabular-nums`}>{rank}</span>
       <BrandFavicon domain={entry.domain} name={entry.name} color={entry.color} size={LOGO} />
       <Name entry={entry} />
       <span className={COL.meter}>
         <TickBar
-          value={share(entry.value, scale.top)}
+          value={share(entry.value, top)}
           ticks={TICKS}
           showValue={false}
           color={entry.color}
@@ -93,7 +96,7 @@ function LeaderRow({ entry, rank, scale }: LeaderRowProps): JSX.Element {
       <span
         className={`${COL.change} text-[12.5px] font-medium text-[var(--cat-ink-2)] tabular-nums`}
       >
-        {shareOfVoice(entry.value, scale.total)}%
+        {percent}%
       </span>
     </li>
   )
@@ -108,7 +111,7 @@ function LeaderboardHeading(): JSX.Element {
           id="overview-leaderboard-heading"
           className="text-[15px] font-semibold text-[var(--cat-ink)]"
         >
-          Leaderboard
+          Competitors leaderboard
         </h2>
         <p className="mt-0.5 text-[12.5px] text-[var(--cat-ink-3)]">
           Who AI names most often, in your latest analysis
@@ -121,14 +124,15 @@ function LeaderboardHeading(): JSX.Element {
 
 /** Everyone in the latest analysis, ranked by visibility, with each one's share of voice. */
 export function LeaderboardCard({ trend }: { trend: CompetitorTrend }): JSX.Element {
-  const scale = {
-    top: trend.leaders[0]?.value ?? 0,
-    total: trend.leaders.reduce((sum, l) => sum + l.value, 0),
-  }
+  // Ranked by visibility alone; share of voice is worked out from the same rows.
+  const shown = rankLeaders(trend.leaders).slice(0, SHOWN)
+  const top = shown[0]?.entry.value ?? 0
+  const percents = sharesOfHundred(shown.map(r => r.entry.named ?? r.entry.value))
   return (
     <section
+      id={LEADERBOARD_ID}
       aria-labelledby="overview-leaderboard-heading"
-      className="@container flex min-w-0 flex-col gap-4 rounded-2xl border border-[var(--cat-card-border)] bg-[var(--cat-card)] p-5"
+      className="@container flex min-w-0 scroll-mt-24 flex-col gap-4 rounded-2xl border border-[var(--cat-card-border)] bg-[var(--cat-card)] p-5 transition-shadow duration-500 target:ring-2 target:ring-[var(--primary)]"
     >
       <LeaderboardHeading />
       <DataState
@@ -140,8 +144,13 @@ export function LeaderboardCard({ trend }: { trend: CompetitorTrend }): JSX.Elem
       >
         <ColumnHeadings />
         <ol className="flex flex-col gap-0.5 pt-1">
-          {trend.leaders.slice(0, SHOWN).map((entry, i) => (
-            <LeaderRow key={entry.key} entry={entry} rank={i + 1} scale={scale} />
+          {shown.map((ranked, i) => (
+            <LeaderRow
+              key={ranked.entry.key}
+              ranked={ranked}
+              top={top}
+              percent={percents[i] ?? 0}
+            />
           ))}
         </ol>
       </DataState>

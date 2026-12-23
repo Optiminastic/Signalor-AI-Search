@@ -2,6 +2,7 @@
  * "Citation changes" for the Overview: every source cited in the latest analysis,
  * compared with the analysis before. Pure: no React.
  */
+import { isDomainCategory, type DomainCategory } from '@/features/catalyst/domain-categories'
 import type { CitationStats } from '@/hooks/useCitations'
 
 export type ChangeStatus = 'new' | 'increased' | 'decreased' | 'stable'
@@ -14,10 +15,14 @@ export interface ChangeRow {
   domain: string
   isBrand: boolean
   isCompetitor: boolean
+  /** What kind of site it is; absent while it isn't classified yet. */
+  category?: DomainCategory
   /** Citations in the latest analysis. */
   count: number
   /** Share of all citations now, 0-100, one decimal. */
   share: number
+  /** Share of AI answers that cite this source at least once, 0-100; null when unknown. */
+  coverage: number | null
   /** Share in the analysis before; null when the site wasn't cited then. */
   previousShare: number | null
   /** Points moved since then; null for a new source. */
@@ -54,12 +59,31 @@ export function citationChanges(
         isCompetitor: d.isCompetitor,
         count: d.total,
         share,
+        coverage: d.coverage ?? null,
         previousShare,
         change,
         status: previous ? statusOf(change) : 'stable',
       }
     })
     .sort((a, b) => b.share - a.share)
+}
+
+export type DomainTypes = ReadonlyMap<string, DomainCategory>
+
+const bareDomain = (domain: string): string => domain.toLowerCase().replace(/^www\./, '')
+
+/** Domain to site type, leaving out the ones still being classified. */
+export function domainTypes(domains: { domain: string; category: string | null }[]): DomainTypes {
+  const types = new Map<string, DomainCategory>()
+  for (const { domain, category } of domains) {
+    if (category && isDomainCategory(category)) types.set(bareDomain(domain), category)
+  }
+  return types
+}
+
+/** The same rows, each with its site type when known. */
+export function withTypes(rows: ChangeRow[], types: DomainTypes): ChangeRow[] {
+  return rows.map(r => ({ ...r, category: types.get(bareDomain(r.domain)) }))
 }
 
 /** The rows for a tab: all by share for "top", else that status, biggest move first. */

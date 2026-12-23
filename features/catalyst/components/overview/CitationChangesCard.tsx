@@ -2,6 +2,7 @@
 
 import { useState } from 'react'
 
+import { Pager } from '@/features/catalyst/components/backlinks/Pager'
 import { DataState } from '@/features/catalyst/components/DataState'
 import {
   CHANGES_SHOWN,
@@ -11,6 +12,7 @@ import { InfoTip } from '@/features/catalyst/components/overview/InfoTip'
 import { Segmented } from '@/features/catalyst/components/overview/Segmented'
 import {
   rowsForTab,
+  type ChangeRow,
   STABLE_WITHIN,
   tabCounts,
   type ChangeTab,
@@ -58,37 +60,91 @@ function Header({ hasPrevious, options, tab, onTab }: HeaderProps): JSX.Element 
   )
 }
 
+/** The empty state's words: before any citations, or for a tab with none. */
+function emptyCopy(anyCited: boolean): { emptyTitle: string; emptyHint: string } {
+  return anyCited
+    ? {
+        emptyTitle: 'Nothing here this time',
+        emptyHint: 'No sources fall in this group compared with your analysis before.',
+      }
+    : {
+        emptyTitle: 'No citations yet',
+        emptyHint: 'Cited sources appear after your first analysis.',
+      }
+}
+
+interface PageFooterProps {
+  from: number
+  shown: number
+  total: number
+  page: number
+  onPage: (page: number) => void
+}
+
+/** "Showing 1–10 of 40 sources" and Previous / Next; nothing when one page holds them all. */
+function PageFooter({ from, shown, total, page, onPage }: PageFooterProps): JSX.Element | null {
+  if (total <= CHANGES_SHOWN) return null
+  return (
+    <div className="mt-auto flex flex-wrap items-center justify-between gap-2">
+      <p className="pt-3 text-[12px] text-[var(--cat-ink-3)]">
+        Showing {from + 1}–{from + shown} of {total} sources
+      </p>
+      <Pager page={page} pageSize={CHANGES_SHOWN} total={total} onPage={onPage} />
+    </div>
+  )
+}
+
+interface ChangesPageProps {
+  rows: ChangeRow[]
+  hasPrevious: boolean
+  page: number
+  onPage: (page: number) => void
+}
+
+/** One page of the table, then where it is in the list and Previous / Next. */
+function ChangesPage({ rows, hasPrevious, page, onPage }: ChangesPageProps): JSX.Element {
+  const from = (page - 1) * CHANGES_SHOWN
+  const pageRows = rows.slice(from, from + CHANGES_SHOWN)
+  return (
+    <>
+      <div className="overflow-x-auto">
+        <CitationChangesTable rows={pageRows} hasPrevious={hasPrevious} rankFrom={from + 1} />
+      </div>
+      <PageFooter
+        from={from}
+        shown={pageRows.length}
+        total={rows.length}
+        page={page}
+        onPage={onPage}
+      />
+    </>
+  )
+}
+
 /** Every cited source compared with the analysis before, filtered by what changed. */
 export function CitationChangesCard({ changes }: { changes: ChangesView }): JSX.Element {
   const [tab, setTab] = useState<ChangeTab>('top')
+  const [page, setPage] = useState(1)
   const counts = tabCounts(changes.rows)
   const rows = rowsForTab(changes.rows, tab)
   const options = TABS.map(t => ({ ...t, count: counts[t.value] }))
+  const onTab = (t: ChangeTab): void => {
+    setTab(t)
+    setPage(1)
+  }
   return (
     <section
       aria-labelledby="overview-changes-heading"
       className="flex min-w-0 flex-col gap-3 rounded-2xl border border-[var(--cat-card-border)] bg-[var(--cat-card)] p-5"
     >
-      <Header hasPrevious={changes.hasPrevious} options={options} tab={tab} onTab={setTab} />
+      <Header hasPrevious={changes.hasPrevious} options={options} tab={tab} onTab={onTab} />
       <DataState
         isLoading={changes.isLoading}
         isError={changes.isError}
         isEmpty={rows.length === 0}
-        emptyTitle={changes.rows.length === 0 ? 'No citations yet' : 'Nothing here this time'}
-        emptyHint={
-          changes.rows.length === 0
-            ? 'Cited sources appear after your first analysis.'
-            : 'No sources fall in this group compared with your analysis before.'
-        }
+        {...emptyCopy(changes.rows.length > 0)}
       >
-        <div className="overflow-x-auto">
-          <CitationChangesTable rows={rows} hasPrevious={changes.hasPrevious} />
-        </div>
-        {rows.length > CHANGES_SHOWN && (
-          <p className="text-[12px] text-[var(--cat-ink-3)]">
-            Showing {CHANGES_SHOWN} of {rows.length} sources
-          </p>
-        )}
+        <ChangesPage rows={rows} hasPrevious={changes.hasPrevious} page={page} onPage={setPage} />
       </DataState>
     </section>
   )

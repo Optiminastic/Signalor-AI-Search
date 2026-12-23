@@ -17,6 +17,7 @@ import {
   type ProfileValues,
 } from './profile-fields'
 import { ProfileForm } from './profile-form'
+import { useMarketCompetitors } from './use-market-competitors'
 import { useProfileDraft } from './use-profile-draft'
 
 const BACK_CLASS =
@@ -100,6 +101,7 @@ export function ProfileStep(): JSX.Element {
   const { data: session } = useSession()
   const draft = useProfileDraft(orgId)
   const [values, setValues] = useState<ProfileValues>(EMPTY_PROFILE)
+  const market = useMarketCompetitors({ orgId, values, setValues })
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState('')
 
@@ -128,7 +130,7 @@ export function ProfileStep(): JSX.Element {
     <StepActions
       ready={draft.status === 'ready'}
       reading={draft.status === 'reading'}
-      saving={saving}
+      saving={saving || market.suggesting}
       onBack={() => setStep('url')}
       onSave={save}
       onSkip={() => setStep('install')}
@@ -148,7 +150,14 @@ export function ProfileStep(): JSX.Element {
           />
         }
         actions={actions}
-        form={<ProfileForm values={values} onChange={setValues} disabled={saving} />}
+        form={
+          <ProfileForm
+            values={values}
+            onChange={market.change}
+            disabled={saving}
+            suggesting={market.suggesting}
+          />
+        }
         error={error}
       />
     )

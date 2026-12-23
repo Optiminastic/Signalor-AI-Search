@@ -48,4 +48,41 @@ describe('SentimentCard', () => {
     )
     expect(empty).toContain('No sentiment yet')
   })
+
+  it('shows a neutral 0 when answers exist but none names you', () => {
+    const unmentioned = renderToStaticMarkup(
+      <SentimentCard
+        sentiment={{
+          breakdown: { overall: { positive: 0, neutral: 0, negative: 0, total: 0 }, byEngine: [] },
+          score: 0,
+          previous: null,
+          isLoading: false,
+          isError: false,
+        }}
+      />,
+    )
+    expect(unmentioned).not.toContain('No sentiment yet')
+    expect(unmentioned).toContain('/100')
+    expect(unmentioned).toContain('Neutral')
+    // grey like a neutral answer, never the red of a negative score
+    expect(unmentioned).toContain(`stroke="${TONE_COLOR.neutral}"`)
+    expect(unmentioned).not.toContain(`stroke="${TONE_COLOR.negative}"`)
+    expect(unmentioned).toContain('No answer names you yet')
+  })
+
+  it('still reads a real score of 0 as negative when answers name you', () => {
+    const allNegative = renderToStaticMarkup(
+      <SentimentCard
+        sentiment={{
+          breakdown: { overall: { positive: 0, neutral: 0, negative: 3, total: 3 }, byEngine: [] },
+          score: 0,
+          previous: null,
+          isLoading: false,
+          isError: false,
+        }}
+      />,
+    )
+    expect(allNegative).toContain(`stroke="${TONE_COLOR.negative}"`)
+    expect(allNegative).not.toContain('No answer names you yet')
+  })
 })

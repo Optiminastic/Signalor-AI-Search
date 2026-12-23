@@ -3,7 +3,11 @@
 import { readinessKpi, withReadiness } from '@/features/catalyst/ai-readiness'
 import type { DomainAnalysisView } from '@/features/catalyst/components/overview/DomainAnalysisCard'
 import { domainAnalysis } from '@/features/catalyst/domain-categories'
-import { citationChanges } from '@/features/catalyst/overview-citation-changes'
+import {
+  citationChanges,
+  domainTypes,
+  withTypes,
+} from '@/features/catalyst/overview-citation-changes'
 import { demoDates, demoKpis, demoTrend } from '@/features/catalyst/overview-demo'
 import {
   DEMO_CITATIONS,
@@ -33,6 +37,7 @@ import { useCitationChanges, type ChangesView } from '@/hooks/useCitationChanges
 import { useCompetitorTrend, type CompetitorTrend } from '@/hooks/useCompetitorTrend'
 import { useCompletedRuns } from '@/hooks/useCompletedRuns'
 import { useDomainAnalysis } from '@/hooks/useDomainAnalysis'
+import { useDomainTypes } from '@/hooks/useDomainTypes'
 import { useOverviewKpis, type Kpi } from '@/hooks/useOverviewKpis'
 import { usePrompts } from '@/hooks/usePrompts'
 import { useSiteAudit } from '@/hooks/useSiteAudit'
@@ -76,6 +81,11 @@ interface OverviewData {
   lastAnalysed?: string
   /** True when the numbers are sample data. */
   isDemo: boolean
+  /**
+   * False while the Site Audit (and its history) still loads: the chart row's layout
+   * depends on it, so the page waits instead of drawing one layout and swapping.
+   */
+  layoutReady: boolean
 }
 
 /** The sentiment card's data: the KPI's score (so both agree) with the tone of the answers. */
@@ -103,7 +113,10 @@ function demoData(range: number): OverviewData {
     trend: demoTrend(range),
     prompts: { data: DEMO_PROMPTS, ...ready },
     changes: {
-      rows: citationChanges(DEMO_CITATIONS, DEMO_PREVIOUS_CITATIONS),
+      rows: withTypes(
+        citationChanges(DEMO_CITATIONS, DEMO_PREVIOUS_CITATIONS),
+        domainTypes(DEMO_DOMAINS),
+      ),
       hasPrevious: true,
       ...ready,
     },
@@ -112,6 +125,7 @@ function demoData(range: number): OverviewData {
     pillars: [],
     lastAnalysed: demoDates().at(-1),
     isDemo: true,
+    layoutReady: true,
   }
 }
 
@@ -120,6 +134,19 @@ interface SiteAuditSources {
   history: SiteAuditPoint[]
   /** The live leaderboard: the same prompt answers as the KPI tiles. */
   leaderboard: VisibilityLeader[]
+}
+
+/**
+ * Citation changes: the analysis-to-analysis comparison of the live prompt answers. The
+ * Site Audit's own comparison stands in only when there is no earlier analysis and it
+ * really matched an earlier audit of this brand; otherwise every source would read
+ * "Not cited before" once it loaded.
+ */
+export function pickChanges(live: ChangesView, ov: SiteAuditOverview): ChangesView {
+  if (live.hasPrevious || live.isLoading) return live
+  const audit = siteAuditChanges(ov)
+  const matched = audit.hasPrevious && audit.rows.some(r => r.change !== null)
+  return matched ? { ...audit, isLoading: false, isError: false } : live
 }
 
 /** Engines from the answers Prompt performance shows; the snapshot's while there are none. */
@@ -159,7 +186,7 @@ function siteAuditData(
     },
     prompts,
     pillars: siteAuditPillars(ov),
-    changes: { ...siteAuditChanges(ov), ...ready },
+    changes: pickChanges(base.changes, ov),
   }
 }
 
@@ -174,6 +201,7 @@ export function useOverviewData(range: number): OverviewData {
   const tracked = usePrompts(slug)
   const changes = useCitationChanges(slug, runs)
   const domains = useDomainAnalysis(slug)
+  const types = useDomainTypes(slug)
   const siteAudit = useSiteAudit(slug)
   const geo = useSiteAuditGeo(slug)
   const history = useSiteAuditHistory(DEMO ? [] : chartRuns)
@@ -186,9 +214,12 @@ export function useOverviewData(range: number): OverviewData {
     domains,
     lastAnalysed: runs[0]?.created_at,
   })
-  return siteAudit.overview
+  const layoutReady = !siteAudit.isLoading && !(siteAudit.overview && history.isLoading)
+  const data = siteAudit.overview
     ? siteAuditData(base, { ov: siteAudit.overview, history: history.points, leaderboard })
     : base
+  const rows = withTypes(data.changes.rows, types)
+  return { ...data, changes: { ...data.changes, rows }, layoutReady }
 }
 
 interface TrackedSources {
@@ -228,5 +259,6 @@ function trackedData({
     pillars: [],
     lastAnalysed,
     isDemo: false,
+    layoutReady: true,
   }
 }

@@ -116,6 +116,8 @@ function liveLeaders(live: VisibilityLeader[], colors: Map<string, string>): Lea
     value: l.visibility ?? 0,
     previous: null,
     color: colors.get(playerKey(l.name)) ?? NEUTRAL,
+    named: l.naming,
+    of: l.answers,
   }))
 }
 
@@ -195,6 +197,7 @@ export function siteAuditChanges(ov: SiteAuditOverview): {
     isCompetitor: s.is_competitor,
     count: s.count,
     share: s.share,
+    coverage: null,
     previousShare: s.change === null ? null : Math.round((s.share - s.change) * 10) / 10,
     change: s.change,
     status: s.status,

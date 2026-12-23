@@ -1,5 +1,7 @@
 import type { BrandProfile, BrandProfileSections } from '@/lib/api/brand-profile'
 
+import { toMarket } from './markets'
+
 /** The brand profile as the onboarding form edits it: plain text per field. */
 export interface ProfileValues {
   summary: string
@@ -58,7 +60,7 @@ export function toValues(profile: BrandProfile): ProfileValues {
     category: text(positioning.category) || text(identity.industry),
     products: list(facts.products).join('\n'),
     buyers: text(audience.primary_segment),
-    markets: list(audience.target_markets).join(', '),
+    markets: toMarket(list(audience.target_markets)[0] ?? ''),
     differentiators: list(positioning.differentiators).join('\n'),
     competitors: competitorLines(profile),
   }
@@ -83,7 +85,7 @@ export function toSections(values: ProfileValues, profile: BrandProfile): BrandP
     audience: {
       ...profile.audience,
       primary_segment: values.buyers.trim(),
-      target_markets: items(values.markets, true),
+      target_markets: values.markets.trim() ? [values.markets.trim()] : [],
     },
     canonical_facts: { ...profile.canonical_facts, products: items(values.products) },
     competitors: competitors(values.competitors),
