@@ -56,6 +56,7 @@ export const queryKeys = {
     runs: (orgSlug: string) => ['agent-mode', orgSlug, 'runs'] as const,
     run: (orgSlug: string, runId: number) => ['agent-mode', orgSlug, 'runs', runId] as const,
     routines: (orgSlug: string) => ['agent-mode', orgSlug, 'routines'] as const,
+    memories: (orgSlug: string) => ['agent-mode', orgSlug, 'memories'] as const,
     status: (orgSlug: string) => ['agent-mode', orgSlug, 'status'] as const,
     moreApps: (orgSlug: string) => ['agent-mode', orgSlug, 'more-apps'] as const,
     taskFlow: (orgSlug: string, taskId: number) =>

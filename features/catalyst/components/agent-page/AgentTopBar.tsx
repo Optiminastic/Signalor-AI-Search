@@ -3,6 +3,8 @@ import { Suspense } from 'react'
 
 import { SignalorMark } from '@/components/SignalorMark'
 import { AgentChatHistory } from '@/features/catalyst/components/agent-page/AgentChatHistory'
+import { AgentMemoryMenu } from '@/features/catalyst/components/agent-page/AgentMemoryMenu'
+import { TOP_BAR_CHIP } from '@/features/catalyst/components/agent-page/top-bar-styles'
 import { WeeklyReportButton } from '@/features/catalyst/components/agent-page/WeeklyReportButton'
 import type { AgentChatSummary } from '@/lib/api/agent-mode-chat'
 import { ArrowLeft, Plus } from '@/lib/icons'
@@ -16,10 +18,7 @@ interface AgentTopBarProps {
   onReplayIntro: () => void
 }
 
-const CHIP =
-  'flex h-[34px] items-center gap-1.5 rounded-md border border-[var(--cat-card-border)] bg-[var(--cat-content)]/85 px-3 text-[13px] text-[var(--cat-ink-2)] backdrop-blur-sm hover:text-[var(--cat-ink)]'
-
-/** Slim header: Agent mode label, weekly report, chat history, new chat and the way back to the site. */
+/** Slim header: Agent mode label, weekly report, memory, chat history, new chat and the way back to the site. */
 export function AgentTopBar(props: AgentTopBarProps): JSX.Element {
   const { orgSlug, dashboardHref, agentHref, chats, activeChatId, onReplayIntro } = props
   return (
@@ -39,17 +38,18 @@ export function AgentTopBar(props: AgentTopBarProps): JSX.Element {
         <Suspense fallback={null}>
           <WeeklyReportButton orgSlug={orgSlug} />
         </Suspense>
+        <AgentMemoryMenu orgSlug={orgSlug} />
         <AgentChatHistory
           chats={chats}
           activeChatId={activeChatId}
           chatHref={id => `${agentHref}/${id}`}
         />
         {activeChatId && (
-          <Link href={agentHref} className={CHIP}>
+          <Link href={agentHref} className={TOP_BAR_CHIP}>
             <Plus size={15} /> New chat
           </Link>
         )}
-        <Link href={dashboardHref} className={CHIP}>
+        <Link href={dashboardHref} className={TOP_BAR_CHIP}>
           <ArrowLeft size={15} /> Back to site
         </Link>
       </div>

@@ -81,7 +81,7 @@ function CardAction({ card, onOpenApprovals }: OutreachCardRowProps): JSX.Elemen
   }
   if (card.state === 'sent') return <span className={QUIET}>Sent</span>
   if (card.state === 'closed') return <span className={QUIET}>Couldn’t draft</span>
-  return <span className={`${QUIET} cat-agent-shimmer`}>Writing…</span>
+  return <span className={`${QUIET} cat-agent-pulse`}>Writing…</span>
 }
 
 /**

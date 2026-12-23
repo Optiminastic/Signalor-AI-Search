@@ -11,6 +11,18 @@ interface TrackPurchaseOptions {
   subscriptionId: string
 }
 
+/**
+ * Stand-in transaction id when the return URL has no subscription id: a
+ * SHA-256 of the email, so the same customer still de-duplicates but Google
+ * never receives the email itself (Ads policy forbids personal data here).
+ */
+export async function fallbackTransactionId(email: string): Promise<string> {
+  const bytes = new TextEncoder().encode(email.trim().toLowerCase())
+  const digest = await crypto.subtle.digest('SHA-256', bytes)
+  const hex = Array.from(new Uint8Array(digest), b => b.toString(16).padStart(2, '0')).join('')
+  return `user:${hex.slice(0, 32)}`
+}
+
 function wasAlreadyTracked(key: string): boolean {
   try {
     return localStorage.getItem(key) !== null
@@ -36,11 +48,10 @@ export async function trackPurchase({
   email,
   subscriptionId,
 }: TrackPurchaseOptions): Promise<void> {
-  const transactionId = subscriptionId || `email:${email.toLowerCase()}`
-  const storageKey = `${TRACKED_KEY_PREFIX}${transactionId}`
-  if (wasAlreadyTracked(storageKey)) return
-
   try {
+    const transactionId = subscriptionId || (await fallbackTransactionId(email))
+    const storageKey = `${TRACKED_KEY_PREFIX}${transactionId}`
+    if (wasAlreadyTracked(storageKey)) return
     const status = await getSubscriptionStatus(email)
     whenAdsReady(() => {
       markTracked(storageKey)
@@ -51,6 +62,6 @@ export async function trackPurchase({
       })
     })
   } catch {
-    /* swallow: a failed status lookup must not block the post-payment flow */
+    /* swallow: a failed lookup must not block the post-payment flow */
   }
 }

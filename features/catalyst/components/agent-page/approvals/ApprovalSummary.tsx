@@ -11,20 +11,21 @@ function jumpTo(section: string): void {
   document.getElementById(section)?.scrollIntoView({ behavior: 'smooth', block: 'start' })
 }
 
-/** What is on this tab at a glance; each count jumps to its section. */
+/** What is on this tab at a glance, when there is more than one thing; each count jumps to its section. */
 export function ApprovalSummary({ items }: ApprovalSummaryProps): JSX.Element | null {
-  if (items.length === 0) return null
+  if (items.length < 2) return null
   return (
-    <ul aria-label="Summary" className="flex flex-wrap gap-2">
+    <ul
+      aria-label="Summary"
+      className="flex flex-wrap gap-x-4 gap-y-1 text-[12.5px] text-[var(--cat-ink-2)]"
+    >
       {items.map(item => (
         <li key={item.section}>
           <button
             type="button"
             onClick={() => jumpTo(item.section)}
-            className={`inline-flex h-[34px] items-center gap-2 rounded-md border px-3 text-[12.5px] transition-colors hover:bg-[var(--cat-hover)] focus-visible:ring-2 focus-visible:ring-[#e04a3d] focus-visible:outline-none ${
-              item.needsYou
-                ? 'border-[var(--cat-border)] bg-[var(--cat-card)] font-medium text-[var(--cat-ink)]'
-                : 'border-transparent text-[var(--cat-ink-2)]'
+            className={`inline-flex items-center gap-1.5 rounded-sm underline-offset-2 hover:text-[var(--cat-ink)] hover:underline focus-visible:ring-2 focus-visible:ring-[#e04a3d] focus-visible:outline-none ${
+              item.needsYou ? 'font-medium text-[var(--cat-ink)]' : ''
             }`}
           >
             {item.needsYou && <span aria-hidden className="bg-primary size-1.5 rounded-full" />}

@@ -10,14 +10,16 @@ import {
   PromptTag,
   sentimentColor,
 } from '@/features/catalyst/components/prompt-tracker/PromptChips'
+import { SignalBars, signalLevel } from '@/features/catalyst/components/prompt-tracker/SignalBars'
+import { VisibilityRing } from '@/features/catalyst/components/prompt-tracker/VisibilityRing'
 import type { TrackedPrompt } from '@/features/catalyst/prompt-tracker-data'
-import { scoreColor } from '@/features/catalyst/visibility-data'
 import { formatCompactNumber, formatShortDate } from '@/lib/format'
 import { ChevronDown, ChevronRight, ChevronUp, Loader2, RefreshCw, Trash2 } from '@/lib/icons'
 
 const TH =
   'px-3 py-2.5 text-left text-[11px] font-semibold uppercase tracking-wider text-[var(--cat-ink-3)] whitespace-nowrap'
-const TD = 'px-3 py-2.5 align-middle'
+const TD = 'px-3 py-3 align-middle'
+const MENTION_TICKS = 12
 
 export type SortKey = 'visibility' | 'prompt' | 'volume' | 'mentions' | 'createdAt'
 
@@ -65,7 +67,7 @@ function SentimentCell({ value }: { value: string }): JSX.Element {
 }
 
 /**
- * Search demand, as a meter scaled against the busiest prompt in the table.
+ * Search demand, as signal bars scaled against the busiest prompt in the table.
  *
  * Relative rather than absolute because the question this column answers is
  * "which of these is worth winning first", and raw monthly figures span orders
@@ -79,7 +81,7 @@ function VolumeCell({ value, max }: { value: number | null; max: number }): JSX.
       className="flex items-center gap-2"
       title={`${value.toLocaleString('en-US')} searches / month`}
     >
-      <TickBar value={max > 0 ? (value / max) * 100 : 0} ticks={5} showValue={false} />
+      <SignalBars level={signalLevel(value, max)} />
       <span className="text-[12px] text-[var(--cat-ink-2)] tabular-nums">
         {formatCompactNumber(value)}
       </span>
@@ -141,7 +143,7 @@ interface HeaderProps {
 
 function TableHead({ sort, asc, onSort }: HeaderProps): JSX.Element {
   return (
-    <thead className="bg-[var(--cat-bg)]">
+    <thead className="border-b border-[var(--cat-border)]">
       <tr>
         {COLUMNS.map(col => (
           <th key={col.label} scope="col" className={`${TH} ${col.className ?? ''}`}>
@@ -149,7 +151,7 @@ function TableHead({ sort, asc, onSort }: HeaderProps): JSX.Element {
               <button
                 type="button"
                 onClick={() => onSort(col.key as SortKey)}
-                className="inline-flex items-center gap-1 transition-colors hover:text-[var(--cat-ink)]"
+                className="inline-flex items-center gap-1 tracking-wider uppercase transition-colors hover:text-[var(--cat-ink)]"
               >
                 {col.label}
                 {sort === col.key && (asc ? <ChevronUp size={12} /> : <ChevronDown size={12} />)}
@@ -164,10 +166,21 @@ function TableHead({ sort, asc, onSort }: HeaderProps): JSX.Element {
   )
 }
 
-function VisibilityCell({ value }: { value: number }): JSX.Element {
+/**
+ * How often AI answers named the brand: a meter of answers naming it out of answers
+ * checked, with the count beside it.
+ */
+function MentionsCell({ item }: { item: TrackedPrompt }): JSX.Element {
+  if (item.runs === 0) return <span className="text-[13px] text-[var(--cat-ink-3)]">-</span>
   return (
-    <span className="text-[13px] font-semibold tabular-nums" style={{ color: scoreColor(value) }}>
-      {value}%
+    <span
+      className="flex items-center gap-2"
+      title={`Named in ${String(item.mentions)} of ${String(item.runs)} AI answers`}
+    >
+      <TickBar value={(item.mentions / item.runs) * 100} ticks={MENTION_TICKS} showValue={false} />
+      <span className="text-[12px] text-[var(--cat-ink-2)] tabular-nums">
+        {item.mentions}/{item.runs}
+      </span>
     </span>
   )
 }
@@ -202,9 +215,9 @@ interface RowProps extends RowActionsProps {
 
 function PromptTableRow({ item, volumeMax, ...actions }: RowProps): JSX.Element {
   return (
-    <tr className="border-t border-[var(--cat-border)] transition-colors hover:bg-[var(--cat-hover)]">
+    <tr className="border-b border-[var(--cat-border)] transition-colors hover:bg-[var(--cat-hover)]">
       <td className={TD}>
-        <VisibilityCell value={item.visibility} />
+        <VisibilityRing value={item.visibility} />
       </td>
       <td className={TD}>
         <PromptCell item={item} onOpen={actions.onOpen} />
@@ -218,7 +231,9 @@ function PromptTableRow({ item, volumeMax, ...actions }: RowProps): JSX.Element 
       <td className={TD}>
         <SentimentCell value={item.sentiment} />
       </td>
-      <td className={`${TD} text-[13px] text-[var(--cat-ink-2)] tabular-nums`}>{item.mentions}</td>
+      <td className={`${TD} whitespace-nowrap`}>
+        <MentionsCell item={item} />
+      </td>
       <td className={TD}>
         <BrandsCitedCell results={item.results} />
       </td>
@@ -257,7 +272,7 @@ export interface PromptTableProps {
   onOpen: (item: TrackedPrompt) => void
 }
 
-/** Tabular view of tracked prompts — one scannable row each, sortable by column. */
+/** Tracked prompts as plain rows on the page (no card around them), sortable by column. */
 export function PromptTable({
   prompts,
   busyId,
@@ -273,7 +288,7 @@ export function PromptTable({
   )
 
   return (
-    <div className="cat-rise cat-card-edge overflow-x-auto rounded-2xl border border-[var(--cat-card-border)] bg-[var(--cat-card)]">
+    <div className="cat-rise overflow-x-auto">
       <table className="w-full min-w-[980px] border-collapse">
         <TableHead sort={sort} asc={asc} onSort={onSort} />
         <tbody>

@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, type FormEvent, type KeyboardEvent } from 'react'
+import { useEffect, useRef, useState, type FormEvent, type KeyboardEvent } from 'react'
 
 import { ComposerStatus } from '@/features/catalyst/components/agent-page/ComposerStatus'
 import { ComposerToggle } from '@/features/catalyst/components/agent-page/ComposerToggle'
@@ -15,9 +15,16 @@ interface AgentComposerProps {
   disabled: boolean
 }
 
-const SEND_READY = 'auth-cta-btn grid size-8 place-items-center rounded-full text-white'
-const SEND_IDLE =
-  'grid size-8 place-items-center rounded-full bg-[var(--cat-track)] text-[var(--cat-ink-3)]'
+/** The box grows with the message up to this height, then scrolls. */
+const MAX_INPUT_PX = 200
+const PLACEHOLDER = 'Ask about your visibility, prompts or plan'
+const PLACEHOLDER_BUSY = 'The Agent is replying…'
+const FRAME =
+  'w-full rounded-2xl border border-[var(--cat-border)] bg-[var(--cat-card)] transition-[border-color,box-shadow] duration-150 focus-within:border-[var(--cat-ink-3)] focus-within:shadow-[0_2px_10px_rgba(16,24,40,.06)]'
+const SEND =
+  'grid size-8 shrink-0 place-items-center rounded-full transition-[background-color,color,transform] duration-150 focus-visible:ring-2 focus-visible:ring-[#e04a3d] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--cat-card)] focus-visible:outline-none'
+const SEND_READY = `${SEND} bg-primary-strong text-white hover:bg-primary active:scale-95`
+const SEND_IDLE = `${SEND} bg-[var(--cat-hover)] text-[var(--cat-ink-3)]`
 
 interface SendRowProps {
   orgSlug: string
@@ -28,7 +35,7 @@ interface SendRowProps {
 
 function SendRow({ orgSlug, canSend, turn, onTurn }: SendRowProps): JSX.Element {
   return (
-    <div className="mt-1 flex items-center justify-between gap-2">
+    <div className="mt-1.5 flex items-center justify-between gap-2">
       <span className="flex min-w-0 items-center gap-1">
         <ConnectToolsButton orgSlug={orgSlug} />
         <ComposerToggle
@@ -58,10 +65,23 @@ function SendRow({ orgSlug, canSend, turn, onTurn }: SendRowProps): JSX.Element 
   )
 }
 
+/** Fits the textarea to its text, so a long message is readable while it is written. */
+function useAutoGrow(value: string): React.RefObject<HTMLTextAreaElement | null> {
+  const ref = useRef<HTMLTextAreaElement>(null)
+  useEffect(() => {
+    const box = ref.current
+    if (!box) return
+    box.style.height = 'auto'
+    box.style.height = `${String(Math.min(box.scrollHeight, MAX_INPUT_PX))}px`
+  }, [value])
+  return ref
+}
+
 /** The message box. Enter sends, Shift+Enter adds a new line. */
 export function AgentComposer({ orgSlug, onSend, disabled }: AgentComposerProps): JSX.Element {
   const [value, setValue] = useState('')
   const [turn, setTurn] = useState<ChatTurnOptions>(DEFAULT_TURN)
+  const input = useAutoGrow(value)
   const canSend = value.trim().length > 0 && !disabled
 
   function submit(event?: FormEvent): void {
@@ -69,33 +89,34 @@ export function AgentComposer({ orgSlug, onSend, disabled }: AgentComposerProps)
     if (!canSend) return
     onSend(value.trim(), turn)
     setValue('')
+    // Keep typing without reaching for the mouse.
+    input.current?.focus()
   }
 
   function onKeyDown(event: KeyboardEvent<HTMLTextAreaElement>): void {
-    if (event.key === 'Enter' && !event.shiftKey) {
+    // Enter while an IME is composing picks a word; it must not send.
+    if (event.key === 'Enter' && !event.shiftKey && !event.nativeEvent.isComposing) {
       event.preventDefault()
       submit()
     }
   }
 
   return (
-    <div className="w-full rounded-[22px] bg-[var(--cat-hover)] p-1">
+    <form onSubmit={submit} className={FRAME}>
       <ComposerStatus orgSlug={orgSlug} />
-      <form
-        onSubmit={submit}
-        className="cat-card-edge w-full rounded-[18px] border border-[var(--cat-card-border)] bg-[var(--cat-card)] px-4 pt-3 pb-2.5 shadow-[0_1px_2px_rgba(16,24,40,.05)] focus-within:ring-2 focus-within:ring-[#e04a3d]/40"
-      >
+      <div className="px-3.5 pt-3 pb-2.5">
         <textarea
-          rows={2}
+          ref={input}
+          rows={1}
           value={value}
           onChange={e => setValue(e.target.value)}
           onKeyDown={onKeyDown}
-          placeholder="Do anything…"
+          placeholder={disabled ? PLACEHOLDER_BUSY : PLACEHOLDER}
           aria-label="Message the SignalorAI Agent"
-          className="max-h-40 w-full resize-none bg-transparent text-[14px] text-[var(--cat-ink)] outline-none placeholder:text-[var(--cat-ink-3)]"
+          className="block min-h-[44px] w-full resize-none bg-transparent text-[14px] leading-[1.55] text-[var(--cat-ink)] outline-none placeholder:text-[var(--cat-ink-3)]"
         />
         <SendRow orgSlug={orgSlug} canSend={canSend} turn={turn} onTurn={setTurn} />
-      </form>
-    </div>
+      </div>
+    </form>
   )
 }

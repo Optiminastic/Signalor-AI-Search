@@ -19,7 +19,7 @@ export function ComposerStatus({ orgSlug }: ComposerStatusProps): JSX.Element | 
   if (!status) return null
   const withLogos = status.connected.filter(c => logoFor(c.key)).slice(0, MAX_LOGOS)
   return (
-    <div className="flex items-center gap-1.5 px-2 pt-1.5 pb-2 text-[11.5px] text-[var(--cat-ink-2)]">
+    <div className="flex items-center gap-1.5 border-b border-[var(--cat-border)] px-3.5 py-2 text-[11.5px] text-[var(--cat-ink-3)]">
       {withLogos.length > 0 && (
         <span className="flex -space-x-1.5" aria-hidden>
           {withLogos.map(c => (

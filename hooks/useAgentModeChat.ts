@@ -10,6 +10,7 @@ import {
   sendChat,
   startChat,
   type AgentChatMessage,
+  type ChatOrigin,
   type ChatTurnOptions,
 } from '@/lib/api/agent-mode-chat'
 import { queryKeys } from '@/lib/query-keys'
@@ -22,6 +23,8 @@ interface AgentModeChatOptions {
   chatId: string | undefined
   /** Called once a new chat exists, so the page can move to its URL. */
   onStarted: (chatId: string) => void
+  /** The dashboard page the owner came from; sent with the first message of a new chat. */
+  origin?: ChatOrigin | null
 }
 
 interface AgentModeChat {
@@ -40,6 +43,7 @@ interface SendTarget {
   slug: string
   chatId: string | undefined
   queryClient: QueryClient
+  origin: ChatOrigin | null
 }
 
 /** Posts into the open chat, or starts one (the program is created first if needed). */
@@ -52,10 +56,10 @@ async function postMessage(
   target: SendTarget,
   { message, turn }: Outgoing,
 ): Promise<{ chatId: string; messages: AgentChatMessage[] }> {
-  const { slug, chatId, queryClient } = target
+  const { slug, chatId, queryClient, origin } = target
   if (chatId) return { chatId, messages: await sendChat({ orgSlug: slug, chatId, message, turn }) }
   await ensureProgram(slug)
-  const started = await startChat(slug, message, turn)
+  const started = await startChat(slug, message, { turn, origin })
   void queryClient.invalidateQueries({ queryKey: queryKeys.agentMode.chats(slug) })
   return { chatId: started.chat.id, messages: started.messages }
 }
@@ -68,6 +72,7 @@ export function useAgentModeChat({
   orgSlug,
   chatId,
   onStarted,
+  origin = null,
 }: AgentModeChatOptions): AgentModeChat {
   const slug = orgSlug ?? ''
   const queryClient = useQueryClient()
@@ -92,7 +97,8 @@ export function useAgentModeChat({
     refetchInterval: q => (pendingIds(q.state.data).size > 0 ? POLL_INTERVAL_MS : false),
   })
   const send = useMutation({
-    mutationFn: (outgoing: Outgoing) => postMessage({ slug, chatId, queryClient }, outgoing),
+    mutationFn: (outgoing: Outgoing) =>
+      postMessage({ slug, chatId, queryClient, origin }, outgoing),
     onSuccess: result => {
       waitingOn.current = pendingIds(result.messages)
       queryClient.setQueryData(queryKeys.agentMode.chat(slug, result.chatId), result.messages)

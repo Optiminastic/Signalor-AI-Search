@@ -18,10 +18,9 @@ import { PromptPresencePanel } from '@/features/catalyst/components/agent-page/p
 import { RunsPanel } from '@/features/catalyst/components/agent-page/runs/RunsPanel'
 import { SocialPanel } from '@/features/catalyst/components/agent-page/social/SocialPanel'
 import { RankTrackingPanel } from '@/features/catalyst/components/agent-page/tracking/RankTrackingPanel'
-import { SideSheet } from '@/features/catalyst/components/SideSheet'
+import { SideSheet, type SheetSize } from '@/features/catalyst/components/SideSheet'
 import { useAgentApprovals, type AgentApprovals } from '@/hooks/useAgentApprovals'
 import { useBoardBadges } from '@/hooks/useBoardBadges'
-import { Sparkles } from '@/lib/icons'
 
 interface AgentCanvasProps {
   orgSlug: string
@@ -42,8 +41,21 @@ const HEADINGS: Record<BoardTab, string> = {
   runs: 'What the agent did on its own',
 }
 
-function BoardHeading({ tab }: { tab: BoardTab }): JSX.Element {
-  return <h2 className="text-[17px] font-semibold text-[var(--cat-ink)]">{HEADINGS[tab]}</h2>
+/** Approvals writes its own header (title, purpose and count), so it gets no heading here. */
+function BoardHeading({ tab }: { tab: BoardTab }): JSX.Element | null {
+  if (tab === 'approvals') return null
+  return (
+    <h2 className="mb-4 text-[17px] leading-tight font-semibold text-[var(--cat-ink)]">
+      {HEADINGS[tab]}
+    </h2>
+  )
+}
+
+/** Lists read well in a narrow drawer; tabs with tables and side-by-side panels get more room. */
+const NARROW_TABS: ReadonlySet<BoardTab> = new Set<BoardTab>(['approvals', 'activity', 'runs'])
+
+function sheetSize(tab: BoardTab): SheetSize {
+  return NARROW_TABS.has(tab) ? 'regular' : 'wide'
 }
 
 interface BoardPanelProps extends AgentCanvasProps {
@@ -82,10 +94,10 @@ function BoardPanel({ tab, orgSlug, approvals }: BoardPanelProps): JSX.Element {
 
 function SheetHeader(): JSX.Element {
   return (
-    <div className="flex items-center justify-between gap-3">
-      <p className="text-[15px] font-semibold text-[var(--cat-ink)]">Workspace</p>
-      <p className="flex items-center gap-1.5 text-[11px] text-[var(--cat-ink-3)]">
-        <Sparkles size={12} /> Updated automatically
+    <div className="flex items-center gap-2.5">
+      <p className="text-[14px] font-semibold text-[var(--cat-ink)]">Workspace</p>
+      <p className="hidden items-center gap-1.5 text-[11.5px] text-[var(--cat-ink-3)] sm:flex">
+        <span aria-hidden className="bg-success size-1.5 rounded-full" /> Updates automatically
       </p>
     </div>
   )
@@ -102,19 +114,19 @@ export function AgentCanvas({ orgSlug }: AgentCanvasProps): JSX.Element | null {
   const badges = useBoardBadges(orgSlug, approvals)
   if (!panelOpen) return null
   return (
-    <SideSheet label="Agent board" header={<SheetHeader />} onClose={closePanel}>
+    <SideSheet
+      label="Agent board"
+      header={<SheetHeader />}
+      onClose={closePanel}
+      size={sheetSize(tab)}
+    >
       <div className="flex min-h-full flex-col md:flex-row">
-        <aside className="shrink-0 border-b border-[var(--cat-border)] p-3 md:w-52 md:border-r md:border-b-0">
+        <aside className="shrink-0 border-b border-[var(--cat-border)] bg-[var(--cat-card)] px-2 py-2 md:w-[188px] md:border-r md:border-b-0 md:py-3">
           <BoardTabs value={tab} onChange={setTab} badges={badges} />
         </aside>
-        <div className="min-w-0 flex-1 px-6 py-5">
+        <div className="min-w-0 flex-1 px-5 py-5 md:px-6">
           <BoardHeading tab={tab} />
-          <div
-            className="mt-4"
-            role="tabpanel"
-            id={boardPanelId(tab)}
-            aria-labelledby={`agent-board-tab-${tab}`}
-          >
+          <div role="tabpanel" id={boardPanelId(tab)} aria-labelledby={`agent-board-tab-${tab}`}>
             <BoardPanel {...{ tab, orgSlug, approvals }} />
           </div>
         </div>

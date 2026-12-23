@@ -12,28 +12,47 @@ export interface SideSheetProps {
   header: ReactNode
   children: ReactNode
   onClose: () => void
+  /**
+   * How wide the sheet is. `full` (the default) takes most of the window; `regular`
+   * and `wide` are drawers that leave the page behind visible under a lighter scrim.
+   */
+  size?: SheetSize
 }
 
-function SheetPanel({ label, header, children, onClose }: SideSheetProps): JSX.Element {
+export type SheetSize = 'full' | 'regular' | 'wide'
+
+const WIDTHS: Record<SheetSize, string> = {
+  full: 'w-[min(1280px,94vw)]',
+  regular: 'w-full sm:w-[min(760px,94vw)]',
+  wide: 'w-full sm:w-[min(1080px,94vw)]',
+}
+const SCRIMS: Record<SheetSize, string> = {
+  full: 'bg-black/40',
+  regular: 'bg-black/25',
+  wide: 'bg-black/25',
+}
+
+function SheetPanel(props: SideSheetProps): JSX.Element {
+  const { label, header, children, onClose, size = 'full' } = props
   return (
     <div
       role="dialog"
       aria-modal="true"
       aria-label={label}
-      className="cat-scrim fixed inset-0 z-50 bg-black/40"
+      className={`cat-scrim fixed inset-0 z-50 ${SCRIMS[size]}`}
       onClick={onClose}
     >
       <aside
-        className="cat-sheet absolute inset-y-0 right-0 flex w-[min(1280px,94vw)] flex-col border-l border-[var(--cat-border)] bg-[var(--cat-content)] shadow-xl"
+        className={`cat-sheet absolute inset-y-0 right-0 flex max-w-full flex-col border-l border-[var(--cat-border)] bg-[var(--cat-content)] shadow-[-12px_0_32px_rgba(16,24,40,.10)] transition-[width] duration-200 ease-out motion-reduce:transition-none ${WIDTHS[size]}`}
         onClick={e => e.stopPropagation()}
       >
-        <div className="flex items-start justify-between gap-3 border-b border-[var(--cat-border)] bg-[var(--cat-card)] p-4">
+        <div className="flex items-center justify-between gap-3 border-b border-[var(--cat-border)] bg-[var(--cat-card)] px-4 py-3">
           <div className="min-w-0 flex-1">{header}</div>
           <button
             type="button"
             onClick={onClose}
             aria-label="Close"
-            className="grid h-7 w-7 shrink-0 place-items-center rounded-md text-[var(--cat-ink-3)] transition-colors hover:bg-[var(--cat-hover)] hover:text-[var(--cat-ink)]"
+            className="grid h-7 w-7 shrink-0 place-items-center rounded-md text-[var(--cat-ink-3)] transition-colors hover:bg-[var(--cat-hover)] hover:text-[var(--cat-ink)] focus-visible:ring-2 focus-visible:ring-[#e04a3d] focus-visible:outline-none"
           >
             <X size={15} />
           </button>

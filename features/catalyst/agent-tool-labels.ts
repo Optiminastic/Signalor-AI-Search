@@ -5,6 +5,7 @@
 
 const TOOL_LABELS: Record<string, string> = {
   get_overview: 'Read the overview',
+  read_dashboard: 'Read your dashboard',
   get_plan: 'Read this month’s plan',
   get_progress: 'Checked progress',
   get_positioning: 'Read the positioning report',
@@ -23,6 +24,8 @@ const TOOL_LABELS: Record<string, string> = {
   draft_outreach: 'Started outreach drafts',
   search_web: 'Searched the web',
   add_calendar_task: 'Added a task',
+  remember: 'Saved a note to memory',
+  forget: 'Removed a note from memory',
   skip_tasks: 'Skipped tasks',
   restore_tasks: 'Restored tasks',
   move_task: 'Moved a task',

@@ -49,6 +49,8 @@ export function HomeOverview({ orgSlug }: HomeOverviewProps): JSX.Element {
   const { setTab, setToolsOpen } = useAgentUi()
   const today = localToday()
   const calendar = calendarHref(orgSlug)
+  const coming = upcoming(tasks, today, UPCOMING_SHOWN)
+  const recent = activity.entries.slice(0, ACTIVITY_SHOWN)
   const open = (item: NeedItem): void => {
     if ('tab' in item.target) return setTab(item.target.tab)
     window.scrollTo({ top: 0, behavior: 'smooth' })
@@ -66,17 +68,17 @@ export function HomeOverview({ orgSlug }: HomeOverviewProps): JSX.Element {
           onOpen={open}
         />
       </section>
-      <div className="grid gap-3 md:grid-cols-2">
-        <HomeUpcoming
-          tasks={upcoming(tasks, today, UPCOMING_SHOWN)}
-          today={today}
-          calendarHref={calendar}
-        />
-        <HomeActivity
-          entries={activity.entries.slice(0, ACTIVITY_SHOWN)}
-          onOpenActivity={() => setTab('activity')}
-        />
-      </div>
+      {coming.length === 0 && recent.length === 0 ? (
+        <p className="rounded-xl border border-dashed border-[var(--cat-border)] px-4 py-3.5 text-center text-[12.5px] text-[var(--cat-ink-3)]">
+          Nothing scheduled or done yet. The first plan fills in what is coming up and what the
+          agent did.
+        </p>
+      ) : (
+        <div className="grid gap-3 md:grid-cols-2">
+          <HomeUpcoming tasks={coming} today={today} calendarHref={calendar} />
+          <HomeActivity entries={recent} onOpenActivity={() => setTab('activity')} />
+        </div>
+      )}
     </div>
   )
 }

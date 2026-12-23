@@ -2,7 +2,7 @@
 
 import { usePathname, useSearchParams } from 'next/navigation'
 
-import { AgentBackdrop } from '@/features/catalyst/components/agent-page/AgentBackdrop'
+import { originFromParams, originLabel } from '@/features/catalyst/agent-origin'
 import { AgentCanvas } from '@/features/catalyst/components/agent-page/AgentCanvas'
 import { AgentChatPanel } from '@/features/catalyst/components/agent-page/AgentChatPanel'
 import { AgentHome } from '@/features/catalyst/components/agent-page/AgentHome'
@@ -63,11 +63,15 @@ function chatIdFromPath(pathname: string, agentHref: string): string | undefined
 function AgentMain({ orgSlug, brandName, chatId, agentHref, chats }: AgentMainProps): JSX.Element {
   const program = useAgentModeProgram(orgSlug)
   // A link such as ?tab=approvals opens the board directly, with no chat needed first.
-  const linkedTab = boardTabFrom(useSearchParams().get('tab'))
+  const searchParams = useSearchParams()
+  const linkedTab = boardTabFrom(searchParams.get('tab'))
+  // Set by the top-bar Agent button: the dashboard page the owner came from.
+  const origin = originFromParams(searchParams)
   const chat = useAgentModeChat({
     orgSlug,
     chatId,
     onStarted: id => window.history.pushState(null, '', `${agentHref}/${id}`),
+    origin,
   })
   if (program.error) return <ProgramNotice message={program.error} />
   // Opened from a ?tab= link with no chat: closing the panel returns to the home screen.
@@ -79,6 +83,7 @@ function AgentMain({ orgSlug, brandName, chatId, agentHref, chats }: AgentMainPr
         brandName={brandName}
         onSend={chat.send}
         busy={chat.thinking}
+        askingAbout={origin ? originLabel(origin) : undefined}
         recent={{ chats, href: id => `${agentHref}/${id}` }}
       />
     )
@@ -110,7 +115,6 @@ export function AgentWorkspace({
   const chats = useAgentChats(orgSlug)
   return (
     <main className="relative flex h-dvh flex-col bg-[var(--cat-canvas)]">
-      <AgentBackdrop />
       <AgentTopBar
         orgSlug={orgSlug}
         dashboardHref={`/dashboard/${orgSlug}`}

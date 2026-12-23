@@ -1,8 +1,9 @@
-import { ArrowUpRight, CalendarDays, Eye, History, Swords, type LucideIcon } from 'lucide-react'
+import { CalendarDays, Eye, History, Swords, type LucideIcon } from 'lucide-react'
 
 interface QuickStart {
   icon: LucideIcon
   title: string
+  /** What the starter shows, for the tooltip and screen readers. */
   description: string
   prompt: string
 }
@@ -40,48 +41,30 @@ interface AgentQuickStartProps {
   disabled: boolean
 }
 
-const CARD =
-  'group flex items-start gap-3 rounded-xl border border-[var(--cat-border)] bg-[var(--cat-content)]/85 p-3 text-left transition-[border-color,background-color] hover:border-[var(--cat-ink-3)] hover:bg-[var(--cat-content)] focus-visible:ring-2 focus-visible:ring-[#e04a3d] focus-visible:outline-none disabled:opacity-50'
+const CHIP =
+  'inline-flex h-8 shrink-0 items-center gap-1.5 rounded-full border border-[var(--cat-border)] bg-[var(--cat-card)] px-3 text-[12.5px] font-medium text-[var(--cat-ink-2)] transition-colors hover:border-[var(--cat-ink-3)] hover:text-[var(--cat-ink)] focus-visible:ring-2 focus-visible:ring-[#e04a3d] focus-visible:outline-none disabled:opacity-50'
 
-function StarterCard({
-  item,
-  onPick,
-  disabled,
-}: { item: QuickStart } & AgentQuickStartProps): JSX.Element {
-  const Icon = item.icon
-  return (
-    <button type="button" disabled={disabled} onClick={() => onPick(item.prompt)} className={CARD}>
-      <span className="grid size-8 shrink-0 place-items-center rounded-lg bg-[var(--cat-hover)] text-[var(--cat-ink-2)] transition-colors group-hover:text-[var(--cat-ink)]">
-        <Icon size={15} strokeWidth={1.9} aria-hidden="true" />
-      </span>
-      <span className="min-w-0 flex-1">
-        <span className="block text-[13px] font-semibold text-[var(--cat-ink)]">{item.title}</span>
-        <span className="mt-0.5 block text-[12px] leading-snug text-[var(--cat-ink-2)]">
-          {item.description}
-        </span>
-      </span>
-      <ArrowUpRight
-        size={14}
-        strokeWidth={2}
-        aria-hidden="true"
-        className="mt-0.5 shrink-0 text-[var(--cat-ink-3)] opacity-0 transition-opacity group-hover:opacity-100"
-      />
-    </button>
-  )
-}
-
-/** Quick-start cards under the composer; picking one sends its question. */
+/** Starter questions as chips under the composer; picking one sends its question. */
 export function AgentQuickStart({ onPick, disabled }: AgentQuickStartProps): JSX.Element {
   return (
-    <section aria-label="Ask the agent" className="w-full">
-      <h2 className="mb-2 text-[11px] font-semibold tracking-wider text-[var(--cat-ink-3)] uppercase">
-        Ask the agent
-      </h2>
-      <div className="cat-stagger grid gap-2 sm:grid-cols-2">
-        {QUICK_STARTS.map(item => (
-          <StarterCard key={item.title} item={item} onPick={onPick} disabled={disabled} />
-        ))}
-      </div>
-    </section>
+    <ul
+      aria-label="Questions to start with"
+      className="-mt-3 flex w-full flex-wrap justify-center gap-1.5"
+    >
+      {QUICK_STARTS.map(({ icon: Icon, title, description, prompt }) => (
+        <li key={title}>
+          <button
+            type="button"
+            disabled={disabled}
+            title={description}
+            onClick={() => onPick(prompt)}
+            className={CHIP}
+          >
+            <Icon size={14} strokeWidth={1.9} aria-hidden="true" />
+            {title}
+          </button>
+        </li>
+      ))}
+    </ul>
   )
 }

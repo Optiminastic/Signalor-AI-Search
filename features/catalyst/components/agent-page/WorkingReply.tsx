@@ -1,10 +1,8 @@
 import { usedTools, workingOn } from '@/features/catalyst/components/agent-page/reply-meta'
 import type { AgentChatMessage } from '@/lib/api/agent-mode-chat'
-import { Brain, DraftingCompass } from '@/lib/icons'
+import { DraftingCompass } from '@/lib/icons'
 
-/** Three dots that walk while the reply is being written. */
-const DOT_DELAYS = ['0ms', '140ms', '280ms'] as const
-const META_ROW = 'flex min-w-0 items-center gap-2 text-[12.5px]'
+const META_ROW = 'flex min-w-0 items-center gap-2 text-[12.5px] text-[var(--cat-ink-3)]'
 
 interface WorkingReplyProps {
   message: AgentChatMessage
@@ -14,28 +12,21 @@ interface WorkingReplyProps {
 export function WorkingReply({ message }: WorkingReplyProps): JSX.Element {
   const steps = message.steps
   return (
-    <div role="status" className="flex flex-col gap-1.5">
-      <p className={`${META_ROW} text-[var(--cat-ink-3)]`}>
-        <Brain size={14} strokeWidth={1.8} aria-hidden className="shrink-0" />
-        <span className="cat-agent-shimmer font-medium">
-          {steps.length ? 'Working' : 'Thinking'}
+    <div role="status" className="cat-agent-enter flex flex-col gap-1.5">
+      <p className={META_ROW}>
+        {/* One calm dot is the only motion: it says "working" without pulling the eye. */}
+        <span aria-hidden className="grid size-[14px] shrink-0 place-items-center">
+          <span className="cat-agent-pulse bg-primary size-1.5 rounded-full" />
         </span>
-        <span className="flex items-center gap-1" aria-hidden>
-          {DOT_DELAYS.map(delay => (
-            <span
-              key={delay}
-              className="size-1 animate-bounce rounded-full bg-[var(--cat-ink-3)] motion-reduce:animate-none"
-              style={{ animationDelay: delay }}
-            />
-          ))}
+        <span className="font-medium text-[var(--cat-ink-2)]">
+          {steps.length ? 'Working' : 'Thinking'}
         </span>
       </p>
       {steps.length > 0 && (
-        <p className={`${META_ROW} text-[var(--cat-ink-3)]`}>
+        <p className={META_ROW}>
           <DraftingCompass size={14} strokeWidth={1.8} aria-hidden className="shrink-0" />
           <span className="truncate">
-            {usedTools(steps.length, message.stats)} ·{' '}
-            <span className="cat-agent-shimmer">{workingOn(steps)}</span>
+            {usedTools(steps.length, message.stats)} · {workingOn(steps)}
           </span>
         </p>
       )}
