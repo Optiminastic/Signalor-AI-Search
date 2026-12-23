@@ -3,7 +3,11 @@
 import { readinessKpi, withReadiness } from '@/features/catalyst/ai-readiness'
 import type { DomainAnalysisView } from '@/features/catalyst/components/overview/DomainAnalysisCard'
 import { domainAnalysis } from '@/features/catalyst/domain-categories'
-import { citationChanges } from '@/features/catalyst/overview-citation-changes'
+import {
+  citationChanges,
+  domainTypes,
+  withTypes,
+} from '@/features/catalyst/overview-citation-changes'
 import { demoDates, demoKpis, demoTrend } from '@/features/catalyst/overview-demo'
 import {
   DEMO_CITATIONS,
@@ -33,6 +37,7 @@ import { useCitationChanges, type ChangesView } from '@/hooks/useCitationChanges
 import { useCompetitorTrend, type CompetitorTrend } from '@/hooks/useCompetitorTrend'
 import { useCompletedRuns } from '@/hooks/useCompletedRuns'
 import { useDomainAnalysis } from '@/hooks/useDomainAnalysis'
+import { useDomainTypes } from '@/hooks/useDomainTypes'
 import { useOverviewKpis, type Kpi } from '@/hooks/useOverviewKpis'
 import { usePrompts } from '@/hooks/usePrompts'
 import { useSiteAudit } from '@/hooks/useSiteAudit'
@@ -108,7 +113,10 @@ function demoData(range: number): OverviewData {
     trend: demoTrend(range),
     prompts: { data: DEMO_PROMPTS, ...ready },
     changes: {
-      rows: citationChanges(DEMO_CITATIONS, DEMO_PREVIOUS_CITATIONS),
+      rows: withTypes(
+        citationChanges(DEMO_CITATIONS, DEMO_PREVIOUS_CITATIONS),
+        domainTypes(DEMO_DOMAINS),
+      ),
       hasPrevious: true,
       ...ready,
     },
@@ -193,6 +201,7 @@ export function useOverviewData(range: number): OverviewData {
   const tracked = usePrompts(slug)
   const changes = useCitationChanges(slug, runs)
   const domains = useDomainAnalysis(slug)
+  const types = useDomainTypes(slug)
   const siteAudit = useSiteAudit(slug)
   const geo = useSiteAuditGeo(slug)
   const history = useSiteAuditHistory(DEMO ? [] : chartRuns)
@@ -209,7 +218,8 @@ export function useOverviewData(range: number): OverviewData {
   const data = siteAudit.overview
     ? siteAuditData(base, { ov: siteAudit.overview, history: history.points, leaderboard })
     : base
-  return { ...data, layoutReady }
+  const rows = withTypes(data.changes.rows, types)
+  return { ...data, changes: { ...data.changes, rows }, layoutReady }
 }
 
 interface TrackedSources {

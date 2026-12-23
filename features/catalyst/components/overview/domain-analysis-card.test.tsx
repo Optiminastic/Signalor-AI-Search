@@ -19,9 +19,11 @@ describe('DomainAnalysisCard', () => {
     expect(html).toContain('Social media')
   })
 
-  it('lists each category with its share, and no site table', () => {
+  it('lists each category under Type, Sites and Share of citations headers', () => {
     expect(html).toContain('Blogs &amp; personal sites')
-    expect(html).not.toContain('<table')
+    for (const header of ['Type', 'Sites', 'Share of citations']) {
+      expect(html).toMatch(new RegExp(`<th[^>]*>${header}</th>`))
+    }
     expect(html).not.toContain('All categories')
   })
 

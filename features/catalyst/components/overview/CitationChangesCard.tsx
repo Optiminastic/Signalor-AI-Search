@@ -81,7 +81,7 @@ interface PageFooterProps {
   onPage: (page: number) => void
 }
 
-/** "Showing 1–15 of 40 sources" and Previous / Next; nothing when one page holds them all. */
+/** "Showing 1–10 of 40 sources" and Previous / Next; nothing when one page holds them all. */
 function PageFooter({ from, shown, total, page, onPage }: PageFooterProps): JSX.Element | null {
   if (total <= CHANGES_SHOWN) return null
   return (
