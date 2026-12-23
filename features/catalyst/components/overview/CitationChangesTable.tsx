@@ -2,6 +2,7 @@ import { TickBar } from '@/features/catalyst/components/brands/BrandBits'
 import { BrandFavicon } from '@/features/catalyst/components/competitors/BrandFavicon'
 import { ChangeStatusBadge } from '@/features/catalyst/components/overview/ChangeStatusBadge'
 import { overviewColor } from '@/features/catalyst/constants'
+import { DOMAIN_CATEGORIES } from '@/features/catalyst/domain-categories'
 import { formatShare } from '@/features/catalyst/format-share'
 import type { ChangeRow } from '@/features/catalyst/overview-citation-changes'
 
@@ -30,7 +31,26 @@ function Chip({ children, tone }: { children: string; tone: 'you' | 'neutral' })
   )
 }
 
-/** Logo, domain with a you/competitor chip, and the citation count underneath. */
+/** "Marketplaces & reviews · 53 citations"; the dot is the type's colour in Domain analysis. */
+function SourceMeta({ row }: { row: ChangeRow }): JSX.Element {
+  const type = row.category ? DOMAIN_CATEGORIES[row.category] : null
+  return (
+    <span className="flex min-w-0 items-center gap-1.5 text-[11.5px] text-[var(--cat-ink-3)] tabular-nums">
+      {type ? (
+        <>
+          <span className="size-2 shrink-0 rounded-[2px]" style={{ background: type.color }} />
+          <span className="truncate text-[var(--cat-ink-2)]">{type.label}</span>
+          <span aria-hidden>·</span>
+        </>
+      ) : null}
+      <span className="shrink-0">
+        {row.count} {row.count === 1 ? 'citation' : 'citations'}
+      </span>
+    </span>
+  )
+}
+
+/** Logo, domain with a you/competitor chip, then its site type and citation count. */
 function SourceCell({ row }: { row: ChangeRow }): JSX.Element {
   return (
     <span className="flex min-w-0 items-center gap-3">
@@ -46,9 +66,7 @@ function SourceCell({ row }: { row: ChangeRow }): JSX.Element {
           {row.isBrand && <Chip tone="you">You</Chip>}
           {row.isCompetitor && <Chip tone="neutral">Competitor</Chip>}
         </span>
-        <span className="block text-[11.5px] text-[var(--cat-ink-3)] tabular-nums">
-          {row.count} {row.count === 1 ? 'citation' : 'citations'}
-        </span>
+        <SourceMeta row={row} />
       </span>
     </span>
   )
@@ -151,7 +169,7 @@ export function CitationChangesTable({
           <th className={`${TH} w-[64px] text-right lg:w-[220px]`}>Share of citations</th>
           <th className={`${TH} w-[130px] text-right`}>Change</th>
           <th className={`${TH} w-[120px] text-right`}>Status</th>
-          <th className={`${TH} w-[100px] text-right`}>Coverage</th>
+          <th className={`${TH} w-[130px] text-right`}>Domain coverage</th>
         </tr>
       </thead>
       <tbody>

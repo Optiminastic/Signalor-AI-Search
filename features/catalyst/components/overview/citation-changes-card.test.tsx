@@ -2,7 +2,11 @@ import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it } from 'vitest'
 
 import { CitationChangesCard } from '@/features/catalyst/components/overview/CitationChangesCard'
-import { citationChanges } from '@/features/catalyst/overview-citation-changes'
+import {
+  citationChanges,
+  domainTypes,
+  withTypes,
+} from '@/features/catalyst/overview-citation-changes'
 import { DEMO_CITATIONS, DEMO_PREVIOUS_CITATIONS } from '@/features/catalyst/overview-demo-sections'
 
 const rows = citationChanges(DEMO_CITATIONS, DEMO_PREVIOUS_CITATIONS)
@@ -33,8 +37,22 @@ describe('CitationChangesCard', () => {
     expect(html).toContain('Increased</span>')
   })
 
-  it('is read-only: a Coverage column, no next step and no links', () => {
-    expect(html).toContain('Coverage')
+  it('names the kind of site beside the citations, and leaves it out while unknown', () => {
+    const types = domainTypes([
+      { domain: 'www.reddit.com', category: 'forums' },
+      { domain: 'g2.com', category: null },
+    ])
+    const typed = withTypes(rows, types)
+    expect(typed.find(r => r.domain === 'reddit.com')?.category).toBe('forums')
+    expect(typed.find(r => r.domain === 'g2.com')?.category).toBeUndefined()
+    const table = renderToStaticMarkup(
+      <CitationChangesCard changes={{ rows: typed, hasPrevious: true, ...ready }} />,
+    )
+    expect(table).toContain('Forums &amp; Q&amp;A')
+  })
+
+  it('is read-only: a Domain coverage column, no next step and no links', () => {
+    expect(html).toContain('Domain coverage')
     expect(html).not.toContain('Next step')
     expect(html).not.toContain('<a ')
   })
