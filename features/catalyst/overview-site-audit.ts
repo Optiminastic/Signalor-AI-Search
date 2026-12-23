@@ -116,6 +116,8 @@ function liveLeaders(live: VisibilityLeader[], colors: Map<string, string>): Lea
     value: l.visibility ?? 0,
     previous: null,
     color: colors.get(playerKey(l.name)) ?? NEUTRAL,
+    named: l.naming,
+    of: l.answers,
   }))
 }
 

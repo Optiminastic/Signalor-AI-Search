@@ -167,6 +167,9 @@ export interface LeaderEntry {
   /** Visibility in the analysis before; null when the brand wasn't in it. */
   previous: number | null
   color: string
+  /** The counts behind `value`: answers that name the brand, of all tracked answers. */
+  named?: number
+  of?: number
 }
 
 /** Brands outside the chart's series get a neutral dot. */
