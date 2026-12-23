@@ -24,6 +24,17 @@ describe('UseHero', () => {
     expect(html).toMatch(/<img[^>]*alt=""/)
   })
 
+  it('runs the photo the full width of the screen, not inside the content column', () => {
+    expect(html).not.toContain('max-w-6xl')
+    expect(html).toContain('px-3')
+  })
+
+  it('fills the screen height under the header, with a small corner radius', () => {
+    expect(html).toContain('min-h-[max(460px,calc(100svh-7rem))]')
+    expect(html).toContain('rounded-xl')
+    expect(html).not.toContain('rounded-2xl')
+  })
+
   it('offers the free score and a demo', () => {
     expect(hrefOf(html, 'Get my free score')).toBe('/tools/url-analyzer')
     expect(hrefOf(html, 'Book a demo')).toBe('/contact-sales')

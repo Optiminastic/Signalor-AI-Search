@@ -7,26 +7,15 @@ import {
   USE_HERO_SUBTITLE,
   USE_HERO_TITLE,
 } from '@/features/site/components/campaign/use-content'
-import {
-  HOME_CONTAINER,
-  HOME_GLASS_BUTTON,
-  HOME_WHITE_BUTTON,
-} from '@/features/site/components/home/home-styles'
+import { HOME_GLASS_BUTTON, HOME_WHITE_BUTTON } from '@/features/site/components/home/home-styles'
 import { ArrowRight } from '@/features/site/components/icons'
 
 /** The /use hero: a wide photo card with the headline and the two calls to action on it. */
 export function UseHero(): JSX.Element {
   return (
-    <section aria-labelledby="use-hero-heading" className={`${HOME_CONTAINER} pt-6 sm:pt-8`}>
-      <div className="relative isolate flex min-h-[460px] items-end justify-center overflow-hidden rounded-2xl bg-neutral-900 sm:min-h-[560px]">
-        <Image
-          src={USE_HERO_PHOTO}
-          alt=""
-          fill
-          priority
-          sizes="(min-width: 1152px) 1100px, 100vw"
-          className="object-cover"
-        />
+    <section aria-labelledby="use-hero-heading" className="px-3 pt-3 sm:px-4 sm:pt-4">
+      <div className="relative isolate flex min-h-[max(460px,calc(100svh-7rem))] items-end justify-center overflow-hidden rounded-xl bg-neutral-900">
+        <Image src={USE_HERO_PHOTO} alt="" fill priority sizes="100vw" className="object-cover" />
         <div
           aria-hidden
           className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/45 to-black/20"
