@@ -1,10 +1,11 @@
 import type { Metadata } from 'next'
 
-import { CardSection } from '@/features/site/components/campaign/CardSection'
 import { FactStrip } from '@/features/site/components/campaign/FactStrip'
-import { LandingHero } from '@/features/site/components/campaign/LandingHero'
+import { HowItWorks } from '@/features/site/components/campaign/HowItWorks'
 import { LandingShell } from '@/features/site/components/campaign/LandingShell'
-import { FACTS, SIGNAL_CARDS } from '@/features/site/components/campaign/content'
+import { SignalsBand } from '@/features/site/components/campaign/SignalsBand'
+import { TryHero } from '@/features/site/components/campaign/TryHero'
+import { FACTS } from '@/features/site/components/campaign/content'
 import { CtaPanel } from '@/features/site/components/home/CtaPanel'
 import { buildMetadata } from '@/features/site/lib/seo'
 
@@ -18,14 +19,10 @@ export const metadata: Metadata = buildMetadata({
 export default function TryPage(): JSX.Element {
   return (
     <LandingShell>
-      <LandingHero />
+      <TryHero />
       <FactStrip facts={FACTS} />
-      <CardSection
-        id="try-signals-heading"
-        title="Grounded in the signals AI actually uses"
-        text="Every prompt, answer, source and sentiment for your brand, in one place."
-        cards={SIGNAL_CARDS}
-      />
+      <SignalsBand />
+      <HowItWorks />
       <CtaPanel />
     </LandingShell>
   )
