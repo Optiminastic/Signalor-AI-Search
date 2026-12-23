@@ -3,6 +3,7 @@ import { BrandFavicon } from '@/features/catalyst/components/competitors/BrandFa
 import { DataState } from '@/features/catalyst/components/DataState'
 import { InfoTip } from '@/features/catalyst/components/overview/InfoTip'
 import { ManageCompetitorsLink } from '@/features/catalyst/components/overview/ManageCompetitorsLink'
+import { sharesOfHundred } from '@/features/catalyst/leaderboard-shares'
 import type { LeaderEntry } from '@/features/catalyst/overview-metrics'
 import type { CompetitorTrend } from '@/hooks/useCompetitorTrend'
 
@@ -22,7 +23,7 @@ const COL = {
   meter: 'hidden shrink-0 @[420px]:block',
 } as const
 const VISIBILITY_HELP =
-  'AI visibility: the share of AI answers (ChatGPT, Gemini, Claude and others) that name this brand, in your latest analysis.'
+  'AI visibility: this brand’s share of the mentions across AI answers (ChatGPT, Gemini, Claude and others) in your latest analysis. The brands shown together make 100%.'
 const SOV_HELP =
   'Share of voice: this brand’s part of all brand mentions in the same answers (you and your competitors together make 100%).'
 
@@ -45,11 +46,6 @@ function ColumnHeadings(): JSX.Element {
     </div>
   )
 }
-/** A brand's share of all brand mentions among the leaders, to one decimal. */
-export function shareOfVoice(value: number, total: number): number {
-  return total > 0 ? Math.round((value / total) * 1000) / 10 : 0
-}
-
 /** How close a brand is to the leader, as a 0-100 meter value. */
 function share(value: number, top: number): number {
   return top > 0 ? Math.round((value / top) * 100) : 0
@@ -69,11 +65,13 @@ function Name({ entry }: { entry: LeaderEntry }): JSX.Element {
 interface LeaderRowProps {
   entry: LeaderEntry
   rank: number
-  /** The leader's visibility (meter scale) and the sum of everyone's (for share of voice). */
-  scale: { top: number; total: number }
+  /** The leader's visibility, which sets the meter scale. */
+  top: number
+  /** This brand's part of 100, out of the rows shown; the column totals exactly 100. */
+  percent: number
 }
 
-function LeaderRow({ entry, rank, scale }: LeaderRowProps): JSX.Element {
+function LeaderRow({ entry, rank, top, percent }: LeaderRowProps): JSX.Element {
   return (
     <li className="flex items-center gap-2.5 px-2.5 py-2 text-[13px]">
       <span className={`${COL.rank} text-[12px] text-[var(--cat-ink-3)] tabular-nums`}>{rank}</span>
@@ -81,19 +79,19 @@ function LeaderRow({ entry, rank, scale }: LeaderRowProps): JSX.Element {
       <Name entry={entry} />
       <span className={COL.meter}>
         <TickBar
-          value={share(entry.value, scale.top)}
+          value={share(entry.value, top)}
           ticks={TICKS}
           showValue={false}
           color={entry.color}
         />
       </span>
       <span className={`${COL.value} font-semibold text-[var(--cat-ink)] tabular-nums`}>
-        {entry.value}%
+        {percent}%
       </span>
       <span
         className={`${COL.change} text-[12.5px] font-medium text-[var(--cat-ink-2)] tabular-nums`}
       >
-        {shareOfVoice(entry.value, scale.total)}%
+        {percent}%
       </span>
     </li>
   )
@@ -121,10 +119,9 @@ function LeaderboardHeading(): JSX.Element {
 
 /** Everyone in the latest analysis, ranked by visibility, with each one's share of voice. */
 export function LeaderboardCard({ trend }: { trend: CompetitorTrend }): JSX.Element {
-  const scale = {
-    top: trend.leaders[0]?.value ?? 0,
-    total: trend.leaders.reduce((sum, l) => sum + l.value, 0),
-  }
+  const shown = trend.leaders.slice(0, SHOWN)
+  const top = shown[0]?.value ?? 0
+  const percents = sharesOfHundred(shown.map(l => l.value))
   return (
     <section
       aria-labelledby="overview-leaderboard-heading"
@@ -140,8 +137,14 @@ export function LeaderboardCard({ trend }: { trend: CompetitorTrend }): JSX.Elem
       >
         <ColumnHeadings />
         <ol className="flex flex-col gap-0.5 pt-1">
-          {trend.leaders.slice(0, SHOWN).map((entry, i) => (
-            <LeaderRow key={entry.key} entry={entry} rank={i + 1} scale={scale} />
+          {shown.map((entry, i) => (
+            <LeaderRow
+              key={entry.key}
+              entry={entry}
+              rank={i + 1}
+              top={top}
+              percent={percents[i] ?? 0}
+            />
           ))}
         </ol>
       </DataState>

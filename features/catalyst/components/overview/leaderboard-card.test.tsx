@@ -61,13 +61,15 @@ const TREND: CompetitorTrend = {
 describe('LeaderboardCard', () => {
   const html = renderToStaticMarkup(<LeaderboardCard trend={TREND} />)
 
-  it('ranks the brands with their visibility and share of voice', () => {
+  it('ranks the brands, and both columns split 100 between them', () => {
     expect(html.indexOf('Profound')).toBeLessThan(html.indexOf('Signalor'))
-    expect(html).toContain('24.3%')
-    // share of voice: each brand's part of 24.3 + 21.2 + 11.4 + 3 = 59.9
-    expect(html).toContain('>40.6%<')
-    expect(html).toContain('>35.4%<')
-    expect(html).toContain('>5%<')
+    // each brand's part of 24.3 + 21.2 + 11.4 + 3 = 59.9, rounded so the column totals 100
+    const shares = [...html.matchAll(/>(\d+(?:\.\d)?)%</g)].map(m => Number(m[1]))
+    const visibility = shares.filter((_, i) => i % 2 === 0)
+    const sov = shares.filter((_, i) => i % 2 === 1)
+    expect(visibility).toEqual([40.6, 35.4, 19, 5])
+    expect(sov).toEqual([40.6, 35.4, 19, 5])
+    expect(Math.round(sov.reduce((a, b) => a + b, 0) * 10) / 10).toBe(100)
   })
 
   it('marks your brand', () => {
