@@ -14,6 +14,9 @@ export interface TryStep {
 
 /** The hero's product picture. */
 export const TRY_HERO_PHOTO = '/home/agency-roses.jpg'
+
+/** The engines named under the /try headline, in this order. */
+export const TRY_HERO_ENGINES = ['ChatGPT', 'Perplexity', 'Claude', 'Gemini'] as const
 export const TRY_HERO_SHOT: Shot = {
   src: '/hero.png',
   alt: 'The Signalor overview: AI visibility, share of voice and priority actions',
