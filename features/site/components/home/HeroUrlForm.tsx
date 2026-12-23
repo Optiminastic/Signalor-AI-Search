@@ -8,8 +8,12 @@ import { analyzerLink } from '@/features/site/components/home/analyzer-link'
 import { HOME_PRIMARY_BUTTON } from '@/features/site/components/home/home-styles'
 import { ArrowRight } from '@/features/site/components/icons'
 
+interface HeroUrlFormProps {
+  submitLabel?: string
+}
+
 /** The hero's website box: opens the free analyzer with the site already filled in. */
-export function HeroUrlForm(): JSX.Element {
+export function HeroUrlForm({ submitLabel = 'Get my score' }: HeroUrlFormProps): JSX.Element {
   const router = useRouter()
   const inputId = useId()
   const errorId = useId()
@@ -46,7 +50,7 @@ export function HeroUrlForm(): JSX.Element {
           className="text-foreground placeholder:text-muted-foreground min-w-0 flex-1 bg-transparent px-2.5 text-[15px] outline-none"
         />
         <button type="submit" className={HOME_PRIMARY_BUTTON}>
-          Get my score
+          {submitLabel}
           <ArrowRight className="size-4" />
         </button>
       </div>
