@@ -16,10 +16,11 @@ export interface FaqEntry {
 interface FaqSectionProps {
   /** The same entries the page publishes as FAQ structured data. */
   items: readonly FaqEntry[]
+  title?: string
 }
 
 /** Title and a contact line on the left; the questions on the right, one open at a time. */
-export function FaqSection({ items }: FaqSectionProps): JSX.Element {
+export function FaqSection({ items, title = 'Questions, answered' }: FaqSectionProps): JSX.Element {
   return (
     <section aria-labelledby="home-faq-heading" className={`${HOME_CONTAINER} py-16 sm:py-20`}>
       <div className="grid gap-10 lg:grid-cols-[1fr_1.6fr] lg:gap-16">
@@ -28,7 +29,7 @@ export function FaqSection({ items }: FaqSectionProps): JSX.Element {
             id="home-faq-heading"
             className="text-foreground text-3xl leading-[1.15] font-medium tracking-tight sm:text-4xl"
           >
-            Questions, answered
+            {title}
           </h2>
           <p className="text-muted-foreground mt-3 text-[15px] leading-relaxed">
             Something else?{' '}
