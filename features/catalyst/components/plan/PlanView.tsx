@@ -37,10 +37,6 @@ function Toolbar({ page }: { page: PlanPage }): JSX.Element {
       onView={page.setView}
       filter={page.filter}
       onFilter={page.setFilter}
-      showStats={page.showStats}
-      onShowStats={page.setShowStats}
-      simulating={page.simulated !== null}
-      onToggleSimulator={page.toggleSimulator}
       onImport={page.importFile}
       onExport={page.exportCsv}
       onAdd={() => page.setAdding(true)}
@@ -112,9 +108,7 @@ export function PlanView(): JSX.Element {
       {page.importResult && (
         <ImportResultBanner result={page.importResult} onClose={page.clearImportResult} />
       )}
-      {page.showStats && page.view === 'forecast' && (
-        <PickupCard window={page.summary.pickup} data={page.pickup} />
-      )}
+      {page.view === 'forecast' && <PickupCard window={page.summary.pickup} data={page.pickup} />}
       {page.simulated && (
         <LagSimulator
           lags={page.simulated}

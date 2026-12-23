@@ -4,7 +4,10 @@ import { useQuery } from '@tanstack/react-query'
 import { useEffect, useState } from 'react'
 
 import type { TableSelection } from '@/features/catalyst/components/plan/PlanTable'
-import type { PlanViewMode } from '@/features/catalyst/components/plan/PlanToolbar'
+import {
+  DEFAULT_PLAN_VIEW,
+  type PlanViewMode,
+} from '@/features/catalyst/components/plan/PlanToolbar'
 import { parseImport, planCsv, type ImportResult } from '@/features/catalyst/plan/plan-csv'
 import { learnedLags, type LagSummary } from '@/features/catalyst/plan/plan-forecast'
 import { toggleAll, toggleId } from '@/features/catalyst/plan/plan-table'
@@ -29,11 +32,8 @@ export interface PlanPage {
   pickup: Pickup | null
   simulated: PillarLags | null
   setSimulated: (lags: PillarLags | null) => void
-  toggleSimulator: () => void
   view: PlanViewMode
   setView: (view: PlanViewMode) => void
-  showStats: boolean
-  setShowStats: (show: boolean) => void
   filter: PlanFilter
   setFilter: (filter: PlanFilter) => void
   page: number
@@ -110,8 +110,7 @@ function usePlanData(): void {
 export function usePlanPage(): PlanPage {
   usePlanData()
   const deliverables = usePlanStore(s => s.deliverables)
-  const [view, setView] = useState<PlanViewMode>('forecast')
-  const [showStats, setShowStats] = useState(true)
+  const [view, setView] = useState<PlanViewMode>(DEFAULT_PLAN_VIEW)
   const [filter, setFilterState] = useState<PlanFilter>('all')
   const [page, setPage] = useState(1)
   const [openId, setOpenId] = useState<string | null>(null)
@@ -134,11 +133,8 @@ export function usePlanPage(): PlanPage {
     pickup: pickup.data,
     simulated,
     setSimulated,
-    toggleSimulator: () => setSimulated(simulated ? null : learned.lags),
     view,
     setView,
-    showStats,
-    setShowStats,
     filter,
     setFilter,
     page,

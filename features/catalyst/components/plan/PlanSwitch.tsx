@@ -6,7 +6,7 @@ interface PlanSwitchProps {
   onChange: (on: boolean) => void
 }
 
-/** A labelled on/off switch (Show statistics, Include Local SEO Pack). */
+/** A labelled on/off switch (Include Local SEO Pack). */
 export function PlanSwitch({ label, on, onChange }: PlanSwitchProps): JSX.Element {
   return (
     <span className="inline-flex items-center gap-2 text-[13px] font-medium text-[var(--cat-ink)]">
