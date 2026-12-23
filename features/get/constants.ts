@@ -14,7 +14,8 @@ export const GET_ROUTE = '/get'
 
 export const GET_PRICING_HREF = '/pricing'
 export const GET_SIGN_UP_HREF = '/sign-up'
-export const GET_FREE_TOOLS_HREF = '/tools'
+/** The free-score landing page; its call to action leads on to sign up. */
+export const GET_TRY_HREF = '/try'
 
 export const GET_NAV_LINKS: readonly GetNavLink[] = [
   { label: 'Features', href: '/ai-visibility' },

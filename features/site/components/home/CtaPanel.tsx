@@ -1,16 +1,15 @@
 import Link from 'next/link'
 
 import { HOME_MEDIA } from '@/features/site/components/home/home-media'
-import { HOME_CONTAINER } from '@/features/site/components/home/home-styles'
+import {
+  HOME_CONTAINER,
+  HOME_GLASS_BUTTON,
+  HOME_WHITE_BUTTON,
+} from '@/features/site/components/home/home-styles'
 import { LoopVideo } from '@/features/site/components/home/LoopVideo'
 import { MotionToggle } from '@/features/site/components/home/MotionToggle'
 import { ArrowRight } from '@/features/site/components/icons'
 import { BlurWords } from '@/features/site/components/motion/blur-words'
-
-const WHITE_BUTTON =
-  'inline-flex h-10 items-center gap-1.5 whitespace-nowrap rounded-lg bg-white px-4 text-[14px] font-semibold text-neutral-900 transition-[translate,background-color] hover:bg-white/90 motion-safe:hover:-translate-y-px focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white'
-const GLASS_BUTTON =
-  'inline-flex h-10 items-center whitespace-nowrap rounded-lg bg-white/10 px-4 text-[14px] font-semibold text-white ring-1 ring-white/30 backdrop-blur-sm transition-colors hover:bg-white/20 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white'
 
 /** The closing call to action on the looping clip, with white text and buttons. */
 export function CtaPanel(): JSX.Element {
@@ -32,11 +31,11 @@ export function CtaPanel(): JSX.Element {
           Get your free GEO score in about 60 seconds. No account needed.
         </p>
         <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
-          <Link href="/tools/url-analyzer" className={WHITE_BUTTON}>
+          <Link href="/tools/url-analyzer" className={HOME_WHITE_BUTTON}>
             Get your free score
             <ArrowRight className="size-4" />
           </Link>
-          <Link href="/contact-sales" className={GLASS_BUTTON}>
+          <Link href="/contact-sales" className={HOME_GLASS_BUTTON}>
             Book a demo
           </Link>
         </div>
