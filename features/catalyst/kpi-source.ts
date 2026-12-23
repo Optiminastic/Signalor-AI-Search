@@ -16,11 +16,11 @@ const SOURCES: Record<Kpi['key'], KpiSource> = {
     label: 'See the answers for each prompt',
     cta: 'See answers',
   },
-  // The Leaderboard on the same page lists you and each competitor by share of voice.
+  // The Competitors leaderboard on the same page lists you and each competitor by share of voice.
   sov: {
     path: '#overview-leaderboard',
-    label: 'See share of voice by brand in the Leaderboard',
-    cta: 'See leaderboard',
+    label: 'See share of voice by brand in the Competitors leaderboard',
+    cta: 'See competitors leaderboard',
   },
   citations: {
     path: 'visibility?tab=visibility&view=cited-urls',

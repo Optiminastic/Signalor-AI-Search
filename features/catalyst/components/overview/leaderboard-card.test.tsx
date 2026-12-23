@@ -72,6 +72,10 @@ describe('LeaderboardCard', () => {
     expect(Math.round(sov.reduce((a, b) => a + b, 0) * 10) / 10).toBe(100)
   })
 
+  it('is titled as the competitors leaderboard', () => {
+    expect(html).toContain('>Competitors leaderboard<')
+  })
+
   it('marks your brand', () => {
     expect(html).toContain('You')
   })

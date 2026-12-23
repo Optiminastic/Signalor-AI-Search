@@ -109,7 +109,7 @@ function LeaderboardHeading(): JSX.Element {
           id="overview-leaderboard-heading"
           className="text-[15px] font-semibold text-[var(--cat-ink)]"
         >
-          Leaderboard
+          Competitors leaderboard
         </h2>
         <p className="mt-0.5 text-[12.5px] text-[var(--cat-ink-3)]">
           Who AI names most often, in your latest analysis
