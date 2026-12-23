@@ -4,7 +4,6 @@ import { useRef } from 'react'
 
 import { ClientEmailField } from '@/features/catalyst/components/plan/ClientEmailField'
 import { PLAN_OUTLINE_BUTTON } from '@/features/catalyst/components/plan/plan-styles'
-import { PlanSwitch } from '@/features/catalyst/components/plan/PlanSwitch'
 import { PrimaryButton } from '@/features/catalyst/components/PrimaryButton'
 import { ToolbarSelect } from '@/features/catalyst/components/ToolbarSelect'
 import { PLAN_FILTERS, type PlanFilter } from '@/features/catalyst/plan/plan-view-model'
@@ -17,8 +16,6 @@ interface PlanToolbarProps {
   onView: (view: PlanViewMode) => void
   filter: PlanFilter
   onFilter: (filter: PlanFilter) => void
-  showStats: boolean
-  onShowStats: (show: boolean) => void
   onImport: (file: File) => void
   onExport: () => void
   onAdd: () => void
@@ -82,8 +79,6 @@ export function PlanToolbar(p: PlanToolbarProps): JSX.Element {
             onChange={p.onFilter}
           />
         )}
-        <span className="mx-1 hidden h-5 w-px bg-[var(--cat-card-border)] sm:block" aria-hidden />
-        <PlanSwitch label="Show statistics" on={p.showStats} onChange={p.onShowStats} />
       </div>
       <div className="flex items-center gap-2">
         <ClientEmailField value={p.clientEmail} onChange={p.onClientEmail} />

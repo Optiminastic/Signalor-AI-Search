@@ -11,8 +11,6 @@ const render = (view: 'master' | 'forecast' | 'sow'): string =>
       onView={noop}
       filter="all"
       onFilter={noop}
-      showStats={false}
-      onShowStats={noop}
       onImport={noop}
       onExport={noop}
       onAdd={noop}
@@ -28,10 +26,15 @@ describe('PlanToolbar', () => {
     }
   })
 
-  it('keeps the view dropdown, statistics switch, export and add', () => {
+  it('has no Show statistics switch, in any view', () => {
+    for (const view of ['master', 'forecast', 'sow'] as const) {
+      expect(render(view)).not.toContain('Show statistics')
+    }
+  })
+
+  it('keeps the view dropdown, export and add', () => {
     const html = render('forecast')
     expect(html).toContain('aria-label="View"')
-    expect(html).toContain('Show statistics')
     expect(html).toContain('Export')
     expect(html).toContain('Add Deliverable')
   })

@@ -34,8 +34,6 @@ export interface PlanPage {
   setSimulated: (lags: PillarLags | null) => void
   view: PlanViewMode
   setView: (view: PlanViewMode) => void
-  showStats: boolean
-  setShowStats: (show: boolean) => void
   filter: PlanFilter
   setFilter: (filter: PlanFilter) => void
   page: number
@@ -113,7 +111,6 @@ export function usePlanPage(): PlanPage {
   usePlanData()
   const deliverables = usePlanStore(s => s.deliverables)
   const [view, setView] = useState<PlanViewMode>(DEFAULT_PLAN_VIEW)
-  const [showStats, setShowStats] = useState(true)
   const [filter, setFilterState] = useState<PlanFilter>('all')
   const [page, setPage] = useState(1)
   const [openId, setOpenId] = useState<string | null>(null)
@@ -138,8 +135,6 @@ export function usePlanPage(): PlanPage {
     setSimulated,
     view,
     setView,
-    showStats,
-    setShowStats,
     filter,
     setFilter,
     page,
