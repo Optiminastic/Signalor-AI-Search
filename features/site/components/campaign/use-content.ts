@@ -1,0 +1,14 @@
+/** Copy and photos for the /use page's photo-led sections. */
+
+/** The warm boardwalk photo behind the hero headline. */
+export const USE_HERO_PHOTO = '/home/answer-meadow.jpg'
+export const USE_HERO_TITLE = 'Your GEO agent for AI search'
+export const USE_HERO_SUBTITLE = 'You approve every fix.'
+
+export const USE_FAN_HEADING = 'AI answers your buyers. signalor.ai shows you what it says.'
+export const USE_FAN_TEXT =
+  'It tracks the questions buyers ask ChatGPT, Claude, Gemini and Perplexity, shows where your brand is named and where it is missing, and drafts the fixes for you to approve.'
+
+/** A soft green photo that the product tour's cards sit on. */
+export const USE_TOUR_PHOTO = '/home/pricing-green.jpg'
+export const USE_TOUR_HEADING = 'See the product, one area at a time'

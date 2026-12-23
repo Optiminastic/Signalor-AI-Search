@@ -1,10 +1,12 @@
 import type { Metadata } from 'next'
 
 import { CardSection } from '@/features/site/components/campaign/CardSection'
+import { EngineBand } from '@/features/site/components/campaign/EngineBand'
 import { FactStrip } from '@/features/site/components/campaign/FactStrip'
-import { LandingHero } from '@/features/site/components/campaign/LandingHero'
+import { FannedShots } from '@/features/site/components/campaign/FannedShots'
 import { LandingShell } from '@/features/site/components/campaign/LandingShell'
 import { ProductTour } from '@/features/site/components/campaign/ProductTour'
+import { UseHero } from '@/features/site/components/campaign/UseHero'
 import {
   FACTS,
   FAQ,
@@ -28,7 +30,9 @@ export default function UsePage(): JSX.Element {
   return (
     <LandingShell>
       <JsonLd id="ld-use-faq" data={faqJsonLd([...FAQ])} />
-      <LandingHero />
+      <UseHero />
+      <EngineBand />
+      <FannedShots />
       <ProductTour />
       <FactStrip facts={FACTS} />
       {FEATURE_GROUPS.map(group => (
