@@ -58,11 +58,13 @@ function ImportButton({ onImport }: { onImport: (file: File) => void }): JSX.Ele
   )
 }
 
-const VIEWS: { value: PlanViewMode; label: string }[] = [
+/** The View dropdown, in order. The Master SOW Sheet comes first and is the page's default. */
+export const PLAN_VIEWS: { value: PlanViewMode; label: string }[] = [
+  { value: 'master', label: 'Master SOW Sheet (30)' },
   { value: 'forecast', label: 'Smart Forecast' },
   { value: 'sow', label: 'SOW & Governance' },
-  { value: 'master', label: 'Master SOW Sheet (30)' },
 ]
+export const DEFAULT_PLAN_VIEW: PlanViewMode = 'master'
 const FILTER_OPTIONS = PLAN_FILTERS.map(f => ({
   value: f.value,
   label: f.value === 'all' ? 'All deliverables' : f.label,
@@ -73,7 +75,7 @@ export function PlanToolbar(p: PlanToolbarProps): JSX.Element {
   return (
     <div className="flex flex-wrap items-center justify-between gap-3">
       <div className="flex flex-wrap items-center gap-2">
-        <ToolbarSelect label="View" value={p.view} options={VIEWS} onChange={p.onView} />
+        <ToolbarSelect label="View" value={p.view} options={PLAN_VIEWS} onChange={p.onView} />
         {p.view === 'forecast' && (
           <ToolbarSelect
             label="Filter"
