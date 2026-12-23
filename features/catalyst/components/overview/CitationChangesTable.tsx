@@ -6,7 +6,7 @@ import { formatShare } from '@/features/catalyst/format-share'
 import type { ChangeRow } from '@/features/catalyst/overview-citation-changes'
 
 /** Sources per page. */
-export const CHANGES_SHOWN = 15
+export const CHANGES_SHOWN = 10
 const LOGO = 20
 const TICKS = 20
 /** Your site wears your brand's chart colour; everyone else is neutral. */

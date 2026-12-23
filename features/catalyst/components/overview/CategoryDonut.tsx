@@ -63,7 +63,7 @@ function Arcs({ rows, total }: CategoryDonutProps): JSX.Element {
 /** Citations by kind of site: a ring with the total citations in its middle. */
 export function CategoryDonut(props: CategoryDonutProps): JSX.Element {
   return (
-    <div className="relative mx-auto size-[180px] shrink-0">
+    <div className="relative mx-auto size-[210px] shrink-0">
       <Arcs {...props} />
       <div className="absolute inset-0 flex flex-col items-center justify-center">
         <span className="text-[26px] leading-none font-semibold tracking-tight text-[var(--cat-ink)] tabular-nums">

@@ -61,7 +61,7 @@ export function DomainAnalysisCard({ view }: { view: DomainAnalysisView }): JSX.
   return (
     <section
       aria-labelledby="overview-domains-heading"
-      className="@container flex min-w-0 flex-col gap-5 rounded-2xl border border-[var(--cat-card-border)] bg-[var(--cat-card)] p-5"
+      className="flex min-w-0 flex-col gap-5 rounded-2xl border border-[var(--cat-card-border)] bg-[var(--cat-card)] p-5"
     >
       <Header data={data} />
       <DataState
@@ -71,7 +71,7 @@ export function DomainAnalysisCard({ view }: { view: DomainAnalysisView }): JSX.
         emptyTitle="No cited sites yet"
         emptyHint="Sites appear once AI names you in an answer and cites its sources."
       >
-        <div className="flex flex-col items-center gap-5 @[520px]:flex-row @[520px]:items-center">
+        <div className="flex flex-col items-center gap-6">
           <CategoryDonut rows={data.categories} total={data.total} />
           <CategoryLegend rows={data.categories} />
         </div>

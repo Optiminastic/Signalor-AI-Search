@@ -39,9 +39,9 @@ describe('CitationChangesCard', () => {
     expect(html).not.toContain('<a ')
   })
 
-  it('shows 15 sources per page, with the rest on the next pages', () => {
-    expect(html.match(/<tr/g)?.length).toBe(Math.min(rows.length, 15) + 1)
-    if (rows.length > 15) expect(html).toMatch(/Page (<!-- -->)?1(<!-- -->)? of/)
+  it('shows 10 sources per page, with the rest on the next pages', () => {
+    expect(html.match(/<tr/g)?.length).toBe(Math.min(rows.length, 10) + 1)
+    if (rows.length > 10) expect(html).toMatch(/Page (<!-- -->)?1(<!-- -->)? of/)
   })
 
   it('explains that changes come later when there is no earlier analysis', () => {

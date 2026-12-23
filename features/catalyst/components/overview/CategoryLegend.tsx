@@ -14,7 +14,9 @@ export function CategoryLegend({ rows }: { rows: CategoryRow[] }): JSX.Element {
           >
             <span className="size-2.5 shrink-0 rounded-[3px]" style={{ background: color }} />
             <span className="min-w-0 flex-1 truncate text-[var(--cat-ink-2)]">{label}</span>
-            <span className="text-[var(--cat-ink-3)] tabular-nums">{row.domains.length} sites</span>
+            <span className="text-[var(--cat-ink-3)] tabular-nums">
+              {row.domains.length} {row.domains.length === 1 ? 'site' : 'sites'}
+            </span>
             <span className="w-11 text-right font-semibold text-[var(--cat-ink)] tabular-nums">
               {formatShare(row.share)}
             </span>
