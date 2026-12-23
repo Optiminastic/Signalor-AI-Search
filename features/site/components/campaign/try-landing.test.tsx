@@ -6,7 +6,7 @@ import { ShotFrame } from '@/features/site/components/campaign/ShotFrame'
 import { SignalsBand } from '@/features/site/components/campaign/SignalsBand'
 import { TryHero } from '@/features/site/components/campaign/TryHero'
 import { SIGNAL_CARDS } from '@/features/site/components/campaign/content'
-import { TRY_STEPS } from '@/features/site/components/campaign/try-content'
+import { TRY_HERO_ENGINES, TRY_STEPS } from '@/features/site/components/campaign/try-content'
 
 vi.mock('next/navigation', () => ({ useRouter: () => ({ push: vi.fn() }) }))
 
@@ -20,9 +20,14 @@ describe('TryHero', () => {
 
   it('has the headline, the website box and the demo link', () => {
     expect(html).toContain('The AI visibility platform to win in')
-    expect(html).toContain('ChatGPT')
     expect(html).toContain('placeholder="yourbrand.com"')
     expect(hrefOf(html, 'Book a demo')).toBe('/contact-sales')
+  })
+
+  it('names all four engines with their logos, not just ChatGPT', () => {
+    for (const name of TRY_HERO_ENGINES) expect(html).toContain(name)
+    for (const logo of ['chatgpt', 'perplexity', 'claude', 'gemini'])
+      expect(html).toContain(`/logos/${logo}.svg`)
   })
 
   it('says no account is needed, next to the demo link, not in a separate centered line', () => {
