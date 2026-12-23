@@ -3,14 +3,8 @@ export interface GetNavLink {
   href: string
 }
 
-/** Hosts that serve the purchase landing page at their root path. */
-export const GET_HOSTS = ['get.signalor.ai', 'get.localhost'] as const
-
 /** The public address of the purchase landing page. */
 export const GET_SITE_URL = 'https://get.signalor.ai'
-
-/** Internal route the purchase landing page is mounted on. */
-export const GET_ROUTE = '/get'
 
 export const GET_PRICING_HREF = '/pricing'
 export const GET_SIGN_UP_HREF = '/sign-up'
