@@ -27,6 +27,7 @@ export function KpiStrip({ kpis }: { kpis: Kpi[] }): JSX.Element {
               source={{
                 href: source.path.startsWith('#') ? source.path : brandPath(source.path),
                 label: source.label,
+                cta: source.cta,
               }}
             />
           </div>

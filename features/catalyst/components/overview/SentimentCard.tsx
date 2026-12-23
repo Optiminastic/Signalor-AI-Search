@@ -31,8 +31,16 @@ const ARC = `M${GAUGE_STROKE / 2},${GAUGE_H - GAUGE_STROKE / 2} A${GAUGE_R},${GA
 const HELP =
   'How AI talks about you in the answers that name you. The score runs 0-100 (50 is neutral); the split counts each answer as positive, neutral or negative.'
 
+interface GaugeProps {
+  score: number
+  previous: number | null
+  /** Answers exist but none names you: a neutral 0, not the red of a negative score. */
+  unmentioned: boolean
+}
+
 /** The 0-100 score on a half ring, coloured by its band, with the change below. */
-function Gauge({ score, previous }: { score: number; previous: number | null }): JSX.Element {
+function Gauge({ score, previous, unmentioned }: GaugeProps): JSX.Element {
+  const stroke = TONE_COLOR[unmentioned ? 'neutral' : scoreBand(score)]
   return (
     <div className="relative mx-auto shrink-0" style={{ width: GAUGE_W, height: GAUGE_H }}>
       <svg width={GAUGE_W} height={GAUGE_H} aria-hidden>
@@ -47,7 +55,7 @@ function Gauge({ score, previous }: { score: number; previous: number | null }):
         <path
           d={ARC}
           fill="none"
-          stroke={TONE_COLOR[scoreBand(score)]}
+          stroke={stroke}
           strokeWidth={GAUGE_STROKE}
           strokeLinecap="round"
           pathLength={100}
@@ -60,7 +68,11 @@ function Gauge({ score, previous }: { score: number; previous: number | null }):
           <span className="ml-0.5 text-[12px] font-medium text-[var(--cat-ink-3)]">/100</span>
         </span>
         <span className="mt-1 text-[11.5px] font-medium tabular-nums">
-          <PointsChange value={score} previous={previous} />
+          {unmentioned ? (
+            <span className="text-[var(--cat-ink-3)]">{TONE_LABEL.neutral}</span>
+          ) : (
+            <PointsChange value={score} previous={previous} />
+          )}
         </span>
       </div>
     </div>
@@ -122,6 +134,7 @@ function EngineTone({ engine, split }: { engine: string; split: ToneSplit }): JS
 /** How AI talks about you: the score, the tone split, and the tone per engine. */
 export function SentimentCard({ sentiment }: { sentiment: SentimentView }): JSX.Element {
   const { breakdown, score, previous } = sentiment
+  const unmentioned = score === 0 && breakdown.overall.total === 0
   return (
     <section
       aria-labelledby="overview-sentiment-heading"
@@ -141,7 +154,12 @@ export function SentimentCard({ sentiment }: { sentiment: SentimentView }): JSX.
         emptyTitle="No sentiment yet"
         emptyHint="Sentiment appears once AI names you in an answer."
       >
-        {score !== null && <Gauge score={score} previous={previous} />}
+        {score !== null && <Gauge score={score} previous={previous} unmentioned={unmentioned} />}
+        {unmentioned && (
+          <p className="text-center text-[12.5px] text-[var(--cat-ink-3)]">
+            No answer names you yet, so there is nothing to score.
+          </p>
+        )}
         <ToneStats split={breakdown.overall} />
         <ul className="flex flex-1 flex-col justify-around gap-2.5">
           {breakdown.byEngine.map(e => (

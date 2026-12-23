@@ -3,14 +3,14 @@ import Link from 'next/link'
 import { InfoTip } from '@/features/catalyst/components/overview/InfoTip'
 import { percentChange } from '@/features/catalyst/overview-metrics'
 import type { Kpi } from '@/hooks/useOverviewKpis'
-import { ArrowDown, ArrowUp } from '@/lib/icons'
+import { ArrowDown, ArrowRight, ArrowUp } from '@/lib/icons'
 
 interface KpiTileProps {
   kpi: Kpi
   /** Where "Connect Google Analytics" goes, for the AI traffic tile. */
   integrationsHref: string
-  /** The page the number is counted from; the number links there. */
-  source?: { href: string; label: string }
+  /** The page the number is counted from: the footer link and the number both go there. */
+  source?: { href: string; label: string; cta: string }
 }
 
 const COUNT = new Intl.NumberFormat()
@@ -76,11 +76,12 @@ function SourcedValue(props: KpiTileProps): JSX.Element {
   const { kpi, source } = props
   if (!source || kpi.state !== 'ready') return <Value {...props} />
   return (
+    // The footer link is the one keyboard and screen-reader stop; the number is a mouse shortcut.
     <Link
       href={source.href}
-      title={source.label}
-      aria-label={`${kpi.label}: ${source.label}`}
-      className="rounded-sm decoration-[var(--cat-ink-3)] underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2"
+      tabIndex={-1}
+      aria-hidden="true"
+      className="rounded-sm decoration-[var(--cat-ink-3)] underline-offset-4 hover:underline"
     >
       <Value {...props} />
     </Link>
@@ -98,7 +99,7 @@ function Relative({ kpi }: { kpi: Kpi }): JSX.Element | null {
   )
 }
 
-function Footer({ kpi }: { kpi: Kpi }): JSX.Element {
+function Change({ kpi }: { kpi: Kpi }): JSX.Element {
   const muted = 'text-[12.5px] text-[var(--cat-ink-3)]'
   if (kpi.state === 'connect') return <span className={muted}>Needs Google Analytics</span>
   if (kpi.value === null || kpi.previous === null)
@@ -118,6 +119,39 @@ function Footer({ kpi }: { kpi: Kpi }): JSX.Element {
       </span>
       <span className="text-[var(--cat-ink-3)]">{kpi.comparedWith}</span>
     </span>
+  )
+}
+
+/** The visible way to the page the number is counted from, even when there is no number yet. */
+function SourceLink({
+  kpi,
+  source,
+}: {
+  kpi: Kpi
+  source: NonNullable<KpiTileProps['source']>
+}): JSX.Element {
+  return (
+    <Link
+      href={source.href}
+      title={source.label}
+      aria-label={`${kpi.label}: ${source.label}`}
+      className="text-primary-ink ml-auto inline-flex shrink-0 items-center gap-1 rounded-sm text-[12.5px] font-medium hover:underline focus-visible:outline-2 focus-visible:outline-offset-2"
+    >
+      {source.cta}
+      <ArrowRight size={12} strokeWidth={2.4} aria-hidden />
+    </Link>
+  )
+}
+
+/** The change since the last analysis on the left, the link to the details on the right. */
+function Footer({ kpi, source }: Pick<KpiTileProps, 'kpi' | 'source'>): JSX.Element {
+  // Loading has nothing to explain yet; the traffic tile already carries its own Connect link.
+  const showLink = source && kpi.state !== 'loading' && kpi.state !== 'connect'
+  return (
+    <div className="flex w-full flex-wrap items-center justify-between gap-x-3 gap-y-1">
+      <Change kpi={kpi} />
+      {showLink && <SourceLink kpi={kpi} source={source} />}
+    </div>
   )
 }
 
@@ -144,7 +178,7 @@ export function KpiTile({ kpi, integrationsHref, source }: KpiTileProps): JSX.El
         )}
       </div>
       <div className="mt-auto flex min-h-10 items-center border-t border-[var(--cat-border)] px-4 py-2.5">
-        <Footer kpi={kpi} />
+        <Footer kpi={kpi} source={source} />
       </div>
     </div>
   )

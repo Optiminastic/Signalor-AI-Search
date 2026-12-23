@@ -3,6 +3,7 @@ import { BrandFavicon } from '@/features/catalyst/components/competitors/BrandFa
 import { DataState } from '@/features/catalyst/components/DataState'
 import { InfoTip } from '@/features/catalyst/components/overview/InfoTip'
 import { ManageCompetitorsLink } from '@/features/catalyst/components/overview/ManageCompetitorsLink'
+import { rankLeaders, type RankedLeader } from '@/features/catalyst/leaderboard-rank'
 import { sharesOfHundred } from '@/features/catalyst/leaderboard-shares'
 import type { LeaderEntry } from '@/features/catalyst/overview-metrics'
 import type { CompetitorTrend } from '@/hooks/useCompetitorTrend'
@@ -26,9 +27,9 @@ const COL = {
   meter: 'hidden shrink-0 @[420px]:block',
 } as const
 const VISIBILITY_HELP =
-  'AI visibility: this brand’s share of the mentions across AI answers (ChatGPT, Gemini, Claude and others) in your latest analysis. The brands shown together make 100%.'
+  'Ranked by AI visibility: the share of tracked AI answers (ChatGPT, Gemini, Claude and others) that name this brand, highest first. Brands with the same visibility share a rank. Share of voice never changes the order.'
 const SOV_HELP =
-  'Share of voice: this brand’s part of all brand mentions in the same answers (you and your competitors together make 100%).'
+  'Share of voice: this brand’s part of the visibility shown here. You and your competitors together make 100%.'
 
 /** The column names above the rows: what each number is. */
 function ColumnHeadings(): JSX.Element {
@@ -66,17 +67,18 @@ function Name({ entry }: { entry: LeaderEntry }): JSX.Element {
 }
 
 interface LeaderRowProps {
-  entry: LeaderEntry
-  rank: number
+  ranked: RankedLeader
   /** The leader's visibility, which sets the meter scale. */
   top: number
   /** This brand's part of 100, out of the rows shown; the column totals exactly 100. */
   percent: number
 }
 
-function LeaderRow({ entry, rank, top, percent }: LeaderRowProps): JSX.Element {
+function LeaderRow({ ranked, top, percent }: LeaderRowProps): JSX.Element {
+  const { entry, rank, why } = ranked
   return (
-    <li className="flex items-center gap-2.5 px-2.5 py-2 text-[13px]">
+    <li title={why} className="flex items-center gap-2.5 px-2.5 py-2 text-[13px]">
+      <span className="sr-only">{why}</span>
       <span className={`${COL.rank} text-[12px] text-[var(--cat-ink-3)] tabular-nums`}>{rank}</span>
       <BrandFavicon domain={entry.domain} name={entry.name} color={entry.color} size={LOGO} />
       <Name entry={entry} />
@@ -89,7 +91,7 @@ function LeaderRow({ entry, rank, top, percent }: LeaderRowProps): JSX.Element {
         />
       </span>
       <span className={`${COL.value} font-semibold text-[var(--cat-ink)] tabular-nums`}>
-        {percent}%
+        {entry.value}%
       </span>
       <span
         className={`${COL.change} text-[12.5px] font-medium text-[var(--cat-ink-2)] tabular-nums`}
@@ -109,7 +111,7 @@ function LeaderboardHeading(): JSX.Element {
           id="overview-leaderboard-heading"
           className="text-[15px] font-semibold text-[var(--cat-ink)]"
         >
-          Leaderboard
+          Competitors leaderboard
         </h2>
         <p className="mt-0.5 text-[12.5px] text-[var(--cat-ink-3)]">
           Who AI names most often, in your latest analysis
@@ -122,9 +124,10 @@ function LeaderboardHeading(): JSX.Element {
 
 /** Everyone in the latest analysis, ranked by visibility, with each one's share of voice. */
 export function LeaderboardCard({ trend }: { trend: CompetitorTrend }): JSX.Element {
-  const shown = trend.leaders.slice(0, SHOWN)
-  const top = shown[0]?.value ?? 0
-  const percents = sharesOfHundred(shown.map(l => l.value))
+  // Ranked by visibility alone; share of voice is worked out from the same rows.
+  const shown = rankLeaders(trend.leaders).slice(0, SHOWN)
+  const top = shown[0]?.entry.value ?? 0
+  const percents = sharesOfHundred(shown.map(r => r.entry.named ?? r.entry.value))
   return (
     <section
       id={LEADERBOARD_ID}
@@ -141,11 +144,10 @@ export function LeaderboardCard({ trend }: { trend: CompetitorTrend }): JSX.Elem
       >
         <ColumnHeadings />
         <ol className="flex flex-col gap-0.5 pt-1">
-          {shown.map((entry, i) => (
+          {shown.map((ranked, i) => (
             <LeaderRow
-              key={entry.key}
-              entry={entry}
-              rank={i + 1}
+              key={ranked.entry.key}
+              ranked={ranked}
               top={top}
               percent={percents[i] ?? 0}
             />

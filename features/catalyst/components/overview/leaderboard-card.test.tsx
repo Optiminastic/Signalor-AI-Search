@@ -61,15 +61,51 @@ const TREND: CompetitorTrend = {
 describe('LeaderboardCard', () => {
   const html = renderToStaticMarkup(<LeaderboardCard trend={TREND} />)
 
-  it('ranks the brands, and both columns split 100 between them', () => {
-    expect(html.indexOf('Profound')).toBeLessThan(html.indexOf('Signalor'))
-    // each brand's part of 24.3 + 21.2 + 11.4 + 3 = 59.9, rounded so the column totals 100
+  it('ranks by visibility, shows the real visibility and splits 100 for share of voice', () => {
+    // the names as shown (the hover text of a row also names its neighbours)
+    expect(html.indexOf('>Profound<')).toBeLessThan(html.indexOf('>Signalor<'))
     const shares = [...html.matchAll(/>(\d+(?:\.\d)?)%</g)].map(m => Number(m[1]))
     const visibility = shares.filter((_, i) => i % 2 === 0)
     const sov = shares.filter((_, i) => i % 2 === 1)
-    expect(visibility).toEqual([40.6, 35.4, 19, 5])
+    // visibility is each brand's own figure, so it does not total 100
+    expect(visibility).toEqual([24.3, 21.2, 11.4, 3])
+    // share of voice is each brand's part of 24.3 + 21.2 + 11.4 + 3 = 59.9, and totals 100
     expect(sov).toEqual([40.6, 35.4, 19, 5])
     expect(Math.round(sov.reduce((a, b) => a + b, 0) * 10) / 10).toBe(100)
+  })
+
+  it('says why each brand is where it is, on hover and to screen readers', () => {
+    expect(html).toContain('title="#1: AI visibility 24.3%, 3.1 points ahead of Signalor."')
+    expect(html).toContain('#2: AI visibility 21.2%, 3.1 points behind Profound.')
+    expect(html).toContain('class="sr-only"')
+  })
+
+  it('states the ranking formula and that share of voice does not change the order', () => {
+    expect(html).toContain('Ranked by AI visibility')
+    expect(html).toContain('Share of voice never changes the order')
+  })
+
+  it('shows tied brands the same rank', () => {
+    const row = { domain: '', isBrand: false, previous: null, color: '#a1a1aa', of: 25 }
+    const tied = renderToStaticMarkup(
+      <LeaderboardCard
+        trend={{
+          ...TREND,
+          leaders: [
+            { ...row, key: 'a', name: 'Alpha', value: 8, named: 2 },
+            { ...row, key: 'b', name: 'Beta', value: 8, named: 2 },
+            { ...row, key: 'c', name: 'Gamma', value: 0, named: 0 },
+          ],
+        }}
+      />,
+    )
+    expect(tied).toContain('Tied at #1 with Beta')
+    expect(tied).toContain('Tied at #1 with Alpha')
+    expect(tied).toContain('#3: named in 0 of 25 tracked answers (0%)')
+  })
+
+  it('is titled as the competitors leaderboard', () => {
+    expect(html).toContain('>Competitors leaderboard<')
   })
 
   it('marks your brand', () => {
