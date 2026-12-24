@@ -17,6 +17,7 @@ import {
   IconBulbFilled,
   IconBrandFacebookFilled,
   IconBrandGithubFilled,
+  IconBrandInstagramFilled,
   IconBrandLinkedinFilled,
   IconBrandXFilled,
   IconCalendarFilled,
@@ -104,6 +105,7 @@ export const Layers = f(IconStackFilled)
 export const Layout = f(IconLayoutFilled)
 export const LayoutGrid = f(IconLayoutGridFilled)
 export const Link2 = f(IconLinkFilled)
+export const InstagramFilled = f(IconBrandInstagramFilled)
 export const Linkedin = f(IconBrandLinkedinFilled)
 export const ListChecks = f(IconSquareRoundedCheckFilled)
 export const ListTodo = f(IconSquareRoundedCheckFilled)

@@ -1,7 +1,8 @@
-import { ArrowRight, CornerDownRight, FileText, Mail, MessageSquareText } from 'lucide-react'
+import { ArrowRight, CalendarDays, ListChecks } from 'lucide-react'
 
-import { draftSummary, filterOf, shortDate } from '@/features/catalyst/approval-filters'
+import { draftSummary, shortDate } from '@/features/catalyst/approval-filters'
 import { ActionStateBadge } from '@/features/catalyst/components/agent-page/approvals/ActionStateBadge'
+import { DraftIcon } from '@/features/catalyst/components/agent-page/approvals/DraftIcon'
 import type { AgentAction } from '@/lib/api/agent-mode-approvals'
 
 interface ApprovalCardProps {
@@ -9,27 +10,54 @@ interface ApprovalCardProps {
   onOpen: (actionId: string) => void
 }
 
-const TYPE_ICONS = { email: Mail, article: FileText, social: MessageSquareText } as const
+const META_ICON = {
+  size: 13,
+  strokeWidth: 1.9,
+  'aria-hidden': true,
+  className: 'shrink-0',
+} as const
 
-function TypeLabel({ action }: { action: AgentAction }): JSX.Element {
-  const Icon =
-    action.kind === 'send_follow_up' ? CornerDownRight : TYPE_ICONS[filterOf(action.kind)]
+/** What the draft is and where it goes, beside its icon. */
+function Heading({ action }: { action: AgentAction }): JSX.Element {
+  const { type, destination } = draftSummary(action)
+  const platform = action.content?.type === 'social' ? action.content.platform : undefined
   return (
-    <span className="flex min-w-0 items-center gap-1.5 text-[12px] font-medium text-[var(--cat-ink-2)]">
-      <Icon size={14} strokeWidth={1.9} aria-hidden="true" className="shrink-0" />
-      <span className="truncate">{draftSummary(action).type}</span>
+    <span className="flex min-w-0 items-center gap-2.5">
+      <DraftIcon kind={action.kind} platform={platform} size="md" />
+      <span className="min-w-0">
+        <span className="block truncate text-[12.5px] font-semibold text-[var(--cat-ink)]">
+          {type}
+        </span>
+        {destination && (
+          <span className="block truncate text-[11.5px] text-[var(--cat-ink-3)]">
+            {destination}
+          </span>
+        )}
+      </span>
     </span>
   )
 }
 
+/** When it was drafted and, when the title doesn't already say so, which task it belongs to. */
 function Meta({ action }: { action: AgentAction }): JSX.Element {
-  const { destination } = draftSummary(action)
   const created = shortDate(action.createdAt)
-  const parts = [destination, created && `Drafted ${created}`, `For: ${action.task.title}`]
+  // A post is titled after its task, so naming the task again would repeat the title.
+  const fromTask = draftSummary(action).title !== action.task.title
   return (
-    <p className="truncate text-[12px] text-[var(--cat-ink-3)]">
-      {parts.filter(Boolean).join(' · ')}
-    </p>
+    <span className="flex min-w-0 items-center gap-3 text-[12px] text-[var(--cat-ink-3)]">
+      {created && (
+        <span className="flex shrink-0 items-center gap-1">
+          <CalendarDays {...META_ICON} />
+          Drafted {created}
+        </span>
+      )}
+      {fromTask && (
+        <span className="flex min-w-0 items-center gap-1">
+          <ListChecks {...META_ICON} />
+          <span className="truncate">{action.task.title}</span>
+        </span>
+      )}
+    </span>
   )
 }
 
@@ -45,10 +73,10 @@ export function ApprovalCard({ action, onOpen }: ApprovalCardProps): JSX.Element
       <button
         type="button"
         onClick={() => onOpen(action.id)}
-        className="group flex w-full flex-col gap-2 rounded-lg border border-[var(--cat-border)] bg-[var(--cat-card)] p-3.5 text-left transition-[border-color,box-shadow] hover:border-[var(--cat-ink-3)] hover:shadow-[0_2px_8px_rgba(16,24,40,.05)] focus-visible:ring-2 focus-visible:ring-[#e04a3d] focus-visible:outline-none"
+        className="group flex w-full flex-col gap-2.5 rounded-lg border border-[var(--cat-border)] bg-[var(--cat-card)] p-3.5 text-left transition-[border-color,box-shadow] hover:border-[var(--cat-ink-3)] hover:shadow-[0_2px_8px_rgba(16,24,40,.05)] focus-visible:ring-2 focus-visible:ring-[#e04a3d] focus-visible:outline-none"
       >
         <span className="flex items-center justify-between gap-3">
-          <TypeLabel action={action} />
+          <Heading action={action} />
           <ActionStateBadge state={action.state} kind={action.kind} />
         </span>
         <span className="text-[14px] leading-snug font-semibold text-[var(--cat-ink)]">
@@ -59,7 +87,7 @@ export function ApprovalCard({ action, onOpen }: ApprovalCardProps): JSX.Element
             {summary.preview}
           </span>
         )}
-        <span className="mt-0.5 flex items-center justify-between gap-3 border-t border-[var(--cat-border)] pt-2.5">
+        <span className="flex items-center justify-between gap-3 border-t border-[var(--cat-border)] pt-2.5">
           <Meta action={action} />
           <span className="text-primary-ink flex shrink-0 items-center gap-1 text-[12.5px] font-semibold">
             Review draft

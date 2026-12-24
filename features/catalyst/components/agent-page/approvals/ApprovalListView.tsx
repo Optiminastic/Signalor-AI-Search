@@ -125,6 +125,11 @@ function LoadError({ message, onReload }: { message: string; onReload: () => voi
   )
 }
 
+/** The social platform a draft posts to, when it is a post. */
+function platformOf(action: AgentAction): string | undefined {
+  return action.content?.type === 'social' ? action.content.platform : undefined
+}
+
 function DraftRows({
   actions,
   onOpen,
@@ -137,7 +142,12 @@ function DraftRows({
       {actions.map(action => (
         <ApprovalRow
           key={action.id}
-          row={{ ...action, title: action.task.title, note: pendingNote(action) }}
+          row={{
+            ...action,
+            title: action.task.title,
+            note: pendingNote(action),
+            platform: platformOf(action),
+          }}
           onOpen={onOpen}
         />
       ))}
