@@ -936,8 +936,11 @@
   --cat-src-blogs: #b78af2;
   --cat-src-news: #c4372a;
   --cat-src-social: #e8971a;
-  --cat-src-encyclopedia: #62cf8f;
-  --cat-src-education: #0e9fb5;
+  --cat-src-directories: #62cf8f;
+  --cat-src-institutional: #0e9fb5;
+  --cat-src-reviews: #1e1b4b;
+  --cat-src-research: #7c2d12;
+  --cat-src-video: #86198f;
   --cat-src-forums: #db2777;
   --cat-src-vendors: #a1782b;
   --cat-src-marketplaces: #6366f1;
@@ -990,8 +993,11 @@
   --cat-src-blogs: #a070e0;
   --cat-src-news: #c4372a;
   --cat-src-social: #d4800f;
-  --cat-src-encyclopedia: #3fb468;
-  --cat-src-education: #1394ae;
+  --cat-src-directories: #3fb468;
+  --cat-src-institutional: #1394ae;
+  --cat-src-reviews: #fde047;
+  --cat-src-research: #2e6b2e;
+  --cat-src-video: #67e8f9;
   --cat-src-forums: #ec4899;
   --cat-src-vendors: #c09a52;
   --cat-src-marketplaces: #818cf8;

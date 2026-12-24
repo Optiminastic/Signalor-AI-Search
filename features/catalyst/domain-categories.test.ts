@@ -1,12 +1,16 @@
 import { describe, expect, it } from 'vitest'
 
-import { domainAnalysis, isDomainCategory } from '@/features/catalyst/domain-categories'
+import {
+  DOMAIN_CATEGORIES,
+  domainAnalysis,
+  isDomainCategory,
+} from '@/features/catalyst/domain-categories'
 
 describe('domainAnalysis', () => {
   const analysis = domainAnalysis([
     { domain: 'g2.com', citations: 10, category: 'brand' },
     { domain: 'capterra.com', citations: 20, category: 'brand' },
-    { domain: 'mit.edu', citations: 10, category: 'education' },
+    { domain: 'mit.edu', citations: 10, category: 'institutional' },
     { domain: 'reddit.com', citations: 0, category: 'forums' },
     { domain: 'unknown.io', citations: 15, category: null },
   ])
@@ -14,7 +18,7 @@ describe('domainAnalysis', () => {
   it('groups domains by source type, biggest first, with shares of classified citations', () => {
     expect(analysis.categories.map(c => [c.category, c.citations, c.share])).toEqual([
       ['brand', 30, 75],
-      ['education', 10, 25],
+      ['institutional', 10, 25],
       ['forums', 0, 0],
     ])
   })
@@ -34,23 +38,13 @@ describe('domainAnalysis', () => {
 })
 
 describe('isDomainCategory', () => {
-  it('accepts only the ten source types (Unclassified is gone)', () => {
-    for (const key of [
-      'brand',
-      'blogs',
-      'news',
-      'social',
-      'encyclopedia',
-      'education',
-      'forums',
-      'vendors',
-      'marketplaces',
-      'docs',
-    ]) {
+  it('accepts only the thirteen source types', () => {
+    expect(Object.keys(DOMAIN_CATEGORIES)).toHaveLength(13)
+    for (const key of ['brand', 'reviews', 'directories', 'research', 'video', 'institutional']) {
       expect(isDomainCategory(key)).toBe(true)
     }
-    expect(isDomainCategory('unclassified')).toBe(false)
-    expect(isDomainCategory('technology')).toBe(false)
-    expect(isDomainCategory('toString')).toBe(false)
+    for (const old of ['encyclopedia', 'education', 'unclassified', 'toString']) {
+      expect(isDomainCategory(old)).toBe(false)
+    }
   })
 })

@@ -6,16 +6,16 @@ import { useBrandPath } from '@/hooks/useBrandPath'
 import type { Kpi } from '@/hooks/useOverviewKpis'
 
 /**
- * The five headline numbers in one card, divided by hairlines (the 1px gap shows
- * the border colour between tiles). Five across on desktop, two on tablets, one
- * on phones; the last tile spans the tablet row so no empty cell is left.
+ * The six headline numbers in one card, divided by hairlines (the 1px gap shows the
+ * border colour between tiles). One, two, three or six across: more only once every
+ * tile is wide enough for its footer link on one line, so the footers stay level.
  */
 export function KpiStrip({ kpis }: { kpis: Kpi[] }): JSX.Element {
   const brandPath = useBrandPath()
   return (
     <section
       aria-label="Key numbers"
-      className="grid gap-px overflow-hidden rounded-2xl border border-[var(--cat-card-border)] bg-[var(--cat-border)] sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-6"
+      className="grid gap-px overflow-hidden rounded-2xl border border-[var(--cat-card-border)] bg-[var(--cat-border)] sm:grid-cols-2 xl:grid-cols-3 min-[110rem]:grid-cols-6"
     >
       {kpis.map(kpi => {
         const source = kpiSource(kpi.key)

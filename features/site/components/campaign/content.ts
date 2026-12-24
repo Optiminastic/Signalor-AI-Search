@@ -1,3 +1,4 @@
+import { ENGINES } from '@/features/site/components/home/engines'
 import type { FaqEntry } from '@/features/site/components/home/FaqSection'
 
 export interface Card {
@@ -17,10 +18,10 @@ export const HERO_EYEBROW = 'AI visibility · GEO · AEO'
 export const LANDING_HEADLINE = 'Rank your brand No.\u00a01 on the internet'
 export const LANDING_ENROLL_LINE = "Enroll in the world's most powerful SEO agent."
 export const HERO_TEXT =
-  "Your buyers ask AI before they ask you. signalor.ai tracks every answer across 8 AI engines, finds what's missing, and drafts the fix for your approval."
+  "Your buyers ask AI before they ask you. signalor.ai tracks the answers across the top AI engines, finds what's missing, and drafts the fix for your approval."
 
 export const FACTS: readonly Fact[] = [
-  { value: '8', label: 'AI engines tracked' },
+  { value: String(ENGINES.length), label: 'AI engines tracked' },
   { value: '5', label: 'GEO pillars scored 0 to 100' },
   { value: 'Weekly', label: 're-checks of every prompt' },
   { value: '~60s', label: 'to your first score' },
@@ -149,7 +150,7 @@ export const FAQ: readonly FaqEntry[] = [
   {
     question: 'Which AI engines does signalor.ai track?',
     answer:
-      'signalor.ai tracks brand presence and citations across ChatGPT (OpenAI), Claude (Anthropic), Gemini (Google), Perplexity, Google AI Overviews, Microsoft Copilot, Grok (xAI), and DeepSeek. Engine coverage varies by plan; the Max plan includes all engines.',
+      'signalor.ai tracks brand presence and citations across ChatGPT (OpenAI), Claude (Anthropic), Gemini (Google), Perplexity, Google AI Overviews, and Microsoft Copilot. Every plan includes the same engines.',
   },
   {
     question: 'How do I get started with signalor.ai?',

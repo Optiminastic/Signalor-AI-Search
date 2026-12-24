@@ -41,7 +41,7 @@ export const TRY_STEPS: readonly TryStep[] = [
     shot: { src: '/carousel1.png', alt: 'A Signalor GEO score for a sample brand' },
   },
   {
-    title: 'See what 8 AI engines say about you',
+    title: 'See what AI engines say about you',
     text: 'Read the answers from ChatGPT, Claude, Gemini, Perplexity and more, with your brand highlighted wherever it is named.',
     photo: '/home/agency-roses.jpg',
     shot: {

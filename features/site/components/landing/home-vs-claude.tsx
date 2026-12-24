@@ -43,7 +43,7 @@ const CLAUDE_COLUMN: VsColumn = {
   footnote: 'Built to answer questions. Everything above is on you.',
 }
 
-const SIGNALOR_PILLS = ['6 AI engines', 'Checks run daily', 'Free to start'] as const
+const SIGNALOR_PILLS = ['4 AI engines', 'Checks run daily', 'Free to start'] as const
 
 /** Logo mark + product name, centered atop each column. */
 function VsCardHead({ column }: { column: VsColumn }): JSX.Element {

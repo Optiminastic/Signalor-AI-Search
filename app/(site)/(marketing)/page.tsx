@@ -58,7 +58,7 @@ const HOMEPAGE_FAQ = [
   {
     question: 'Which AI engines does signalor.ai track?',
     answer:
-      'signalor.ai tracks brand presence and citations across ChatGPT (OpenAI), Claude (Anthropic), Gemini (Google), Perplexity, Google AI Overviews, Microsoft Copilot, Grok (xAI), and DeepSeek. Engine coverage varies by plan; the Max plan includes all engines.',
+      'signalor.ai tracks brand presence and citations across ChatGPT (OpenAI), Claude (Anthropic), Gemini (Google), Perplexity, Google AI Overviews, and Microsoft Copilot. Every plan includes the same engines.',
   },
   {
     question: 'How do I get started with signalor.ai?',

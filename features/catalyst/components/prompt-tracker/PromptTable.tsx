@@ -2,14 +2,15 @@
 
 import { useMemo, useState } from 'react'
 
-import { TickBar } from '@/features/catalyst/components/brands/BrandBits'
 import { DraftPageButton } from '@/features/catalyst/components/DraftPageButton'
 import { BrandsCitedCell } from '@/features/catalyst/components/prompt-tracker/BrandsCitedCell'
 import { needsDraftPage } from '@/features/catalyst/components/prompt-tracker/draft-page-cta'
+import { MentionsMeter } from '@/features/catalyst/components/prompt-tracker/MentionsMeter'
 import {
   PromptTag,
   sentimentColor,
 } from '@/features/catalyst/components/prompt-tracker/PromptChips'
+import { PromptTotalsRow } from '@/features/catalyst/components/prompt-tracker/PromptTotalsRow'
 import { SignalBars, signalLevel } from '@/features/catalyst/components/prompt-tracker/SignalBars'
 import { VisibilityRing } from '@/features/catalyst/components/prompt-tracker/VisibilityRing'
 import type { TrackedPrompt } from '@/features/catalyst/prompt-tracker-data'
@@ -19,7 +20,6 @@ import { ChevronDown, ChevronRight, ChevronUp, Loader2, RefreshCw, Trash2 } from
 const TH =
   'px-3 py-2.5 text-left text-[11px] font-semibold uppercase tracking-wider text-[var(--cat-ink-3)] whitespace-nowrap'
 const TD = 'px-3 py-3 align-middle'
-const MENTION_TICKS = 12
 
 export type SortKey = 'visibility' | 'prompt' | 'volume' | 'mentions' | 'createdAt'
 
@@ -166,25 +166,6 @@ function TableHead({ sort, asc, onSort }: HeaderProps): JSX.Element {
   )
 }
 
-/**
- * How often AI answers named the brand: a meter of answers naming it out of answers
- * checked, with the count beside it.
- */
-function MentionsCell({ item }: { item: TrackedPrompt }): JSX.Element {
-  if (item.runs === 0) return <span className="text-[13px] text-[var(--cat-ink-3)]">-</span>
-  return (
-    <span
-      className="flex items-center gap-2"
-      title={`Named in ${String(item.mentions)} of ${String(item.runs)} AI answers`}
-    >
-      <TickBar value={(item.mentions / item.runs) * 100} ticks={MENTION_TICKS} showValue={false} />
-      <span className="text-[12px] text-[var(--cat-ink-2)] tabular-nums">
-        {item.mentions}/{item.runs}
-      </span>
-    </span>
-  )
-}
-
 function PromptCell({ item, onOpen }: { item: TrackedPrompt; onOpen: RowOpen }): JSX.Element {
   return (
     <button
@@ -232,7 +213,7 @@ function PromptTableRow({ item, volumeMax, ...actions }: RowProps): JSX.Element 
         <SentimentCell value={item.sentiment} />
       </td>
       <td className={`${TD} whitespace-nowrap`}>
-        <MentionsCell item={item} />
+        <MentionsMeter mentions={item.mentions} runs={item.runs} />
       </td>
       <td className={TD}>
         <BrandsCitedCell results={item.results} />
@@ -304,6 +285,7 @@ export function PromptTable({
             />
           ))}
         </tbody>
+        <PromptTotalsRow prompts={prompts} />
       </table>
     </div>
   )

@@ -6,7 +6,7 @@ import { type DomainAnalysis } from '@/features/catalyst/domain-categories'
 import { Loader2 } from '@/lib/icons'
 
 const HELP =
-  'The sites cited in AI answers that name you, grouped by what kind of site they are. Each site is read from its homepage and classified by AI once, then kept.'
+  'The sites cited in AI answers that name you, grouped by what kind of site they are. Well-known sites come from a fixed list; AI labels the rest from their domain name.'
 
 export interface DomainAnalysisView {
   data: DomainAnalysis
