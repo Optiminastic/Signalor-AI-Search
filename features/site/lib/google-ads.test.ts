@@ -116,10 +116,12 @@ interface FakeWindow {
   dataLayer?: unknown[][]
   gtag?: (...args: unknown[]) => void
   localStorage: { getItem: (key: string) => string | null }
+  document?: { cookie: string }
 }
 
-function runBootstrap(saved: string | null): unknown[][] {
+function runBootstrap(saved: string | null, cookie?: string): unknown[][] {
   const w: FakeWindow = { localStorage: { getItem: () => saved } }
+  if (cookie !== undefined) w.document = { cookie }
   // The script is a self-calling function over `window`; give it the fake one.
   new Function('window', consentBootstrapScript())(w)
   return (w.dataLayer ?? []).map(args => Array.from(args))
@@ -130,6 +132,7 @@ describe('consentBootstrapScript', () => {
     const calls = runBootstrap(null)
     expect(calls.map(c => c.slice(0, 2))).toEqual([
       ['consent', 'default'],
+      ['set', 'url_passthrough'],
       ['js', expect.any(Date)],
     ])
     expect(calls[0][2]).toMatchObject({
@@ -148,10 +151,11 @@ describe('consentBootstrapScript', () => {
     const calls = runBootstrap(saved)
     expect(calls.map(c => c.slice(0, 2))).toEqual([
       ['consent', 'default'],
+      ['set', 'url_passthrough'],
       ['consent', 'update'],
       ['js', expect.any(Date)],
     ])
-    expect(calls[1][2]).toEqual({
+    expect(calls[2][2]).toEqual({
       ad_storage: 'denied',
       ad_user_data: 'denied',
       ad_personalization: 'denied',
@@ -160,8 +164,32 @@ describe('consentBootstrapScript', () => {
   })
 
   it('ignores an undecided or unreadable saved choice', () => {
-    expect(runBootstrap(JSON.stringify({ analytics: true, decidedAt: null }))).toHaveLength(2)
-    expect(runBootstrap('{not json')).toHaveLength(2)
+    expect(runBootstrap(JSON.stringify({ analytics: true, decidedAt: null }))).toHaveLength(3)
+    expect(runBootstrap('{not json')).toHaveLength(3)
+  })
+
+  it('passes ad click ids through links while storage is denied', () => {
+    expect(runBootstrap(null)[1]).toEqual(['set', 'url_passthrough', true])
+  })
+
+  it('honours a choice made on another signalor.ai site, read from the shared cookie', () => {
+    const choice = { analytics: true, marketing: true, decidedAt: '2026-12-01T00:00:00Z' }
+    const cookie = `theme=dark; signalor_consent=${encodeURIComponent(JSON.stringify(choice))}`
+    const calls = runBootstrap(null, cookie)
+    expect(calls[2].slice(0, 2)).toEqual(['consent', 'update'])
+    expect(calls[2][2]).toMatchObject({ ad_storage: 'granted', analytics_storage: 'granted' })
+  })
+
+  it("prefers this site's own saved choice over the shared cookie", () => {
+    const own = JSON.stringify({ analytics: false, marketing: false, decidedAt: '2026-12-02' })
+    const other = { analytics: true, marketing: true, decidedAt: '2026-12-01' }
+    const cookie = `signalor_consent=${encodeURIComponent(JSON.stringify(other))}`
+    expect(runBootstrap(own, cookie)[2][2]).toMatchObject({ ad_storage: 'denied' })
+  })
+
+  it('stays denied when the shared cookie is missing or broken', () => {
+    expect(runBootstrap(null, 'theme=dark')).toHaveLength(3)
+    expect(runBootstrap(null, 'signalor_consent=%E0%A4%A')).toHaveLength(3)
   })
 })
 

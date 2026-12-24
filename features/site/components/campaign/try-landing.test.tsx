@@ -18,10 +18,19 @@ function hrefOf(html: string, label: string): string | undefined {
 describe('TryHero', () => {
   const html = renderToStaticMarkup(<TryHero />)
 
-  it('has the headline, the website box and the demo link', () => {
-    expect(html).toContain('The AI visibility platform to win in')
-    expect(html).toContain('placeholder="yourbrand.com"')
+  it('has the headline, a sign-up button and the demo link', () => {
+    expect(html).toContain('Rank your brand No. 1 on')
+    expect(html).toContain('the internet')
+    expect(html).toContain('Enroll in the world&#x27;s most powerful SEO agent.')
+    expect(hrefOf(html, 'Create a free account')).toBe('/sign-up')
     expect(hrefOf(html, 'Book a demo')).toBe('/contact-sales')
+  })
+
+  it('no longer asks for a website or offers the free score', () => {
+    expect(html).not.toContain('<input')
+    expect(html).not.toContain('<form')
+    expect(html).not.toMatch(/free score/i)
+    expect(html).not.toContain('/tools/url-analyzer')
   })
 
   it('names all four engines with their logos, not just ChatGPT', () => {
@@ -30,8 +39,9 @@ describe('TryHero', () => {
       expect(html).toContain(`/logos/${logo}.svg`)
   })
 
-  it('says no account is needed, next to the demo link, not in a separate centered line', () => {
-    expect(html).toContain('No account required')
+  it('says what happens after signing up', () => {
+    expect(html).toContain('Sign up, add your website')
+    expect(html).not.toContain('No account required')
   })
 
   it('shows the product on a photo', () => {
@@ -73,7 +83,8 @@ describe('HowItWorks', () => {
     })
   })
 
-  it('ends on signing up, after the free try', () => {
+  it('starts with creating an account and ends on the sign-up button', () => {
+    expect(TRY_STEPS[0]?.title).toContain('Create your account')
     expect(hrefOf(html, 'Create a free account')).toBe('/sign-up')
     expect(html.indexOf('Step 3')).toBeLessThan(html.indexOf('Create a free account'))
   })

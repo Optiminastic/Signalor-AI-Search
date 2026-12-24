@@ -19,8 +19,8 @@ describe('UseHero', () => {
 
   it('puts the headline on the photo card', () => {
     expect(html).toContain('<h1')
-    expect(html).toContain('Your GEO agent for AI search')
-    expect(html).toContain('You approve every fix')
+    expect(html).toContain('Rank your brand No. 1 on the internet')
+    expect(html).toContain('Enroll in the world&#x27;s most powerful SEO agent.')
     expect(html).toMatch(/<img[^>]*alt=""/)
   })
 
@@ -35,8 +35,10 @@ describe('UseHero', () => {
     expect(html).not.toContain('rounded-2xl')
   })
 
-  it('offers the free score and a demo', () => {
-    expect(hrefOf(html, 'Get my free score')).toBe('/tools/url-analyzer')
+  it('offers sign-up and a demo, not the free score', () => {
+    expect(hrefOf(html, 'Create a free account')).toBe('/sign-up')
+    expect(html).not.toContain('/tools/url-analyzer')
+    expect(html).not.toMatch(/free score/i)
     expect(hrefOf(html, 'Book a demo')).toBe('/contact-sales')
   })
 })

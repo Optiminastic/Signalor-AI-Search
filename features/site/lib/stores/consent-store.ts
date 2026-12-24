@@ -16,6 +16,57 @@ import { create } from 'zustand'
 export const CONSENT_STORAGE_KEY = 'signalor-consent-v1'
 const STORAGE_KEY = CONSENT_STORAGE_KEY
 
+/**
+ * The same choice, kept in a cookie for every signalor.ai site. localStorage belongs to
+ * one site, so a visitor who accepted on a landing page (get, try or use .signalor.ai)
+ * used to be asked again, and treated as "not decided", on the main site they signed up
+ * on. It holds only the choice itself and is needed to honour it, so it is not a tracker.
+ */
+export const CONSENT_COOKIE = 'signalor_consent'
+const SHARED_DOMAIN = 'signalor.ai'
+const COOKIE_MAX_AGE_SECONDS = 60 * 60 * 24 * 180
+
+/** `.signalor.ai` on any signalor.ai site; empty elsewhere (localhost, previews): this host only. */
+export function consentCookieDomain(hostname: string): string {
+  const host = hostname.toLowerCase()
+  return host === SHARED_DOMAIN || host.endsWith(`.${SHARED_DOMAIN}`) ? `.${SHARED_DOMAIN}` : ''
+}
+
+/** The saved choice in a `document.cookie` string, as JSON text, or null. */
+export function consentFromCookies(cookies: string): string | null {
+  const match = cookies.match(new RegExp(`(?:^|; )${CONSENT_COOKIE}=([^;]*)`))
+  if (!match?.[1]) return null
+  try {
+    return decodeURIComponent(match[1])
+  } catch {
+    return null
+  }
+}
+
+function cookieAttributes(maxAge: number): string {
+  const domain = consentCookieDomain(window.location.hostname)
+  const scope = domain ? `; domain=${domain}` : ''
+  const secure = window.location.protocol === 'https:' ? '; secure' : ''
+  return `; path=/; max-age=${String(maxAge)}; samesite=lax${scope}${secure}`
+}
+
+function writeCookie(state: ConsentState | null): void {
+  try {
+    const value = state
+      ? encodeURIComponent(
+          JSON.stringify({
+            analytics: state.analytics,
+            marketing: state.marketing,
+            decidedAt: state.decidedAt,
+          }),
+        )
+      : ''
+    document.cookie = `${CONSENT_COOKIE}=${value}${cookieAttributes(state ? COOKIE_MAX_AGE_SECONDS : 0)}`
+  } catch {
+    /* cookies disabled, no-op */
+  }
+}
+
 export interface ConsentState {
   necessary: true // always true, can't be toggled
   analytics: boolean // Amplitude, Clarity, Google Analytics
@@ -50,7 +101,8 @@ const defaultState: ConsentState = {
 function readFromStorage(): ConsentState | null {
   if (typeof window === 'undefined') return null
   try {
-    const raw = window.localStorage.getItem(STORAGE_KEY)
+    // This site's own copy first, then the one shared across signalor.ai sites.
+    const raw = window.localStorage.getItem(STORAGE_KEY) ?? consentFromCookies(document.cookie)
     if (!raw) return null
     const parsed = JSON.parse(raw) as Partial<ConsentState>
     return {
@@ -71,6 +123,7 @@ function writeToStorage(state: ConsentState) {
   } catch {
     /* quota exceeded or storage disabled, no-op */
   }
+  writeCookie(state)
 }
 
 export const useConsentStore = create<ConsentStore>(set => ({
@@ -115,6 +168,7 @@ export const useConsentStore = create<ConsentStore>(set => ({
       } catch {
         /* no-op */
       }
+      writeCookie(null)
     }
     set({ ...defaultState })
   },

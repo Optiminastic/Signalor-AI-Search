@@ -8,8 +8,6 @@ export const GET_SITE_URL = 'https://get.signalor.ai'
 
 export const GET_PRICING_HREF = '/pricing'
 export const GET_SIGN_UP_HREF = '/sign-up'
-/** The free-score landing page; its call to action leads on to sign up. */
-export const GET_TRY_HREF = '/try'
 
 export const GET_NAV_LINKS: readonly GetNavLink[] = [
   { label: 'Features', href: '/ai-visibility' },
@@ -32,10 +30,7 @@ export const GET_CLIENTS: readonly GetClient[] = [
   { name: 'The 3D Printing Store', logo: '/get/clients/3d-printing-store.jpg' },
 ]
 
-export const GET_HEADLINE_LINES: readonly string[] = [
-  'AI search that sends',
-  'customers to your brand',
-]
+export const GET_HEADLINE_LINES: readonly string[] = ['Rank your brand No. 1', 'on the internet']
 
 export const GET_SUBLINE =
-  'The AI visibility platform that tracks, fixes and grows how ChatGPT, Gemini and Perplexity talk about you.'
+  "Enroll in the world's most powerful SEO agent. It tracks, fixes and grows how ChatGPT, Gemini and Perplexity talk about you."

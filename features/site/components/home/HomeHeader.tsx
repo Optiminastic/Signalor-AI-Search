@@ -1,5 +1,6 @@
 import Link from 'next/link'
 
+import { AdLink } from '@/features/site/components/analytics/ad-link'
 import { SignalorMark } from '@/components/SignalorMark'
 import { LandingNavMenu } from '@/features/landing/components/LandingNavMenu'
 import {
@@ -30,9 +31,9 @@ export function HomeHeader(): JSX.Element {
           <Link href="/sign-in" className={cn(HOME_HEADER_OUTLINE, 'hidden sm:inline-flex')}>
             Log in
           </Link>
-          <Link href="/sign-up" className={HOME_HEADER_PRIMARY}>
+          <AdLink href="/sign-up" className={HOME_HEADER_PRIMARY}>
             Try for free
-          </Link>
+          </AdLink>
         </div>
       </nav>
     </header>

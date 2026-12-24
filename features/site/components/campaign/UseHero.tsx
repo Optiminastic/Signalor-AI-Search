@@ -1,6 +1,7 @@
 import Image from 'next/image'
 import Link from 'next/link'
 
+import { AdLink } from '@/features/site/components/analytics/ad-link'
 import { HERO_EYEBROW, HERO_TEXT } from '@/features/site/components/campaign/content'
 import {
   USE_HERO_PHOTO,
@@ -33,10 +34,10 @@ export function UseHero(): JSX.Element {
             {HERO_TEXT}
           </p>
           <div className="mt-7 flex flex-wrap items-center justify-center gap-3">
-            <Link href="/tools/url-analyzer" className={HOME_WHITE_BUTTON}>
-              Get my free score
+            <AdLink href="/sign-up" className={HOME_WHITE_BUTTON}>
+              Create a free account
               <ArrowRight className="size-4" />
-            </Link>
+            </AdLink>
             <Link href="/contact-sales" className={HOME_GLASS_BUTTON}>
               Book a demo
             </Link>

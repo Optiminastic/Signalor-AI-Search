@@ -1,5 +1,6 @@
-import Link from 'next/link'
 import type { ReactNode } from 'react'
+
+import { AdLink } from '@/features/site/components/analytics/ad-link'
 
 type GetButtonVariant = 'dark' | 'soft'
 
@@ -17,10 +18,11 @@ const VARIANT_CLASS: Record<GetButtonVariant, string> = {
   soft: 'bg-muted text-foreground hover:bg-muted/70 ring-1 ring-border',
 }
 
+/** A pill button on the /get page. It keeps the visitor's ad click id on the link it opens. */
 export function GetButton({ href, variant, children }: GetButtonProps): JSX.Element {
   return (
-    <Link href={href} className={`${BASE_CLASS} ${VARIANT_CLASS[variant]}`}>
+    <AdLink href={href} className={`${BASE_CLASS} ${VARIANT_CLASS[variant]}`}>
       {children}
-    </Link>
+    </AdLink>
   )
 }

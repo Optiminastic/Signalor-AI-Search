@@ -1,20 +1,29 @@
 import Image from 'next/image'
 import Link from 'next/link'
 
+import { AdLink } from '@/features/site/components/analytics/ad-link'
 import { ShotFrame } from '@/features/site/components/campaign/ShotFrame'
-import { HERO_EYEBROW, HERO_TEXT } from '@/features/site/components/campaign/content'
+import {
+  HERO_EYEBROW,
+  HERO_TEXT,
+  LANDING_ENROLL_LINE,
+} from '@/features/site/components/campaign/content'
 import {
   TRY_HERO_ENGINES,
   TRY_HERO_PHOTO,
   TRY_HERO_SHOT,
 } from '@/features/site/components/campaign/try-content'
 import { engineNamed } from '@/features/site/components/home/engines'
-import { HeroUrlForm } from '@/features/site/components/home/HeroUrlForm'
-import { HOME_CONTAINER } from '@/features/site/components/home/home-styles'
+import {
+  HOME_CONTAINER,
+  HOME_OUTLINE_BUTTON,
+  HOME_PRIMARY_BUTTON,
+} from '@/features/site/components/home/home-styles'
+import { ArrowRight } from '@/features/site/components/icons'
 import { PhotoPill } from '@/features/site/components/home/PhotoPill'
 import { cn } from '@/lib/utils'
 
-/** The /try hero: copy and the free-score box on the left, the product on a photo on the right. */
+/** The /try hero: copy and the sign-up button on the left, the product on a photo on the right. */
 export function TryHero(): JSX.Element {
   return (
     <section aria-labelledby="try-hero-heading" className="relative">
@@ -28,10 +37,13 @@ export function TryHero(): JSX.Element {
             id="try-hero-heading"
             className="text-foreground text-[2.4rem] leading-[1.15] font-medium tracking-tight text-balance sm:text-5xl sm:leading-[1.12]"
           >
-            The AI visibility platform to win in{' '}
-            <PhotoPill background={{ kind: 'clip', crop: 'first' }}>AI search</PhotoPill>
+            Rank your brand No. 1 on{' '}
+            <PhotoPill background={{ kind: 'clip', crop: 'first' }}>the internet</PhotoPill>
           </h1>
-          <p className="text-muted-foreground mt-6 max-w-lg text-[15px] leading-relaxed text-pretty sm:text-base">
+          <p className="text-foreground mt-4 text-lg font-medium text-balance sm:text-xl">
+            {LANDING_ENROLL_LINE}
+          </p>
+          <p className="text-muted-foreground mt-4 max-w-lg text-[15px] leading-relaxed text-pretty sm:text-base">
             {HERO_TEXT}
           </p>
           <ul
@@ -58,18 +70,18 @@ export function TryHero(): JSX.Element {
               )
             })}
           </ul>
-          <div className="mt-8">
-            <HeroUrlForm submitLabel="Get my free score" />
-            <p className="text-muted-foreground -mt-3 text-[13px]">
-              Free summary audit. No account required.{' '}
-              <Link
-                href="/contact-sales"
-                className="text-foreground font-semibold underline underline-offset-4"
-              >
-                Book a demo
-              </Link>
-            </p>
+          <div className="mt-8 flex flex-wrap items-center gap-3">
+            <AdLink href="/sign-up" className={HOME_PRIMARY_BUTTON}>
+              Create a free account
+              <ArrowRight className="size-4" />
+            </AdLink>
+            <Link href="/contact-sales" className={HOME_OUTLINE_BUTTON}>
+              Book a demo
+            </Link>
           </div>
+          <p className="text-muted-foreground mt-4 text-[13px]">
+            Sign up, add your website, and see what AI engines say about you.
+          </p>
         </div>
         <ShotFrame
           photo={TRY_HERO_PHOTO}

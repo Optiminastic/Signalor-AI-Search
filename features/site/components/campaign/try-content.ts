@@ -34,8 +34,8 @@ export const SIGNAL_SHOTS: readonly Shot[] = [
 
 export const TRY_STEPS: readonly TryStep[] = [
   {
-    title: 'Paste your website',
-    text: 'Enter your domain and signalor.ai scans it in about 60 seconds. No account and no card.',
+    title: 'Create your account and add your website',
+    text: 'Sign up, enter your domain, and signalor.ai starts checking how AI engines answer questions about your market.',
     photo: '/home/answer-meadow.jpg',
     shot: { src: '/carousel1.png', alt: 'A Signalor GEO score for a sample brand' },
   },
@@ -49,8 +49,8 @@ export const TRY_STEPS: readonly TryStep[] = [
     },
   },
   {
-    title: 'Get the fix list, then sign up to run it',
-    text: 'Your free summary shows the five GEO pillars and what to fix first. Sign up to re-check every prompt weekly and approve the fixes.',
+    title: 'Get the fix list and approve the fixes',
+    text: 'See the five GEO pillars and what to fix first. signalor.ai re-checks every prompt weekly and drafts the fixes for you to approve.',
     photo: '/home/enterprise-doves.jpg',
     shot: { src: '/hero.png', alt: 'The Signalor overview with priority actions to approve' },
   },
@@ -60,4 +60,4 @@ export const SIGNALS_HEADING = 'Your buyers ask AI before they ask you'
 export const SIGNALS_TEXT =
   'Every prompt, answer, source and sentiment for your brand, in one place.'
 export const STEPS_EYEBROW = 'How it works'
-export const STEPS_HEADING = 'From your URL to a fix list in three steps'
+export const STEPS_HEADING = 'From sign-up to a fix list in three steps'

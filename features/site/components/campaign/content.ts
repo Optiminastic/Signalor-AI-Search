@@ -12,6 +12,9 @@ export interface Fact {
 }
 
 export const HERO_EYEBROW = 'AI visibility · GEO · AEO'
+/** The ad landing pages' shared headline and the line under it. */
+export const LANDING_HEADLINE = 'Rank your brand No. 1 on the internet'
+export const LANDING_ENROLL_LINE = "Enroll in the world's most powerful SEO agent."
 export const HERO_TEXT =
   "Your buyers ask AI before they ask you. signalor.ai tracks every answer across 8 AI engines, finds what's missing, and drafts the fix for your approval."
 

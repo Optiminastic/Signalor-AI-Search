@@ -9,7 +9,7 @@ import { buildMetadata } from '@/features/site/lib/seo'
 // The page is served from its own host, so that host is its canonical address
 // and the /get route on the main site is never indexed as a duplicate.
 const baseMetadata = buildMetadata({
-  title: 'Get signalor.ai, AI search visibility for your brand',
+  title: 'Rank your brand No. 1 on the internet',
   description:
     'Track, fix and grow how ChatGPT, Gemini and Perplexity talk about your brand. Choose a plan and start with signalor.ai.',
   path: '/get',

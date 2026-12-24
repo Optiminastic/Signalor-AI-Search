@@ -1,4 +1,4 @@
-import { CONSENT_STORAGE_KEY } from '@/features/site/lib/stores/consent-store'
+import { CONSENT_COOKIE, CONSENT_STORAGE_KEY } from '@/features/site/lib/stores/consent-store'
 
 /** Google Ads account (conversion ID) for signalor.ai. */
 export const GOOGLE_ADS_ID = 'AW-18595040266'
@@ -135,8 +135,11 @@ const CONSENT_WAIT_MS = 500
  * Google always sees a consent default before any hit:
  * 1. defines `dataLayer` and `gtag` once, and the single `gtag('js')`;
  * 2. sets every consent type to denied by default;
- * 3. applies a choice saved on an earlier visit straight away, so a returning
- *    visitor's first page view is already sent with their consent.
+ * 3. turns on URL passthrough, so while storage is denied an ad click id still
+ *    travels in links instead of a cookie and the click can be matched to a sign-up;
+ * 4. applies a choice saved on an earlier visit straight away (this site's own copy,
+ *    else the cookie shared across signalor.ai sites), so a returning visitor's
+ *    first page view is already sent with their consent.
  * Only `window.*` globals are used, so it can be tested with a fake window.
  */
 export function consentBootstrapScript(): string {
@@ -148,8 +151,14 @@ export function consentBootstrapScript(): string {
   w.dataLayer = w.dataLayer || [];
   w.gtag = w.gtag || function(){ w.dataLayer.push(arguments); };
   w.gtag('consent', 'default', ${denied});
+  w.gtag('set', 'url_passthrough', true);
   try {
-    var saved = JSON.parse(w.localStorage.getItem(${JSON.stringify(CONSENT_STORAGE_KEY)}) || 'null');
+    var raw = w.localStorage.getItem(${JSON.stringify(CONSENT_STORAGE_KEY)});
+    if (!raw && w.document) {
+      var hit = String(w.document.cookie || '').match(/(?:^|; )${CONSENT_COOKIE}=([^;]*)/);
+      raw = hit ? decodeURIComponent(hit[1]) : null;
+    }
+    var saved = JSON.parse(raw || 'null');
     if (saved && saved.decidedAt) {
       var ads = saved.marketing ? 'granted' : 'denied';
       w.gtag('consent', 'update', {
