@@ -1,73 +1,30 @@
 /**
  * "Domain analysis" for the Overview: what kind of sites are cited in AI answers
- * that name your brand. Categories come from the backend, which reads each site's
- * homepage and asks the AI to classify it into one of DOMAIN_CATEGORIES. Pure.
+ * that name your brand. Categories come from the backend: well-known sites from a fixed
+ * list, the rest labelled by AI, each into one of DOMAIN_CATEGORIES. Pure.
  */
-import {
-  Building2,
-  Code2,
-  FileText,
-  Globe2,
-  Lightbulb,
-  MessageSquare,
-  PenLine,
-  Store,
-  Swords,
-  Users,
-} from '@/lib/icons'
-
 /**
- * The source types the backend classifies cited sites into; keep in sync with
- * ranking-be. Each keeps its own colour wherever it appears (colour follows the type,
- * never its rank). Colours are theme tokens (`--cat-src-*`, validated per theme in
- * globals.css); `ink` is the text colour that reads on the fill.
+ * The source types the backend classifies cited sites into; keep in sync with the
+ * backend's `DomainCategory`. Each keeps its own colour wherever it appears (colour follows
+ * the type, never its rank). Colours are theme tokens (`--cat-src-*` in globals.css).
  */
 export const DOMAIN_CATEGORIES = {
-  brand: { label: 'Brand', icon: Building2, color: 'var(--cat-src-brand)', ink: '#ffffff' },
-  blogs: {
-    label: 'Blogs & personal sites',
-    icon: PenLine,
-    color: 'var(--cat-src-blogs)',
-    ink: '#18181b',
+  brand: { label: 'Brand (Owned)', color: 'var(--cat-src-brand)' },
+  reviews: { label: 'Review Platforms', color: 'var(--cat-src-reviews)' },
+  marketplaces: { label: 'Marketplaces & App Stores', color: 'var(--cat-src-marketplaces)' },
+  directories: { label: 'Directories & Listings', color: 'var(--cat-src-directories)' },
+  news: { label: 'Editorial, News & Trade Media', color: 'var(--cat-src-news)' },
+  research: { label: 'Analyst, Research & Benchmark Sites', color: 'var(--cat-src-research)' },
+  social: { label: 'Social Media', color: 'var(--cat-src-social)' },
+  forums: { label: 'Community & Q&A Forums', color: 'var(--cat-src-forums)' },
+  video: { label: 'Video & Streaming Platforms', color: 'var(--cat-src-video)' },
+  blogs: { label: 'Independent Blogs & Listicles', color: 'var(--cat-src-blogs)' },
+  docs: { label: 'Documentation, APIs & Dev Hubs', color: 'var(--cat-src-docs)' },
+  institutional: {
+    label: 'Institutional, Edu, Gov & Reference',
+    color: 'var(--cat-src-institutional)',
   },
-  news: { label: 'News / media', icon: FileText, color: 'var(--cat-src-news)', ink: '#ffffff' },
-  social: { label: 'Social media', icon: Users, color: 'var(--cat-src-social)', ink: '#18181b' },
-  encyclopedia: {
-    label: 'Encyclopedia',
-    icon: Globe2,
-    color: 'var(--cat-src-encyclopedia)',
-    ink: '#18181b',
-  },
-  education: {
-    label: 'Education',
-    icon: Lightbulb,
-    color: 'var(--cat-src-education)',
-    ink: '#ffffff',
-  },
-  forums: {
-    label: 'Forums & Q&A',
-    icon: MessageSquare,
-    color: 'var(--cat-src-forums)',
-    ink: '#ffffff',
-  },
-  vendors: {
-    label: 'Competitors & vendors',
-    icon: Swords,
-    color: 'var(--cat-src-vendors)',
-    ink: '#ffffff',
-  },
-  marketplaces: {
-    label: 'Marketplaces & reviews',
-    icon: Store,
-    color: 'var(--cat-src-marketplaces)',
-    ink: '#ffffff',
-  },
-  docs: {
-    label: 'Documentation & tools',
-    icon: Code2,
-    color: 'var(--cat-src-docs)',
-    ink: '#ffffff',
-  },
+  vendors: { label: 'Competitors & Vendors', color: 'var(--cat-src-vendors)' },
 } as const
 
 export type DomainCategory = keyof typeof DOMAIN_CATEGORIES

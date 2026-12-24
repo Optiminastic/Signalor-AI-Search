@@ -13,7 +13,7 @@ export function AnswersCard(): JSX.Element {
   return (
     <BentoCard
       title="Every answer, on every engine"
-      text="The questions your buyers ask, run on 8 AI engines, with where you show up and where you don't."
+      text="The questions your buyers ask, run on the top AI engines, with where you show up and where you don't."
     >
       <div className="flex items-center justify-between">
         <p className="text-muted-foreground text-[13px]">Tracked prompt</p>

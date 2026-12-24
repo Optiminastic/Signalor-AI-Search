@@ -5,7 +5,7 @@ import { marketCitations } from '@/features/catalyst/market-citations'
 describe('marketCitations', () => {
   const result = marketCitations({
     domains: [
-      { domain: 'g2.com', citations: 2, naming: 0, category: 'marketplaces' },
+      { domain: 'g2.com', citations: 2, naming: 0, category: 'reviews' },
       { domain: 'reddit.com', citations: 5, naming: 2, category: 'forums' },
       { domain: 'new.io', citations: 1, naming: 3, category: null },
       { domain: 'odd.io', citations: 2, naming: 1, category: 'unclassified' },
@@ -24,7 +24,7 @@ describe('marketCitations', () => {
   })
 
   it('keeps known types, treats unknown ones as still classifying', () => {
-    expect(result.rows.map(r => r.category)).toEqual(['forums', 'marketplaces', null, null])
+    expect(result.rows.map(r => r.category)).toEqual(['forums', 'reviews', null, null])
   })
 
   it('never counts more naming citations than citations', () => {

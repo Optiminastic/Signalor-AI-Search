@@ -108,16 +108,18 @@ function Change({ kpi }: { kpi: Kpi }): JSX.Element {
   if (Math.abs(diff) < 0.05) return <span className={muted}>No change {kpi.comparedWith}</span>
   const Icon = diff > 0 ? ArrowUp : ArrowDown
   return (
-    <span className="flex items-center gap-1.5 text-[12.5px]">
+    <span className="flex max-w-full items-center gap-1.5 text-[12.5px] whitespace-nowrap">
       <span
-        className={`grid size-4 place-items-center rounded-[4px] bg-current/10 ${diff > 0 ? UP : DOWN}`}
+        className={`grid size-4 shrink-0 place-items-center rounded-[4px] bg-current/10 ${diff > 0 ? UP : DOWN}`}
       >
         <Icon size={11} strokeWidth={2.6} />
       </span>
       <span className="font-semibold text-[var(--cat-ink)] tabular-nums">
         {formatChange(diff, kpi.changeUnit)}
       </span>
-      <span className="text-[var(--cat-ink-3)]">{kpi.comparedWith}</span>
+      <span className="truncate text-[var(--cat-ink-3)]" title={kpi.comparedWith}>
+        {kpi.comparedWith}
+      </span>
     </span>
   )
 }
@@ -135,7 +137,7 @@ function SourceLink({
       href={source.href}
       title={source.label}
       aria-label={`${kpi.label}: ${source.label}`}
-      className="text-primary-ink ml-auto inline-flex shrink-0 items-center gap-1 rounded-sm text-[12.5px] font-medium hover:underline focus-visible:outline-2 focus-visible:outline-offset-2"
+      className="text-primary-ink ml-auto inline-flex shrink-0 items-center gap-1 rounded-sm text-[12.5px] font-medium whitespace-nowrap hover:underline focus-visible:outline-2 focus-visible:outline-offset-2"
     >
       {source.cta}
       <ArrowRight size={12} strokeWidth={2.4} aria-hidden />
