@@ -2,17 +2,19 @@
 
 import { usePathname, useSearchParams } from 'next/navigation'
 
-import { originFromParams, originLabel } from '@/features/catalyst/agent-origin'
+import type { AgentAccess } from '@/features/catalyst/agent-access'
+import { originFromParams, originLabel, type AgentOrigin } from '@/features/catalyst/agent-origin'
 import { AgentCanvas } from '@/features/catalyst/components/agent-page/AgentCanvas'
 import { AgentChatPanel } from '@/features/catalyst/components/agent-page/AgentChatPanel'
 import { AgentHome } from '@/features/catalyst/components/agent-page/AgentHome'
 import { AgentTopBar } from '@/features/catalyst/components/agent-page/AgentTopBar'
 import { AgentUiProvider } from '@/features/catalyst/components/agent-page/AgentUiContext'
 import { ArticleChatBar } from '@/features/catalyst/components/agent-page/ArticleChatBar'
-import { boardTabFrom } from '@/features/catalyst/components/agent-page/BoardTabs'
+import { boardTabFrom, type BoardTab } from '@/features/catalyst/components/agent-page/BoardTabs'
 import { useAgentChats } from '@/hooks/useAgentChats'
 import { useAgentModeChat } from '@/hooks/useAgentModeChat'
 import { useAgentModeProgram } from '@/hooks/useAgentModeProgram'
+import type { AgentProgram } from '@/lib/api/agent-mode'
 import type { AgentChatSummary } from '@/lib/api/agent-mode-chat'
 
 interface AgentWorkspaceProps {
@@ -55,10 +57,64 @@ function chatIdFromPath(pathname: string, agentHref: string): string | undefined
   return pathname.slice(prefix.length).split('/')[0] || undefined
 }
 
+interface OpenChatProps {
+  orgSlug: string
+  brandName: string
+  access: AgentAccess
+  chat: LiveChat
+  linkedTab: BoardTab | undefined
+  /** Set when the screen was opened from a `?tab=` link with no chat: closing returns home. */
+  onPanelClosed: (() => void) | undefined
+}
+
+/** The conversation filling the page, with the board as a panel over it. */
+function OpenChat(props: OpenChatProps): JSX.Element {
+  const { orgSlug, brandName, access, chat, linkedTab, onPanelClosed } = props
+  return (
+    <AgentUiProvider
+      orgSlug={orgSlug}
+      access={access}
+      initialTab={linkedTab}
+      onPanelClosed={onPanelClosed}
+    >
+      <div className="flex min-h-0 flex-1 gap-3 px-4 pb-4">
+        <AgentChatPanel orgSlug={orgSlug} brandName={brandName} chat={chat} />
+        <AgentCanvas orgSlug={orgSlug} />
+      </div>
+    </AgentUiProvider>
+  )
+}
+
+type LiveChat = ReturnType<typeof useAgentModeChat>
+
+/** Until the program says otherwise, the caller is treated as the owner. */
+function accessOf(program: AgentProgram | null): AgentAccess {
+  return program?.access ?? 'owner'
+}
+
+/** Staff viewing a customer can read the chat but never send into it. */
+function chatFor(access: AgentAccess, live: LiveChat): LiveChat {
+  return access === 'viewer' ? { ...live, thinking: true } : live
+}
+
+/** The home screen shows for a new chat with nothing else asked for. */
+function showsHome(blank: boolean, linkedTab: BoardTab | undefined, thinking: boolean): boolean {
+  return blank && !linkedTab && !thinking
+}
+
+/** Opened from a `?tab=` link with no chat: closing the panel returns to the home screen. */
+function closesToHome(blank: boolean, linkedTab: BoardTab | undefined): boolean {
+  return blank && Boolean(linkedTab)
+}
+
+function labelOf(origin: AgentOrigin | null): string | undefined {
+  return origin ? originLabel(origin) : undefined
+}
+
 /**
  * Centred home for a new chat. Once a chat starts (or a saved one is opened), the
  * conversation fills the page; the board opens over it as a panel when asked for.
- * A new chat moves to its own URL without remounting, so the dock animation plays once.
+ * A new chat moves to its own URL without remounting, so the entrance plays once.
  */
 function AgentMain({ orgSlug, brandName, chatId, agentHref, chats }: AgentMainProps): JSX.Element {
   const program = useAgentModeProgram(orgSlug)
@@ -67,40 +123,35 @@ function AgentMain({ orgSlug, brandName, chatId, agentHref, chats }: AgentMainPr
   const linkedTab = boardTabFrom(searchParams.get('tab'))
   // Set by the top-bar Agent button: the dashboard page the owner came from.
   const origin = originFromParams(searchParams)
-  const chat = useAgentModeChat({
+  const live = useAgentModeChat({
     orgSlug,
     chatId,
     onStarted: id => window.history.pushState(null, '', `${agentHref}/${id}`),
     origin,
   })
   if (program.error) return <ProgramNotice message={program.error} />
-  // Opened from a ?tab= link with no chat: closing the panel returns to the home screen.
-  const opensHomeOnClose = Boolean(linkedTab) && !chatId && chat.messages.length === 0
-  if (!linkedTab && !chatId && !chat.thinking && chat.messages.length === 0) {
+  const access = accessOf(program.program)
+  const chat = chatFor(access, live)
+  const blank = !chatId && live.messages.length === 0
+  if (showsHome(blank, linkedTab, live.thinking)) {
     return (
       <AgentHome
         orgSlug={orgSlug}
         brandName={brandName}
         onSend={chat.send}
+        access={access}
         busy={chat.thinking}
-        askingAbout={origin ? originLabel(origin) : undefined}
+        askingAbout={labelOf(origin)}
         recent={{ chats, href: id => `${agentHref}/${id}` }}
       />
     )
   }
+  const backHome = (): void => window.history.replaceState(null, '', agentHref)
   return (
-    <AgentUiProvider
-      orgSlug={orgSlug}
-      initialTab={linkedTab}
-      onPanelClosed={
-        opensHomeOnClose ? () => window.history.replaceState(null, '', agentHref) : undefined
-      }
-    >
-      <div className="flex min-h-0 flex-1 gap-3 px-4 pb-4">
-        <AgentChatPanel orgSlug={orgSlug} brandName={brandName} chat={chat} />
-        <AgentCanvas orgSlug={orgSlug} />
-      </div>
-    </AgentUiProvider>
+    <OpenChat
+      {...{ orgSlug, brandName, access, chat, linkedTab }}
+      onPanelClosed={closesToHome(blank, linkedTab) ? backHome : undefined}
+    />
   )
 }
 

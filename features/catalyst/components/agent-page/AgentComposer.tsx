@@ -2,6 +2,8 @@
 
 import { useEffect, useRef, useState, type FormEvent, type KeyboardEvent } from 'react'
 
+import { VIEWER_NOTE } from '@/features/catalyst/agent-access'
+import { useAgentAccess } from '@/features/catalyst/components/agent-page/AgentUiContext'
 import { ComposerStatus } from '@/features/catalyst/components/agent-page/ComposerStatus'
 import { ComposerToggle } from '@/features/catalyst/components/agent-page/ComposerToggle'
 import { ConnectToolsButton } from '@/features/catalyst/components/agent-page/tools/ConnectToolsButton'
@@ -34,10 +36,12 @@ interface SendRowProps {
 }
 
 function SendRow({ orgSlug, canSend, turn, onTurn }: SendRowProps): JSX.Element {
+  const ownsBrand = useAgentAccess() === 'owner'
   return (
     <div className="mt-1.5 flex items-center justify-between gap-2">
       <span className="flex min-w-0 items-center gap-1">
-        <ConnectToolsButton orgSlug={orgSlug} />
+        {/* Connecting a tool is the owner's to do. */}
+        {ownsBrand && <ConnectToolsButton orgSlug={orgSlug} />}
         <ComposerToggle
           label="Think"
           icon={Brain}
@@ -65,6 +69,11 @@ function SendRow({ orgSlug, canSend, turn, onTurn }: SendRowProps): JSX.Element 
   )
 }
 
+function placeholderFor(viewing: boolean, busy: boolean): string {
+  if (viewing) return VIEWER_NOTE
+  return busy ? PLACEHOLDER_BUSY : PLACEHOLDER
+}
+
 /** Fits the textarea to its text, so a long message is readable while it is written. */
 function useAutoGrow(value: string): React.RefObject<HTMLTextAreaElement | null> {
   const ref = useRef<HTMLTextAreaElement>(null)
@@ -82,7 +91,8 @@ export function AgentComposer({ orgSlug, onSend, disabled }: AgentComposerProps)
   const [value, setValue] = useState('')
   const [turn, setTurn] = useState<ChatTurnOptions>(DEFAULT_TURN)
   const input = useAutoGrow(value)
-  const canSend = value.trim().length > 0 && !disabled
+  const viewing = useAgentAccess() === 'viewer'
+  const canSend = value.trim().length > 0 && !disabled && !viewing
 
   function submit(event?: FormEvent): void {
     event?.preventDefault()
@@ -111,7 +121,8 @@ export function AgentComposer({ orgSlug, onSend, disabled }: AgentComposerProps)
           value={value}
           onChange={e => setValue(e.target.value)}
           onKeyDown={onKeyDown}
-          placeholder={disabled ? PLACEHOLDER_BUSY : PLACEHOLDER}
+          disabled={viewing}
+          placeholder={placeholderFor(viewing, disabled)}
           aria-label="Message the SignalorAI Agent"
           className="block min-h-[44px] w-full resize-none bg-transparent text-[14px] leading-[1.55] text-[var(--cat-ink)] outline-none placeholder:text-[var(--cat-ink-3)]"
         />

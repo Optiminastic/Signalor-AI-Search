@@ -2,10 +2,13 @@
 
 import { createContext, useCallback, useContext, useMemo, useState, type ReactNode } from 'react'
 
+import type { AgentAccess } from '@/features/catalyst/agent-access'
 import { HIDDEN_TABS, type BoardTab } from '@/features/catalyst/components/agent-page/BoardTabs'
 
 interface AgentUiState {
   orgSlug: string
+  /** How the signed-in person reaches this brand; decides what they may change. */
+  access: AgentAccess
   /** The board tab last opened; `setTab` opens the board panel on that tab. */
   tab: BoardTab
   setTab: (tab: BoardTab) => void
@@ -21,6 +24,8 @@ const AgentUiContext = createContext<AgentUiState | null>(null)
 
 interface AgentUiProviderProps {
   orgSlug: string
+  /** Defaults to the owner, who can do everything. */
+  access?: AgentAccess
   /** The tab to open first, e.g. from a link like `/agent-mode?tab=approvals`. */
   initialTab?: BoardTab
   /** Called after the board panel closes, e.g. to drop a ?tab= link from the URL. */
@@ -31,6 +36,7 @@ interface AgentUiProviderProps {
 /** UI state shared between the chat and the board in an open Agent mode chat. */
 export function AgentUiProvider({
   orgSlug,
+  access = 'owner',
   initialTab,
   onPanelClosed,
   children,
@@ -52,8 +58,8 @@ export function AgentUiProvider({
     setPanelOpen(true)
   }, [])
   const value = useMemo(
-    () => ({ orgSlug, tab, setTab, panelOpen, closePanel, toolsOpen, setToolsOpen }),
-    [orgSlug, tab, setTab, panelOpen, closePanel, toolsOpen],
+    () => ({ orgSlug, access, tab, setTab, panelOpen, closePanel, toolsOpen, setToolsOpen }),
+    [orgSlug, access, tab, setTab, panelOpen, closePanel, toolsOpen],
   )
   return <AgentUiContext.Provider value={value}>{children}</AgentUiContext.Provider>
 }
@@ -62,6 +68,11 @@ export function useAgentUi(): AgentUiState {
   const state = useContext(AgentUiContext)
   if (!state) throw new Error('useAgentUi must be used inside AgentUiProvider')
   return state
+}
+
+/** The caller's access, or the owner's when used outside an Agent screen (e.g. in a test). */
+export function useAgentAccess(): AgentAccess {
+  return useContext(AgentUiContext)?.access ?? 'owner'
 }
 
 /**

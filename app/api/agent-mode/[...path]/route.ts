@@ -39,6 +39,19 @@ async function upstreamBody(request: NextRequest): Promise<BodyInit | undefined>
   return request.text()
 }
 
+const VIEW_AS_HEADER = 'X-View-As-Owner'
+const EMAIL_SHAPE = /^[^\s@,;]{1,64}@[^\s@,;]{1,255}$/
+
+/**
+ * Staff viewing a customer's account name that customer in this header. It is only passed
+ * on: ranking-be decides whether the signed-in email is allowed to use it, and refuses
+ * every change while it is set.
+ */
+function viewAsHeader(request: NextRequest): Record<string, string> {
+  const owner = (request.headers.get(VIEW_AS_HEADER) ?? '').trim().toLowerCase()
+  return EMAIL_SHAPE.test(owner) ? { [VIEW_AS_HEADER]: owner } : {}
+}
+
 async function callUpstream(
   request: NextRequest,
   path: string,
@@ -52,6 +65,7 @@ async function callUpstream(
     headers: {
       'Content-Type': upstreamContentType(request),
       ...signAgentModeRequest(secret, email, { method, path }),
+      ...viewAsHeader(request),
     },
     signal: AbortSignal.timeout(UPSTREAM_TIMEOUT_MS),
     cache: 'no-store',
