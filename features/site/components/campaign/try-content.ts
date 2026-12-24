@@ -17,9 +17,10 @@ export const TRY_HERO_PHOTO = '/home/agency-roses.jpg'
 
 /** The engines named under the /try headline, in this order. */
 export const TRY_HERO_ENGINES = ['ChatGPT', 'Perplexity', 'Claude', 'Gemini'] as const
+/** The Agent answering a visibility question with example figures (not a real brand's data). */
 export const TRY_HERO_SHOT: Shot = {
-  src: '/hero.png',
-  alt: 'The Signalor overview: AI visibility, share of voice and priority actions',
+  src: '/home/agent-chat.jpg',
+  alt: 'The Signalor agent answering how visible a brand is in AI search, with its visibility figures and tracked prompts',
 }
 
 /** One screenshot per signal card, in the order of SIGNAL_CARDS. */

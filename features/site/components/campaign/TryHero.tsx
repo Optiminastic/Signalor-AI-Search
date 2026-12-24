@@ -37,7 +37,7 @@ export function TryHero(): JSX.Element {
             id="try-hero-heading"
             className="text-foreground text-[2.4rem] leading-[1.15] font-medium tracking-tight text-balance sm:text-5xl sm:leading-[1.12]"
           >
-            Rank your brand No. 1 on{' '}
+            Rank your brand <span className="whitespace-nowrap">No. 1 on</span>{' '}
             <PhotoPill background={{ kind: 'clip', crop: 'first' }}>the internet</PhotoPill>
           </h1>
           <p className="text-foreground mt-4 text-lg font-medium text-balance sm:text-xl">

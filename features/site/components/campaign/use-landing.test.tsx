@@ -19,7 +19,7 @@ describe('UseHero', () => {
 
   it('puts the headline on the photo card', () => {
     expect(html).toContain('<h1')
-    expect(html).toContain('Rank your brand No. 1 on the internet')
+    expect(html).toContain('Rank your brand No.\u00a01 on the internet')
     expect(html).toContain('Enroll in the world&#x27;s most powerful SEO agent.')
     expect(html).toMatch(/<img[^>]*alt=""/)
   })

@@ -25,12 +25,14 @@ export function UseHero(): JSX.Element {
           <p className="mb-3 text-[13px] font-semibold text-white/90">{HERO_EYEBROW}</p>
           <h1
             id="use-hero-heading"
-            className="mx-auto max-w-3xl text-[2rem] leading-[1.1] font-medium tracking-tight text-balance text-white sm:text-6xl"
+            className="mx-auto max-w-4xl text-[2.25rem] leading-[1.08] font-medium tracking-tight text-balance text-white sm:text-6xl lg:text-7xl"
           >
             {USE_HERO_TITLE}
-            <span className="block text-white/80">{USE_HERO_SUBTITLE}</span>
           </h1>
-          <p className="mx-auto mt-5 max-w-xl text-[15px] leading-relaxed text-pretty text-white/85">
+          <p className="mx-auto mt-4 max-w-2xl text-lg leading-snug font-medium text-balance text-white/90 sm:text-2xl">
+            {USE_HERO_SUBTITLE}
+          </p>
+          <p className="mx-auto mt-4 max-w-xl text-[15px] leading-relaxed text-pretty text-white/75">
             {HERO_TEXT}
           </p>
           <div className="mt-7 flex flex-wrap items-center justify-center gap-3">

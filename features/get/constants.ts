@@ -30,7 +30,10 @@ export const GET_CLIENTS: readonly GetClient[] = [
   { name: 'The 3D Printing Store', logo: '/get/clients/3d-printing-store.jpg' },
 ]
 
-export const GET_HEADLINE_LINES: readonly string[] = ['Rank your brand No. 1', 'on the internet']
+export const GET_HEADLINE_LINES: readonly string[] = [
+  'Rank your brand No.\u00a01',
+  'on the internet',
+]
 
 export const GET_SUBLINE =
   "Enroll in the world's most powerful SEO agent. It tracks, fixes and grows how ChatGPT, Gemini and Perplexity talk about you."

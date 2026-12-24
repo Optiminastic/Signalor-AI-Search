@@ -19,7 +19,8 @@ describe('TryHero', () => {
   const html = renderToStaticMarkup(<TryHero />)
 
   it('has the headline, a sign-up button and the demo link', () => {
-    expect(html).toContain('Rank your brand No. 1 on')
+    expect(html).toContain('Rank your brand')
+    expect(html).toContain('No. 1 on')
     expect(html).toContain('the internet')
     expect(html).toContain('Enroll in the world&#x27;s most powerful SEO agent.')
     expect(hrefOf(html, 'Create a free account')).toBe('/sign-up')
