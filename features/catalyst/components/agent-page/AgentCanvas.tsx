@@ -10,10 +10,12 @@ import {
   boardPanelId,
   type BoardTab,
 } from '@/features/catalyst/components/agent-page/BoardTabs'
+import { BrainPanel } from '@/features/catalyst/components/agent-page/brain/BrainPanel'
 import { BusinessProfilePanel } from '@/features/catalyst/components/agent-page/business/BusinessProfilePanel'
 import { GuestPostsPanel } from '@/features/catalyst/components/agent-page/guest-posts/GuestPostsPanel'
 import { IndexingPanel } from '@/features/catalyst/components/agent-page/indexing/IndexingPanel'
 import { KeywordsPanel } from '@/features/catalyst/components/agent-page/keywords/KeywordsPanel'
+import { OverviewPanel } from '@/features/catalyst/components/agent-page/overview/OverviewPanel'
 import { PromptPresencePanel } from '@/features/catalyst/components/agent-page/prompts/PromptPresencePanel'
 import { RunsPanel } from '@/features/catalyst/components/agent-page/runs/RunsPanel'
 import { SocialPanel } from '@/features/catalyst/components/agent-page/social/SocialPanel'
@@ -28,6 +30,7 @@ interface AgentCanvasProps {
 
 /** Each tab's heading. */
 const HEADINGS: Record<BoardTab, string> = {
+  overview: 'Overview',
   activity: 'What the agent did',
   approvals: 'Approvals',
   indexing: 'Indexing on Google',
@@ -39,6 +42,7 @@ const HEADINGS: Record<BoardTab, string> = {
   keywords: 'Keywords on Google',
   tracking: 'Tracking',
   runs: 'What the agent did on its own',
+  brain: 'What the agent knows about your brand',
 }
 
 /** Approvals writes its own header (title, purpose and count), so it gets no heading here. */
@@ -54,7 +58,9 @@ function BoardHeading({ tab }: { tab: BoardTab }): JSX.Element | null {
 /** Lists read well in a narrow drawer; tabs with tables and side-by-side panels get more room. */
 const NARROW_TABS: ReadonlySet<BoardTab> = new Set<BoardTab>(['approvals', 'activity', 'runs'])
 
+/** The brain is a map of five columns, so it gets the widest sheet. */
 function sheetSize(tab: BoardTab): SheetSize {
+  if (tab === 'brain') return 'map'
   return NARROW_TABS.has(tab) ? 'regular' : 'wide'
 }
 
@@ -67,6 +73,7 @@ type PanelProps = Pick<BoardPanelProps, 'orgSlug' | 'approvals'>
 
 /** One panel per tab. Typed over every tab, so a new tab without a panel fails to compile. */
 const PANELS: Record<BoardTab, (props: PanelProps) => JSX.Element> = {
+  overview: ({ orgSlug }) => <OverviewPanel orgSlug={orgSlug} />,
   articles: ({ orgSlug, approvals }) => (
     <>
       <EditingArticleCard orgSlug={orgSlug} />
@@ -84,6 +91,7 @@ const PANELS: Record<BoardTab, (props: PanelProps) => JSX.Element> = {
   indexing: ({ orgSlug }) => <IndexingPanel orgSlug={orgSlug} />,
   tracking: ({ orgSlug }) => <RankTrackingPanel orgSlug={orgSlug} />,
   runs: ({ orgSlug }) => <RunsPanel orgSlug={orgSlug} />,
+  brain: ({ orgSlug }) => <BrainPanel orgSlug={orgSlug} />,
   activity: ({ orgSlug }) => <AgentLog orgSlug={orgSlug} />,
 }
 

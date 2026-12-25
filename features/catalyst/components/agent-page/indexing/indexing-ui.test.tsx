@@ -39,7 +39,8 @@ describe('indexing tab', () => {
     )
     expect(html).toContain('41')
     expect(html).toContain('of 52')
-    expect(html).toContain('+3 since last week')
+    expect(html).toContain('+3')
+    expect(html).toContain('since last week')
     expect(html).toContain('79%')
     expect(html).toContain('Check now')
   })
@@ -82,6 +83,8 @@ describe('indexing tab', () => {
     expect(html).toContain('Fixable on your site')
     expect(html).toContain('Google decides')
     expect(html).toContain('and 6 more')
+    expect(html).toContain('Pages by reason')
+    expect(html).toContain('of 11 fixable')
   })
 
   it('links each page to Search Console in a new tab and lists what was requested', () => {

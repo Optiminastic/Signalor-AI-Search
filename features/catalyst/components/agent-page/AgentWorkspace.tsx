@@ -76,6 +76,7 @@ function OpenChat(props: OpenChatProps): JSX.Element {
       access={access}
       initialTab={linkedTab}
       onPanelClosed={onPanelClosed}
+      ask={access === 'viewer' ? undefined : chat.send}
     >
       <div className="flex min-h-0 flex-1 gap-3 px-4 pb-4">
         <AgentChatPanel orgSlug={orgSlug} brandName={brandName} chat={chat} />

@@ -2,19 +2,21 @@
 
 import { useState } from 'react'
 
+import { total } from '@/features/catalyst/components/agent-page/charts/chart-model'
+import { ChartCard } from '@/features/catalyst/components/agent-page/charts/ChartCard'
+import { Donut } from '@/features/catalyst/components/agent-page/charts/Donut'
+import { Legend } from '@/features/catalyst/components/agent-page/charts/Legend'
 import { colorOf } from '@/features/catalyst/components/agent-page/tracking/tracking-data'
-import { GREEN, NEG } from '@/features/catalyst/constants'
+import {
+  SENTIMENT_COLOR,
+  sentimentSplit,
+} from '@/features/catalyst/components/agent-page/tracking/tracking-model'
 import type { BrandMention, RankTracking } from '@/lib/api/agent-mode-rank-tracking'
 
 interface BrandMentionsProps {
   report: RankTracking
 }
 
-const SENTIMENT_COLOR: Record<BrandMention['sentiment'], string> = {
-  positive: GREEN,
-  neutral: 'var(--cat-ink-3)',
-  negative: NEG,
-}
 const CHANNEL_LABEL: Record<BrandMention['channel'], string> = {
   web: 'Web',
   news: 'News',
@@ -52,14 +54,25 @@ function MentionRow({ mention }: { mention: BrandMention }): JSX.Element {
   )
 }
 
-function Counts({ report, domain }: { report: RankTracking; domain: string }): JSX.Element {
-  const week = report.brand.weeks[report.brand.weeks.length - 1]
-  const counts = week?.domains[domain] ?? { mentions: 0, positive: 0, negative: 0 }
+/** This week's mentions of the chosen player, split by how they read. */
+function Sentiment({
+  report,
+  domain,
+}: {
+  report: RankTracking
+  domain: string
+}): JSX.Element | null {
+  const slices = sentimentSplit(report, domain)
+  if (slices.length === 0) return null
   return (
-    <p className={MUTED}>
-      This week: {counts.mentions} mentions · {counts.positive} positive · {counts.negative}{' '}
-      negative
-    </p>
+    <ChartCard title="How this week's mentions read" note="Positive, neutral and negative">
+      <div className="flex flex-wrap items-center gap-x-6 gap-y-4">
+        <Donut slices={slices} value={String(total(slices))} caption="mentions" />
+        <div className="min-w-40 flex-1">
+          <Legend slices={slices} />
+        </div>
+      </div>
+    </ChartCard>
   )
 }
 
@@ -86,7 +99,7 @@ export function BrandMentions({ report }: BrandMentionsProps): JSX.Element {
           </button>
         ))}
       </div>
-      <Counts report={report} domain={domain} />
+      <Sentiment report={report} domain={domain} />
       {mentions.length ? (
         <ul>
           {mentions.map(mention => (

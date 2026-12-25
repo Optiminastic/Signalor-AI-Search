@@ -1,6 +1,6 @@
 'use client'
 
-import { CircleCheck, PanelRight } from 'lucide-react'
+import { Brain, CircleCheck, PanelRight } from 'lucide-react'
 
 import { useAgentUi } from '@/features/catalyst/components/agent-page/AgentUiContext'
 import { useAgentApprovals } from '@/hooks/useAgentApprovals'
@@ -10,8 +10,9 @@ const BUTTON =
   'inline-flex h-8 shrink-0 items-center gap-1.5 rounded-md border border-[var(--cat-border)] bg-[var(--cat-card)]/70 px-2.5 text-[12.5px] font-medium text-[var(--cat-ink)] transition-colors hover:bg-[var(--cat-hover)] focus-visible:ring-2 focus-visible:ring-[#e04a3d] focus-visible:outline-none'
 
 /**
- * The two ways out of the chat: the drafts waiting for the owner, and the
- * workspace (everything else the agent tracks), both opening as a panel.
+ * The ways out of the chat: the drafts waiting for the owner, the workspace
+ * (everything else the agent tracks) and the brain (what the agent knows and
+ * can do), each opening as a panel.
  */
 export function BoardLauncher(): JSX.Element {
   const { orgSlug, setTab } = useAgentUi()
@@ -30,9 +31,13 @@ export function BoardLauncher(): JSX.Element {
           </span>
         )}
       </button>
-      <button type="button" onClick={() => setTab('activity')} className={BUTTON}>
+      <button type="button" onClick={() => setTab('overview')} className={BUTTON}>
         <PanelRight size={15} strokeWidth={1.8} aria-hidden="true" />
         Workspace
+      </button>
+      <button type="button" onClick={() => setTab('brain')} className={BUTTON}>
+        <Brain size={15} strokeWidth={1.8} aria-hidden="true" />
+        Brain
       </button>
     </div>
   )

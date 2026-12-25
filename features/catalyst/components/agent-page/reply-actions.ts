@@ -29,6 +29,7 @@ const MAX_TABS = 2
 const MAX_FOLLOW_UPS = 3
 
 export const TAB_LABELS: Record<BoardTab, string> = {
+  overview: 'Overview',
   activity: 'Activity',
   articles: 'Articles',
   guest: 'Guest posts',
@@ -40,6 +41,7 @@ export const TAB_LABELS: Record<BoardTab, string> = {
   approvals: 'Approvals',
   indexing: 'Indexing',
   runs: 'Runs',
+  brain: 'Brain',
 }
 
 /** "Edit with Agent" tools: they work on a Content Studio article, which has no board tab. */

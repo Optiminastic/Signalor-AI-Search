@@ -5,6 +5,7 @@ import { useState } from 'react'
 import { ActionReview } from '@/features/catalyst/components/agent-page/approvals/ActionReview'
 import { SatelliteTopicList } from '@/features/catalyst/components/agent-page/approvals/SatelliteTopicList'
 import { ArticleDrafts } from '@/features/catalyst/components/agent-page/articles/ArticleDrafts'
+import { ArticlesOverview } from '@/features/catalyst/components/agent-page/articles/ArticlesOverview'
 import { SatelliteArticlesCard } from '@/features/catalyst/components/agent-page/indexing/SatelliteArticlesCard'
 import { isSatelliteDraft } from '@/features/catalyst/satellite-topics'
 import type { AgentApprovals } from '@/hooks/useAgentApprovals'
@@ -47,10 +48,12 @@ export function ArticlesPanel({ orgSlug, approvals }: ArticlesPanelProps): JSX.E
     }
     return <ActionReview key={openId} orgSlug={orgSlug} actionId={openId} onBack={back} />
   }
+  const drafts = approvals.pending.filter(isSatelliteDraft)
   return (
     <div className="flex flex-col gap-6">
       <p className="text-[12.5px] text-[var(--cat-ink-2)]">{INTRO}</p>
-      <ArticleDrafts drafts={approvals.pending.filter(isSatelliteDraft)} onOpen={setOpenId} />
+      <ArticlesOverview orgSlug={orgSlug} drafts={drafts} />
+      <ArticleDrafts drafts={drafts} onOpen={setOpenId} />
       <PlannedTopics orgSlug={orgSlug} />
       <SatelliteArticlesCard orgSlug={orgSlug} />
     </div>

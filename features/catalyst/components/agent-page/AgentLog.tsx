@@ -10,6 +10,7 @@ import {
   CATEGORY_LABELS,
 } from '@/features/catalyst/components/agent-page/activity/ActivityFilter'
 import { ActivitySkeleton } from '@/features/catalyst/components/agent-page/activity/ActivitySkeleton'
+import { ActivitySummary } from '@/features/catalyst/components/agent-page/activity/ActivitySummary'
 import { SECONDARY_BUTTON } from '@/features/catalyst/components/agent-page/approvals/approval-styles'
 import { useAgentActivity } from '@/hooks/useAgentActivity'
 import type { ActivityCategory } from '@/lib/api/agent-mode-activity'
@@ -35,10 +36,11 @@ function emptyText(category: ActivityCategory): string {
 export function AgentLog({ orgSlug }: AgentLogProps): JSX.Element {
   const [category, setCategory] = useState<ActivityCategory>('all')
   const log = useAgentActivity(orgSlug, category)
-  const days = useMemo(
-    () => buildTimeline(log.entries.filter(entry => !HIDDEN_ACTIONS.has(entry.action))),
+  const shown = useMemo(
+    () => log.entries.filter(entry => !HIDDEN_ACTIONS.has(entry.action)),
     [log.entries],
   )
+  const days = useMemo(() => buildTimeline(shown), [shown])
   const ready = !log.isLoading && !log.error
   return (
     <section aria-label="Agent log" className="not-first:mt-5">
@@ -50,6 +52,9 @@ export function AgentLog({ orgSlug }: AgentLogProps): JSX.Element {
         </p>
       )}
       {ready && days.length === 0 && <p className={NOTE}>{emptyText(category)}</p>}
+      {ready && shown.length > 0 && (
+        <ActivitySummary entries={shown} hasMore={log.hasMore} filtered={category !== 'all'} />
+      )}
       <div className="mt-3 flex flex-col gap-4">
         {days.map(day => (
           <ActivityDayGroup key={day.key} day={day} />

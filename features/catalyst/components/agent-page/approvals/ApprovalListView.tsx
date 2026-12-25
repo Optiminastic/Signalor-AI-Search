@@ -38,6 +38,7 @@ import { ApprovalFilters } from '@/features/catalyst/components/agent-page/appro
 import { ApprovalRow } from '@/features/catalyst/components/agent-page/approvals/ApprovalRow'
 import { ApprovalsEmpty } from '@/features/catalyst/components/agent-page/approvals/ApprovalsEmpty'
 import { ApprovalsHeader } from '@/features/catalyst/components/agent-page/approvals/ApprovalsHeader'
+import { ApprovalsOverview } from '@/features/catalyst/components/agent-page/approvals/ApprovalsOverview'
 import { ApprovalSummary } from '@/features/catalyst/components/agent-page/approvals/ApprovalSummary'
 import { NeedsContactRow } from '@/features/catalyst/components/agent-page/approvals/NeedsContactRow'
 import type { ContactChoice } from '@/lib/api/agent-mode-activity'
@@ -319,6 +320,7 @@ function ListBody(props: ApprovalListViewProps): JSX.Element {
   if (isEmpty(props.data)) return <ApprovalsEmpty />
   return (
     <>
+      <ApprovalsOverview pending={props.data.pending} results={props.data.results} />
       <ApprovalFilters
         options={filterOptions(kindsOf(props.data))}
         value={filter}

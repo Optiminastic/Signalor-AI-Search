@@ -7,6 +7,7 @@ import {
 } from '@/features/catalyst/components/agent-page/approvals/approval-styles'
 import { RoutineCard } from '@/features/catalyst/components/agent-page/runs/RoutineCard'
 import { RunRow } from '@/features/catalyst/components/agent-page/runs/RunRow'
+import { RunsSummary } from '@/features/catalyst/components/agent-page/runs/RunsSummary'
 import { useAgentRuns, type AgentRuns } from '@/hooks/useAgentRuns'
 
 interface RunsPanelProps {
@@ -61,6 +62,7 @@ export function RunsPanel({ orgSlug }: RunsPanelProps): JSX.Element {
   if (runs.loadError) return <p className={MUTED_TEXT}>{runs.loadError}</p>
   return (
     <div className="flex flex-col gap-6">
+      {runs.runs.length > 0 && <RunsSummary runs={runs.runs} />}
       <Routines runs={runs} />
       <History orgSlug={orgSlug} runs={runs} />
     </div>

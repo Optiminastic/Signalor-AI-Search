@@ -1,5 +1,11 @@
 import { CornerDownRight, FileText, Mail, MessageSquareText, type LucideIcon } from 'lucide-react'
 
+import {
+  ARTICLE_VIOLET,
+  DRAFT_INK,
+  EMAIL_BLUE,
+  FOLLOW_UP_TEAL,
+} from '@/features/catalyst/components/agent-page/approvals/draft-colors'
 import { InstagramFilled, Linkedin, Twitter } from '@/lib/icons'
 
 interface DraftIconProps {
@@ -18,10 +24,7 @@ interface Look {
   filled?: boolean
 }
 
-const INK = 'var(--cat-ink)'
-const EMAIL_BLUE = '#2563eb'
-const ARTICLE_VIOLET = '#7c3aed'
-const FOLLOW_UP_TEAL = '#0d9488'
+const INK = DRAFT_INK
 
 const PLATFORMS: Record<string, Look> = {
   linkedin: { icon: Linkedin, color: '#0a66c2', filled: true },

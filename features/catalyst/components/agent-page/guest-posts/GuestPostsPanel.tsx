@@ -5,6 +5,7 @@ import {
   SECTION_TITLE,
 } from '@/features/catalyst/components/agent-page/approvals/approval-styles'
 import { GuestSiteRow } from '@/features/catalyst/components/agent-page/guest-posts/GuestSiteRow'
+import { GuestSummary } from '@/features/catalyst/components/agent-page/guest-posts/GuestSummary'
 import { useGuestPosts, type GuestPosts } from '@/hooks/useGuestPosts'
 
 interface GuestPostsPanelProps {
@@ -74,6 +75,7 @@ export function GuestPostsPanel({ orgSlug }: GuestPostsPanelProps): JSX.Element 
         you for approval before it’s sent, and the agent never pays for links. Up to{' '}
         {guest.report?.monthlyCap ?? DEFAULT_CAP} new pitches a month.
       </p>
+      {guest.report && <GuestSummary report={guest.report} />}
       <SearchBar guest={guest} />
       {guest.actionError && (
         <p role="alert" className="text-primary-ink text-[12px]">

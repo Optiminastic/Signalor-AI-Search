@@ -18,6 +18,8 @@ interface AgentUiState {
   /** Whether the + (connect tools) panel is open, so the chat can open it ("Connect Gmail"). */
   toolsOpen: boolean
   setToolsOpen: (open: boolean) => void
+  /** Sends a message into the open chat, e.g. from an item on the board; null when the person can only read. */
+  ask: ((message: string) => void) | null
 }
 
 const AgentUiContext = createContext<AgentUiState | null>(null)
@@ -30,6 +32,8 @@ interface AgentUiProviderProps {
   initialTab?: BoardTab
   /** Called after the board panel closes, e.g. to drop a ?tab= link from the URL. */
   onPanelClosed?: () => void
+  /** Sends a message into the open chat; left out when the person can only read. */
+  ask?: (message: string) => void
   children: ReactNode
 }
 
@@ -39,10 +43,11 @@ export function AgentUiProvider({
   access = 'owner',
   initialTab,
   onPanelClosed,
+  ask = undefined,
   children,
 }: AgentUiProviderProps): JSX.Element {
   const [tab, setRawTab] = useState<BoardTab>(
-    initialTab && !HIDDEN_TABS.has(initialTab) ? initialTab : 'activity',
+    initialTab && !HIDDEN_TABS.has(initialTab) ? initialTab : 'overview',
   )
   const [toolsOpen, setToolsOpen] = useState(false)
   // A link such as ?tab=approvals arrives with the panel already open.
@@ -58,8 +63,11 @@ export function AgentUiProvider({
     setPanelOpen(true)
   }, [])
   const value = useMemo(
-    () => ({ orgSlug, access, tab, setTab, panelOpen, closePanel, toolsOpen, setToolsOpen }),
-    [orgSlug, access, tab, setTab, panelOpen, closePanel, toolsOpen],
+    () => ({
+      ...{ orgSlug, access, tab, setTab, panelOpen, closePanel, toolsOpen, setToolsOpen },
+      ask: ask ?? null,
+    }),
+    [orgSlug, access, tab, setTab, panelOpen, closePanel, toolsOpen, ask],
   )
   return <AgentUiContext.Provider value={value}>{children}</AgentUiContext.Provider>
 }

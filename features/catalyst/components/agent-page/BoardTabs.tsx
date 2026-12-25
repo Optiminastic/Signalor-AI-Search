@@ -1,9 +1,11 @@
 import {
   Activity,
+  Brain,
   Building2,
   CircleCheck,
   FileText,
   Globe,
+  LayoutDashboard,
   MessageSquareText,
   MessagesSquare,
   PenLine,
@@ -14,9 +16,10 @@ import {
 } from 'lucide-react'
 import type { KeyboardEvent } from 'react'
 
-import { YELLOW } from '@/features/catalyst/constants'
+import { BLUE, BRAND, GREEN, PURPLE, YELLOW } from '@/features/catalyst/constants'
 
 export type BoardTab =
+  | 'overview'
   | 'activity'
   | 'articles'
   | 'guest'
@@ -28,6 +31,7 @@ export type BoardTab =
   | 'indexing'
   | 'tracking'
   | 'runs'
+  | 'brain'
 
 export interface BoardBadges {
   awaiting: number
@@ -50,6 +54,7 @@ interface BoardTabsProps {
 }
 
 const TABS: { id: BoardTab; label: string; className?: string }[] = [
+  { id: 'overview', label: 'Overview' },
   { id: 'activity', label: 'Activity' },
   { id: 'articles', label: 'Articles' },
   { id: 'guest', label: 'Guest posts' },
@@ -58,6 +63,7 @@ const TABS: { id: BoardTab; label: string; className?: string }[] = [
   { id: 'approvals', label: 'Approvals' },
   { id: 'indexing', label: 'Indexing' },
   { id: 'runs', label: 'Runs' },
+  { id: 'brain', label: 'Brain' },
   { id: 'tracking', label: 'Tracking' },
 ]
 
@@ -145,13 +151,15 @@ function moveFocus(event: KeyboardEvent<HTMLDivElement>, onChange: (tab: BoardTa
 
 /** The menu's groups, most important first; a tab not listed here is not shown. */
 const GROUPS: { label: string; tabs: BoardTab[] }[] = [
+  { label: 'At a glance', tabs: ['overview'] },
   { label: 'Needs you', tabs: ['approvals'] },
   { label: 'Content', tabs: ['articles', 'guest', 'social', 'business'] },
   { label: 'Results', tabs: ['prompts', 'indexing', 'tracking', 'keywords'] },
-  { label: 'Agent', tabs: ['activity', 'runs'] },
+  { label: 'Agent', tabs: ['activity', 'runs', 'brain'] },
 ]
 
 const ICONS: Record<BoardTab, LucideIcon> = {
+  overview: LayoutDashboard,
   approvals: CircleCheck,
   articles: FileText,
   guest: PenLine,
@@ -162,8 +170,31 @@ const ICONS: Record<BoardTab, LucideIcon> = {
   keywords: Search,
   activity: Activity,
   runs: Play,
+  brain: Brain,
   business: Building2,
 }
+
+const TEAL = '#0d9488'
+const PINK = '#e1306c'
+
+/** Each tab's own colour, on its icon tile, so the menu is told apart at a glance. */
+const TAB_COLOR: Record<BoardTab, string> = {
+  overview: BRAND,
+  approvals: YELLOW,
+  articles: BLUE,
+  guest: PURPLE,
+  social: PINK,
+  business: GREEN,
+  prompts: PURPLE,
+  indexing: BLUE,
+  tracking: GREEN,
+  keywords: TEAL,
+  activity: TEAL,
+  runs: BLUE,
+  brain: PINK,
+}
+/** How strong the tile's tint is behind the icon, as a share of the tab's colour. */
+const TILE_TINT = 14
 
 // The selected tab is a soft fill with an accent bar on its leading edge. Keyboard focus
 // is an inset ring, so a focused tab never looks like an outlined button.
@@ -218,12 +249,16 @@ function TabButton({ tab, selected, badges, onChange }: TabButtonProps): JSX.Ele
           className="absolute inset-y-1.5 left-0 hidden w-0.5 rounded-full bg-[#e04a3d] md:block"
         />
       )}
-      <Icon
-        size={15}
-        strokeWidth={selected ? 2 : 1.8}
-        aria-hidden="true"
-        className={`shrink-0 ${selected ? 'text-primary-ink' : ''}`}
-      />
+      <span
+        aria-hidden
+        className="grid size-[22px] shrink-0 place-items-center rounded-md"
+        style={{
+          color: TAB_COLOR[tab.id],
+          background: `color-mix(in srgb, ${TAB_COLOR[tab.id]} ${String(TILE_TINT)}%, transparent)`,
+        }}
+      >
+        <Icon size={13} strokeWidth={2} />
+      </span>
       <span className="flex-1">{tab.label}</span>
       <TabCounts id={tab.id} badges={badges} />
     </button>

@@ -14,22 +14,25 @@ export interface SideSheetProps {
   onClose: () => void
   /**
    * How wide the sheet is. `full` (the default) takes most of the window; `regular`
-   * and `wide` are drawers that leave the page behind visible under a lighter scrim.
+   * and `wide` are drawers that leave the page behind visible under a lighter scrim;
+   * `map` is for a wide diagram and takes nearly all of the window.
    */
   size?: SheetSize
 }
 
-export type SheetSize = 'full' | 'regular' | 'wide'
+export type SheetSize = 'full' | 'regular' | 'wide' | 'map'
 
 const WIDTHS: Record<SheetSize, string> = {
   full: 'w-[min(1280px,94vw)]',
   regular: 'w-full sm:w-[min(760px,94vw)]',
   wide: 'w-full sm:w-[min(1080px,94vw)]',
+  map: 'w-full sm:w-[min(1480px,96vw)]',
 }
 const SCRIMS: Record<SheetSize, string> = {
   full: 'bg-black/40',
   regular: 'bg-black/25',
   wide: 'bg-black/25',
+  map: 'bg-black/40',
 }
 
 function SheetPanel(props: SideSheetProps): JSX.Element {

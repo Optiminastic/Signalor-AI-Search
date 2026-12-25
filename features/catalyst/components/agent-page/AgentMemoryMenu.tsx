@@ -12,6 +12,7 @@ const PANEL =
 const SOURCE_LABEL: Record<AgentMemory['source'], string> = {
   chat: 'Saved from a chat',
   owner: 'Added by you',
+  feedback: 'From your feedback',
 }
 
 interface MemoryRowProps {
@@ -34,6 +35,50 @@ function MemoryRow({ memory, onRemove }: MemoryRowProps): JSX.Element {
       >
         <X size={14} />
       </button>
+    </li>
+  )
+}
+
+interface SuggestionRowProps {
+  memory: AgentMemory
+  /** False when memory is full: a note has to go before another is kept. */
+  canKeep: boolean
+  onAccept: (memoryId: number) => void
+  onDismiss: (memoryId: number) => void
+}
+
+const SMALL_BUTTON =
+  'h-7 rounded-md border border-[var(--cat-border)] px-2.5 text-[12px] font-medium text-[var(--cat-ink)] hover:bg-[var(--cat-hover)] focus-visible:ring-2 focus-visible:ring-[#e04a3d] focus-visible:outline-none disabled:opacity-50'
+
+/** A note proposed from the owner's own feedback: the Agent ignores it until it is kept. */
+function SuggestionRow(props: SuggestionRowProps): JSX.Element {
+  const { memory, canKeep, onAccept, onDismiss } = props
+  return (
+    <li className="mx-2 mb-1.5 rounded-lg border border-[var(--cat-border)] bg-[var(--cat-hover)] px-3 py-2.5">
+      <p className="text-[11px] font-semibold tracking-[0.06em] text-[var(--cat-ink-3)] uppercase">
+        Suggested
+      </p>
+      <p className="mt-1 text-[13px] leading-snug break-words text-[var(--cat-ink)]">
+        {memory.text}
+      </p>
+      {memory.evidence && (
+        <p className="mt-0.5 text-[11.5px] leading-snug text-[var(--cat-ink-3)]">
+          {memory.evidence}
+        </p>
+      )}
+      <div className="mt-2 flex gap-1.5">
+        <button
+          type="button"
+          onClick={() => onAccept(memory.id)}
+          disabled={!canKeep}
+          className={`${SMALL_BUTTON} bg-[var(--cat-card)] font-semibold`}
+        >
+          Keep
+        </button>
+        <button type="button" onClick={() => onDismiss(memory.id)} className={SMALL_BUTTON}>
+          Dismiss
+        </button>
+      </div>
     </li>
   )
 }
@@ -79,24 +124,36 @@ function AddNote({ saving, full, onAdd }: AddNoteProps): JSX.Element {
   )
 }
 
-interface MemoryPanelProps {
+interface MemoryNotesProps {
   orgSlug: string
+  /** Show and add only the notes filed under this part of the brand; every note when left out. */
+  topic?: string
 }
 
-function MemoryPanel({ orgSlug }: MemoryPanelProps): JSX.Element {
+/**
+ * The saved notes, the suggestions waiting for the owner, and the box to add a note:
+ * the body of the Memory menu, and of each brand item in the brain.
+ */
+export function MemoryNotes({ orgSlug, topic }: MemoryNotesProps): JSX.Element {
   const memory = useAgentMemory(orgSlug, true)
-  const empty = !memory.loading && memory.memories.length === 0
+  const about = (row: AgentMemory): boolean => !topic || row.topic === topic
+  const kept = memory.memories.filter(about)
+  const suggested = memory.suggestions.filter(about)
+  const full = memory.limit > 0 && memory.memories.length >= memory.limit
+  const empty = !memory.loading && kept.length + suggested.length === 0
   return (
-    <div className={PANEL}>
-      <div className="px-3 pt-3 pb-2">
-        <p className="text-[13px] font-semibold text-[var(--cat-ink)]">What the Agent remembers</p>
-        <p className="mt-0.5 text-[12px] leading-snug text-[var(--cat-ink-3)]">
-          Preferences and facts it keeps in mind in every chat and scheduled run. Tell it in chat,
-          or add one here.
-        </p>
-      </div>
+    <>
       <ul className="min-h-0 flex-1 overflow-y-auto px-1 pb-1">
-        {memory.memories.map(row => (
+        {suggested.map(row => (
+          <SuggestionRow
+            key={row.id}
+            memory={row}
+            canKeep={!full}
+            onAccept={memory.accept}
+            onDismiss={memory.remove}
+          />
+        ))}
+        {kept.map(row => (
           <MemoryRow key={row.id} memory={row} onRemove={memory.remove} />
         ))}
       </ul>
@@ -109,9 +166,24 @@ function MemoryPanel({ orgSlug }: MemoryPanelProps): JSX.Element {
       )}
       <AddNote
         saving={memory.saving}
-        full={memory.limit > 0 && memory.memories.length >= memory.limit}
-        onAdd={memory.add}
+        full={full}
+        onAdd={(text, onSaved) => memory.add({ text, topic }, onSaved)}
       />
+    </>
+  )
+}
+
+function MemoryPanel({ orgSlug }: Pick<MemoryNotesProps, 'orgSlug'>): JSX.Element {
+  return (
+    <div className={PANEL}>
+      <div className="px-3 pt-3 pb-2">
+        <p className="text-[13px] font-semibold text-[var(--cat-ink)]">What the Agent remembers</p>
+        <p className="mt-0.5 text-[12px] leading-snug text-[var(--cat-ink-3)]">
+          Preferences and facts it keeps in mind in every chat and scheduled run. Tell it in chat,
+          or add one here.
+        </p>
+      </div>
+      <MemoryNotes orgSlug={orgSlug} />
     </div>
   )
 }
