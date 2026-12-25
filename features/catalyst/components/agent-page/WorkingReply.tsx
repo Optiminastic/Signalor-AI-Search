@@ -1,4 +1,5 @@
 import { usedTools, workingOn } from '@/features/catalyst/components/agent-page/reply-meta'
+import { ReplySteps } from '@/features/catalyst/components/agent-page/ReplySteps'
 import type { AgentChatMessage } from '@/lib/api/agent-mode-chat'
 import { DraftingCompass } from '@/lib/icons'
 
@@ -23,12 +24,16 @@ export function WorkingReply({ message }: WorkingReplyProps): JSX.Element {
         </span>
       </p>
       {steps.length > 0 && (
-        <p className={META_ROW}>
-          <DraftingCompass size={14} strokeWidth={1.8} aria-hidden className="shrink-0" />
-          <span className="truncate">
-            {usedTools(steps.length, message.stats)} · {workingOn(steps)}
-          </span>
-        </p>
+        <>
+          <p className={META_ROW}>
+            <DraftingCompass size={14} strokeWidth={1.8} aria-hidden className="shrink-0" />
+            <span className="truncate">
+              {usedTools(steps.length, message.stats)} · {workingOn(steps)}
+            </span>
+          </p>
+          {/* Each tool shows as it finishes, so a long turn is never a blank wait. */}
+          <ReplySteps steps={steps} />
+        </>
       )}
     </div>
   )

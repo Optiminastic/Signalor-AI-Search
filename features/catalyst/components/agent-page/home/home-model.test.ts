@@ -8,6 +8,7 @@ import {
   timeAgo,
   needsYou,
   openFixes,
+  outcomeCounts,
   upcoming,
 } from '@/features/catalyst/components/agent-page/home/home-model'
 import type { CalendarTask } from '@/lib/api/agent-mode-calendar'
@@ -136,5 +137,24 @@ describe('taskSubline', () => {
     expect(taskSubline('', 'Satellite article', 'Content')).toBe('Satellite article')
     expect(taskSubline('', 'Outreach', 'Outreach')).toBe('')
     expect(taskSubline('', 'Website fix', 'Website fixes')).toBe('')
+  })
+})
+
+describe('outcomeCounts', () => {
+  const entry = (createdAt: string, outcome: string): { createdAt: string; outcome: string } => ({
+    createdAt,
+    outcome,
+  })
+
+  it('counts recent actions by how they went and leaves older ones out', () => {
+    const entries = [
+      entry('2026-12-25T09:00:00Z', 'succeeded'),
+      entry('2026-12-24T09:00:00Z', 'failed'),
+      entry('2026-12-24T10:00:00Z', 'blocked'),
+      entry('2026-12-23T09:00:00Z', 'simulated'),
+      entry('2026-12-01T09:00:00Z', 'succeeded'),
+    ]
+    expect(outcomeCounts(entries, '2026-12-23')).toEqual({ all: 4, succeeded: 1, troubled: 2 })
+    expect(outcomeCounts([], '2026-12-23')).toEqual({ all: 0, succeeded: 0, troubled: 0 })
   })
 })

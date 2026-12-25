@@ -14,6 +14,7 @@ import {
   IconAppsFilled,
   IconBellFilled,
   IconBoltFilled,
+  IconBookmarkFilled,
   IconBulbFilled,
   IconBrandFacebookFilled,
   IconBrandGithubFilled,
@@ -60,6 +61,8 @@ import {
   IconSunFilled,
   IconTrashFilled,
   IconUserFilled,
+  IconMapPinFilled,
+  IconMessagesFilled,
   IconWorldFilled,
 } from '@tabler/icons-react'
 import type { LucideIcon } from 'lucide-react'
@@ -70,6 +73,7 @@ const f = (c: unknown): LucideIcon => c as unknown as LucideIcon
 
 // Filled (Tabler)
 export const AlertTriangle = f(IconAlertTriangleFilled)
+export const Bookmark = f(IconBookmarkFilled)
 export const Calendar = f(IconCalendarFilled)
 export const FileCode2 = f(IconFileFilled)
 export const Lightbulb = f(IconBulbFilled)
@@ -113,7 +117,9 @@ export const Lock = f(IconLockFilled)
 export const Mail = f(IconMailFilled)
 export const MessageCircle = f(IconMessageCircleFilled)
 export const MessageSquare = f(IconMessageFilled)
+export const MapPin = f(IconMapPinFilled)
 export const MessageSquareText = f(IconMessageFilled)
+export const MessagesSquare = f(IconMessagesFilled)
 export const Moon = f(IconMoonFilled)
 export const PenLine = f(IconPencilFilled)
 export const Pencil = f(IconPencilFilled)

@@ -34,6 +34,19 @@ const TOOL_LABELS: Record<string, string> = {
   find_guest_sites: 'Looked for guest-post sites',
   check_social_now: 'Started a social check',
   check_indexing_now: 'Started an indexing check',
+  list_routines: 'Read your routines',
+  create_routine: 'Set up a routine',
+  delete_routine: 'Deleted a routine',
+  list_connected_apps: 'Checked your connected apps',
+  find_app_actions: 'Looked up what an app can show',
+  read_from_app: 'Read from a connected app',
+  get_article: 'Read your article',
+  propose_article_edit: 'Proposed an edit to your article',
+  pause_program: 'Paused the program',
+  resume_program: 'Resumed the program',
+  set_uplift_target: 'Changed your target',
+  skip_channel: 'Skipped a kind of work',
+  restore_channel: 'Restored a kind of work',
 }
 
 export function humanizeTool(tool: string): string {
@@ -43,4 +56,71 @@ export function humanizeTool(tool: string): string {
 
 export function toolLabel(tool: string): string {
   return TOOL_LABELS[tool] ?? humanizeTool(tool)
+}
+
+/** What kind of work a tool is, so each step can carry the right icon. */
+export type ToolFamily =
+  | 'read'
+  | 'web'
+  | 'knowledge'
+  | 'write'
+  | 'plan'
+  | 'memory'
+  | 'check'
+  | 'app'
+  | 'routine'
+  | 'settings'
+
+const FAMILY: Record<string, ToolFamily> = {
+  search_web: 'web',
+  search_brand_knowledge: 'knowledge',
+  draft_outreach: 'write',
+  propose_article_edit: 'write',
+  add_calendar_task: 'plan',
+  skip_tasks: 'plan',
+  restore_tasks: 'plan',
+  move_task: 'plan',
+  remember: 'memory',
+  forget: 'memory',
+  find_guest_sites: 'check',
+  refresh_keywords_now: 'check',
+  list_connected_apps: 'app',
+  find_app_actions: 'app',
+  read_from_app: 'app',
+  list_routines: 'routine',
+  create_routine: 'routine',
+  delete_routine: 'routine',
+  pause_program: 'settings',
+  resume_program: 'settings',
+  set_uplift_target: 'settings',
+  skip_channel: 'settings',
+  restore_channel: 'settings',
+}
+
+/** A tool's family; anything not listed that starts a check is one, and the rest read. */
+export function toolFamily(tool: string): ToolFamily {
+  return FAMILY[tool] ?? (/^check_.*_now$/.test(tool) ? 'check' : 'read')
+}
+
+export interface ToolStep {
+  tool: string
+  /** How many times in a row it ran. */
+  times: number
+  /** False when any of those runs did not work. */
+  ok: boolean
+}
+
+/** The steps of a reply with repeats of the same tool in a row folded into one line. */
+export function foldSteps(steps: { tool: string; ok: boolean }[]): ToolStep[] {
+  const folded: ToolStep[] = []
+  for (const step of steps) {
+    const last = folded[folded.length - 1]
+    if (last?.tool === step.tool) {
+      last.times += 1
+      last.ok = last.ok && step.ok
+    } else {
+      folded.push({ tool: step.tool, times: 1, ok: step.ok })
+    }
+  }
+  return folded
 }

@@ -1,21 +1,14 @@
-import {
-  ArrowRight,
-  CircleCheck,
-  Plug,
-  Sparkles,
-  UserPlus,
-  Wrench,
-  type LucideIcon,
-} from 'lucide-react'
+import { ArrowRight } from 'lucide-react'
 import Link from 'next/link'
 
 import type { NeedItem, NeedKey } from '@/features/catalyst/components/agent-page/home/home-model'
+import { AlertTriangle, CheckCircle2, Link2, UserRound, type LucideIcon } from '@/lib/icons'
 
 const ICONS: Record<NeedKey, LucideIcon> = {
-  drafts: CircleCheck,
-  contacts: UserPlus,
-  fixes: Wrench,
-  connect: Plug,
+  drafts: CheckCircle2,
+  contacts: UserRound,
+  fixes: AlertTriangle,
+  connect: Link2,
 }
 
 // One even row for up to three cards; four make a 2 by 2 grid until there's room for a row.
@@ -41,9 +34,7 @@ function NeedCardBody({ item }: { item: NeedItem }): JSX.Element {
   return (
     <>
       <span className="flex items-start justify-between">
-        <span className="text-primary-ink grid size-8 place-items-center rounded-lg bg-[#e04a3d]/10">
-          <Icon size={16} strokeWidth={1.9} aria-hidden="true" />
-        </span>
+        <Icon size={22} aria-hidden="true" className="text-primary" />
         {item.count > 0 && (
           <span className="text-[24px] leading-none font-semibold tracking-tight text-[var(--cat-ink)] tabular-nums">
             {item.count}
@@ -75,9 +66,7 @@ function NeedRowBody({ item }: { item: NeedItem }): JSX.Element {
   const Icon = ICONS[item.key]
   return (
     <>
-      <span className="text-primary-ink grid size-8 shrink-0 place-items-center rounded-lg bg-[#e04a3d]/10">
-        <Icon size={16} strokeWidth={1.9} aria-hidden="true" />
-      </span>
+      <Icon size={20} aria-hidden="true" className="text-primary shrink-0" />
       <span className="min-w-0 flex-1">
         <span className="block text-[13.5px] font-semibold text-[var(--cat-ink)]">
           {item.count > 0 ? `${String(item.count)} · ${item.title}` : item.title}
@@ -127,7 +116,7 @@ export function HomeNeedsYou({ items, hrefFor, onOpen }: HomeNeedsYouProps): JSX
   if (items.length === 0) {
     return (
       <p className="flex items-center gap-2.5 rounded-xl border border-[var(--cat-border)] bg-[var(--cat-card)] px-4 py-3.5 text-[13px] text-[var(--cat-ink-2)]">
-        <Sparkles size={16} strokeWidth={1.8} aria-hidden="true" className="text-success" />
+        <CheckCircle2 size={17} aria-hidden="true" className="text-success shrink-0" />
         You&apos;re all caught up. The agent is working through this month&apos;s plan.
       </p>
     )

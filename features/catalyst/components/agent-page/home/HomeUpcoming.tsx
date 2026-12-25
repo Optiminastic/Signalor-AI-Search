@@ -1,4 +1,3 @@
-import { CalendarDays } from 'lucide-react'
 import Link from 'next/link'
 
 import { channelMeta, TYPE_LABEL, taskType } from '@/features/catalyst/calendar/calendar-model'
@@ -9,6 +8,7 @@ import {
 } from '@/features/catalyst/components/agent-page/home/home-model'
 import { HomePanel, HomePanelEmpty } from '@/features/catalyst/components/agent-page/home/HomePanel'
 import type { CalendarTask } from '@/lib/api/agent-mode-calendar'
+import { CalendarDays } from '@/lib/icons'
 
 interface HomeUpcomingProps {
   tasks: CalendarTask[]

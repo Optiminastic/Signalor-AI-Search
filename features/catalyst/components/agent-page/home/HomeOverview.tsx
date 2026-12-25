@@ -10,12 +10,14 @@ import {
   type NeedItem,
 } from '@/features/catalyst/components/agent-page/home/home-model'
 import { HomeActivity } from '@/features/catalyst/components/agent-page/home/HomeActivity'
+import { HomeActivityChart } from '@/features/catalyst/components/agent-page/home/HomeActivityChart'
 import { HomeNeedsYou } from '@/features/catalyst/components/agent-page/home/HomeNeedsYou'
 import { HomeUpcoming } from '@/features/catalyst/components/agent-page/home/HomeUpcoming'
 import { useAgentActivity } from '@/hooks/useAgentActivity'
 import { useAgentApprovals } from '@/hooks/useAgentApprovals'
 import { useAgentStatus } from '@/hooks/useAgentStatus'
 import { usePlanCalendar } from '@/hooks/usePlanCalendar'
+import type { ActivityEntry } from '@/lib/api/agent-mode-activity'
 import type { CalendarTask } from '@/lib/api/agent-mode-calendar'
 
 const UPCOMING_SHOWN = 5
@@ -40,6 +42,32 @@ function useNeeds(orgSlug: string, tasks: CalendarTask[]): NeedItem[] {
     // Until the status loads, assume tools are connected rather than flash a prompt.
     toolsConnected: status ? status.connected.length : 1,
   })
+}
+
+interface ListsProps {
+  coming: CalendarTask[]
+  recent: ActivityEntry[]
+  today: string
+  calendar: string
+  onOpenActivity: () => void
+}
+
+/** What is coming up beside what just happened; one quiet line when there is neither. */
+function Lists({ coming, recent, today, calendar, onOpenActivity }: ListsProps): JSX.Element {
+  if (coming.length === 0 && recent.length === 0) {
+    return (
+      <p className="rounded-xl border border-dashed border-[var(--cat-border)] px-4 py-3.5 text-center text-[12.5px] text-[var(--cat-ink-3)]">
+        Nothing scheduled or done yet. The first plan fills in what is coming up and what the agent
+        did.
+      </p>
+    )
+  }
+  return (
+    <div className="grid gap-3 md:grid-cols-2">
+      <HomeUpcoming tasks={coming} today={today} calendarHref={calendar} />
+      <HomeActivity entries={recent} onOpenActivity={onOpenActivity} />
+    </div>
+  )
 }
 
 export function HomeOverview({ orgSlug }: HomeOverviewProps): JSX.Element {
@@ -68,17 +96,13 @@ export function HomeOverview({ orgSlug }: HomeOverviewProps): JSX.Element {
           onOpen={open}
         />
       </section>
-      {coming.length === 0 && recent.length === 0 ? (
-        <p className="rounded-xl border border-dashed border-[var(--cat-border)] px-4 py-3.5 text-center text-[12.5px] text-[var(--cat-ink-3)]">
-          Nothing scheduled or done yet. The first plan fills in what is coming up and what the
-          agent did.
-        </p>
-      ) : (
-        <div className="grid gap-3 md:grid-cols-2">
-          <HomeUpcoming tasks={coming} today={today} calendarHref={calendar} />
-          <HomeActivity entries={recent} onOpenActivity={() => setTab('activity')} />
-        </div>
-      )}
+      <HomeActivityChart
+        entries={activity.entries}
+        hasMore={activity.hasMore}
+        today={today}
+        onOpenActivity={() => setTab('activity')}
+      />
+      <Lists {...{ coming, recent, today, calendar }} onOpenActivity={() => setTab('activity')} />
     </div>
   )
 }

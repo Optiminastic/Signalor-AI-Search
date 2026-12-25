@@ -44,6 +44,7 @@ export const TAB_LABELS: Record<BoardTab, string> = {
   brain: 'Brain',
   memory: 'Memory',
   report: 'Weekly report',
+  integrations: 'Integrations',
 }
 
 /** "Edit with Agent" tools: they work on a Content Studio article, which has no board tab. */
@@ -51,6 +52,9 @@ export const ARTICLE_EDIT_TOOLS = new Set(['get_article', 'propose_article_edit'
 
 /** The tab that shows what each chat tool looked at or started. */
 const TOOL_TABS: Record<string, BoardTab> = {
+  create_routine: 'runs',
+  list_routines: 'runs',
+  list_connected_apps: 'integrations',
   get_approvals: 'approvals',
   get_outreach: 'approvals',
   get_guest_posts: 'guest',

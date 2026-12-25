@@ -107,6 +107,9 @@ const routineSchema = z
     enabled: z.boolean(),
     weekday: z.number().int().min(0).max(6),
     last_run_on: z.string().nullable().catch(null),
+    custom: z.boolean().catch(false),
+    instruction: z.string().catch(''),
+    can_plan: z.boolean().catch(false),
   })
   .transform(r => ({
     key: r.key,
@@ -114,6 +117,12 @@ const routineSchema = z
     enabled: r.enabled,
     weekday: r.weekday,
     lastRunOn: r.last_run_on,
+    /** True for a routine the owner wrote; built-in routines can only be switched off. */
+    custom: r.custom,
+    /** What the owner asked for, in their own words; empty for a built-in routine. */
+    instruction: r.instruction,
+    /** Whether it may add tasks to the plan; otherwise it only reports. */
+    canPlan: r.can_plan,
   }))
 
 export type AgentRoutine = z.infer<typeof routineSchema>
@@ -164,4 +173,27 @@ export async function updateRoutine(
 ): Promise<AgentRoutine> {
   const path = programPath(orgSlug, 'routines', key)
   return (await agentModeRequest(path, routineEnvelope, { method: 'PATCH', body: change })).routine
+}
+
+/** A routine in the owner's own words. What it may do is fixed by the server, not by the text. */
+export interface NewRoutine {
+  title: string
+  instruction: string
+  weekday: number
+  canPlan: boolean
+}
+
+export const ROUTINE_TITLE_CHARS = 80
+export const ROUTINE_INSTRUCTION_CHARS = 600
+
+export async function createRoutine(orgSlug: string, routine: NewRoutine): Promise<AgentRoutine> {
+  const { canPlan, ...rest } = routine
+  const options = { method: 'POST' as const, body: { ...rest, can_plan: canPlan } }
+  return (await agentModeRequest(programPath(orgSlug, 'routines'), routineEnvelope, options))
+    .routine
+}
+
+/** Deletes one of the owner's own routines. */
+export async function deleteRoutine(orgSlug: string, key: string): Promise<void> {
+  await agentModeRequest(programPath(orgSlug, 'routines', key), z.unknown(), { method: 'DELETE' })
 }

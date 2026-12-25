@@ -10,6 +10,8 @@ import {
 import { loadErrorMessage } from '@/features/catalyst/agent-approvals'
 import { anyActive, isActive } from '@/features/catalyst/agent-runs'
 import {
+  createRoutine,
+  deleteRoutine,
   getRun,
   listRoutines,
   listRuns,
@@ -18,6 +20,7 @@ import {
   type AgentRoutine,
   type AgentRun,
   type AgentRunDetail,
+  type NewRoutine,
   type RoutineChange,
 } from '@/lib/api/agent-mode-runs'
 import { queryKeys } from '@/lib/query-keys'
@@ -40,11 +43,19 @@ export interface AgentRuns {
   startError: string | null
   changeRoutine: (key: string, change: RoutineChange) => void
   savingRoutine: string | null
+  /** Makes a routine in the owner's own words; `onSaved` runs once the server has it. */
+  createRoutine: (routine: NewRoutine, onSaved: () => void) => void
+  creating: boolean
+  createError: string | null
+  /** Deletes one of the owner's own routines. */
+  deleteRoutine: (key: string) => void
 }
 
 function useRunMutations(orgSlug: string): {
   start: UseMutationResult<AgentRun, Error, string>
   change: UseMutationResult<AgentRoutine, Error, RoutineUpdate>
+  create: UseMutationResult<AgentRoutine, Error, NewRoutine>
+  remove: UseMutationResult<void, Error, string>
 } {
   const queryClient = useQueryClient()
   const refresh = (): void => {
@@ -61,7 +72,17 @@ function useRunMutations(orgSlug: string): {
     retry: false,
     onSettled: refresh,
   })
-  return { start, change }
+  const create = useMutation({
+    mutationFn: (routine: NewRoutine) => createRoutine(orgSlug, routine),
+    retry: false,
+    onSettled: refresh,
+  })
+  const remove = useMutation({
+    mutationFn: (key: string) => deleteRoutine(orgSlug, key),
+    retry: false,
+    onSettled: refresh,
+  })
+  return { start, change, create, remove }
 }
 
 /** The brand's agent runs and routines, starting a run now, and changing a routine. */
@@ -77,7 +98,7 @@ export function useAgentRuns(orgSlug: string): AgentRuns {
     queryFn: () => listRoutines(orgSlug),
     enabled: Boolean(orgSlug),
   })
-  const { start, change } = useRunMutations(orgSlug)
+  const { start, change, create, remove } = useRunMutations(orgSlug)
   const loadFailure = runs.error ?? routines.error
   return {
     runs: runs.data ?? [],
@@ -89,6 +110,10 @@ export function useAgentRuns(orgSlug: string): AgentRuns {
     startError: start.error ? loadErrorMessage(start.error) : null,
     changeRoutine: (key, routineChange) => change.mutate({ key, change: routineChange }),
     savingRoutine: change.isPending ? (change.variables?.key ?? null) : null,
+    createRoutine: (routine, onSaved) => create.mutate(routine, { onSuccess: onSaved }),
+    creating: create.isPending,
+    createError: create.error ? create.error.message : null,
+    deleteRoutine: key => remove.mutate(key),
   }
 }
 

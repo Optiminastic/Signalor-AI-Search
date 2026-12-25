@@ -1,27 +1,28 @@
 'use client'
 
-import {
-  Activity,
-  Brain,
-  Building2,
-  ChevronDown,
-  CalendarDays,
-  CircleCheck,
-  FileText,
-  Globe,
-  LayoutDashboard,
-  MessageSquareText,
-  MessagesSquare,
-  NotebookPen,
-  PenLine,
-  Play,
-  Search,
-  TrendingUp,
-  type LucideIcon,
-} from 'lucide-react'
+import { ChevronDown } from 'lucide-react'
 import { useState, type KeyboardEvent } from 'react'
 
 import { YELLOW } from '@/features/catalyst/constants'
+import {
+  BarChart3,
+  Blocks,
+  Bookmark,
+  CalendarDays,
+  CheckCircle2,
+  FileText,
+  Gauge,
+  Globe,
+  LayoutGrid,
+  Lightbulb,
+  MapPin,
+  MessageSquareText,
+  MessagesSquare,
+  PenLine,
+  Play,
+  Zap,
+  type LucideIcon,
+} from '@/lib/icons'
 
 export type BoardTab =
   | 'overview'
@@ -39,6 +40,7 @@ export type BoardTab =
   | 'brain'
   | 'memory'
   | 'report'
+  | 'integrations'
 
 export interface BoardBadges {
   awaiting: number
@@ -74,6 +76,7 @@ const TABS: { id: BoardTab; label: string; className?: string }[] = [
   { id: 'brain', label: 'Brain' },
   { id: 'memory', label: 'Memory' },
   { id: 'report', label: 'Weekly report' },
+  { id: 'integrations', label: 'Integrations' },
   { id: 'tracking', label: 'Tracking' },
 ]
 
@@ -167,25 +170,27 @@ const GROUPS: { label: string | null; tabs: BoardTab[] }[] = [
   { label: null, tabs: ['overview', 'approvals'] },
   { label: 'Content', tabs: ['articles', 'guest', 'social', 'business'] },
   { label: 'Results', tabs: ['prompts', 'indexing', 'tracking', 'keywords'] },
-  { label: 'Agent', tabs: ['activity', 'runs', 'brain', 'memory', 'report'] },
+  { label: 'Agent', tabs: ['activity', 'runs', 'brain', 'memory', 'report', 'integrations'] },
 ]
 
+/** The app's own filled icon set, the same family as the dashboard's sidebar. */
 const ICONS: Record<BoardTab, LucideIcon> = {
-  overview: LayoutDashboard,
-  approvals: CircleCheck,
+  overview: LayoutGrid,
+  approvals: CheckCircle2,
   articles: FileText,
   guest: PenLine,
   social: MessageSquareText,
-  tracking: TrendingUp,
+  business: MapPin,
   prompts: MessagesSquare,
   indexing: Globe,
-  keywords: Search,
-  activity: Activity,
+  tracking: BarChart3,
+  keywords: Gauge,
+  activity: Zap,
   runs: Play,
-  brain: Brain,
-  business: Building2,
-  memory: NotebookPen,
+  brain: Lightbulb,
+  memory: Bookmark,
   report: CalendarDays,
+  integrations: Blocks,
 }
 
 // The selected tab is a soft fill with an accent bar on its leading edge. Keyboard focus
@@ -240,7 +245,6 @@ function TabButton({ tab, selected, badges, onChange }: TabButtonProps): JSX.Ele
       )}
       <Icon
         size={16}
-        strokeWidth={selected ? 2 : 1.7}
         aria-hidden="true"
         className={`shrink-0 ${selected ? 'text-primary-ink' : 'text-[var(--cat-ink-3)]'}`}
       />

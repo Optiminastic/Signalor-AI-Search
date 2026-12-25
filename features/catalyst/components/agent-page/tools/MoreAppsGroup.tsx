@@ -81,6 +81,19 @@ function rowHint(app: MoreApp, busy: boolean): string {
   return app.status ? 'Reconnect' : 'Connect'
 }
 
+/** What the section is, or why it is empty. A failed load says its own reason below instead. */
+function Intro({ available, failed }: { available: boolean; failed: boolean }): JSX.Element | null {
+  if (available) {
+    return (
+      <p className={NOTE}>
+        Let the agent read from the apps you work in. It can&apos;t change anything there.
+      </p>
+    )
+  }
+  if (failed) return null
+  return <p className={NOTE}>Webflow, Notion, Google Docs and more are not switched on yet.</p>
+}
+
 /**
  * More apps the Agent can read from (Webflow, Notion, Google Docs and others), in the
  * Connect tools menu. Each opens the provider's sign-in in a new tab; the Agent can
@@ -92,13 +105,7 @@ export function MoreAppsGroup({ orgSlug }: MoreAppsGroupProps): JSX.Element | nu
   return (
     <>
       <p className={GROUP}>More apps</p>
-      {apps.available ? (
-        <p className={NOTE}>
-          Let the agent read from the apps you work in. It can&apos;t change anything there.
-        </p>
-      ) : (
-        <p className={NOTE}>Webflow, Notion, Google Docs and more are not switched on yet.</p>
-      )}
+      <Intro available={apps.available} failed={Boolean(apps.error)} />
       {apps.error && (
         <p role="alert" className="text-primary-ink text-[11.5px]">
           {apps.error}

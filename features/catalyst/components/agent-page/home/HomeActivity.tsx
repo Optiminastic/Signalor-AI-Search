@@ -1,25 +1,18 @@
 'use client'
 
-import {
-  Activity,
-  CircleCheck,
-  CircleDot,
-  CircleX,
-  TriangleAlert,
-  type LucideIcon,
-} from 'lucide-react'
 import { useState } from 'react'
 
 import { describeActivity, type ActivityLine } from '@/features/catalyst/agent-activity-log'
 import { splitTitle, timeAgo } from '@/features/catalyst/components/agent-page/home/home-model'
 import { HomePanel, HomePanelEmpty } from '@/features/catalyst/components/agent-page/home/HomePanel'
 import type { ActivityEntry } from '@/lib/api/agent-mode-activity'
+import { AlertTriangle, CheckCircle2, Timer, XCircle, Zap, type LucideIcon } from '@/lib/icons'
 
 const TONE_ICON: Record<ActivityLine['tone'], { icon: LucideIcon; className: string }> = {
-  neutral: { icon: CircleDot, className: 'text-[var(--cat-ink-3)]' },
-  success: { icon: CircleCheck, className: 'text-success' },
-  attention: { icon: TriangleAlert, className: 'text-warning' },
-  danger: { icon: CircleX, className: 'text-destructive' },
+  neutral: { icon: Timer, className: 'text-[var(--cat-ink-3)]' },
+  success: { icon: CheckCircle2, className: 'text-success' },
+  attention: { icon: AlertTriangle, className: 'text-warning' },
+  danger: { icon: XCircle, className: 'text-destructive' },
 }
 
 interface HomeActivityProps {
@@ -44,12 +37,7 @@ function ActivityRow({ entry, onOpen, now }: ActivityRowProps): JSX.Element {
       onClick={onOpen}
       className="flex w-full items-center gap-3 px-4 py-2 text-left transition-colors hover:bg-[var(--cat-hover)] focus-visible:bg-[var(--cat-hover)] focus-visible:outline-none"
     >
-      <Icon
-        size={16}
-        strokeWidth={1.9}
-        aria-hidden="true"
-        className={`shrink-0 ${tone.className}`}
-      />
+      <Icon size={17} aria-hidden="true" className={`shrink-0 ${tone.className}`} />
       <span className="min-w-0 flex-1">
         <span className="block truncate text-[13px] text-[var(--cat-ink)]">{lead || subject}</span>
         {lead && (
@@ -73,7 +61,7 @@ export function HomeActivity({ entries, onOpenActivity }: HomeActivityProps): JS
   return (
     <HomePanel
       title="Recent activity"
-      icon={Activity}
+      icon={Zap}
       link={{ label: 'See all', onClick: onOpenActivity }}
     >
       {entries.length === 0 ? (

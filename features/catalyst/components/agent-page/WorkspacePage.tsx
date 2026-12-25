@@ -16,6 +16,7 @@ import { OverviewPanel } from '@/features/catalyst/components/agent-page/overvie
 import { PromptPresencePanel } from '@/features/catalyst/components/agent-page/prompts/PromptPresencePanel'
 import { RunsPanel } from '@/features/catalyst/components/agent-page/runs/RunsPanel'
 import { SocialPanel } from '@/features/catalyst/components/agent-page/social/SocialPanel'
+import { IntegrationsPage } from '@/features/catalyst/components/agent-page/tools/IntegrationsPage'
 import { RankTrackingPanel } from '@/features/catalyst/components/agent-page/tracking/RankTrackingPanel'
 import { WeeklyReport } from '@/features/catalyst/components/agent-page/WeeklyReport'
 import { useAgentApprovals, type AgentApprovals } from '@/hooks/useAgentApprovals'
@@ -43,6 +44,7 @@ const HEADINGS: Record<BoardTab, string> = {
   brain: 'What the agent knows about your brand',
   memory: 'What the agent remembers',
   report: 'Weekly report',
+  integrations: 'Integrations',
 }
 
 /** Approvals writes its own header (title, purpose and count), so it gets no heading here. */
@@ -62,6 +64,7 @@ const NARROW_TABS: ReadonlySet<BoardTab> = new Set<BoardTab>([
   'runs',
   'memory',
   'report',
+  'integrations',
 ])
 const WIDTH_NARROW = 'max-w-[820px]'
 const WIDTH_WIDE = 'max-w-[1180px]'
@@ -98,6 +101,7 @@ const PANELS: Record<BoardTab, (props: PanelProps) => JSX.Element> = {
   runs: ({ orgSlug }) => <RunsPanel orgSlug={orgSlug} />,
   brain: ({ orgSlug }) => <BrainPanel orgSlug={orgSlug} />,
   memory: ({ orgSlug }) => <MemoryPage orgSlug={orgSlug} />,
+  integrations: ({ orgSlug }) => <IntegrationsPage orgSlug={orgSlug} />,
   report: ({ orgSlug, reportWeek }) => <WeeklyReport orgSlug={orgSlug} initialKey={reportWeek} />,
   activity: ({ orgSlug }) => <AgentLog orgSlug={orgSlug} />,
 }

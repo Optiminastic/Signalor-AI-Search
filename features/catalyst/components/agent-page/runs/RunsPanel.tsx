@@ -5,6 +5,7 @@ import {
   MUTED_TEXT,
   SECTION_TITLE,
 } from '@/features/catalyst/components/agent-page/approvals/approval-styles'
+import { NewRoutineForm } from '@/features/catalyst/components/agent-page/runs/NewRoutineForm'
 import { RoutineCard } from '@/features/catalyst/components/agent-page/runs/RoutineCard'
 import { RunRow } from '@/features/catalyst/components/agent-page/runs/RunRow'
 import { RunsSummary } from '@/features/catalyst/components/agent-page/runs/RunsSummary'
@@ -25,8 +26,14 @@ function Routines({ runs }: { runs: AgentRuns }): JSX.Element {
           busy={{ saving: runs.savingRoutine === routine.key, starting: runs.starting, running }}
           onChange={runs.changeRoutine}
           onStart={runs.start}
+          onDelete={runs.deleteRoutine}
         />
       ))}
+      <NewRoutineForm
+        saving={runs.creating}
+        error={runs.createError}
+        onCreate={runs.createRoutine}
+      />
       {runs.startError && (
         <p role="alert" className="text-primary-ink text-[12px]">
           {runs.startError}
