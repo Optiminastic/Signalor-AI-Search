@@ -4,6 +4,10 @@
  */
 
 const TOOL_LABELS: Record<string, string> = {
+  ask_owner: 'Asked you a question',
+  offer_connect: 'Offered a tool to connect',
+  show_shortcut: 'Added a shortcut',
+  verify_reply: 'Checked the reply against your data',
   get_overview: 'Read the overview',
   read_dashboard: 'Read your dashboard',
   get_plan: 'Read this month’s plan',

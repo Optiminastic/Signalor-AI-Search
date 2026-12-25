@@ -13,6 +13,8 @@ export interface OutreachCard {
   subtitle: string
   state: CardState
   targetUrl: string
+  /** The draft to review, once it exists. */
+  actionId: string | null
   /** The site's person on LinkedIn, when no email was found but a contact finder knew them. */
   linkedin: { url: string; who: string } | null
 }
@@ -78,6 +80,7 @@ export function outreachCards(
         subtitle: subtitleOf(task, subjects),
         state: stateOf(task),
         targetUrl: task.targetUrl,
+        actionId: task.action?.id ?? null,
         linkedin: linkedinOf(task),
       },
     ]

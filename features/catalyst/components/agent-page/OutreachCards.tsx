@@ -1,12 +1,15 @@
 'use client'
 
-import { useEffect } from 'react'
+import { useQueryClient } from '@tanstack/react-query'
+import { useEffect, useState } from 'react'
 
 import { useAgentUi } from '@/features/catalyst/components/agent-page/AgentUiContext'
+import { ReviewDialog } from '@/features/catalyst/components/agent-page/approvals/ReviewDialog'
 import { progressLine } from '@/features/catalyst/components/agent-page/outreach-cards'
 import { OutreachCardRow } from '@/features/catalyst/components/agent-page/OutreachCardRow'
 import { useOutreachCards } from '@/hooks/useOutreachCards'
 import { DraftingCompass } from '@/lib/icons'
+import { queryKeys } from '@/lib/query-keys'
 
 interface OutreachCardsProps {
   taskIds: number[]
@@ -18,6 +21,13 @@ interface OutreachCardsProps {
 export function OutreachCards({ taskIds, onGrow }: OutreachCardsProps): JSX.Element | null {
   const { orgSlug, setTab } = useAgentUi()
   const cards = useOutreachCards(orgSlug, taskIds)
+  const queryClient = useQueryClient()
+  const [reviewing, setReviewing] = useState<string | null>(null)
+  // A decision made in the dialog changes the card's state: read the tasks again.
+  const closeReview = (): void => {
+    setReviewing(null)
+    void queryClient.invalidateQueries({ queryKey: queryKeys.agentMode.planActions(orgSlug) })
+  }
   const shown = cards.length
   useEffect(() => {
     if (shown > 0) onGrow()
@@ -36,9 +46,11 @@ export function OutreachCards({ taskIds, onGrow }: OutreachCardsProps): JSX.Elem
             key={card.taskId}
             card={card}
             onOpenApprovals={() => setTab('approvals')}
+            onReview={setReviewing}
           />
         ))}
       </ul>
+      {reviewing && <ReviewDialog orgSlug={orgSlug} actionId={reviewing} onClose={closeReview} />}
     </div>
   )
 }

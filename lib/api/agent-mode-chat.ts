@@ -1,11 +1,27 @@
 import { z } from 'zod'
 
-import { dashboardCardSchema, type DashboardCard } from '@/lib/api/agent-mode-cards'
+import {
+  dashboardCardSchema,
+  ownerPromptSchema,
+  type DashboardCard,
+  type OwnerPrompt,
+} from '@/lib/api/agent-mode-cards'
 import { agentModeRequest, programPath } from '@/lib/api/agent-mode-request'
 
 /** Agent mode chat: one conversation per brand, answered by ranking-be's agent. */
 
-const chatMessageSchema = z
+/** The step the server adds when its check sent a reply back for correction. */
+export const VERIFY_STEP = 'verify_reply'
+
+/** What the server's check still could not confirm in a reply. */
+export interface ReplyCheck {
+  /** Figures that are in neither the dashboard nor a tool result. */
+  unverified: string[]
+  /** The reply says something was done, but nothing was changed this turn. */
+  unbacked: boolean
+}
+
+export const chatMessageSchema = z
   .object({
     id: z.number(),
     role: z.enum(['user', 'assistant']),
@@ -20,6 +36,10 @@ const chatMessageSchema = z
         task_ids: z.array(z.number()).optional(),
         // A card that does not match a known shape is dropped; the reply still shows.
         card: dashboardCardSchema.optional().catch(undefined),
+        prompt: ownerPromptSchema.optional().catch(undefined),
+        // Set by the check on the finished reply (`verify_reply`), when it found something.
+        unverified: z.array(z.string()).optional().catch(undefined),
+        unbacked: z.boolean().optional().catch(undefined),
       }),
     ),
     // How long a finished reply took; null while it is being written.
@@ -43,6 +63,15 @@ const chatMessageSchema = z
     cardTaskIds: m.tool_trace.flatMap(t => t.task_ids ?? []),
     /** What the Agent read from the dashboard for this reply, shown as cards under it. */
     dashboardCards: m.tool_trace.flatMap((t): DashboardCard[] => (t.card ? [t.card] : [])),
+    /** Buttons and questions the Agent put under this reply for the owner. */
+    prompts: m.tool_trace.flatMap((t): OwnerPrompt[] => (t.prompt ? [t.prompt] : [])),
+    /** What the check on this reply could not confirm; null when it was clean. */
+    check:
+      m.tool_trace.flatMap((t): ReplyCheck[] =>
+        t.tool === VERIFY_STEP && !t.ok
+          ? [{ unverified: t.unverified ?? [], unbacked: t.unbacked ?? false }]
+          : [],
+      )[0] ?? null,
   }))
 
 const chatEnvelope = z.object({ messages: z.array(chatMessageSchema) })
