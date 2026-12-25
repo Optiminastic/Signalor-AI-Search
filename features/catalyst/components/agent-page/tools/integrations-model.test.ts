@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest'
 import {
   connectedSummary,
   filterIntegrations,
+  orderIntegrations,
   type Integration,
 } from '@/features/catalyst/components/agent-page/tools/integrations-model'
 
@@ -52,5 +53,33 @@ describe('connectedSummary', () => {
   it('counts what is connected', () => {
     expect(connectedSummary(TOOLS)).toBe('1 of 3 connected')
     expect(connectedSummary([])).toBe('0 of 0 connected')
+  })
+})
+
+describe('orderIntegrations', () => {
+  it('puts search, analytics, the site platform and apps above the rest', () => {
+    const ids = [
+      'gmail',
+      'hunter',
+      'keywords:signalor',
+      'keywords:search_console',
+      'buffer',
+      'google-business-profile',
+      'app:notion',
+      'app:shopify',
+      'app:googleanalytics',
+    ]
+    const ordered = orderIntegrations(ids.map(id => tool(id, { id })))
+    expect(ordered.map(t => t.id)).toEqual([
+      'keywords:search_console',
+      'app:googleanalytics',
+      'app:shopify',
+      'google-business-profile',
+      'app:notion',
+      'gmail',
+      'hunter',
+      'keywords:signalor',
+      'buffer',
+    ])
   })
 })

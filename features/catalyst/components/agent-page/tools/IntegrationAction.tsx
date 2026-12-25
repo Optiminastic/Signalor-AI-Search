@@ -4,7 +4,7 @@ import { KeyRound } from 'lucide-react'
 import Link from 'next/link'
 
 import type { Integration } from '@/features/catalyst/components/agent-page/tools/integrations-model'
-import { ArrowUpRight, Check, Plus } from '@/lib/icons'
+import { ArrowRight, ArrowUpRight, Check, Plus } from '@/lib/icons'
 
 const BUTTON =
   'inline-flex h-[34px] shrink-0 items-center gap-1.5 rounded-lg border border-[var(--cat-border)] bg-[var(--cat-card)] px-3 text-[13px] font-semibold whitespace-nowrap text-[var(--cat-ink)] transition-colors hover:bg-[var(--cat-hover)] focus-visible:ring-2 focus-visible:ring-[#e04a3d] focus-visible:outline-none disabled:cursor-wait disabled:opacity-60'
@@ -74,6 +74,19 @@ function ConnectButton({ item }: { item: Integration }): JSX.Element | null {
       </button>
     )
   }
+  if (way.kind === 'open') {
+    return (
+      <button
+        type="button"
+        onClick={way.run}
+        aria-label={`${way.label}: ${item.name}`}
+        className={BUTTON}
+      >
+        {way.label}
+        <ArrowRight {...ICON} />
+      </button>
+    )
+  }
   if (way.kind === 'link') {
     return (
       <Link href={way.href} aria-label={`Connect ${item.name}`} className={BUTTON}>
@@ -92,6 +105,7 @@ export function IntegrationAction(props: IntegrationActionProps): JSX.Element {
     return (
       <span className="flex items-center gap-1.5 md:justify-end">
         <ConnectedState item={item} />
+        {item.connect.kind === 'open' && <ConnectButton item={item} />}
       </span>
     )
   }

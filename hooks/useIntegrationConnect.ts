@@ -10,6 +10,8 @@ import {
   disconnectGA,
   disconnectGsc,
   disconnectShopify,
+  disconnectWooCommerce,
+  disconnectWordPress,
   getGAAuthUrl,
   getGscAuthUrl,
 } from '@/lib/api/integrations'
@@ -28,15 +30,46 @@ function backendMessage(err: unknown): string {
 /**
  * Catalog slugs that can be connected from this page.
  *
- * Google Analytics and Search Console connect via OAuth here; Shopify connect
- * opens its own token modal in the view, and disconnect flows through this
- * hook. The rest connect through their own install flows (the WordPress
- * plugin, an SDK snippet), so their switches render inert.
+ * Google Analytics and Search Console connect via OAuth here. Shopify, WordPress
+ * and WooCommerce connect in a dialog in the view, and disconnect through this
+ * hook. The rest have no self-serve flow, so they show no button.
  */
-const CONNECTABLE = new Set(['google-analytics', 'search-console', 'shopify'])
+const CONNECTABLE = new Set([
+  'google-analytics',
+  'search-console',
+  'shopify',
+  'wordpress',
+  'woocommerce',
+])
+
+/** These connect in a dialog of their own (a store domain, or the site's own keys). */
+const CONNECTS_IN_A_DIALOG = new Set(['shopify', 'wordpress', 'woocommerce'])
+
+/** True when Connect opens a dialog in the view rather than a sign-in from this hook. */
+export function connectsInDialog(slug: string): boolean {
+  return CONNECTS_IN_A_DIALOG.has(slug)
+}
 
 export function isConnectable(slug: string): boolean {
   return CONNECTABLE.has(slug)
+}
+
+interface DisconnectTarget {
+  slug: string
+  email: string
+  orgId?: number
+}
+
+const DISCONNECTORS: Record<string, (email: string, orgId?: number) => Promise<void>> = {
+  shopify: disconnectShopify,
+  wordpress: disconnectWordPress,
+  woocommerce: disconnectWooCommerce,
+  'search-console': disconnectGsc,
+  'google-analytics': disconnectGA,
+}
+
+async function disconnect({ slug, email, orgId }: DisconnectTarget): Promise<void> {
+  await DISCONNECTORS[slug]?.(email, orgId)
 }
 
 interface UseIntegrationConnectResult {
@@ -67,9 +100,9 @@ export function useIntegrationConnect(): UseIntegrationConnectResult {
     setError('')
     try {
       if (next) {
-        // Shopify connect is handled by the view's token modal; the Google OAuth
-        // hand-offs run here (their callbacks finish and return to the app).
-        if (slug === 'shopify') return
+        // Dialog connects are handled by the view; the Google OAuth hand-offs run
+        // here (their callbacks finish and return to the app).
+        if (connectsInDialog(slug)) return
         if (slug === 'search-console') {
           // GSC's callback is server-side, so it needs somewhere to land. Return
           // to THIS page rather than the old standalone property route: the
@@ -81,9 +114,7 @@ export function useIntegrationConnect(): UseIntegrationConnectResult {
         window.location.href = await getGAAuthUrl(email, orgId)
         return
       }
-      if (slug === 'shopify') await disconnectShopify(email)
-      else if (slug === 'search-console') await disconnectGsc(email, orgId)
-      else await disconnectGA(email, orgId)
+      await disconnect({ slug, email, orgId })
       await queryClient.invalidateQueries({ queryKey: ['catalyst', 'integrations'] })
       await queryClient.invalidateQueries({ queryKey: ['catalyst', 'ga-world-presence'] })
     } catch (err) {

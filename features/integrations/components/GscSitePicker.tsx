@@ -23,7 +23,7 @@ function RadioDot({ checked }: { checked: boolean }): JSX.Element {
     <span
       aria-hidden
       className={`grid h-4 w-4 shrink-0 place-items-center rounded-full border-2 transition-colors ${
-        checked ? 'border-[#e04a3d]' : 'border-neutral-300'
+        checked ? 'border-[#e04a3d]' : 'border-[var(--cat-ink-3)]'
       }`}
     >
       {checked && <span className="h-2 w-2 rounded-full bg-[#e04a3d]" />}
@@ -43,7 +43,7 @@ function SiteOption({ site, checked, onSelect }: SiteOptionProps): JSX.Element {
       className={`flex cursor-pointer items-center gap-3 rounded-md border px-3 py-2.5 text-left transition-all ${
         checked
           ? 'border-[#e04a3d] bg-[#e04a3d]/5 shadow-sm'
-          : 'border-neutral-200 hover:border-neutral-300 hover:bg-neutral-50'
+          : 'border-[var(--cat-border)] hover:bg-[var(--cat-hover)]'
       }`}
     >
       <input
@@ -57,12 +57,12 @@ function SiteOption({ site, checked, onSelect }: SiteOptionProps): JSX.Element {
       <RadioDot checked={checked} />
       <span className="min-w-0 flex-1">
         <span
-          className={`block truncate text-[13px] font-medium ${checked ? 'text-[#b9382d]' : 'text-neutral-900'}`}
+          className={`block truncate text-[13px] font-medium ${checked ? 'text-primary-ink' : 'text-[var(--cat-ink)]'}`}
         >
           {site.site_url}
         </span>
         {site.permission_level && (
-          <span className="block truncate text-[12px] text-neutral-500">
+          <span className="block truncate text-[12px] text-[var(--cat-ink-2)]">
             {site.permission_level}
           </span>
         )}
@@ -80,10 +80,17 @@ function Notice({
   tone?: 'muted' | 'error'
 }): JSX.Element {
   return (
-    <p className={`text-[13px] ${tone === 'error' ? 'text-[#E5484D]' : 'text-neutral-500'}`}>
+    <p className={`text-[13px] ${tone === 'error' ? 'text-[#E5484D]' : 'text-[var(--cat-ink-2)]'}`}>
       {children}
     </p>
   )
+}
+
+interface GscSitePickerProps {
+  email: string
+  /** The brand this property is for. Left out, the account's first brand is used. */
+  orgId?: number
+  onDone: () => void
 }
 
 interface UseSelectSiteResult {
@@ -93,7 +100,7 @@ interface UseSelectSiteResult {
 }
 
 /** Bind the chosen property, then kick off the first sync (best-effort). */
-function useSelectSite(email: string, onDone: () => void): UseSelectSiteResult {
+function useSelectSite({ email, orgId, onDone }: GscSitePickerProps): UseSelectSiteResult {
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState('')
 
@@ -102,10 +109,10 @@ function useSelectSite(email: string, onDone: () => void): UseSelectSiteResult {
     setSaving(true)
     setError('')
     try {
-      await selectGscSite({ email, siteUrl })
+      await selectGscSite({ email, siteUrl, orgId })
       // The binding is what matters; the dashboard auto-syncs stale data on read,
       // so a failed kick-off must not read as a failed connection.
-      await syncGsc(email).catch(() => undefined)
+      await syncGsc(email, orgId).catch(() => undefined)
       onDone()
     } catch {
       setError('Could not save that property. Please try again.')
@@ -118,17 +125,9 @@ function useSelectSite(email: string, onDone: () => void): UseSelectSiteResult {
 }
 
 /** The ready state: the site list + confirm button (owns the selection). */
-function SiteChooser({
-  sites,
-  email,
-  onDone,
-}: {
-  sites: GscSite[]
-  email: string
-  onDone: () => void
-}): JSX.Element {
+function SiteChooser({ sites, ...picker }: GscSitePickerProps & { sites: GscSite[] }): JSX.Element {
   const [selected, setSelected] = useState('')
-  const { save, saving, error } = useSelectSite(email, onDone)
+  const { save, saving, error } = useSelectSite(picker)
   return (
     <div className="flex w-full flex-col gap-3">
       <Notice>Choose the property to track for this brand.</Notice>
@@ -150,28 +149,23 @@ function SiteChooser({
   )
 }
 
-interface GscSitePickerProps {
-  email: string
-  onDone: () => void
-}
-
 /**
  * Choose which Search Console property this brand reads from.
  *
  * Required, not optional: OAuth stores tokens but binds no property, and sync /
  * data both fail without one ("No Search Console property selected").
  */
-export function GscSitePicker({ email, onDone }: GscSitePickerProps): JSX.Element {
+export function GscSitePicker({ email, orgId, onDone }: GscSitePickerProps): JSX.Element {
   const { data, isLoading, isError, error } = useQuery({
-    queryKey: ['integrations', 'gsc-sites', email],
+    queryKey: ['integrations', 'gsc-sites', email, orgId ?? 0],
     enabled: Boolean(email),
     retry: false,
-    queryFn: (): Promise<GscSite[]> => getGscSites(email),
+    queryFn: (): Promise<GscSite[]> => getGscSites(email, orgId),
   })
 
   if (isLoading) {
     return (
-      <div className="flex items-center gap-2 text-[13px] text-neutral-500">
+      <div className="flex items-center gap-2 text-[13px] text-[var(--cat-ink-2)]">
         <Loader2 className="h-4 w-4 animate-spin" />
         Loading your Search Console properties…
       </div>
@@ -192,5 +186,5 @@ export function GscSitePicker({ email, onDone }: GscSitePickerProps): JSX.Elemen
       </Notice>
     )
   }
-  return <SiteChooser sites={data} email={email} onDone={onDone} />
+  return <SiteChooser sites={data} email={email} orgId={orgId} onDone={onDone} />
 }

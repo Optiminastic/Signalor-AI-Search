@@ -1,7 +1,16 @@
 /** One row of the Integrations table: a tool the Agent can use, and how to connect it. */
 
 /** What a tool is used for, shown as chips so the table can be scanned. */
-export type Capability = 'send' | 'contacts' | 'keywords' | 'clicks' | 'social' | 'read' | 'write'
+export type Capability =
+  | 'send'
+  | 'contacts'
+  | 'keywords'
+  | 'clicks'
+  | 'social'
+  | 'read'
+  | 'write'
+  | 'listing'
+  | 'reviews'
 
 export const CAPABILITY_LABELS: Record<Capability, string> = {
   send: 'Sending emails',
@@ -11,6 +20,8 @@ export const CAPABILITY_LABELS: Record<Capability, string> = {
   social: 'Social posts',
   read: 'Reading',
   write: 'Changes you approve',
+  listing: 'Maps listing',
+  reviews: 'Rating and reviews',
 }
 
 /** How a tool is connected. */
@@ -21,6 +32,8 @@ export type ConnectWay =
   | { kind: 'link'; href: string }
   /** Connected by pasting an API key. */
   | { kind: 'key' }
+  /** Nothing to sign in to: it has a screen of its own, which the button opens. */
+  | { kind: 'open'; run: () => void; label: string }
   /** Nothing to connect: it is built in. */
   | { kind: 'none' }
 
@@ -80,4 +93,35 @@ export function filterIntegrations(
 export function connectedSummary(items: Integration[]): string {
   const connected = items.filter(item => item.connected).length
   return `${String(connected)} of ${String(items.length)} connected`
+}
+
+/**
+ * The tools a brand's site and its measurement run on come first: search and
+ * analytics, then the site or store platform, then the local listing and the
+ * other apps. Ids listed here lead in this order; apps not named follow them.
+ */
+const LEADING: string[] = [
+  'keywords:search_console',
+  'app:googleanalytics',
+  'app:wordpress',
+  'app:webflow',
+  'app:shopify',
+  'app:slack',
+  'google-business-profile',
+]
+const AFTER_LEADING = LEADING.length
+const REST = AFTER_LEADING + 1
+
+function rank(item: Integration): number {
+  const place = LEADING.indexOf(item.id)
+  if (place >= 0) return place
+  return item.id.startsWith('app:') ? AFTER_LEADING : REST
+}
+
+/** The table's order: the site, search and analytics tools first, everything else below as it was. */
+export function orderIntegrations(items: Integration[]): Integration[] {
+  return items
+    .map((item, index) => ({ item, index }))
+    .sort((a, b) => rank(a.item) - rank(b.item) || a.index - b.index)
+    .map(entry => entry.item)
 }

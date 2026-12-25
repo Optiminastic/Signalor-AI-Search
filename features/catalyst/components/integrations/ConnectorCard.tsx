@@ -5,22 +5,19 @@ import type { CSSProperties, ReactNode } from 'react'
 import { Check, ChevronDown, Loader2, Unlink2 } from '@/lib/icons'
 
 /**
- * Shell and controls shared by the first-class connectors (GitHub, Slack).
- *
- * These cards sit in the same grid as the catalog's `IntegrationCard`, so they
- * borrow its shell metrics and type scale verbatim. Keeping that in one place is
- * the point: the two cards previously each carried their own copy and had
- * already drifted apart (13px vs 13.5px titles, `--cat-ink-3` vs `--cat-ink-2`
- * body), which read as two different card designs on one screen.
+ * The row and controls every integration shares: the first-class connectors
+ * (GitHub, Slack), the catalog and the agent's apps. One shell, so the page reads
+ * as one table and no connector can drift into its own design.
  */
 
-/* The shared dashboard card recipe (see components/Card.tsx): rounded-2xl,
-   --cat-card-border, p-3, and the cat-card-edge top line in dark mode. This
-   shell used to hand-roll its own — rounded-md, p-3.5, --cat-border — so the
-   integrations grid sat at a visibly different radius and padding from every
-   other card in the product. */
-const CARD_BASE =
-  'cat-card-edge group relative flex h-full flex-col rounded-2xl border bg-[var(--cat-card)] p-3 transition-colors duration-200'
+/**
+ * One row of the integrations table: who it is, its live setting, and its state.
+ * The last column is a fixed width so every row's columns line up, and the whole
+ * row stacks on a phone.
+ */
+export const CONNECTOR_COLUMNS =
+  'grid grid-cols-1 gap-x-4 gap-y-2 md:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)_190px] md:items-center'
+const ROW_BASE = `group relative px-4 py-3 transition-colors duration-200 hover:bg-[var(--cat-hover)]/40 ${CONNECTOR_COLUMNS}`
 
 /**
  * `attention` is for connected-but-inert: a workspace with no channel, a GitHub
@@ -29,17 +26,13 @@ const CARD_BASE =
 export type ConnectorTone = 'idle' | 'connected' | 'attention'
 
 /**
- * Border only, no background wash.
- *
- * Connected cards used to carry a green tint AND a green border, which made the
- * finished integrations the loudest thing on the page while the ones actually
- * needing a click stayed grey. That is the attention hierarchy backwards: a
- * connected row is done, and the "Connected" badge already says so.
+ * A thin edge on the row's leading side, and only when the row needs a click:
+ * a connected row is done, and its "Connected" badge already says so.
  */
-const TONE_BORDER: Record<ConnectorTone, string> = {
-  idle: 'border-[var(--cat-card-border)] hover:border-[var(--cat-ink-3)]',
-  connected: 'border-[rgba(47,190,126,0.35)]',
-  attention: 'border-[rgba(224,74,61,0.45)]',
+const TONE_EDGE: Record<ConnectorTone, string> = {
+  idle: '',
+  connected: '',
+  attention: 'shadow-[inset_2px_0_0_#e04a3d]',
 }
 
 export interface ConnectorCardProps {
@@ -60,45 +53,40 @@ export interface ConnectorCardProps {
   error?: string | null
 }
 
-export function ConnectorCard({
-  name,
-  description,
-  mark,
-  markClassName = '',
-  markStyle,
-  tone,
-  action,
-  footer,
-  error,
-}: ConnectorCardProps): JSX.Element {
+/** Logo tile, then the name over one line of what the integration does. */
+function Identity(props: ConnectorCardProps): JSX.Element {
+  const { name, description, mark, markClassName = '', markStyle } = props
   return (
-    <div className={`${CARD_BASE} ${TONE_BORDER[tone]}`}>
-      {/* Name sits beside the logo rather than under it. Stacked, every card
-          spent a whole row on a 36px tile and pushed the footer control below
-          the fold of its neighbours; inline, the identity reads in one line and
-          the card is about 40px shorter. */}
-      <div className="flex items-start gap-2.5">
-        <span
-          style={markStyle}
-          className={`grid h-9 w-9 shrink-0 place-items-center overflow-hidden rounded-md text-white ${markClassName}`}
-        >
-          {mark}
-        </span>
-        <p className="mt-1.5 min-w-0 flex-1 truncate text-[13.5px] font-semibold text-[var(--cat-ink)]">
-          {name}
+    <div className="flex min-w-0 items-center gap-3">
+      <span
+        style={markStyle}
+        className={`grid h-9 w-9 shrink-0 place-items-center overflow-hidden rounded-lg text-white ${markClassName}`}
+      >
+        {mark}
+      </span>
+      <div className="min-w-0">
+        <p className="truncate text-[13.5px] font-semibold text-[var(--cat-ink)]">{name}</p>
+        <p title={description} className="truncate text-[12px] text-[var(--cat-ink-2)]">
+          {description}
         </p>
-        <span className="mt-0.5 shrink-0">{action}</span>
       </div>
-      {/* Clamped: catalog copy runs to three lines for some providers and one
-          for others, which left a ragged bottom edge across the row. */}
-      <p className="mt-2.5 line-clamp-2 text-[12px] leading-snug text-[var(--cat-ink-2)]">
-        {description}
-      </p>
-      {error && <p className="mt-2 text-[11.5px] font-medium text-[#E5484D]">{error}</p>}
-      {/* mt-auto pins the control to the bottom, so the picker rows line up
-          across a row of cards instead of floating at three different heights. */}
-      {footer && <div className="mt-auto">{footer}</div>}
     </div>
+  )
+}
+
+export function ConnectorCard(props: ConnectorCardProps): JSX.Element {
+  const { tone, action, footer, error } = props
+  return (
+    <li className={`${ROW_BASE} ${TONE_EDGE[tone]}`}>
+      <Identity {...props} />
+      <div className="min-w-0">{footer}</div>
+      <div className="flex items-center gap-1.5 md:justify-end">{action}</div>
+      {error && (
+        <p role="alert" className="text-[11.5px] font-medium text-[#E5484D] md:col-span-3">
+          {error}
+        </p>
+      )}
+    </li>
   )
 }
 
@@ -147,15 +135,11 @@ export function ConnectButton({
 }
 
 /**
- * The hairline-separated row every connected card ends with. Shared so the
- * catalog cards and the OAuth connectors line up pixel for pixel in one grid.
+ * The live setting of a connected row (its repo, channel or Manage link), in the
+ * table's middle column. Shared so every connector lines up in one table.
  */
 export function ConnectorFooterRow({ children }: { children: ReactNode }): JSX.Element {
-  return (
-    <div className="mt-3 flex items-center gap-2 border-t border-[var(--cat-border-soft)] pt-2.5">
-      {children}
-    </div>
-  )
+  return <div className="flex items-center gap-2">{children}</div>
 }
 
 export function DisconnectButton({
@@ -192,7 +176,7 @@ export function CancelButton({ onClick }: { onClick: () => void }): JSX.Element 
     <button
       type="button"
       onClick={onClick}
-      className="mt-2.5 self-start text-[11.5px] font-medium text-neutral-500 transition-colors hover:text-[var(--cat-ink)]"
+      className="self-start text-[11.5px] font-medium text-neutral-500 transition-colors hover:text-[var(--cat-ink)]"
     >
       Cancel
     </button>

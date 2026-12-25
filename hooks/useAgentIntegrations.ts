@@ -1,13 +1,19 @@
 'use client'
 
+import { useAgentUi } from '@/features/catalyst/components/agent-page/AgentUiContext'
 import { channelsText } from '@/features/catalyst/components/agent-page/tools/BufferRow'
-import type { Integration } from '@/features/catalyst/components/agent-page/tools/integrations-model'
+import {
+  orderIntegrations,
+  type Integration,
+} from '@/features/catalyst/components/agent-page/tools/integrations-model'
 import { useAgentSocial } from '@/hooks/useAgentSocial'
 import { useBufferConnection, type BufferConnection } from '@/hooks/useBufferConnection'
+import { useBusinessProfile } from '@/hooks/useBusinessProfile'
 import { useContactFinders, type ContactFinders } from '@/hooks/useContactFinders'
 import { useGmailConnection, type GmailConnection } from '@/hooks/useGmailConnection'
 import { useKeywordTools } from '@/hooks/useKeywordTools'
 import { useMoreApps, type MoreAppsState } from '@/hooks/useMoreApps'
+import type { BusinessProfileReport } from '@/lib/api/agent-mode-business-profile'
 import type { KeywordTool } from '@/lib/api/agent-mode-keyword-tools'
 import type { BufferStatus } from '@/lib/api/agent-mode-social'
 
@@ -149,6 +155,45 @@ function appRows(apps: MoreAppsState): Integration[] {
   }))
 }
 
+interface BusinessRowOptions {
+  report: BusinessProfileReport | null
+  /** Opens the Google Business screen, where the listing is checked or drafted. */
+  open: () => void
+}
+
+/** "4.6 from 128 reviews", or "" when Google shows no rating. */
+function ratingText(report: BusinessProfileReport): string {
+  const rating = report.listing?.rating ?? null
+  const reviews = report.listing?.reviews ?? null
+  if (rating === null) return ''
+  const rated = `Rated ${String(rating)}`
+  return reviews === null ? rated : `${rated} from ${String(reviews)} reviews`
+}
+
+/**
+ * Google Business Profile: not a sign-in. Signalor checks Google for the brand's
+ * listing every week; with one found the row shows its name and rating, without
+ * one the button opens the screen where a new listing is drafted.
+ */
+function businessRow({ report, open }: BusinessRowOptions): Integration {
+  const found = report?.status === 'found'
+  return {
+    id: 'google-business-profile',
+    name: 'Google Business Profile',
+    logo: '/logos/google.svg',
+    uses: ['listing', 'reviews'],
+    connected: found,
+    detail:
+      found && report ? [report.listing?.name, ratingText(report)].filter(Boolean).join(' · ') : '',
+    inUse: false,
+    busy: false,
+    error: null,
+    connect: { kind: 'open', run: open, label: found ? 'Open' : 'Set up listing' },
+    connectWithKey: null,
+    disconnect: null,
+  }
+}
+
 /** Every tool the Agent can use for this brand, as one list for the Integrations table. */
 export function useAgentIntegrations(orgSlug: string): AgentIntegrations {
   const gmail = useGmailConnection(orgSlug)
@@ -157,13 +202,16 @@ export function useAgentIntegrations(orgSlug: string): AgentIntegrations {
   const buffer = useAgentSocial(orgSlug).report?.buffer ?? NO_BUFFER
   const connection = useBufferConnection(orgSlug)
   const apps = useMoreApps(orgSlug, { newTab: true, pollMs: APPS_POLL_MS })
-  const items = [
+  const business = useBusinessProfile(orgSlug)
+  const { setTab } = useAgentUi()
+  const items = orderIntegrations([
     gmailRow(gmail),
     ...finderRows(finders),
     ...keywordRows({ orgSlug, keywords }),
     bufferRow({ buffer, connection }),
+    businessRow({ report: business.report, open: () => setTab('business') }),
     ...appRows(apps),
-  ]
+  ])
   const notices = [finders.loadError, keywords.loadError, apps.error].filter(
     (notice): notice is string => Boolean(notice),
   )

@@ -4,6 +4,8 @@
  */
 
 const TOOL_LABELS: Record<string, string> = {
+  get_integrations: 'Checked your connected tools',
+  get_store_data: 'Read your store data',
   ask_owner: 'Asked you a question',
   offer_connect: 'Offered a tool to connect',
   show_shortcut: 'Added a shortcut',

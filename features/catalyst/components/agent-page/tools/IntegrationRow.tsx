@@ -11,7 +11,7 @@ import {
   type Capability,
   type Integration,
 } from '@/features/catalyst/components/agent-page/tools/integrations-model'
-import { BarChart3, Eye, Gauge, Megaphone, PenLine, Send, Users } from '@/lib/icons'
+import { BarChart3, Eye, Gauge, MapPin, Megaphone, PenLine, Send, Star, Users } from '@/lib/icons'
 
 const CAPABILITY_ICONS: Record<Capability, LucideIcon> = {
   send: Send,
@@ -21,6 +21,8 @@ const CAPABILITY_ICONS: Record<Capability, LucideIcon> = {
   social: Megaphone,
   read: Eye,
   write: PenLine,
+  listing: MapPin,
+  reviews: Star,
 }
 /** The same three columns as the table's header. The last is a fixed width, so rows line up. */
 export const INTEGRATION_COLUMNS =

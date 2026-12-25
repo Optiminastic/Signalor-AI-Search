@@ -2,6 +2,7 @@
 
 import { useQuery } from '@tanstack/react-query'
 
+import { useActiveProject } from '@/hooks/useActiveProject'
 import { useIntegrations } from '@/hooks/useIntegrations'
 import { getGscData, type GscData } from '@/lib/api/integrations'
 import { useSession } from '@/lib/auth-client'
@@ -28,13 +29,15 @@ function isSettled(data: GscData | null | undefined): boolean {
 export function useGscData(days?: number): UseGscDataResult {
   const { data: session } = useSession()
   const email = session?.user?.email ?? undefined
+  // The brand on screen: without it the server answered with the account's first brand's data.
+  const orgId = useActiveProject().activeOrg?.id
   const { connected } = useIntegrations()
   const gscConnected = connected.has('search-console')
 
   const query = useQuery({
-    queryKey: ['catalyst', 'gsc-data', email ?? '', days ?? 0],
+    queryKey: ['catalyst', 'gsc-data', email ?? '', orgId ?? 0, days ?? 0],
     enabled: Boolean(email),
-    queryFn: () => getGscData(email as string, days),
+    queryFn: () => getGscData(email as string, { days, orgId }),
     // Poll while the first sync runs in the background so the tab fills in.
     refetchInterval: q =>
       gscConnected && !isSettled(q.state.data as GscData | null | undefined) ? SYNC_POLL_MS : false,

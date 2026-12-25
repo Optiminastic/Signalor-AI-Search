@@ -1,9 +1,20 @@
 'use client'
 
-import { usePathname, useRouter, useSearchParams } from 'next/navigation'
-import { Suspense, useEffect, useState, type ReactNode } from 'react'
+import { Suspense, useState } from 'react'
 
+import { IntegrationsToolbar } from '@/features/catalyst/components/agent-page/tools/IntegrationsToolbar'
+import {
+  BUSINESS_PROFILE_NAME,
+  BusinessProfileRow,
+  useBusinessListingFound,
+} from '@/features/catalyst/components/integrations/BusinessProfileRow'
 import { GithubIntegrationCard } from '@/features/catalyst/components/integrations/GithubIntegrationCard'
+import { GoogleConnectSheet } from '@/features/catalyst/components/integrations/GoogleConnectSheet'
+import {
+  matchesFilter,
+  SHOW_ALL,
+  type IntegrationFilter,
+} from '@/features/catalyst/components/integrations/integration-filter'
 import { IntegrationCard } from '@/features/catalyst/components/integrations/IntegrationCard'
 import { IntegrationsSummary } from '@/features/catalyst/components/integrations/IntegrationsSummary'
 import { MoreAppsSection } from '@/features/catalyst/components/integrations/MoreAppsSection'
@@ -12,15 +23,14 @@ import {
   type PickerProvider,
 } from '@/features/catalyst/components/integrations/PropertyPickerModal'
 import { ShopifyConnectModal } from '@/features/catalyst/components/integrations/ShopifyConnectModal'
+import { SiteConnectModal } from '@/features/catalyst/components/integrations/SiteConnectModal'
 import { SlackIntegrationCard } from '@/features/catalyst/components/integrations/SlackIntegrationCard'
-import { INTEGRATION_GROUPS, INTEGRATIONS } from '@/features/catalyst/integrations-data'
 import type { IntegrationGroup, IntegrationWithStatus } from '@/features/catalyst/integrations-data'
-import { useActiveProject } from '@/hooks/useActiveProject'
-import { isConnectable, useIntegrationConnect } from '@/hooks/useIntegrationConnect'
-import { useIntegrations } from '@/hooks/useIntegrations'
-import { useOrgGithubConnection, type OrgGithubConnection } from '@/hooks/useOrgGithubConnection'
-import { useSlackConnection, type SlackConnection } from '@/hooks/useSlackConnection'
-import { useSession } from '@/lib/auth-client'
+import { isConnectable } from '@/hooks/useIntegrationConnect'
+import type { ConnectedDetail } from '@/hooks/useIntegrations'
+import { useIntegrationsPage, type IntegrationsPageState } from '@/hooks/useIntegrationsPage'
+import type { OrgGithubConnection } from '@/hooks/useOrgGithubConnection'
+import type { SlackConnection } from '@/hooks/useSlackConnection'
 
 /** Providers whose "Manage" opens a property picker rather than navigating away. */
 const PICKER_PROVIDERS = new Set<string>(['google-analytics', 'search-console'])
@@ -30,31 +40,29 @@ function pickerFor(slug: string): PickerProvider | undefined {
 }
 
 /**
- * A labelled band of connector cards.
- *
- * The count sits beside the label so a section reads as a set rather than an
- * arbitrary stopping point, and `items-stretch` makes every card in a row share
- * the tallest one's height — without it the picker rows sat at three different
- * heights across a row.
+ * A labelled group of rows in the integrations table. The count sits beside the
+ * label so a group reads as a set, and a group with nothing to show (after a
+ * search) is left out rather than shown as an empty box.
  */
 function Section({
   title,
-  count,
   children,
 }: {
   title: string
-  count: number
-  children: ReactNode
-}): JSX.Element {
+  children: JSX.Element[]
+}): JSX.Element | null {
+  if (children.length === 0) return null
   return (
     <section>
-      <h2 className="mb-2.5 flex items-baseline gap-2 text-[11px] font-semibold tracking-wider text-[var(--cat-ink-3)] uppercase">
+      <h2 className="mb-2 flex items-baseline gap-2 text-[11px] font-semibold tracking-wider text-[var(--cat-ink-3)] uppercase">
         {title}
         <span className="text-[10.5px] font-medium tracking-normal text-[var(--cat-ink-3)]/70 normal-case">
-          {count}
+          {children.length}
         </span>
       </h2>
-      <div className="grid items-stretch gap-2.5 sm:grid-cols-2 lg:grid-cols-3">{children}</div>
+      <ul className="divide-y divide-[var(--cat-border)] overflow-hidden rounded-xl border border-[var(--cat-card-border)] bg-[var(--cat-card)]">
+        {children}
+      </ul>
     </section>
   )
 }
@@ -63,6 +71,8 @@ interface GroupSectionProps {
   group: IntegrationGroup
   items: IntegrationWithStatus[]
   busySlug: string
+  filter: IntegrationFilter
+  details: Map<string, ConnectedDetail>
   onToggle: (slug: string, next: boolean) => void
   onManage: (slug: PickerProvider) => void
 }
@@ -71,11 +81,13 @@ function groupCards({
   group,
   items,
   busySlug,
+  filter,
+  details,
   onToggle,
   onManage,
 }: GroupSectionProps): JSX.Element[] {
   return items
-    .filter(i => i.group === group)
+    .filter(i => i.group === group && matchesFilter(i, filter))
     .map(item => {
       const picker = pickerFor(item.slug)
       return (
@@ -87,18 +99,15 @@ function groupCards({
           }
           busy={busySlug === item.slug}
           onManage={picker ? () => onManage(picker) : undefined}
+          boundTo={details.get(item.slug)?.boundTo}
+          needsChoice={details.get(item.slug)?.needsChoice}
         />
       )
     })
 }
 
 function GroupSection(props: GroupSectionProps): JSX.Element {
-  const cards = groupCards(props)
-  return (
-    <Section title={props.group} count={cards.length}>
-      {cards}
-    </Section>
-  )
+  return <Section title={props.group}>{groupCards(props)}</Section>
 }
 
 function IntegrationsHeader({
@@ -135,36 +144,24 @@ function IntegrationsHeader({
 function WorkflowSection({
   gh,
   slack,
+  filter,
   extras,
 }: {
   gh: OrgGithubConnection
   slack: SlackConnection
+  filter: IntegrationFilter
   extras: JSX.Element[]
-}): JSX.Element {
-  return (
-    <Section title="Code & alerts" count={2 + extras.length}>
-      <GithubIntegrationCard gh={gh} />
-      <SlackIntegrationCard s={slack} />
-      {extras}
-    </Section>
-  )
-}
-
-interface CountableItem {
-  connected: boolean
-}
-
-/** GitHub and Slack are first-class connectors, counted alongside the catalog. */
-function connectorTally(
-  items: CountableItem[],
-  githubConnected: boolean,
-  slackConnected: boolean,
-): { connectedCount: number; total: number } {
-  const extras = [githubConnected, slackConnected]
-  return {
-    connectedCount: items.filter(i => i.connected).length + extras.filter(Boolean).length,
-    total: items.length + extras.length,
-  }
+}): JSX.Element | null {
+  const rows = [
+    ...(matchesFilter({ name: 'Slack', connected: slack.connected }, filter)
+      ? [<SlackIntegrationCard key="slack" s={slack} />]
+      : []),
+    ...(matchesFilter({ name: 'GitHub', connected: gh.connected }, filter)
+      ? [<GithubIntegrationCard key="github" gh={gh} />]
+      : []),
+    ...extras,
+  ]
+  return <Section title="Alerts & code">{rows}</Section>
 }
 
 interface ConnectorSectionsProps {
@@ -172,6 +169,8 @@ interface ConnectorSectionsProps {
   slack: SlackConnection
   items: IntegrationWithStatus[]
   busySlug: string
+  filter: IntegrationFilter
+  details: Map<string, ConnectedDetail>
   onToggle: (slug: string, next: boolean) => void
   onManage: (slug: PickerProvider) => void
 }
@@ -179,157 +178,107 @@ interface ConnectorSectionsProps {
 /** The catalog group folded into the workflow band rather than shown alone. */
 const WORKFLOW_GROUP: IntegrationGroup = 'Automation & alerts'
 
-/** Every section, in order: the workflow band, then the remaining catalog groups. */
+/**
+ * What a brand's site and its measurement run on comes first: search and analytics,
+ * then the site or store platform. Alerts and code follow.
+ */
+const LEADING_GROUPS: IntegrationGroup[] = ['Analytics', 'Platforms']
+
+/** Every catalog section, in order: analytics, platforms, then alerts and code. */
 function ConnectorSections(props: ConnectorSectionsProps): JSX.Element {
-  const { github, slack, items } = props
+  const { github, slack, items, filter } = props
   return (
     <div className="space-y-5">
+      {LEADING_GROUPS.map(group => (
+        <GroupSection key={group} {...props} group={group} items={items} />
+      ))}
       <WorkflowSection
         gh={github}
         slack={slack}
+        filter={filter}
         extras={groupCards({ ...props, group: WORKFLOW_GROUP })}
       />
-      {INTEGRATION_GROUPS.filter(group => group !== WORKFLOW_GROUP).map(group => (
-        <GroupSection key={group} {...props} group={group} items={items} />
-      ))}
     </div>
   )
 }
 
-/** Which picker a URL is asking for, if any. */
-function requestedPicker(gsc: string | null, picker: string | null): PickerProvider | null {
-  // GSC's server-side callback appends `?gsc=connected` and cannot be changed
-  // from here; `?picker=` is the explicit form other pages link with.
-  if (gsc === 'connected') return 'search-console'
-  return picker === 'google-analytics' || picker === 'search-console' ? picker : null
-}
-
-/**
- * Open the picker when the URL asks for it.
- *
- * Two callers: the GSC OAuth round-trip lands back here with `?gsc=connected`,
- * and the analytics cards deep-link with `?picker=<provider>` when a property
- * needs choosing. Tokens alone are not a working connection — sync fails with
- * "No GA4 property selected" until a property is bound — so this step used to be
- * its own page and now opens over the card it configures.
- *
- * The query is stripped once handled, so a refresh doesn't reopen the modal.
- */
-function useRequestedPicker(open: (p: PickerProvider) => void): void {
-  const params = useSearchParams()
-  const router = useRouter()
-  const pathname = usePathname()
-  const gsc = params.get('gsc')
-  const picker = params.get('picker')
-
-  useEffect(() => {
-    const provider = requestedPicker(gsc, picker)
-    if (!provider) return
-    open(provider)
-    router.replace(pathname, { scroll: false })
-    // `open` is a setState setter and stable; listing it would reopen the modal
-    // on every render once the query is stripped.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [gsc, picker, pathname, router])
-}
-
-interface OverlaysProps {
-  shopifyOpen: boolean
-  closeShopify: () => void
-  picker: PickerProvider | null
-  email: string
-  closePicker: () => void
-}
-
-/** Everything that renders over the grid. The picker needs an email to query
+/** Everything that renders over the table. The picker needs an email to query
  *  with, so it stays closed until the session resolves rather than mounting a
  *  picker that would fetch nothing. */
-function Overlays({
-  shopifyOpen,
-  closeShopify,
-  picker,
-  email,
-  closePicker,
-}: OverlaysProps): JSX.Element {
+function Overlays({ page }: { page: IntegrationsPageState }): JSX.Element {
+  const { orgId, email, picker, site, google } = page
   return (
     <>
-      {shopifyOpen && <ShopifyConnectModal onClose={closeShopify} />}
+      {page.shopifyOpen && (
+        <ShopifyConnectModal orgId={orgId} onClose={() => page.setShopifyOpen(false)} />
+      )}
+      {google && (
+        <GoogleConnectSheet
+          provider={google}
+          busy={page.busySlug === google}
+          onContinue={page.continueWithGoogle}
+          onClose={() => page.setGoogle(null)}
+        />
+      )}
+      {site && (
+        <SiteConnectModal provider={site} orgId={orgId} onClose={() => page.setSite(null)} />
+      )}
       {picker && email && (
-        <PropertyPickerModal provider={picker} email={email} onClose={closePicker} />
+        <PropertyPickerModal
+          provider={picker}
+          email={email}
+          orgId={orgId}
+          onClose={() => page.setPicker(null)}
+        />
       )}
     </>
   )
 }
 
-interface IntegrationsPageState {
-  email: string
-  github: OrgGithubConnection
-  slack: SlackConnection
-  items: IntegrationWithStatus[]
-  busySlug: string
-  error: string
-  shopifyOpen: boolean
-  setShopifyOpen: (open: boolean) => void
-  picker: PickerProvider | null
-  setPicker: (p: PickerProvider | null) => void
-  handleToggle: (slug: string, next: boolean) => void
-  connectedCount: number
-  total: number
+interface LocalSectionProps {
+  orgSlug: string
+  filter: IntegrationFilter
 }
 
-/** Everything the page reads and tracks, so the component below is just markup. */
-function useIntegrationsPage(): IntegrationsPageState {
-  const { data: session } = useSession()
-  const email = session?.user?.email ?? ''
-  const { activeOrg } = useActiveProject()
-  const { connected } = useIntegrations()
-  const { toggle, busySlug, error } = useIntegrationConnect()
-  // Scope GitHub to the brand on screen — an account can own several brands,
-  // each connecting a different repo.
-  const github = useOrgGithubConnection({ email, orgId: activeOrg?.id })
-  const slack = useSlackConnection()
-  const [shopifyOpen, setShopifyOpen] = useState(false)
-  const [picker, setPicker] = useState<PickerProvider | null>(null)
-  const items = INTEGRATIONS.map(i => ({ ...i, connected: connected.has(i.slug) }))
-  const tally = connectorTally(items, github.connected, slack.connected)
+/** The brand's local presence: its Google Business Profile. */
+function LocalSection({ orgSlug, filter }: LocalSectionProps): JSX.Element | null {
+  const connected = useBusinessListingFound(orgSlug)
+  if (!orgSlug || !matchesFilter({ name: BUSINESS_PROFILE_NAME, connected }, filter)) return null
+  return (
+    <div className="mt-5">
+      <Section title="Local">{[<BusinessProfileRow key="gbp" orgSlug={orgSlug} />]}</Section>
+    </div>
+  )
+}
 
-  useRequestedPicker(setPicker)
+interface FilterBarProps {
+  filter: IntegrationFilter
+  onChange: (filter: IntegrationFilter) => void
+  summary: string
+}
 
-  // Shopify connect opens the custom-app token modal (works without OAuth env);
-  // disconnect and every other provider go through the normal toggle.
-  const handleToggle = (slug: string, next: boolean): void => {
-    if (slug === 'shopify' && next) return setShopifyOpen(true)
-    void toggle(slug, next)
-  }
-
-  return {
-    email,
-    github,
-    slack,
-    items,
-    busySlug,
-    error,
-    shopifyOpen,
-    setShopifyOpen,
-    picker,
-    setPicker,
-    handleToggle,
-    ...tally,
-  }
+/** Search and the connected / not connected switch, above the table. */
+function FilterBar({ filter, onChange, summary }: FilterBarProps): JSX.Element {
+  return (
+    <div className="mb-4">
+      <IntegrationsToolbar
+        query={filter.query}
+        onQuery={query => onChange({ ...filter, query })}
+        status={filter.status}
+        onStatus={status => onChange({ ...filter, status })}
+        summary={summary}
+      />
+    </div>
+  )
 }
 
 function IntegrationsBody(): JSX.Element {
   const p = useIntegrationsPage()
+  const [filter, setFilter] = useState<IntegrationFilter>(SHOW_ALL)
 
   return (
     <div className="w-full">
-      <Overlays
-        shopifyOpen={p.shopifyOpen}
-        closeShopify={() => p.setShopifyOpen(false)}
-        picker={p.picker}
-        email={p.email}
-        closePicker={() => p.setPicker(null)}
-      />
+      <Overlays page={p} />
       <IntegrationsHeader connected={p.connectedCount} total={p.total} />
 
       {p.error && (
@@ -339,16 +288,24 @@ function IntegrationsBody(): JSX.Element {
       )}
 
       <IntegrationsSummary connected={p.connectedCount} total={p.total} />
+      <FilterBar
+        filter={filter}
+        onChange={setFilter}
+        summary={`${String(p.connectedCount)} of ${String(p.total)} connected`}
+      />
 
       <ConnectorSections
         github={p.github}
         slack={p.slack}
         items={p.items}
         busySlug={p.busySlug}
+        filter={filter}
+        details={p.details}
         onToggle={p.handleToggle}
         onManage={p.setPicker}
       />
-      <MoreAppsSection />
+      <LocalSection orgSlug={p.orgSlug} filter={filter} />
+      <MoreAppsSection filter={filter} />
     </div>
   )
 }

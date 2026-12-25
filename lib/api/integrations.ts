@@ -32,6 +32,58 @@ export async function getIntegrationStatus(
   return z.array(integrationStatusSchema).parse(data)
 }
 
+/* ─────────────────────────────────────────────────────── WordPress and WooCommerce */
+
+/** What a brand types to connect a store or site by its own keys. */
+export interface SiteCredentials {
+  email: string
+  /** The brand the site is for; without it the account's first brand is used. */
+  orgId?: number
+  siteUrl: string
+  /** WordPress username, or the WooCommerce consumer key. */
+  keyId: string
+  /** WordPress application password, or the WooCommerce consumer secret. */
+  secret: string
+}
+
+/**
+ * POST /api/integrations/wordpress/connect/ → connect a self-hosted site with a
+ * WordPress application password. The server checks it against the site first.
+ */
+export async function connectWordPress(input: SiteCredentials): Promise<void> {
+  await apiPost<unknown>('/api/integrations/wordpress/connect/', {
+    email: normalizeEmail(input.email),
+    site_url: input.siteUrl.trim(),
+    username: input.keyId.trim(),
+    api_key: input.secret.trim(),
+    ...(input.orgId ? { org_id: input.orgId } : {}),
+  })
+}
+
+/** DELETE /api/integrations/wordpress/disconnect/?email=&org_id= */
+export async function disconnectWordPress(email: string, orgId?: number): Promise<void> {
+  await apiDelete<unknown>(`/api/integrations/wordpress/disconnect/${orgQuery(email, orgId)}`)
+}
+
+/**
+ * POST /api/integrations/woocommerce/connect/ → connect a store with a read-only
+ * REST API key. The server checks it against the store first.
+ */
+export async function connectWooCommerce(input: SiteCredentials): Promise<void> {
+  await apiPost<unknown>('/api/integrations/woocommerce/connect/', {
+    email: normalizeEmail(input.email),
+    site_url: input.siteUrl.trim(),
+    consumer_key: input.keyId.trim(),
+    consumer_secret: input.secret.trim(),
+    ...(input.orgId ? { org_id: input.orgId } : {}),
+  })
+}
+
+/** DELETE /api/integrations/woocommerce/disconnect/?email=&org_id= */
+export async function disconnectWooCommerce(email: string, orgId?: number): Promise<void> {
+  await apiDelete<unknown>(`/api/integrations/woocommerce/disconnect/${orgQuery(email, orgId)}`)
+}
+
 /* ─────────────────────────────────────────────────────── Google Analytics (GA4) */
 
 /** Query suffix scoping a disconnect to one brand. */
@@ -82,25 +134,36 @@ export async function disconnectGsc(email: string, orgId?: number): Promise<void
   )
 }
 
-/** GET /api/integrations/shopify/auth-url/?email=&shop= → the app install URL. */
-export async function getShopifyAuthUrl(email: string, shop: string): Promise<string> {
+interface ShopifyInstall {
+  email: string
+  shop: string
+  /** The brand the store is for; without it the account's first brand is used. */
+  orgId?: number
+}
+
+/** GET /api/integrations/shopify/auth-url/?email=&shop=&org_id= → the app install URL. */
+export async function getShopifyAuthUrl({ email, shop, orgId }: ShopifyInstall): Promise<string> {
   const data = await apiGet<unknown>('/api/integrations/shopify/auth-url/', {
-    params: { email: normalizeEmail(email), shop: shop.trim() },
+    params: {
+      email: normalizeEmail(email),
+      shop: shop.trim(),
+      org_id: orgId ? String(orgId) : undefined,
+    },
   })
   return z.object({ auth_url: z.string() }).parse(data).auth_url
 }
 
 /** DELETE /api/integrations/shopify/disconnect/?email= → unlink the store. */
-export async function disconnectShopify(email: string): Promise<void> {
-  await apiDelete<unknown>(
-    `/api/integrations/shopify/disconnect/?email=${encodeURIComponent(normalizeEmail(email))}`,
-  )
+export async function disconnectShopify(email: string, orgId?: number): Promise<void> {
+  await apiDelete<unknown>(`/api/integrations/shopify/disconnect/${orgQuery(email, orgId)}`)
 }
 
 interface ShopifyCustomAppInput {
   email: string
   shopDomain: string
   accessToken: string
+  /** The brand the store is for; without it the account's first brand is used. */
+  orgId?: number
 }
 
 /** Bare *.myshopify.com domain from whatever the user pasted. */
@@ -122,6 +185,7 @@ export async function connectShopifyCustomApp(input: ShopifyCustomAppInput): Pro
     email: normalizeEmail(input.email),
     shop_domain: normalizeShopDomain(input.shopDomain),
     access_token: input.accessToken.trim(),
+    ...(input.orgId ? { org_id: input.orgId } : {}),
   })
 }
 
@@ -158,9 +222,9 @@ export type GAProperty = z.infer<typeof gaPropertySchema>
  * call needs one: `fetch_ga4_data` raises "No GA4 property selected" and the sync
  * endpoint 400s without it. So this is a required step, not an optional one.
  */
-export async function getGAProperties(email: string): Promise<GAProperty[]> {
+export async function getGAProperties(email: string, orgId?: number): Promise<GAProperty[]> {
   const data = await apiGet<unknown>('/api/integrations/google-analytics/properties/', {
-    params: { email: normalizeEmail(email) },
+    params: { email: normalizeEmail(email), org_id: orgId ? String(orgId) : undefined },
   })
   return z.object({ properties: z.array(gaPropertySchema) }).parse(data).properties
 }
@@ -170,20 +234,20 @@ export async function selectGAProperty(options: {
   email: string
   propertyId: string
   propertyName?: string
+  /** The brand the property is for; without it the account's first brand is used. */
+  orgId?: number
 }): Promise<void> {
   await apiPost<unknown>('/api/integrations/google-analytics/select-property/', {
     email: normalizeEmail(options.email),
     property_id: options.propertyId,
     property_name: options.propertyName ?? '',
+    ...(options.orgId ? { org_id: options.orgId } : {}),
   })
 }
 
 /** POST /api/integrations/google-analytics/sync/?email= → kick off a background GA4 pull. */
-export async function syncGA(email: string): Promise<void> {
-  await apiPost<unknown>(
-    `/api/integrations/google-analytics/sync/?email=${encodeURIComponent(normalizeEmail(email))}`,
-    {},
-  )
+export async function syncGA(email: string, orgId?: number): Promise<void> {
+  await apiPost<unknown>(`/api/integrations/google-analytics/sync/${orgQuery(email, orgId)}`, {})
 }
 
 export const gaCountrySchema = z.object({
@@ -272,25 +336,31 @@ export type GscSite = z.infer<typeof gscSiteSchema>
  * Like GA4's property step, connecting stores tokens but binds no property; sync
  * and data both 400/404 until a site is selected. So this step is required.
  */
-export async function getGscSites(email: string): Promise<GscSite[]> {
+export async function getGscSites(email: string, orgId?: number): Promise<GscSite[]> {
   const data = await apiGet<unknown>('/api/integrations/google-search-console/sites/', {
-    params: { email: normalizeEmail(email) },
+    params: { email: normalizeEmail(email), org_id: orgId ? String(orgId) : undefined },
   })
   return z.object({ sites: z.array(gscSiteSchema) }).parse(data).sites
 }
 
 /** POST /api/integrations/google-search-console/select-site/ → bind a property. */
-export async function selectGscSite(options: { email: string; siteUrl: string }): Promise<void> {
+export async function selectGscSite(options: {
+  email: string
+  siteUrl: string
+  /** The brand the property is for; without it the account's first brand is used. */
+  orgId?: number
+}): Promise<void> {
   await apiPost<unknown>('/api/integrations/google-search-console/select-site/', {
     email: normalizeEmail(options.email),
     site_url: options.siteUrl,
+    ...(options.orgId ? { org_id: options.orgId } : {}),
   })
 }
 
 /** POST /api/integrations/google-search-console/sync/?email= → kick off a pull. */
-export async function syncGsc(email: string): Promise<void> {
+export async function syncGsc(email: string, orgId?: number): Promise<void> {
   await apiPost<unknown>(
-    `/api/integrations/google-search-console/sync/?email=${encodeURIComponent(normalizeEmail(email))}`,
+    `/api/integrations/google-search-console/sync/${orgQuery(email, orgId)}`,
     {},
   )
 }
@@ -330,10 +400,17 @@ export type GscData = z.infer<typeof gscDataSchema>
  * `days` omitted → the cached (~28d) snapshot; `days` set → a live fetch for that
  * window. Null when not connected or never synced (both 404s, normal states).
  */
-export async function getGscData(email: string, days?: number): Promise<GscData | null> {
+export async function getGscData(
+  email: string,
+  { days, orgId }: { days?: number; orgId?: number } = {},
+): Promise<GscData | null> {
   try {
     const data = await apiGet<unknown>('/api/integrations/google-search-console/data/', {
-      params: { email: normalizeEmail(email), ...(days ? { days: String(days) } : {}) },
+      params: {
+        email: normalizeEmail(email),
+        ...(days ? { days: String(days) } : {}),
+        ...(orgId ? { org_id: String(orgId) } : {}),
+      },
     })
     return gscDataSchema.parse(data)
   } catch (err) {

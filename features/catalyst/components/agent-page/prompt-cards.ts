@@ -71,6 +71,8 @@ const TOOL_LOGOS: Record<string, string> = {
   keyword_data: '/logos/semrush.svg',
   search_console: '/logos/search-console.svg',
   google_analytics: '/logos/google-analytics.svg',
+  shopify: '/logos/shopify.svg',
+  wordpress: '/logos/wordpress.svg',
 }
 const APP_LOGOS = 'https://logos.composio.dev/api'
 

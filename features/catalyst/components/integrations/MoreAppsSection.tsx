@@ -4,22 +4,28 @@ import {
   ConnectButton,
   ConnectedBadge,
   ConnectorCard,
-  ConnectorFooterRow,
   ConnectorSpinner,
   DisconnectButton,
   type ConnectorTone,
 } from '@/features/catalyst/components/integrations/ConnectorCard'
+import {
+  matchesFilter,
+  type IntegrationFilter,
+} from '@/features/catalyst/components/integrations/integration-filter'
 import { useActiveProject } from '@/hooks/useActiveProject'
 import { useMoreApps, type MoreAppsState } from '@/hooks/useMoreApps'
 import type { MoreApp } from '@/lib/api/agent-mode-connectors'
 
 const LOGO_PX = 18
+const TABLE =
+  'divide-y divide-[var(--cat-border)] overflow-hidden rounded-xl border border-[var(--cat-card-border)] bg-[var(--cat-card)]'
 
 function describe(app: MoreApp): string {
-  if (app.connected) return `The agent can read from ${app.name} when you ask about it in chat.`
+  if (app.connected)
+    return `The agent reads ${app.name} in chat, and changes it only after you approve.`
   if (app.status)
     return `The connection needs renewing (${app.status.toLowerCase()}). Connect again.`
-  return `Let the agent read from ${app.name}. It can't change anything there.`
+  return `Let the agent read ${app.name}. It changes something there only after you approve.`
 }
 
 function tone(app: MoreApp): ConnectorTone {
@@ -49,8 +55,20 @@ interface AppCardProps {
 
 function AppAction({ app, apps, busy }: AppCardProps & { busy: boolean }): JSX.Element {
   if (busy) return <ConnectorSpinner />
-  if (app.connected) return <ConnectedBadge />
-  return <ConnectButton onClick={() => apps.connect(app.slug)} />
+  if (app.connected) {
+    return (
+      <>
+        <ConnectedBadge />
+        <DisconnectButton onClick={() => apps.disconnect(app.slug)} name={app.name} />
+      </>
+    )
+  }
+  return (
+    <ConnectButton
+      onClick={() => apps.connect(app.slug)}
+      label={app.status ? 'Reconnect' : 'Connect'}
+    />
+  )
 }
 
 function AppCard({ app, apps }: AppCardProps): JSX.Element {
@@ -60,31 +78,23 @@ function AppCard({ app, apps }: AppCardProps): JSX.Element {
       name={app.name}
       description={describe(app)}
       mark={<Logo app={app} />}
+      // White in both themes, so a dark mark (Notion) stays visible in dark mode.
+      markClassName="border border-[var(--cat-border)] bg-white"
       tone={tone(app)}
       action={<AppAction app={app} apps={apps} busy={busy} />}
-      footer={
-        app.connected ? (
-          <ConnectorFooterRow>
-            <DisconnectButton
-              onClick={() => apps.disconnect(app.slug)}
-              busy={busy}
-              name={app.name}
-            />
-          </ConnectorFooterRow>
-        ) : undefined
-      }
     />
   )
 }
 
 /**
- * More apps the agent can read from, connected through Composio. Shown only when
+ * More apps the agent can use in chat, connected through Composio. Shown only when
  * it is set up for this deployment and the brand has the Growth Agent.
  */
-export function MoreAppsSection(): JSX.Element | null {
+export function MoreAppsSection({ filter }: { filter: IntegrationFilter }): JSX.Element | null {
   const orgSlug = useActiveProject().orgSlug ?? ''
   const apps = useMoreApps(orgSlug)
-  if (!apps.available || apps.apps.length === 0) return null
+  const shown = apps.apps.filter(app => matchesFilter(app, filter))
+  if (!apps.available || shown.length === 0) return null
   const connected = apps.apps.filter(a => a.connected).length
   return (
     <section className="mt-5">
@@ -95,19 +105,19 @@ export function MoreAppsSection(): JSX.Element | null {
         </span>
       </h2>
       <p className="mb-2.5 text-[12.5px] text-[var(--cat-ink-2)]">
-        Connect an app and the agent can read from it in chat. Sign-in is handled by Composio;
-        Signalor never stores your password or token.
+        Connect an app and the agent can read it in chat, and change it only after you approve.
+        Sign-in is handled by Composio; Signalor never stores your password or token.
       </p>
       {apps.error && (
         <p role="alert" className="text-primary-ink mb-2.5 text-[12.5px]">
           {apps.error}
         </p>
       )}
-      <div className="grid items-stretch gap-2.5 sm:grid-cols-2 lg:grid-cols-3">
-        {apps.apps.map(app => (
+      <ul className={TABLE}>
+        {shown.map(app => (
           <AppCard key={app.slug} app={app} apps={apps} />
         ))}
-      </div>
+      </ul>
     </section>
   )
 }
