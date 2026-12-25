@@ -5,45 +5,44 @@ import { useState } from 'react'
 import { thoughtFor, usedTools } from '@/features/catalyst/components/agent-page/reply-meta'
 import { ReplySteps } from '@/features/catalyst/components/agent-page/ReplySteps'
 import type { AgentChatMessage } from '@/lib/api/agent-mode-chat'
-import { Brain, ChevronRight, DraftingCompass } from '@/lib/icons'
+import { ChevronDown } from '@/lib/icons'
 
-const META_ROW = 'flex items-center gap-2 text-[12.5px] text-[var(--cat-ink-3)]'
+const META = 'text-[13px] text-[var(--cat-ink-3)]'
 
 interface ReplyHeaderProps {
   message: AgentChatMessage
 }
 
-/** "Thought for 14s" and "Used 4 tools"; the tools line opens the list of what it did. */
+/**
+ * One quiet line above a reply: how long the agent thought and what it used. When it
+ * used tools the line opens a note listing each one; otherwise it is plain text.
+ */
 export function ReplyHeader({ message }: ReplyHeaderProps): JSX.Element | null {
   const [open, setOpen] = useState(false)
   const thought = thoughtFor(message.durationMs)
   const steps = message.steps
   if (!thought && steps.length === 0) return null
+  if (steps.length === 0) return <p className={`${META} mb-2`}>{thought}</p>
+  const used = usedTools(steps.length, message.stats)
   return (
-    <div className="mb-2 flex flex-col gap-1.5">
-      {thought && (
-        <p className={META_ROW}>
-          <Brain size={14} strokeWidth={1.8} aria-hidden className="shrink-0" /> {thought}
-        </p>
-      )}
-      {steps.length > 0 && (
-        <button
-          type="button"
-          aria-expanded={open}
-          onClick={() => setOpen(o => !o)}
-          className={`${META_ROW} self-start rounded-sm hover:text-[var(--cat-ink)] focus-visible:ring-2 focus-visible:ring-[#e04a3d] focus-visible:outline-none`}
-        >
-          <DraftingCompass size={14} strokeWidth={1.8} aria-hidden className="shrink-0" />
-          {usedTools(steps.length, message.stats)}
-          <ChevronRight
-            size={12}
-            strokeWidth={2.2}
-            aria-hidden
-            className={`transition-transform ${open ? 'rotate-90' : ''}`}
-          />
-        </button>
-      )}
-      {open && <ReplySteps steps={steps} />}
+    <div className="mb-2.5 flex flex-col gap-2">
+      <button
+        type="button"
+        aria-expanded={open}
+        onClick={() => setOpen(now => !now)}
+        className={`${META} flex items-center gap-1 self-start rounded-sm text-left hover:text-[var(--cat-ink)] focus-visible:ring-2 focus-visible:ring-[#e04a3d] focus-visible:outline-none`}
+      >
+        <span>
+          {thought ? `${thought} · ${used.charAt(0).toLowerCase()}${used.slice(1)}` : used}
+        </span>
+        <ChevronDown
+          size={13}
+          strokeWidth={2}
+          aria-hidden
+          className={`shrink-0 transition-transform duration-150 motion-reduce:transition-none ${open ? 'rotate-180' : ''}`}
+        />
+      </button>
+      {open && <ReplySteps steps={steps} thought={thought} />}
     </div>
   )
 }

@@ -45,15 +45,11 @@ interface StatsProps {
 
 /** The four headline figures, each in its own colour, each opening what is behind it. */
 function Stats({ orgSlug, status, days }: StatsProps): JSX.Element {
-  const { setTab, setToolsOpen, closePanel } = useAgentUi()
+  const { setTab } = useAgentUi()
   const waiting = awaitingCount(useAgentApprovals(orgSlug).pending)
   const connected = useAgentStatus(orgSlug)?.connected.length ?? 0
   const done = status.find(slice => slice.key === 'success')
   const did = days.reduce((sum, day) => sum + day.count, 0)
-  const openTools = (): void => {
-    closePanel()
-    setToolsOpen(true)
-  }
   return (
     <div className="grid grid-cols-2 gap-2 xl:grid-cols-4">
       <StatTile
@@ -75,7 +71,7 @@ function Stats({ orgSlug, status, days }: StatsProps): JSX.Element {
       <StatTile
         {...{ label: 'Tools connected', value: String(connected), icon: Plug, color: PURPLE }}
         note={connected === 0 ? 'connect one to send' : 'ready to use'}
-        onOpen={openTools}
+        onOpen={() => setTab('integrations')}
       />
     </div>
   )

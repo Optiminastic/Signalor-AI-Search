@@ -1,6 +1,7 @@
 import { SignalorMark } from '@/components/SignalorMark'
 import { AgentComposer } from '@/features/catalyst/components/agent-page/AgentComposer'
 import { AgentThread } from '@/features/catalyst/components/agent-page/AgentThread'
+import { PendingAppWrites } from '@/features/catalyst/components/agent-page/app-writes/PendingAppWrites'
 import type { AgentChatMessage } from '@/lib/api/agent-mode-chat'
 
 interface AgentChatPanelProps {
@@ -46,6 +47,9 @@ export function AgentChatPanel({ orgSlug, brandName, chat }: AgentChatPanelProps
         busy={chat.thinking}
       />
       <div className={`${COLUMN} shrink-0 pt-2 pb-3`}>
+        <div className="mb-2 max-h-[40vh] overflow-y-auto">
+          <PendingAppWrites orgSlug={orgSlug} />
+        </div>
         <AgentComposer orgSlug={orgSlug} onSend={chat.send} disabled={chat.thinking} />
         <p className="mt-2 text-center text-[11px] text-[var(--cat-ink-3)]">
           Replies are generated and can be wrong. Nothing is sent without your approval.

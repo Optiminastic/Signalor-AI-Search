@@ -6,6 +6,8 @@ import { Check } from '@/lib/icons'
 
 interface MoreAppsGroupProps {
   orgSlug: string
+  /** The heading over the list; "More apps" when it follows the other tools. */
+  title?: string
 }
 
 /** Sign-in happens in another tab, so the list is re-read while this menu is open. */
@@ -99,12 +101,15 @@ function Intro({ available, failed }: { available: boolean; failed: boolean }): 
  * Connect tools menu. Each opens the provider's sign-in in a new tab; the Agent can
  * only read from them. Says so plainly when this server has not switched them on.
  */
-export function MoreAppsGroup({ orgSlug }: MoreAppsGroupProps): JSX.Element | null {
+export function MoreAppsGroup({
+  orgSlug,
+  title = 'More apps',
+}: MoreAppsGroupProps): JSX.Element | null {
   const apps = useMoreApps(orgSlug, { newTab: true, pollMs: POLL_MS })
   if (apps.isLoading) return null
   return (
     <>
-      <p className={GROUP}>More apps</p>
+      <p className={GROUP}>{title}</p>
       <Intro available={apps.available} failed={Boolean(apps.error)} />
       {apps.error && (
         <p role="alert" className="text-primary-ink text-[11.5px]">

@@ -92,3 +92,12 @@ export function useToolsPanelOpen(): [boolean, (open: boolean) => void] {
   const [local, setLocal] = useState(false)
   return shared ? [shared.toolsOpen, shared.setToolsOpen] : [local, setLocal]
 }
+
+/**
+ * Opens the Integrations page, where every tool is connected. Null outside an Agent
+ * screen (e.g. in a test), so callers can leave the link out.
+ */
+export function useOpenIntegrations(): (() => void) | null {
+  const shared = useContext(AgentUiContext)
+  return shared ? () => shared.setTab('integrations') : null
+}

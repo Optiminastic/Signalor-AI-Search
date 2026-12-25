@@ -74,16 +74,13 @@ export function HomeOverview({ orgSlug }: HomeOverviewProps): JSX.Element {
   const tasks = usePlanCalendar(orgSlug).plan?.tasks ?? []
   const items = useNeeds(orgSlug, tasks)
   const activity = useAgentActivity(orgSlug)
-  const { setTab, setToolsOpen } = useAgentUi()
+  const { setTab } = useAgentUi()
   const today = localToday()
   const calendar = calendarHref(orgSlug)
   const coming = upcoming(tasks, today, UPCOMING_SHOWN)
   const recent = activity.entries.slice(0, ACTIVITY_SHOWN)
-  const open = (item: NeedItem): void => {
-    if ('tab' in item.target) return setTab(item.target.tab)
-    window.scrollTo({ top: 0, behavior: 'smooth' })
-    setToolsOpen(true)
-  }
+  const open = (item: NeedItem): void =>
+    setTab('tab' in item.target ? item.target.tab : 'integrations')
   return (
     <div className="cat-stagger flex w-full flex-col gap-3">
       <section aria-label="Needs you" className="flex flex-col gap-2">

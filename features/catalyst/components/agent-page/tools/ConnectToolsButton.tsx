@@ -10,14 +10,17 @@ import {
   type RefObject,
 } from 'react'
 
-import { useToolsPanelOpen } from '@/features/catalyst/components/agent-page/AgentUiContext'
+import {
+  useOpenIntegrations,
+  useToolsPanelOpen,
+} from '@/features/catalyst/components/agent-page/AgentUiContext'
 import { useBufferReturn } from '@/features/catalyst/components/agent-page/social/useBufferReturn'
-import { ConnectToolsPanel } from '@/features/catalyst/components/agent-page/tools/ConnectToolsPanel'
 import {
   readFinderReturn,
   RETURN_PARAMS,
   type FinderReturn,
 } from '@/features/catalyst/components/agent-page/tools/finder-return'
+import { MoreAppsGroup } from '@/features/catalyst/components/agent-page/tools/MoreAppsGroup'
 import { Plus, X } from '@/lib/icons'
 
 interface ConnectToolsButtonProps {
@@ -105,28 +108,48 @@ interface ToolsPopoverProps {
   orgSlug: string
   notice: FinderReturn | null
   opensUp: boolean
+  onClose: () => void
 }
 
-function ToolsPopover({ id, orgSlug, notice, opensUp }: ToolsPopoverProps): JSX.Element {
+/** Gmail, contact finders, keyword data and Buffer live on the Integrations page. */
+function AllIntegrationsLink({ onClose }: { onClose: () => void }): JSX.Element | null {
+  const openIntegrations = useOpenIntegrations()
+  if (!openIntegrations) return null
+  const open = (): void => {
+    onClose()
+    openIntegrations()
+  }
+  return (
+    <button
+      type="button"
+      onClick={open}
+      className="mt-2 w-full rounded-md border-t border-[var(--cat-border-soft)] px-1 pt-2.5 pb-0.5 text-left text-[12px] text-[var(--cat-ink-2)] hover:text-[var(--cat-ink)] focus-visible:ring-2 focus-visible:ring-[#e04a3d] focus-visible:outline-none"
+    >
+      Gmail, contact finders and the rest are in <span className="underline">Integrations</span>
+    </button>
+  )
+}
+
+function ToolsPopover({ id, orgSlug, notice, opensUp, onClose }: ToolsPopoverProps): JSX.Element {
   return (
     <div
       id={id}
       role="dialog"
-      aria-label="Connect tools"
+      aria-label="Connect apps"
       className={`${POPOVER} ${opensUp ? POPOVER_UP : POPOVER_DOWN}`}
     >
-      <p className="mb-2 text-[13px] font-semibold text-[var(--cat-ink)]">Connect tools</p>
       {notice && (
         <p role="status" className={notice.ok ? NOTICE_OK : NOTICE_ERROR}>
           {notice.message}
         </p>
       )}
-      <ConnectToolsPanel orgSlug={orgSlug} />
+      <MoreAppsGroup orgSlug={orgSlug} title="Connect apps" />
+      <AllIntegrationsLink onClose={onClose} />
     </div>
   )
 }
 
-/** The "+" next to the message box: connect Gmail, Hunter, Apollo or Buffer for this brand. */
+/** The "+" next to the message box: connect the apps the agent can read from for this brand. */
 export function ConnectToolsButton({ orgSlug }: ConnectToolsButtonProps): JSX.Element {
   const [open, setOpen] = useToolsPanelOpen()
   const wrapper = useRef<HTMLDivElement>(null)
@@ -140,9 +163,7 @@ export function ConnectToolsButton({ orgSlug }: ConnectToolsButtonProps): JSX.El
       <button
         type="button"
         aria-label={
-          open
-            ? 'Close connected tools'
-            : 'Connect tools (Gmail, Hunter, Apollo, keyword data, Buffer)'
+          open ? 'Close connected apps' : 'Connect apps (Webflow, Notion, Google Docs and more)'
         }
         aria-expanded={open}
         aria-controls={panelId}
@@ -151,7 +172,7 @@ export function ConnectToolsButton({ orgSlug }: ConnectToolsButtonProps): JSX.El
       >
         {open ? <X size={15} strokeWidth={2.2} /> : <Plus size={16} strokeWidth={2.2} />}
       </button>
-      {open && <ToolsPopover id={panelId} orgSlug={orgSlug} notice={notice} opensUp={opensUp} />}
+      {open && <ToolsPopover {...{ orgSlug, notice, opensUp }} id={panelId} onClose={close} />}
     </div>
   )
 }

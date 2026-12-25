@@ -28,11 +28,11 @@ interface ConnectChipProps {
 
 /** Opens the + panel; for Gmail, hidden once the mailbox is already connected. */
 function ConnectChip({ tool }: ConnectChipProps): JSX.Element | null {
-  const { orgSlug, setToolsOpen } = useAgentUi()
+  const { orgSlug, setTab } = useAgentUi()
   const gmail = useGmailConnection(tool === 'gmail' ? orgSlug : '')
   if (tool === 'gmail' && gmail.status.connected) return null
   return (
-    <button type="button" className={CONNECT_CHIP} onClick={() => setToolsOpen(true)}>
+    <button type="button" className={CONNECT_CHIP} onClick={() => setTab('integrations')}>
       <Plug size={12} strokeWidth={2.2} aria-hidden="true" />
       Connect {CONNECT_LABELS[tool]}
     </button>

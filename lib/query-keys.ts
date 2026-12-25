@@ -60,6 +60,7 @@ export const queryKeys = {
     brain: (orgSlug: string) => ['agent-mode', orgSlug, 'brain'] as const,
     status: (orgSlug: string) => ['agent-mode', orgSlug, 'status'] as const,
     moreApps: (orgSlug: string) => ['agent-mode', orgSlug, 'more-apps'] as const,
+    appWrites: (orgSlug: string) => ['agent-mode', orgSlug, 'app-writes'] as const,
     taskFlow: (orgSlug: string, taskId: number) =>
       ['agent-mode', orgSlug, 'task-flow', taskId] as const,
     activity: (orgSlug: string) => ['agent-mode', orgSlug, 'activity'] as const,

@@ -89,7 +89,7 @@ function StatusNote({ node }: { node: BrainNode }): JSX.Element | null {
 
 /** Where the owner acts on the item: its dashboard page, its board tab, or the tools menu. */
 function LinkAction({ node }: { node: BrainNode }): JSX.Element | null {
-  const { orgSlug, setTab, setToolsOpen, closePanel } = useAgentUi()
+  const { orgSlug, setTab } = useAgentUi()
   const link = node.link
   if (!link) return null
   if (link.type === 'memory') {
@@ -110,11 +110,7 @@ function LinkAction({ node }: { node: BrainNode }): JSX.Element | null {
     )
   }
   const tab = link.type === 'tab' ? boardTabFrom(link.target) : undefined
-  const open = (): void => {
-    if (tab) return setTab(tab)
-    closePanel()
-    setToolsOpen(true)
-  }
+  const open = (): void => setTab(tab ?? 'integrations')
   if (link.type === 'tab' && !tab) return null
   return (
     <button type="button" onClick={open} className={SECONDARY}>

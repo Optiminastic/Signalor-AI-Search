@@ -9,20 +9,20 @@ import {
   Blocks,
   Bookmark,
   CalendarDays,
-  CheckCircle2,
   Eye,
   Globe,
   Lightbulb,
   PenLine,
   Settings2,
   Timer,
-  XCircle,
   Zap,
   type LucideIcon,
 } from '@/lib/icons'
 
 interface ReplyStepsProps {
   steps: { tool: string; ok: boolean }[]
+  /** "Thought for 12s", shown as the first line when known. */
+  thought?: string
 }
 
 /** One icon per kind of work, from the app's own filled set. */
@@ -39,38 +39,35 @@ const FAMILY_ICON: Record<ToolFamily, LucideIcon> = {
   settings: Settings2,
 }
 
-function StepRow({ step }: { step: ToolStep }): JSX.Element {
+const LINE = 'flex items-center gap-2 text-[12.5px] leading-snug text-[var(--cat-ink-2)]'
+
+function StepLine({ step }: { step: ToolStep }): JSX.Element {
   const Icon = FAMILY_ICON[toolFamily(step.tool)]
-  const Status = step.ok ? CheckCircle2 : XCircle
   return (
-    <li className="flex items-center gap-2.5 px-3 py-2 text-[12.5px]">
-      <Icon size={14} aria-hidden="true" className="shrink-0 text-[var(--cat-ink-3)]" />
-      <span className="min-w-0 flex-1 truncate text-[var(--cat-ink)]">{toolLabel(step.tool)}</span>
-      {step.times > 1 && (
-        <span className="shrink-0 text-[11.5px] text-[var(--cat-ink-3)] tabular-nums">
-          {step.times} times
-        </span>
-      )}
-      <Status
-        size={14}
-        role="img"
-        aria-label={step.ok ? 'Done' : 'Did not work'}
-        className={`shrink-0 ${step.ok ? 'text-success' : 'text-[var(--cat-ink-3)]'}`}
-      />
+    <li className={LINE}>
+      <Icon size={13} aria-hidden="true" className="shrink-0 text-[var(--cat-ink-3)]" />
+      <span
+        className={`min-w-0 truncate ${step.ok ? '' : 'line-through decoration-[var(--cat-ink-3)]'}`}
+      >
+        {toolLabel(step.tool)}
+        {step.times > 1 ? `, ${String(step.times)} times` : ''}
+      </span>
+      {!step.ok && <span className="shrink-0 text-[var(--cat-ink-3)]">did not work</span>}
     </li>
   )
 }
 
 /**
- * What the agent did for a reply, in order: one row per tool with its kind of work,
- * its name in plain words and whether it worked. The same tool run several times in
- * a row is one row with a count.
+ * What the agent did for a reply, as a quiet note: how long it thought, then one line
+ * per tool in plain words. A tool that did not work says so; the same tool run several
+ * times in a row is one line with a count.
  */
-export function ReplySteps({ steps }: ReplyStepsProps): JSX.Element {
+export function ReplySteps({ steps, thought }: ReplyStepsProps): JSX.Element {
   return (
-    <ol className="max-w-md divide-y divide-[var(--cat-border-soft)] rounded-md border border-[var(--cat-border)] bg-[var(--cat-card)]">
+    <ol className="flex max-w-xl flex-col gap-2 rounded-lg border border-[var(--cat-border)] px-3.5 py-3">
+      {thought && <li className="text-[12.5px] text-[var(--cat-ink-3)]">{thought}</li>}
       {foldSteps(steps).map((step, index) => (
-        <StepRow key={`${step.tool}-${String(index)}`} step={step} />
+        <StepLine key={`${step.tool}-${String(index)}`} step={step} />
       ))}
     </ol>
   )

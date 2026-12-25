@@ -129,3 +129,17 @@ describe('toSections', () => {
     expect(toSections('')).toEqual([])
   })
 })
+
+describe('divider lines', () => {
+  it('drops a Markdown rule instead of showing it as text', () => {
+    const blocks = toBlocks('Before\n\n---\n\nAfter\n***\n___')
+    expect(blocks).toEqual([
+      { kind: 'p', text: 'Before' },
+      { kind: 'p', text: 'After' },
+    ])
+  })
+
+  it('keeps a line that only looks like one', () => {
+    expect(toBlocks('-- not a rule')).toEqual([{ kind: 'p', text: '-- not a rule' }])
+  })
+})

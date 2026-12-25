@@ -135,6 +135,9 @@ function withTables(text: string): { lines: string[]; tables: Block[] } {
 
 const TABLE_MARK = '\u0000table:'
 
+/** A Markdown divider line (---, ***, ___). Sections already separate the reply, so it is dropped. */
+const RULE = /^([-*_])\1{2,}$/
+
 export function toBlocks(text: string): Block[] {
   const blocks: Block[] = []
   const { lines, tables } = withTables(text)
@@ -145,6 +148,7 @@ export function toBlocks(text: string): Block[] {
       continue
     }
     const heading = headingOf(raw)
+    if (RULE.test(raw.trim())) continue
     if (heading !== null) blocks.push({ kind: 'h', text: heading })
     else if (BULLET.test(raw)) addItem(blocks, 'ul', clean(raw.replace(BULLET, '')))
     else if (NUMBERED.test(raw)) addItem(blocks, 'ol', clean(raw.replace(NUMBERED, '')))

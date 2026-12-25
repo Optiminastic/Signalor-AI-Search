@@ -2,6 +2,7 @@
 
 import { useState } from 'react'
 
+import { PendingAppWrites } from '@/features/catalyst/components/agent-page/app-writes/PendingAppWrites'
 import { ActionReview } from '@/features/catalyst/components/agent-page/approvals/ActionReview'
 import { ApprovalListView } from '@/features/catalyst/components/agent-page/approvals/ApprovalListView'
 import { useTaskContact } from '@/hooks/useAgentActivity'
@@ -30,11 +31,14 @@ export function AgentApprovalsPanel({ orgSlug, approvals }: AgentApprovalsPanelP
     )
   }
   return (
-    <ApprovalListView
-      data={approvals}
-      onOpen={setOpenId}
-      onReload={approvals.refresh}
-      contact={{ orgSlug, busyTaskId: contact.pendingTaskId, onAnswer: contact.answer }}
-    />
+    <div className="flex flex-col gap-5">
+      <PendingAppWrites orgSlug={orgSlug} withHistory />
+      <ApprovalListView
+        data={approvals}
+        onOpen={setOpenId}
+        onReload={approvals.refresh}
+        contact={{ orgSlug, busyTaskId: contact.pendingTaskId, onAnswer: contact.answer }}
+      />
+    </div>
   )
 }
