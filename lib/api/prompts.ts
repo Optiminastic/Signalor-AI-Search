@@ -101,6 +101,23 @@ export async function getPromptResult(
   )
 }
 
+const answerTextsSchema = z.object({
+  results: z.array(z.object({ id: z.number(), response_text: z.string().nullable().optional() })),
+})
+
+export interface AnswerText {
+  id: number
+  text: string
+}
+
+/** GET runs/s/<slug>/prompts/<id>/texts/ → the full text of every answer to one prompt. */
+export async function getPromptAnswerTexts(slug: string, trackId: number): Promise<AnswerText[]> {
+  const data = answerTextsSchema.parse(
+    await apiGet<unknown>(`/api/analyzer/runs/s/${slug}/prompts/${trackId}/texts/`),
+  )
+  return data.results.map(r => ({ id: r.id, text: r.response_text ?? '' }))
+}
+
 /** POST runs/s/<slug>/prompts/<id>/recheck/ → re-fire one prompt across engines. */
 export async function recheckPrompt(slug: string, trackId: number): Promise<void> {
   await apiPost<unknown>(`/api/analyzer/runs/s/${slug}/prompts/${trackId}/recheck/`)

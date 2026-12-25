@@ -2,100 +2,141 @@
 
 import { useMemo, useState } from 'react'
 
-import { AnswerCard } from '@/features/catalyst/components/prompt-tracker/detail/AnswerCard'
-import { PromptStatsCard } from '@/features/catalyst/components/prompt-tracker/detail/PromptStatsCard'
+import { AnswerPanel } from '@/features/catalyst/components/prompt-tracker/detail/overview/AnswerPanel'
+import {
+  engineChoices,
+  promptEngines,
+} from '@/features/catalyst/components/prompt-tracker/detail/overview/engine-choices'
+import {
+  EngineButtons,
+  type EngineChoice,
+} from '@/features/catalyst/components/prompt-tracker/detail/overview/EngineButtons'
+import { TrendCard } from '@/features/catalyst/components/prompt-tracker/detail/overview/TrendCard'
+import { RangeTabs } from '@/features/catalyst/components/prompt-tracker/detail/RangeTabs'
 import type { DateFilter } from '@/features/catalyst/components/prompt-tracker/PromptDateFilter'
 import {
   brandRates,
   shareOfVoice,
   type TrackedBrand,
 } from '@/features/catalyst/prompt-answer-brands'
-import type { BrandStanding, PromptTotals } from '@/features/catalyst/prompt-detail-analytics'
+import type { PromptTotals } from '@/features/catalyst/prompt-detail-analytics'
 import type { PromptEngineResult, TrackedPrompt } from '@/features/catalyst/prompt-tracker-data'
-import { useAnswerTexts } from '@/hooks/useAnswerTexts'
+import { buildTrend, type TrendPoint } from '@/features/catalyst/prompt-trend'
+import { usePromptAnswerTexts } from '@/hooks/usePromptAnswerTexts'
 import { useTrackedBrands } from '@/hooks/useTrackedBrands'
-
-/** Answers shown at first and added per "Show more answers". */
-const ANSWERS_PAGE = 10
-
-function newestFirst(results: PromptEngineResult[]): PromptEngineResult[] {
-  return [...results].sort((a, b) => (b.checkedAt || '').localeCompare(a.checkedAt || ''))
-}
-
-interface AnswersProps {
-  shown: PromptEngineResult[]
-  texts: Map<number, string>
-  brands: TrackedBrand[]
-}
-
-function Answers({ shown, texts, brands }: AnswersProps): JSX.Element {
-  if (shown.length === 0) {
-    return (
-      <p className="rounded-2xl border border-[var(--cat-card-border)] bg-[var(--cat-card)] p-6 text-[13px] text-[var(--cat-ink-3)]">
-        No answers in this date range. Pick a longer range or run the prompt now.
-      </p>
-    )
-  }
-  return (
-    <>
-      {shown.map(result => (
-        <AnswerCard
-          key={result.id}
-          result={result}
-          text={texts.get(result.id) ?? result.snippet}
-          brands={brands}
-        />
-      ))}
-    </>
-  )
-}
 
 interface PromptOverviewTabProps {
   item: TrackedPrompt
   slug: string
+  /** Answers inside the date range. */
   results: PromptEngineResult[]
   totals: PromptTotals
-  standing: BrandStanding
   filter: DateFilter
   onFilterChange: (filter: DateFilter) => void
 }
 
-export function PromptOverviewTab({
-  item,
-  slug,
-  results,
-  totals,
-  standing,
+interface OverviewData {
+  brands: TrackedBrand[]
+  texts: Map<number, string>
+  points: TrendPoint[]
+  shareOfVoice: number
+}
+
+function useOverviewData(
+  item: TrackedPrompt,
+  slug: string,
+  results: PromptEngineResult[],
+): OverviewData {
+  const brands = useTrackedBrands(slug)
+  const texts = usePromptAnswerTexts(slug, item.id, item.results)
+  return useMemo(() => {
+    const points = buildTrend(results, texts, brands)
+    const counted = points.flatMap(p => p.answers)
+    const rates = brandRates(
+      counted.map(result => ({ result, text: texts.get(result.id) ?? result.snippet })),
+      brands,
+    )
+    return { brands, texts, points, shareOfVoice: shareOfVoice(rates) }
+  }, [brands, texts, results])
+}
+
+function Toolbar({
   filter,
   onFilterChange,
-}: PromptOverviewTabProps): JSX.Element {
-  const [limit, setLimit] = useState(ANSWERS_PAGE)
-  const brands = useTrackedBrands(slug)
-  const ordered = useMemo(() => newestFirst(results), [results])
-  const shown = ordered.slice(0, limit)
-  const texts = useAnswerTexts(slug, item.id, shown)
-  const rates = brandRates(
-    ordered.map(result => ({ result, text: texts.get(result.id) ?? result.snippet })),
-    brands,
-  )
+  points,
+}: Pick<PromptOverviewTabProps, 'filter' | 'onFilterChange'> & {
+  points: TrendPoint[]
+}): JSX.Element {
+  const answers = points.reduce((n, p) => n + p.answers.length, 0)
   return (
-    <div className="space-y-5">
-      <PromptStatsCard
-        standing={{ ...standing, shareOfVoice: shareOfVoice(rates) }}
-        totals={totals}
-        rates={rates}
-        filter={filter}
-        onFilterChange={onFilterChange}
-      />
-      <Answers shown={shown} texts={texts} brands={brands} />
-      {ordered.length > shown.length && (
-        <button
-          type="button"
-          onClick={() => setLimit(l => l + ANSWERS_PAGE)}
-          className="mx-auto block rounded-lg border border-[var(--cat-card-border)] px-4 py-2 text-[13px] text-[var(--cat-ink-2)] transition-colors hover:text-[var(--cat-ink)]"
-        >
-          Show more answers ({ordered.length - shown.length} left)
-        </button>
+    <div className="flex flex-wrap items-center justify-between gap-3">
+      <RangeTabs filter={filter} onChange={onFilterChange} />
+      <p className="text-[13px] text-[var(--cat-ink-3)] tabular-nums">
+        {answers} {answers === 1 ? 'answer' : 'answers'} · {points.length}{' '}
+        {points.length === 1 ? 'day' : 'days'} with results
+      </p>
+    </div>
+  )
+}
+
+function Empty(): JSX.Element {
+  return (
+    <p className="rounded-2xl border border-[var(--cat-card-border)] bg-[var(--cat-card)] p-6 text-[13px] text-[var(--cat-ink-3)]">
+      No answers in this date range. Pick a longer range or run the prompt now.
+    </p>
+  )
+}
+
+interface Selection {
+  point: TrendPoint | undefined
+  choices: EngineChoice[]
+  chosen: EngineChoice | undefined
+  pickDay: (key: string) => void
+  pickEngine: (engine: string) => void
+}
+
+/** The day (latest unless one is picked) and the engine whose answer is shown. */
+function useSelection(item: TrackedPrompt, data: OverviewData): Selection {
+  const [pickedDay, pickDay] = useState<string | null>(null)
+  const [pickedEngine, pickEngine] = useState<string | null>(null)
+  const { points, brands, texts } = data
+  const point = points.find(p => p.key === pickedDay) ?? points[points.length - 1]
+  const choices = engineChoices(promptEngines(item.results), point, { texts, brands })
+  const chosen =
+    choices.find(c => c.engine === pickedEngine && c.result) ??
+    choices.find(c => c.result) ??
+    choices[0]
+  return { point, choices, chosen, pickDay, pickEngine }
+}
+
+/** Mentions and citations by day, then one engine's answer on a chosen day. */
+export function PromptOverviewTab(props: PromptOverviewTabProps): JSX.Element {
+  const { item, slug, results, totals } = props
+  const data = useOverviewData(item, slug, results)
+  const { point, choices, chosen, pickDay, pickEngine } = useSelection(item, data)
+  const answer = chosen?.result
+  return (
+    <div className="space-y-4">
+      <Toolbar filter={props.filter} onFilterChange={props.onFilterChange} points={data.points} />
+      {!point || !chosen ? (
+        <Empty />
+      ) : (
+        <>
+          <TrendCard
+            brands={data.brands}
+            points={data.points}
+            headline={{ avgPosition: totals.avgPosition, shareOfVoice: data.shareOfVoice }}
+            onPickDay={pickDay}
+          />
+          <EngineButtons choices={choices} selected={chosen.engine} onSelect={pickEngine} />
+          <AnswerPanel
+            engineLabel={chosen.label}
+            result={answer}
+            text={answer ? (data.texts.get(answer.id) ?? answer.snippet) : ''}
+            brands={data.brands}
+            day={{ points: data.points, selected: point.key, onSelect: pickDay }}
+          />
+        </>
       )}
     </div>
   )
