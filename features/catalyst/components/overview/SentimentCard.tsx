@@ -29,7 +29,7 @@ const GAUGE_R = (GAUGE_W - GAUGE_STROKE) / 2
 const GAUGE_H = GAUGE_R + GAUGE_STROKE
 const ARC = `M${GAUGE_STROKE / 2},${GAUGE_H - GAUGE_STROKE / 2} A${GAUGE_R},${GAUGE_R} 0 0 1 ${GAUGE_W - GAUGE_STROKE / 2},${GAUGE_H - GAUGE_STROKE / 2}`
 const HELP =
-  'How AI talks about you in the answers that name you. The score runs 0-100 (50 is neutral); the split counts each answer as positive, neutral or negative.'
+  'How AI talks about you in the answers that name you. The score runs -100 to 100 (positive 100, neutral 50, not identified 0, negative -100); the split counts each answer as positive, neutral or negative.'
 
 interface GaugeProps {
   score: number
@@ -38,7 +38,7 @@ interface GaugeProps {
   unmentioned: boolean
 }
 
-/** The 0-100 score on a half ring, coloured by its band, with the change below. */
+/** The -100 to 100 score on a half ring (empty at -100, full at 100), coloured by its band, with the change below. */
 function Gauge({ score, previous, unmentioned }: GaugeProps): JSX.Element {
   const stroke = TONE_COLOR[unmentioned ? 'neutral' : scoreBand(score)]
   return (
@@ -59,13 +59,12 @@ function Gauge({ score, previous, unmentioned }: GaugeProps): JSX.Element {
           strokeWidth={GAUGE_STROKE}
           strokeLinecap="round"
           pathLength={100}
-          strokeDasharray={`${Math.max(0, Math.min(100, score))} 100`}
+          strokeDasharray={`${Math.max(0, Math.min(100, (score + 100) / 2))} 100`}
         />
       </svg>
       <div className="absolute inset-x-0 bottom-0 flex flex-col items-center">
         <span className="text-[28px] leading-none font-semibold tracking-tight text-[var(--cat-ink)] tabular-nums">
           {Math.round(score)}
-          <span className="ml-0.5 text-[12px] font-medium text-[var(--cat-ink-3)]">/100</span>
         </span>
         <span className="mt-1 text-[11.5px] font-medium tabular-nums">
           {unmentioned ? (

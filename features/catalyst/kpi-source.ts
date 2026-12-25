@@ -13,8 +13,8 @@ export interface KpiSource {
 const SOURCES: Record<Kpi['key'], KpiSource> = {
   visibility: {
     path: 'visibility?tab=prompts',
-    label: 'See the answers for each prompt',
-    cta: 'Answers',
+    label: 'See the responses for each prompt',
+    cta: 'Responses',
   },
   // The Competitors leaderboard on the same page lists you and each competitor by share of voice.
   sov: {
