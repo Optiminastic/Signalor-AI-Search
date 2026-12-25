@@ -6,10 +6,12 @@ import { type DomainAnalysis } from '@/features/catalyst/domain-categories'
 import { Loader2 } from '@/lib/icons'
 
 const HELP =
-  'The sites cited in AI answers that name you, grouped by what kind of site they are. Well-known sites come from a fixed list; AI labels the rest from their domain name.'
+  'The sites cited in AI answers that name you, grouped by what kind of site they are. Brand: any company’s own site, yours included. Competitors: only the ones you track. Well-known sites come from a fixed list; AI labels the rest from their domain name.'
 
 export interface DomainAnalysisView {
   data: DomainAnalysis
+  /** True when no answer names the brand, so every answer's sites are shown. */
+  fromAllAnswers?: boolean
   isLoading: boolean
   isError: boolean
 }
@@ -27,9 +29,9 @@ export function ClassifyingChip({ count }: { count: number }): JSX.Element {
   )
 }
 
-function Header({ data }: { data: DomainAnalysis }): JSX.Element {
+function Header({ data, fromAllAnswers }: DomainAnalysisView): JSX.Element {
   return (
-    <div className="flex items-start justify-between gap-3">
+    <div className="flex flex-wrap items-start justify-between gap-x-3 gap-y-2">
       <div>
         <h2
           id="overview-domains-heading"
@@ -39,7 +41,9 @@ function Header({ data }: { data: DomainAnalysis }): JSX.Element {
           <InfoTip text={HELP} />
         </h2>
         <p className="mt-0.5 text-[12.5px] text-[var(--cat-ink-3)]">
-          What kind of sites are cited in AI answers that name you
+          {fromAllAnswers
+            ? 'No AI answer names you yet, so these are the sites AI cites for your prompts'
+            : 'What kind of sites are cited in AI answers that name you'}
         </p>
       </div>
       <div className="flex shrink-0 flex-wrap items-center justify-end gap-2">
@@ -63,13 +67,13 @@ export function DomainAnalysisCard({ view }: { view: DomainAnalysisView }): JSX.
       aria-labelledby="overview-domains-heading"
       className="flex min-w-0 flex-col gap-5 rounded-2xl border border-[var(--cat-card-border)] bg-[var(--cat-card)] p-5"
     >
-      <Header data={data} />
+      <Header {...view} />
       <DataState
         isLoading={view.isLoading}
         isError={view.isError}
         isEmpty={data.categories.length === 0 && data.pending === 0}
         emptyTitle="No cited sites yet"
-        emptyHint="Sites appear once AI names you in an answer and cites its sources."
+        emptyHint="Sites appear once AI answers your prompts and cites its sources."
       >
         <div className="flex flex-col items-center gap-6">
           <CategoryDonut rows={data.categories} total={data.total} />

@@ -40,7 +40,15 @@ describe('domainAnalysis', () => {
 describe('isDomainCategory', () => {
   it('accepts only the thirteen source types', () => {
     expect(Object.keys(DOMAIN_CATEGORIES)).toHaveLength(13)
-    for (const key of ['brand', 'reviews', 'directories', 'research', 'video', 'institutional']) {
+    for (const key of [
+      'brand',
+      'competitors',
+      'reviews',
+      'directories',
+      'research',
+      'video',
+      'institutional',
+    ]) {
       expect(isDomainCategory(key)).toBe(true)
     }
     for (const old of ['encyclopedia', 'education', 'unclassified', 'toString']) {

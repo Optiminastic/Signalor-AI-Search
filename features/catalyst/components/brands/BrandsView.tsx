@@ -1,6 +1,5 @@
 'use client'
 
-import { useRouter } from 'next/navigation'
 import { useState } from 'react'
 
 import { CONTROL_RING, SEARCH_FIELD } from '@/features/catalyst/components/control-styles'
@@ -8,9 +7,8 @@ import { DataState } from '@/features/catalyst/components/DataState'
 import { PrimaryButton } from '@/features/catalyst/components/PrimaryButton'
 import { useBrandCapacity, type BrandCapacity } from '@/hooks/useBrandCapacity'
 import { useBrands } from '@/hooks/useBrands'
+import { useNewBrand } from '@/hooks/useNewBrand'
 import { LayoutGrid, List, Plus, Search } from '@/lib/icons'
-import { routes } from '@/lib/routes'
-import { clearWizardProgress } from '@/stores/useOnboardingWizardStore'
 
 import { BrandCard } from './BrandCard'
 import { BrandsTable } from './BrandsTable'
@@ -99,13 +97,11 @@ function capacityLabel(count: number, capacity: BrandCapacity | undefined): stri
 function BrandsHeader({
   count,
   capacity,
-  onNew,
 }: {
   count: number
   capacity: BrandCapacity | undefined
-  onNew: () => void
 }): JSX.Element {
-  const atLimit = capacity ? !capacity.canCreate : false
+  const { start, blockedReason } = useNewBrand()
   return (
     <header className="mb-5 flex items-start justify-between gap-3">
       <div>
@@ -114,10 +110,10 @@ function BrandsHeader({
       </div>
       <PrimaryButton
         icon={Plus}
-        onClick={onNew}
-        disabled={atLimit}
-        className={atLimit ? 'cursor-not-allowed opacity-50' : ''}
-        title={atLimit ? 'You have used every brand slot on your plan.' : undefined}
+        onClick={start}
+        disabled={!!blockedReason}
+        className={blockedReason ? 'cursor-not-allowed opacity-50' : ''}
+        title={blockedReason}
       >
         New brand
       </PrimaryButton>
@@ -128,7 +124,6 @@ function BrandsHeader({
 export function BrandsView(): JSX.Element {
   const [view, setView] = useState<View>('table')
   const [query, setQuery] = useState('')
-  const router = useRouter()
   const { data, isLoading, isError } = useBrands()
   const { data: capacity } = useBrandCapacity()
 
@@ -138,15 +133,7 @@ export function BrandsView(): JSX.Element {
 
   return (
     <div className="w-full">
-      <BrandsHeader
-        count={all.length}
-        capacity={capacity}
-        onNew={() => {
-          // A new brand starts a fresh wizard, not an abandoned one from this tab.
-          clearWizardProgress()
-          router.push(routes.newBrand)
-        }}
-      />
+      <BrandsHeader count={all.length} capacity={capacity} />
       <Toolbar view={view} setView={setView} query={query} setQuery={setQuery} />
 
       <DataState

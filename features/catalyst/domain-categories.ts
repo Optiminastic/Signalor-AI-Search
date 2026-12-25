@@ -5,11 +5,14 @@
  */
 /**
  * The source types the backend classifies cited sites into; keep in sync with the
- * backend's `DomainCategory`. Each keeps its own colour wherever it appears (colour follows
+ * backend's `services/domain_categories.py`. Each keeps its own colour wherever it appears (colour follows
  * the type, never its rank). Colours are theme tokens (`--cat-src-*` in globals.css).
  */
 export const DOMAIN_CATEGORIES = {
-  brand: { label: 'Brand (Owned)', color: 'var(--cat-src-brand)' },
+  /** Any company's own site, the user's included. */
+  brand: { label: 'Brand', color: 'var(--cat-src-brand)' },
+  /** Only the competitors the user tracks. */
+  competitors: { label: 'Competitors', color: 'var(--cat-src-competitors)' },
   reviews: { label: 'Review Platforms', color: 'var(--cat-src-reviews)' },
   marketplaces: { label: 'Marketplaces & App Stores', color: 'var(--cat-src-marketplaces)' },
   directories: { label: 'Directories & Listings', color: 'var(--cat-src-directories)' },
@@ -24,7 +27,6 @@ export const DOMAIN_CATEGORIES = {
     label: 'Institutional, Edu, Gov & Reference',
     color: 'var(--cat-src-institutional)',
   },
-  vendors: { label: 'Competitors & Vendors', color: 'var(--cat-src-vendors)' },
 } as const
 
 export type DomainCategory = keyof typeof DOMAIN_CATEGORIES

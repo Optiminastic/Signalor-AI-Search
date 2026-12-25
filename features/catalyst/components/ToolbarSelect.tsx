@@ -16,12 +16,12 @@ export function ToolbarSelect<T extends string>({
   onChange,
 }: ToolbarSelectProps<T>): JSX.Element {
   return (
-    <span className="relative inline-flex">
+    <span className="relative inline-flex max-w-full">
       <select
         aria-label={label}
         value={value}
         onChange={e => onChange(e.target.value as T)}
-        className={`${PLAN_OUTLINE_BUTTON} cursor-pointer appearance-none pr-8`}
+        className={`${PLAN_OUTLINE_BUTTON} max-w-full cursor-pointer appearance-none truncate pr-8`}
       >
         {options.map(o => (
           <option key={o.value} value={o.value}>

@@ -107,7 +107,7 @@ function ChangesPage({ rows, hasPrevious, page, onPage }: ChangesPageProps): JSX
   const pageRows = rows.slice(from, from + CHANGES_SHOWN)
   return (
     <>
-      <div className="overflow-x-auto">
+      <div className="@container">
         <CitationChangesTable rows={pageRows} hasPrevious={hasPrevious} rankFrom={from + 1} />
       </div>
       <PageFooter

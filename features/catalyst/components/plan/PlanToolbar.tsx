@@ -80,7 +80,7 @@ export function PlanToolbar(p: PlanToolbarProps): JSX.Element {
           />
         )}
       </div>
-      <div className="flex items-center gap-2">
+      <div className="flex flex-wrap items-center gap-2">
         <ClientEmailField value={p.clientEmail} onChange={p.onClientEmail} />
         <ImportButton onImport={p.onImport} />
         <button type="button" className={PLAN_OUTLINE_BUTTON} onClick={p.onExport}>

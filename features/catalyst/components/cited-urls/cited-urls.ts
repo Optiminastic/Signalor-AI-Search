@@ -33,6 +33,20 @@ export function filterRows(rows: CitedUrl[], kind: KindFilter, status: StatusFil
   )
 }
 
+/** Rows whose site, title or address holds the text. A pasted link works too. */
+export function searchRows(rows: CitedUrl[], query: string): CitedUrl[] {
+  const text = query
+    .trim()
+    .toLowerCase()
+    .replace(/^https?:\/\//, '')
+    .replace(/^www\./, '')
+    .replace(/\/$/, '')
+  if (!text) return rows
+  return rows.filter(r =>
+    [`${r.domain}${pagePath(r.url)}`, r.title].some(value => value.toLowerCase().includes(text)),
+  )
+}
+
 /** How many rows each kind tab holds. */
 export function kindCounts(rows: CitedUrl[]): Record<KindFilter, number> {
   const count = (kind: CitedUrl['kind']): number => rows.filter(r => r.kind === kind).length

@@ -131,7 +131,7 @@ export const DEMO_DOMAINS: CitedDomain[] = [
   { domain: 'g2.com', citations: 18, category: 'reviews' },
   { domain: 'signalor.ai', citations: 12, category: 'brand' },
   { domain: 'capterra.com', citations: 11, category: 'reviews' },
-  { domain: 'tryprofound.com', citations: 9, category: 'vendors' },
+  { domain: 'tryprofound.com', citations: 9, category: 'competitors' },
   { domain: 'reddit.com', citations: 16, category: 'forums' },
   { domain: 'youtube.com', citations: 10, category: 'video' },
   { domain: 'linkedin.com', citations: 9, category: 'social' },

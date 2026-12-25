@@ -32,6 +32,16 @@ describe('DomainAnalysisCard', () => {
     expect(html).toMatch(/Classifying (<!-- -->)?1(<!-- -->)? (<!-- -->)?site/)
   })
 
+  it('says so when the sites come from answers that do not name the brand', () => {
+    const all = renderToStaticMarkup(
+      <DomainAnalysisCard
+        view={{ data: domainAnalysis(DEMO_DOMAINS), fromAllAnswers: true, ...ready }}
+      />,
+    )
+    expect(all).toContain('No AI answer names you yet')
+    expect(html).not.toContain('No AI answer names you yet')
+  })
+
   it('shows an empty state before any cited sites', () => {
     const empty = renderToStaticMarkup(
       <DomainAnalysisCard view={{ data: domainAnalysis([]), ...ready }} />,

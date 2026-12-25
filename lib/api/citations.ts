@@ -20,6 +20,13 @@ export const citationsSchema = z.object({
     )
     .optional()
     .default([]),
+  /** Every site cited in the analysis before this one; null when there is none. */
+  previous: z
+    .object({
+      total_citations: z.number(),
+      domains: z.array(z.object({ domain: z.string(), total: z.number() })),
+    })
+    .nullish(),
 })
 export type Citations = z.infer<typeof citationsSchema>
 

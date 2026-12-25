@@ -49,7 +49,7 @@ function BoardBody({ board, title, onOpen }: BodyProps): JSX.Element {
   const showPanel = board.panelOpen && board.selected !== null
   return (
     <div
-      className={`grid items-start gap-4 ${showPanel ? 'xl:grid-cols-[minmax(0,1fr)_320px]' : ''}`}
+      className={`grid grid-cols-[minmax(0,1fr)] items-start gap-4 ${showPanel ? 'xl:grid-cols-[minmax(0,1fr)_320px]' : ''}`}
     >
       <CalendarGrid
         weeks={board.weeks}

@@ -3,7 +3,7 @@
  * compared with the analysis before. Pure: no React.
  */
 import { isDomainCategory, type DomainCategory } from '@/features/catalyst/domain-categories'
-import type { CitationStats } from '@/hooks/useCitations'
+import type { CitationStats, PreviousCitations } from '@/hooks/useCitations'
 
 export type ChangeStatus = 'new' | 'increased' | 'decreased' | 'stable'
 export type ChangeTab = 'top' | ChangeStatus
@@ -43,7 +43,7 @@ function statusOf(change: number | null): ChangeStatus {
 /** Every source cited now, with its share then and now, biggest first. */
 export function citationChanges(
   current: CitationStats,
-  previous: CitationStats | undefined,
+  previous: PreviousCitations | undefined,
 ): ChangeRow[] {
   const before = new Map(
     (previous?.domains ?? []).map(d => [d.domain, shareOf(d.total, previous?.total ?? 0)]),
@@ -81,9 +81,14 @@ export function domainTypes(domains: { domain: string; category: string | null }
   return types
 }
 
+/** One site's type, when it is known. */
+export function typeOf(types: DomainTypes, domain: string): DomainCategory | undefined {
+  return types.get(bareDomain(domain))
+}
+
 /** The same rows, each with its site type when known. */
 export function withTypes(rows: ChangeRow[], types: DomainTypes): ChangeRow[] {
-  return rows.map(r => ({ ...r, category: types.get(bareDomain(r.domain)) }))
+  return rows.map(r => ({ ...r, category: typeOf(types, r.domain) }))
 }
 
 /** The rows for a tab: all by share for "top", else that status, biggest move first. */

@@ -161,7 +161,7 @@ export function PagePicker({ state }: PagePickerProps): JSX.Element {
   return (
     <div
       ref={ref}
-      className="relative flex h-[38px] min-w-0 flex-1 items-center rounded-lg border border-[var(--cat-control-border)] bg-[var(--cat-card)] focus-within:border-[#e04a3d] focus-within:ring-2 focus-within:ring-[#e04a3d]/15"
+      className="relative flex h-[38px] min-w-[min(100%,240px)] flex-1 items-center rounded-lg border border-[var(--cat-control-border)] bg-[var(--cat-card)] focus-within:border-[#e04a3d] focus-within:ring-2 focus-within:ring-[#e04a3d]/15"
     >
       <Trigger
         label={labelOf(

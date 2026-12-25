@@ -82,8 +82,8 @@ interface OverviewData {
   /** True when the numbers are sample data. */
   isDemo: boolean
   /**
-   * False while the Site Audit (and its history) still loads: the chart row's layout
-   * depends on it, so the page waits instead of drawing one layout and swapping.
+   * False while the Site Audit (and its history) still loads: the pillars row
+   * waits for it instead of showing "no scores yet" and then filling in.
    */
   layoutReady: boolean
 }
@@ -199,7 +199,7 @@ export function useOverviewData(range: number): OverviewData {
   // Same run slug as the Prompts page, so both share one cached query and agree.
   const { slug } = useActiveProject()
   const tracked = usePrompts(slug)
-  const changes = useCitationChanges(slug, runs)
+  const changes = useCitationChanges(slug)
   const domains = useDomainAnalysis(slug)
   const types = useDomainTypes(slug)
   const siteAudit = useSiteAudit(slug)

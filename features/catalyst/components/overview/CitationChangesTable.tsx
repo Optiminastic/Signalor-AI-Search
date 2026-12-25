@@ -1,8 +1,8 @@
 import { TickBar } from '@/features/catalyst/components/brands/BrandBits'
 import { BrandFavicon } from '@/features/catalyst/components/competitors/BrandFavicon'
 import { ChangeStatusBadge } from '@/features/catalyst/components/overview/ChangeStatusBadge'
+import { DomainTypeLabel } from '@/features/catalyst/components/overview/DomainTypeLabel'
 import { overviewColor } from '@/features/catalyst/constants'
-import { DOMAIN_CATEGORIES } from '@/features/catalyst/domain-categories'
 import { formatShare } from '@/features/catalyst/format-share'
 import type { ChangeRow } from '@/features/catalyst/overview-citation-changes'
 
@@ -15,6 +15,17 @@ const YOU = overviewColor(0)
 const OTHERS = '#a1a1aa'
 const TH = 'px-3 py-2.5 text-left text-[11.5px] font-medium text-[var(--cat-ink-3)]'
 const TD = 'px-3 py-2.5'
+/**
+ * Columns follow the card's own width (`@container`), not the window's: beside Domain
+ * analysis the card is narrow on wide screens too. The source always keeps its room;
+ * status (the change says the same), then rank, share (the change shows it too) and
+ * coverage give way first.
+ */
+const RANK = 'hidden w-10 @lg:table-cell'
+const STATUS = 'hidden w-[112px] @3xl:table-cell'
+const shareColumn = (hasPrevious: boolean): string =>
+  `${hasPrevious ? 'hidden @lg:table-cell' : ''} w-[84px] @4xl:w-[210px]`
+const COVERAGE = 'hidden w-[96px] @lg:table-cell'
 
 const UP = 'text-[#15803d] dark:text-[#4ade80]'
 const DOWN = 'text-[#c13b2f] dark:text-[#f87171]'
@@ -33,18 +44,21 @@ function Chip({ children, tone }: { children: string; tone: 'you' | 'neutral' })
 
 /** "Marketplaces & reviews · 53 citations"; the dot is the type's colour in Domain analysis. */
 function SourceMeta({ row }: { row: ChangeRow }): JSX.Element {
-  const type = row.category ? DOMAIN_CATEGORIES[row.category] : null
   return (
-    <span className="flex min-w-0 items-center gap-1.5 text-[11.5px] text-[var(--cat-ink-3)] tabular-nums">
-      {type ? (
+    <span className="flex min-w-0 flex-wrap items-center gap-x-1.5 text-[11.5px] text-[var(--cat-ink-3)] tabular-nums">
+      {row.category ? (
         <>
-          <span className="size-2 shrink-0 rounded-[2px]" style={{ background: type.color }} />
-          <span className="truncate text-[var(--cat-ink-2)]">{type.label}</span>
-          <span aria-hidden>·</span>
+          <DomainTypeLabel category={row.category} />
+          <span aria-hidden className="hidden @3xl:inline">
+            ·
+          </span>
         </>
       ) : null}
-      <span className="shrink-0">
+      <span>
         {row.count} {row.count === 1 ? 'citation' : 'citations'}
+        {row.coverage !== null && (
+          <span className="@lg:hidden"> · {formatShare(row.coverage)} coverage</span>
+        )}
       </span>
     </span>
   )
@@ -53,7 +67,7 @@ function SourceMeta({ row }: { row: ChangeRow }): JSX.Element {
 /** Logo, domain with a you/competitor chip, then its site type and citation count. */
 function SourceCell({ row }: { row: ChangeRow }): JSX.Element {
   return (
-    <span className="flex min-w-0 items-center gap-3">
+    <span className="flex min-w-0 items-center gap-2 @lg:gap-3">
       <BrandFavicon
         domain={row.domain}
         name={row.domain}
@@ -61,10 +75,12 @@ function SourceCell({ row }: { row: ChangeRow }): JSX.Element {
         size={LOGO}
       />
       <span className="min-w-0">
-        <span className="flex min-w-0 items-center gap-2">
+        <span className="flex min-w-0 flex-wrap items-center gap-x-2 @lg:flex-nowrap">
           <span className="truncate font-medium text-[var(--cat-ink)]">{row.domain}</span>
           {row.isBrand && <Chip tone="you">You</Chip>}
-          {row.isCompetitor && <Chip tone="neutral">Competitor</Chip>}
+          {row.isCompetitor && row.category !== 'competitors' && (
+            <Chip tone="neutral">Competitor</Chip>
+          )}
         </span>
         <SourceMeta row={row} />
       </span>
@@ -76,7 +92,7 @@ function SourceCell({ row }: { row: ChangeRow }): JSX.Element {
 function ShareCell({ row, top }: { row: ChangeRow; top: number }): JSX.Element {
   return (
     <span className="flex items-center justify-end gap-3">
-      <span className="hidden lg:block">
+      <span className="hidden @4xl:block">
         <TickBar
           value={top > 0 ? Math.round((row.share / top) * 100) : 0}
           ticks={TICKS}
@@ -101,7 +117,12 @@ function changeLook(change: number): { tone: string; sign: string } {
 /** Where the share was, where it is, and the move in points. */
 function ChangeCell({ row }: { row: ChangeRow }): JSX.Element {
   if (row.previousShare === null || row.change === null) {
-    return <span className="text-[12px] text-[var(--cat-ink-3)]">Not cited before</span>
+    return (
+      <span className="flex flex-col items-end text-[12px] leading-tight text-[var(--cat-ink-3)]">
+        Not cited before
+        <span className="text-[11px] tabular-nums @lg:hidden">Now {row.share}%</span>
+      </span>
+    )
   }
   const { tone, sign } = changeLook(row.change)
   return (
@@ -126,19 +147,25 @@ interface RowProps {
 function Row({ row, rank, top, hasPrevious }: RowProps): JSX.Element {
   return (
     <tr className="border-t border-[var(--cat-card-border)] text-[13px]">
-      <td className={`${TD} w-10 text-[12px] text-[var(--cat-ink-3)] tabular-nums`}>{rank}</td>
+      <td className={`${TD} ${RANK} text-[12px] text-[var(--cat-ink-3)] tabular-nums`}>{rank}</td>
       <td className={`${TD} max-w-0`}>
         <SourceCell row={row} />
       </td>
-      <td className={TD}>
+      <td className={`${TD} ${shareColumn(hasPrevious)}`}>
         <ShareCell row={row} top={top} />
       </td>
-      <td className={`${TD} text-right`}>{hasPrevious && <ChangeCell row={row} />}</td>
-      <td className={`${TD} text-right`}>
-        {hasPrevious && <ChangeStatusBadge status={row.status} />}
-      </td>
+      {hasPrevious && (
+        <>
+          <td className={`${TD} text-right`}>
+            <ChangeCell row={row} />
+          </td>
+          <td className={`${TD} ${STATUS} text-right`}>
+            <ChangeStatusBadge status={row.status} />
+          </td>
+        </>
+      )}
       <td
-        className={`${TD} text-right font-semibold text-[var(--cat-ink)] tabular-nums`}
+        className={`${TD} ${COVERAGE} text-right font-semibold text-[var(--cat-ink)] tabular-nums`}
         title="Share of AI answers that cite this source at least once"
       >
         {row.coverage === null ? '—' : formatShare(row.coverage)}
@@ -147,7 +174,7 @@ function Row({ row, rank, top, hasPrevious }: RowProps): JSX.Element {
   )
 }
 
-/** The sources table: source, share meter, before → now, and status. */
+/** The sources table: source, share meter, before → now, status and coverage. Needs a `@container`. */
 export function CitationChangesTable({
   rows,
   hasPrevious,
@@ -161,15 +188,19 @@ export function CitationChangesTable({
 }): JSX.Element {
   const top = Math.max(0, ...rows.map(r => r.share))
   return (
-    <table className="w-full min-w-[680px] table-fixed">
+    <table className="w-full table-fixed">
       <thead>
         <tr>
-          <th className={`${TH} w-10`}>#</th>
+          <th className={`${TH} ${RANK}`}>#</th>
           <th className={TH}>Source</th>
-          <th className={`${TH} w-[64px] text-right lg:w-[220px]`}>Share of citations</th>
-          <th className={`${TH} w-[130px] text-right`}>Change</th>
-          <th className={`${TH} w-[120px] text-right`}>Status</th>
-          <th className={`${TH} w-[130px] text-right`}>Domain coverage</th>
+          <th className={`${TH} ${shareColumn(hasPrevious)} text-right`}>Share of citations</th>
+          {hasPrevious && (
+            <>
+              <th className={`${TH} w-[112px] text-right`}>Change</th>
+              <th className={`${TH} ${STATUS} text-right`}>Status</th>
+            </>
+          )}
+          <th className={`${TH} ${COVERAGE} text-right`}>Domain coverage</th>
         </tr>
       </thead>
       <tbody>

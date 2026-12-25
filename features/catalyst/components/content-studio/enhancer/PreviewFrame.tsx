@@ -38,7 +38,7 @@ function useScale(device: Device): { ref: React.RefObject<HTMLDivElement | null>
 
 function Dots(): JSX.Element {
   return (
-    <span className="flex shrink-0 gap-1.5" aria-hidden>
+    <span className="hidden shrink-0 gap-1.5 @md:flex" aria-hidden>
       <span className="size-2.5 rounded-full bg-[#ff5f57]" />
       <span className="size-2.5 rounded-full bg-[#febc2e]" />
       <span className="size-2.5 rounded-full bg-[#28c840]" />
@@ -50,10 +50,10 @@ function Dots(): JSX.Element {
 export function PreviewFrame({ host, device, onDevice, children }: PreviewFrameProps): JSX.Element {
   const { ref, scale } = useScale(device)
   return (
-    <div className="flex h-full min-h-0 flex-col overflow-hidden rounded-xl border border-[var(--cat-card-border)] bg-[var(--cat-card)]">
+    <div className="@container flex h-full min-h-0 flex-col overflow-hidden rounded-xl border border-[var(--cat-card-border)] bg-[var(--cat-card)]">
       <div className="flex items-center gap-3 border-b border-[var(--cat-border-soft)] px-3.5 py-2">
         <Dots />
-        <span className="mx-auto flex h-7 max-w-[60%] min-w-0 flex-1 items-center justify-center gap-1.5 rounded-md bg-[var(--cat-hover)] px-3 text-[12px] text-[var(--cat-ink-2)]">
+        <span className="mx-auto flex h-7 min-w-0 flex-1 items-center justify-center gap-1.5 rounded-md bg-[var(--cat-hover)] px-2 text-[12px] text-[var(--cat-ink-2)] @md:max-w-[60%]">
           <Lock size={11} className="shrink-0 text-[var(--cat-ink-3)]" />
           <span className="truncate">{host}</span>
         </span>

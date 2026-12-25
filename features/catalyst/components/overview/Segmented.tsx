@@ -30,7 +30,7 @@ function OptionButton<T extends string | number>({
       role="radio"
       aria-checked={on}
       onClick={onSelect}
-      className={`inline-flex h-7 items-center gap-1.5 rounded-md px-3 text-[12.5px] font-medium transition-colors ${
+      className={`inline-flex h-7 shrink-0 items-center gap-1.5 rounded-md px-3 text-[12.5px] font-medium transition-colors ${
         on
           ? 'bg-[var(--cat-card)] text-[var(--cat-ink)] shadow-sm ring-1 ring-[var(--cat-border)]'
           : 'text-[var(--cat-ink-3)] hover:text-[var(--cat-ink)]'
@@ -52,7 +52,7 @@ function OptionButton<T extends string | number>({
   )
 }
 
-/** A pill group on a soft track; the chosen option sits on a white pill. */
+/** A pill group on a soft track; the chosen option sits on a white pill. Scrolls sideways when too wide. */
 export function Segmented<T extends string | number>({
   options,
   value,
@@ -63,7 +63,7 @@ export function Segmented<T extends string | number>({
     <div
       role="radiogroup"
       aria-label={label}
-      className="inline-flex rounded-lg bg-[var(--cat-track)] p-1"
+      className="inline-flex max-w-full overflow-x-auto rounded-lg bg-[var(--cat-track)] p-1 [scrollbar-width:none]"
     >
       {options.map(option => {
         const on = option.value === value

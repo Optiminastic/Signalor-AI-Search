@@ -14,6 +14,12 @@ export interface CitationDomain {
   url: string
 }
 
+/** Citations per site in the analysis before. */
+export interface PreviousCitations {
+  total: number
+  domains: { domain: string; total: number }[]
+}
+
 export interface CitationStats {
   total: number
   brand: number
@@ -21,6 +27,8 @@ export interface CitationStats {
   other: number
   brandPct: number
   domains: CitationDomain[]
+  /** Undefined when there is no analysis before this one. */
+  previous?: PreviousCitations
 }
 
 interface UseCitationsResult {
@@ -52,6 +60,9 @@ export function useCitations(slug: string | undefined): UseCitationsResult {
           isCompetitor: d.is_competitor,
           url: d.sample_url,
         })),
+        previous: c.previous
+          ? { total: c.previous.total_citations, domains: c.previous.domains }
+          : undefined,
       }
     },
   })

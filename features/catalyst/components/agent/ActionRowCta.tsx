@@ -39,7 +39,7 @@ function enhancerLabel(action: AgentAction): string {
 
 /** The CTA column is wider on On-site rows, which carry the auto-fix and DFY buttons. */
 export function ctaWidth(group: string): string {
-  return group === 'On-site' ? 'w-[300px]' : 'w-[104px]'
+  return group === 'On-site' ? 'md:w-[300px]' : 'md:w-[104px]'
 }
 
 /**

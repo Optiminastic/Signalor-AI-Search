@@ -26,7 +26,7 @@ const GHOST =
 function NewButton({ tab, disabled, onOpen }: NewButtonProps): JSX.Element {
   const isArticles = tab === 'articles'
   return (
-    <div className="flex items-center gap-2">
+    <div className="flex flex-wrap items-center gap-2">
       {isArticles ? (
         <>
           <button
