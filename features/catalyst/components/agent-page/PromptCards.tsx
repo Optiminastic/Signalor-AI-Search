@@ -3,18 +3,22 @@
 import Link from 'next/link'
 
 import { useAgentUi } from '@/features/catalyst/components/agent-page/AgentUiContext'
+import { TAB_ICONS } from '@/features/catalyst/components/agent-page/BoardTabs'
 import { ConnectPromptCard } from '@/features/catalyst/components/agent-page/ConnectPromptCard'
 import {
   promptsToShow,
   shortcutTarget,
 } from '@/features/catalyst/components/agent-page/prompt-cards'
 import {
+  BUTTON_ICON,
   PROMPT_BUTTON,
   PROMPT_CARD,
+  PROMPT_ICON,
   PROMPT_TEXT,
+  PROMPT_TITLE,
 } from '@/features/catalyst/components/agent-page/prompt-styles'
 import type { OwnerPrompt, QuestionPrompt, ShortcutPrompt } from '@/lib/api/agent-mode-cards'
-import { ArrowUpRight } from '@/lib/icons'
+import { ArrowRight, ArrowUpRight, Compass, CornerDownRight, HelpCircle } from '@/lib/icons'
 
 interface PromptCardsProps {
   prompts: OwnerPrompt[]
@@ -24,24 +28,30 @@ interface PromptCardsProps {
   asked: string | null
 }
 
-/** A button to the one screen where the owner's next step is. */
+/** A button to the one screen where the owner's next step is, with that screen's own icon. */
 function ShortcutCard({ prompt }: { prompt: ShortcutPrompt }): JSX.Element | null {
   const { orgSlug, setTab } = useAgentUi()
   const target = shortcutTarget(prompt, orgSlug)
   if (!target) return null
+  const Icon = 'tab' in target ? TAB_ICONS[target.tab] : Compass
   return (
     <div className={PROMPT_CARD}>
-      <span className={`${PROMPT_TEXT} min-w-0 flex-1 basis-48`}>
-        {prompt.text || `Your next step is in ${prompt.label}.`}
+      <span className={PROMPT_ICON}>
+        <Icon size={16} strokeWidth={2} aria-hidden />
+      </span>
+      <span className="min-w-0 flex-1 basis-48">
+        <span className={PROMPT_TITLE}>{prompt.label}</span>
+        <span className={PROMPT_TEXT}>{prompt.text || 'Your next step is here.'}</span>
       </span>
       {'tab' in target ? (
         <button type="button" onClick={() => setTab(target.tab)} className={PROMPT_BUTTON}>
-          Open {prompt.label}
+          Open
+          <ArrowRight {...BUTTON_ICON} />
         </button>
       ) : (
         <Link href={target.href} className={PROMPT_BUTTON}>
-          Open {prompt.label}
-          <ArrowUpRight size={13} strokeWidth={2.2} aria-hidden />
+          Open
+          <ArrowUpRight {...BUTTON_ICON} />
         </Link>
       )}
     </div>
@@ -58,7 +68,26 @@ function QuestionCard({ prompt, latest }: QuestionCardProps): JSX.Element {
   const { ask } = useAgentUi()
   const open = latest && ask !== null
   return (
-    <div role="group" aria-label={prompt.text} className="flex flex-wrap gap-2">
+    <div role="group" aria-label={prompt.text} className="flex flex-col gap-2">
+      <p className="flex items-center gap-1.5 text-[12px] text-[var(--cat-ink-3)]">
+        <HelpCircle size={13} strokeWidth={2} aria-hidden className="shrink-0" />
+        Pick one to answer
+      </p>
+      <QuestionOptions prompt={prompt} open={open} />
+    </div>
+  )
+}
+
+interface QuestionOptionsProps {
+  prompt: QuestionPrompt
+  /** False once the conversation moved on, or for someone who can only read. */
+  open: boolean
+}
+
+function QuestionOptions({ prompt, open }: QuestionOptionsProps): JSX.Element {
+  const { ask } = useAgentUi()
+  return (
+    <div className="flex flex-wrap gap-2">
       {prompt.options.map(option => (
         <button
           key={option}
@@ -67,6 +96,7 @@ function QuestionCard({ prompt, latest }: QuestionCardProps): JSX.Element {
           onClick={() => ask?.(option)}
           className={PROMPT_BUTTON}
         >
+          <CornerDownRight {...BUTTON_ICON} className="text-[var(--cat-ink-3)]" />
           {option}
         </button>
       ))}

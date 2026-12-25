@@ -33,6 +33,8 @@ export const chatMessageSchema = z
         write: z.boolean(),
         ok: z.boolean().catch(true),
         stat: z.string().optional(),
+        /** The connected app this step worked with ("notion"), for its logo. */
+        app: z.string().optional().catch(undefined),
         task_ids: z.array(z.number()).optional(),
         // A card that does not match a known shape is dropped; the reply still shows.
         card: dashboardCardSchema.optional().catch(undefined),
@@ -55,7 +57,7 @@ export const chatMessageSchema = z
     /** Tools the agent used for this reply, in order (for the live activity canvas). */
     tools: m.tool_trace.map(t => t.tool),
     /** Every tool call, in order, with whether it worked (shown live while pending). */
-    steps: m.tool_trace.map(t => ({ tool: t.tool, ok: t.ok })),
+    steps: m.tool_trace.map(t => ({ tool: t.tool, ok: t.ok, app: t.app })),
     /** Headlines from the tools ("scanned 1,240 citations"), first one shown beside the tool count. */
     stats: m.tool_trace.flatMap(t => (t.stat ? [t.stat] : [])),
     durationMs: m.duration_ms,

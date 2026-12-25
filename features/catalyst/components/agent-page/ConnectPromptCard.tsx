@@ -1,27 +1,33 @@
 'use client'
 
-import Link from 'next/link'
 import { useState } from 'react'
 
 import {
   useAgentAccess,
   useAgentUi,
 } from '@/features/catalyst/components/agent-page/AgentUiContext'
-import { dashboardIntegrationsHref } from '@/features/catalyst/components/agent-page/prompt-cards'
 import {
+  dashboardIntegrationsHref,
+  toolLogo,
+} from '@/features/catalyst/components/agent-page/prompt-cards'
+import {
+  BUTTON_ICON,
   PROMPT_BUTTON,
   PROMPT_CARD,
   PROMPT_ICON,
+  PROMPT_LOGO,
   PROMPT_QUIET,
   PROMPT_TEXT,
   PROMPT_TITLE,
 } from '@/features/catalyst/components/agent-page/prompt-styles'
+import { PrimaryButton } from '@/features/catalyst/components/PrimaryButton'
 import { useMoreApps } from '@/hooks/useMoreApps'
 import type { ConnectPrompt } from '@/lib/api/agent-mode-cards'
-import { ArrowUpRight, Check, Plug } from '@/lib/icons'
+import { Check, Link2, Plug, RotateCw } from '@/lib/icons'
 
 /** After the sign-in opens in another tab, look this often for the connection to land. */
 const WAITING_REFRESH_MS = 4_000
+const LOGO_PX = 18
 
 interface ConnectPromptCardProps {
   prompt: ConnectPrompt
@@ -44,6 +50,7 @@ function Connected({ asked }: { asked: string | null }): JSX.Element {
       </span>
       {ask && asked && (
         <button type="button" onClick={() => ask(asked)} className={PROMPT_BUTTON}>
+          <RotateCw {...BUTTON_ICON} />
           Ask again
         </button>
       )}
@@ -51,9 +58,9 @@ function Connected({ asked }: { asked: string | null }): JSX.Element {
   )
 }
 
-function connectLabel(name: string, busy: boolean, started: boolean): string {
+function connectLabel(busy: boolean, started: boolean): string {
   if (busy) return 'Opening…'
-  return started ? 'Open sign-in again' : `Connect ${name}`
+  return started ? 'Open sign-in again' : 'Connect'
 }
 
 /** One app with its own sign-in: opens it in a new tab and watches for the connection. */
@@ -74,9 +81,14 @@ function AppConnect({ prompt, asked, canConnect }: AppConnectProps): JSX.Element
   }
   return (
     <>
-      <button type="button" disabled={busy} onClick={start} className={PROMPT_BUTTON}>
-        {connectLabel(prompt.name, busy, started)}
-      </button>
+      <PrimaryButton
+        icon={Plug}
+        disabled={busy}
+        onClick={start}
+        aria-label={`Connect ${prompt.name}`}
+      >
+        {connectLabel(busy, started)}
+      </PrimaryButton>
       {/* Only after a click: a list that could not load is not the owner's problem to read. */}
       {started && apps.error && (
         <p role="alert" className="basis-full text-[12px] text-[var(--cat-ink-2)]">
@@ -90,18 +102,41 @@ function AppConnect({ prompt, asked, canConnect }: AppConnectProps): JSX.Element
 /** A tool connected on a screen of ours: take the owner there. */
 function PlaceConnect({ prompt }: { prompt: ConnectPrompt }): JSX.Element {
   const { orgSlug, setTab } = useAgentUi()
-  if (prompt.via === 'dashboard') {
+  // A plain navigation for the dashboard's page: no router hook, so the card also renders
+  // outside the app shell (tests, previews).
+  const open = (): void => {
+    if (prompt.via === 'dashboard') window.location.assign(dashboardIntegrationsHref(orgSlug))
+    else setTab('integrations')
+  }
+  return (
+    <PrimaryButton icon={Link2} onClick={open} aria-label={`Connect ${prompt.name}`}>
+      Connect
+    </PrimaryButton>
+  )
+}
+
+/** The tool's own logo, or a plug when we have none. */
+function ToolMark({ prompt }: { prompt: ConnectPrompt }): JSX.Element {
+  const logo = toolLogo(prompt)
+  if (!logo) {
     return (
-      <Link href={dashboardIntegrationsHref(orgSlug)} className={PROMPT_BUTTON}>
-        Connect {prompt.name}
-        <ArrowUpRight size={13} strokeWidth={2.2} aria-hidden />
-      </Link>
+      <span className={PROMPT_ICON}>
+        <Plug size={16} strokeWidth={2} aria-hidden />
+      </span>
     )
   }
   return (
-    <button type="button" onClick={() => setTab('integrations')} className={PROMPT_BUTTON}>
-      Connect {prompt.name}
-    </button>
+    <span className={PROMPT_LOGO}>
+      {/* Local files and an external logo host: a plain img, like the dashboard's other logos. */}
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img
+        src={logo}
+        alt=""
+        width={LOGO_PX}
+        height={LOGO_PX}
+        className="size-[18px] object-contain"
+      />
+    </span>
   )
 }
 
@@ -110,9 +145,7 @@ export function ConnectPromptCard({ prompt, asked }: ConnectPromptCardProps): JS
   const canConnect = useAgentAccess() !== 'viewer'
   return (
     <div className={PROMPT_CARD}>
-      <span className={PROMPT_ICON}>
-        <Plug size={15} strokeWidth={2} aria-hidden />
-      </span>
+      <ToolMark prompt={prompt} />
       <span className="min-w-0 flex-1 basis-48">
         <span className={PROMPT_TITLE}>{prompt.name} is not connected</span>
         {prompt.text && <span className={PROMPT_TEXT}>{prompt.text}</span>}

@@ -76,8 +76,14 @@ export type ToolFamily =
   | 'app'
   | 'routine'
   | 'settings'
+  | 'ask'
+  | 'verify'
 
 const FAMILY: Record<string, ToolFamily> = {
+  ask_owner: 'ask',
+  offer_connect: 'ask',
+  show_shortcut: 'ask',
+  verify_reply: 'verify',
   search_web: 'web',
   search_brand_knowledge: 'knowledge',
   draft_outreach: 'write',
@@ -110,8 +116,18 @@ export function toolFamily(tool: string): ToolFamily {
   return FAMILY[tool] ?? (/^check_.*_now$/.test(tool) ? 'check' : 'read')
 }
 
+/** One tool call as the server reports it. */
+export interface RawStep {
+  tool: string
+  ok: boolean
+  /** The connected app it worked with, when it is an app tool. */
+  app?: string
+}
+
 export interface ToolStep {
   tool: string
+  /** The connected app it worked with ("notion"), for its logo. */
+  app?: string
   /** How many times in a row it ran. */
   times: number
   /** False when any of those runs did not work. */
@@ -119,16 +135,39 @@ export interface ToolStep {
 }
 
 /** The steps of a reply with repeats of the same tool in a row folded into one line. */
-export function foldSteps(steps: { tool: string; ok: boolean }[]): ToolStep[] {
+export function foldSteps(steps: RawStep[]): ToolStep[] {
   const folded: ToolStep[] = []
   for (const step of steps) {
     const last = folded[folded.length - 1]
-    if (last?.tool === step.tool) {
+    if (last?.tool === step.tool && last.app === step.app) {
       last.times += 1
       last.ok = last.ok && step.ok
     } else {
-      folded.push({ tool: step.tool, times: 1, ok: step.ok })
+      folded.push({
+        tool: step.tool,
+        times: 1,
+        ok: step.ok,
+        ...(step.app ? { app: step.app } : {}),
+      })
     }
   }
   return folded
+}
+
+/** Tools that are about one product we ship a logo for. */
+const TOOL_LOGOS: Record<string, string> = {
+  draft_outreach: '/logos/gmail.svg',
+}
+const APP_LOGOS = 'https://logos.composio.dev/api'
+const APP_KEY = /^[a-z][a-z0-9]{1,30}$/
+
+/** The logo for a step: the app it worked with, else the product the tool is about, else none. */
+export function stepLogo(step: { tool: string; app?: string }): string | null {
+  if (step.app && APP_KEY.test(step.app)) return `${APP_LOGOS}/${step.app}`
+  return TOOL_LOGOS[step.tool] ?? null
+}
+
+/** "Notion" for "notion": the app's name as a person would write it. */
+export function appName(app: string): string {
+  return app.charAt(0).toUpperCase() + app.slice(1)
 }

@@ -35,9 +35,11 @@ describe('PromptCards', () => {
   it('shows a connect button, a shortcut and the choices', () => {
     const page = html()
     expect(page).toContain('Notion is not connected')
-    expect(page).toContain('Connect Notion')
-    expect(page).toContain('Connect Gmail')
-    expect(page).toContain('Open Approvals')
+    expect(page).toContain('aria-label="Connect Notion"')
+    expect(page).toContain('aria-label="Connect Gmail"')
+    expect(page).toContain('Approvals')
+    expect(page).toContain('/logos/gmail.svg')
+    expect(page).toContain('logos.composio.dev/api/notion')
     expect(page).toContain('Outreach only')
     expect(page).not.toContain('disabled=""')
   })
@@ -49,7 +51,7 @@ describe('PromptCards', () => {
   it('lets a viewer read but not connect or answer', () => {
     const page = html({ access: 'viewer' })
     expect(page).toContain('Only the owner can connect it')
-    expect(page).not.toContain('Connect Notion')
+    expect(page).not.toContain('aria-label="Connect Notion"')
     expect(page).toContain('disabled=""')
   })
 

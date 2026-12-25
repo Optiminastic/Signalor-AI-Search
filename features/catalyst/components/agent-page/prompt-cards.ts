@@ -1,6 +1,6 @@
 import { boardTabFrom, type BoardTab } from '@/features/catalyst/components/agent-page/BoardTabs'
 import { dashboardHref } from '@/features/catalyst/components/agent-page/dashboard-cards'
-import type { OwnerPrompt, ShortcutPrompt } from '@/lib/api/agent-mode-cards'
+import type { ConnectPrompt, OwnerPrompt, ShortcutPrompt } from '@/lib/api/agent-mode-cards'
 import type { ReplyCheck } from '@/lib/api/agent-mode-chat'
 
 /** More than this under one reply reads as a menu, not a next step. */
@@ -60,4 +60,22 @@ export function checkNote(check: ReplyCheck | null): string | null {
     return 'This reply says something was done, but nothing was changed. Check before relying on it.'
   }
   return null
+}
+
+/** Logos we ship for Signalor's own tools; a connected app's logo comes from the provider. */
+const TOOL_LOGOS: Record<string, string> = {
+  gmail: '/logos/gmail.svg',
+  hunter: '/logos/hunter.png',
+  apollo: '/logos/apollo.png',
+  buffer: '/logos/buffer.png',
+  keyword_data: '/logos/semrush.svg',
+  search_console: '/logos/search-console.svg',
+  google_analytics: '/logos/google-analytics.svg',
+}
+const APP_LOGOS = 'https://logos.composio.dev/api'
+
+/** The logo for the tool a connect card is about, or null when we have none. */
+export function toolLogo(prompt: ConnectPrompt): string | null {
+  if (prompt.via === 'app') return `${APP_LOGOS}/${encodeURIComponent(prompt.tool)}`
+  return TOOL_LOGOS[prompt.tool] ?? null
 }

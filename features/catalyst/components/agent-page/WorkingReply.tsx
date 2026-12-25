@@ -1,7 +1,7 @@
 import { Steps, StepsContent, StepsTrigger } from '@/components/prompt-kit/steps'
 import { TextShimmer } from '@/components/prompt-kit/text-shimmer'
 import { workingOn } from '@/features/catalyst/components/agent-page/reply-meta'
-import { KIT_COLOURS } from '@/features/catalyst/components/agent-page/ReplyHeader'
+import { KIT_COLOURS, ToolStack } from '@/features/catalyst/components/agent-page/ReplyHeader'
 import { ReplySteps } from '@/features/catalyst/components/agent-page/ReplySteps'
 import type { AgentChatMessage } from '@/lib/api/agent-mode-chat'
 
@@ -29,7 +29,10 @@ export function WorkingReply({ message }: WorkingReplyProps): JSX.Element {
   return (
     <div role="status" className="cat-agent-enter">
       <Steps defaultOpen className={KIT_COLOURS}>
-        <StepsTrigger>{now}</StepsTrigger>
+        <StepsTrigger>
+          <ToolStack steps={steps} />
+          {now}
+        </StepsTrigger>
         <StepsContent>
           <ReplySteps steps={steps} />
         </StepsContent>

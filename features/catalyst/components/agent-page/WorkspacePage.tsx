@@ -64,7 +64,6 @@ const NARROW_TABS: ReadonlySet<BoardTab> = new Set<BoardTab>([
   'runs',
   'memory',
   'report',
-  'integrations',
 ])
 const WIDTH_NARROW = 'max-w-[820px]'
 const WIDTH_WIDE = 'max-w-[1180px]'
