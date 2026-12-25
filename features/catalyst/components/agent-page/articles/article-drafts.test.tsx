@@ -2,7 +2,13 @@ import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it } from 'vitest'
 
 import { ArticleDrafts } from '@/features/catalyst/components/agent-page/articles/ArticleDrafts'
-import { BoardTabs } from '@/features/catalyst/components/agent-page/BoardTabs'
+import {
+  BAR_GROUPS,
+  BoardTabs,
+  groupTabs,
+  groupWaiting,
+} from '@/features/catalyst/components/agent-page/BoardTabs'
+import { TabMenu } from '@/features/catalyst/components/agent-page/TabMenu'
 import { isSatelliteDraft } from '@/features/catalyst/satellite-topics'
 
 const noop = (): void => {}
@@ -19,39 +25,35 @@ describe('Articles tab', () => {
     expect(html).toContain('No article is waiting')
   })
 
-  it('has its own tab, with a count while article drafts wait for review', () => {
-    const badges = {
-      awaiting: 3,
-      outcomeUnknown: false,
-      articles: 1,
-      social: 0,
-      guest: 2,
-      keywords: 0,
-      business: 0,
-    }
-    const html = renderToStaticMarkup(
-      <BoardTabs value="articles" onChange={noop} badges={badges} />,
+  const BADGES = {
+    awaiting: 3,
+    outcomeUnknown: false,
+    articles: 1,
+    social: 0,
+    guest: 2,
+    keywords: 0,
+    business: 0,
+  }
+  const content = BAR_GROUPS.find(group => group.label === 'Content')
+  if (!content) throw new Error('The Content group is missing from the top bar')
+
+  it('lives in the top bar, not the sidebar, with the open page named on the button', () => {
+    const sidebar = renderToStaticMarkup(
+      <BoardTabs value="articles" onChange={noop} badges={BADGES} />,
     )
-    expect(html).toMatch(/data-tab="articles" aria-selected="true"/)
-    expect(html).toContain('1 article drafts to review')
-    const none = renderToStaticMarkup(
-      <BoardTabs value="activity" onChange={noop} badges={{ ...badges, articles: 0, social: 0 }} />,
+    expect(sidebar).not.toContain('data-tab="articles"')
+    expect(sidebar).toContain('data-tab="approvals"')
+    const menu = renderToStaticMarkup(
+      <TabMenu group={content} value="articles" badges={BADGES} onChange={noop} />,
     )
-    expect(none).not.toContain('article drafts to review')
+    expect(menu).toContain('Articles')
+    expect(menu).toContain('aria-haspopup="menu"')
   })
 
-  it('shows a Guest posts tab with how many guest posts wait for the owner', () => {
-    const badges = {
-      awaiting: 0,
-      outcomeUnknown: false,
-      articles: 0,
-      social: 0,
-      guest: 2,
-      keywords: 0,
-      business: 0,
-    }
-    const html = renderToStaticMarkup(<BoardTabs value="guest" onChange={noop} badges={badges} />)
-    expect(html).toMatch(/data-tab="guest" aria-selected="true"/)
-    expect(html).toContain('2 guest posts waiting for you')
+  it('counts what waits across the Content pages, and lists them in order', () => {
+    expect(groupWaiting(content, BADGES)).toBe(3)
+    expect(groupWaiting(content, { ...BADGES, articles: 0, guest: 0 })).toBe(0)
+    // Social is hidden for now, so it is not offered.
+    expect(groupTabs(content).map(tab => tab.id)).toEqual(['articles', 'guest', 'business'])
   })
 })

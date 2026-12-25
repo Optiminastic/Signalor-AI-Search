@@ -1,13 +1,11 @@
 'use client'
 
-import Image from 'next/image'
-
 import { connectedText, logoFor } from '@/features/catalyst/components/agent-page/composer-status'
 import { useAgentStatus } from '@/hooks/useAgentStatus'
 
 /** How many logos overlap at the start of the line before the text says the rest. */
 const MAX_LOGOS = 4
-const LOGO_ICON_PX = 12
+const LOGO_ICON_PX = 13
 
 interface ComposerStatusProps {
   orgSlug: string
@@ -19,20 +17,24 @@ export function ComposerStatus({ orgSlug }: ComposerStatusProps): JSX.Element | 
   if (!status) return null
   const withLogos = status.connected.filter(c => logoFor(c.key)).slice(0, MAX_LOGOS)
   return (
-    <div className="flex items-center gap-1.5 border-b border-[var(--cat-border)] px-3.5 py-2 text-[11.5px] text-[var(--cat-ink-3)]">
+    <div className="flex items-center gap-2 px-3 pt-1.5 pb-2 text-[12px] text-[var(--cat-ink-2)]">
       {withLogos.length > 0 && (
         <span className="flex -space-x-1.5" aria-hidden>
           {withLogos.map(c => (
             <span
               key={c.key}
-              className="grid size-[22px] place-items-center rounded-full border border-[var(--cat-border)] bg-[var(--cat-card)]"
+              // Always white: app logos are drawn for a light background (Notion's is black).
+              className="grid size-6 place-items-center rounded-full border border-[var(--cat-border)] bg-white"
             >
-              <Image
+              {/* Some logos come from an external host: a plain img, like the apps list. */}
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
                 src={logoFor(c.key) ?? ''}
                 alt=""
                 width={LOGO_ICON_PX}
                 height={LOGO_ICON_PX}
-                className="size-3 object-contain"
+                loading="lazy"
+                className="size-[13px] object-contain"
               />
             </span>
           ))}

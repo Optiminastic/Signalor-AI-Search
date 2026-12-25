@@ -2,7 +2,6 @@ import { describe, expect, it } from 'vitest'
 
 import {
   cardsToShow,
-  cardToolKeys,
   dashboardHref,
   MAX_CARDS,
   tileChange,
@@ -30,7 +29,6 @@ describe('cardsToShow', () => {
   it('never shows more than the cap', () => {
     const many = ['a', 'b', 'c', 'd', 'e'].map(area => metrics(area))
     expect(cardsToShow(many)).toHaveLength(MAX_CARDS)
-    expect(cardToolKeys(many)[0]).toBe('read_dashboard:a')
   })
 })
 

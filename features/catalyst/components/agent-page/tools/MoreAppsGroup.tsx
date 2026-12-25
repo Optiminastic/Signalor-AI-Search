@@ -88,7 +88,8 @@ function Intro({ available, failed }: { available: boolean; failed: boolean }): 
   if (available) {
     return (
       <p className={NOTE}>
-        Let the agent read from the apps you work in. It can&apos;t change anything there.
+        Let the agent read from the apps you work in. It changes something there only after you
+        approve it.
       </p>
     )
   }
@@ -112,7 +113,10 @@ export function MoreAppsGroup({
       <p className={GROUP}>{title}</p>
       <Intro available={apps.available} failed={Boolean(apps.error)} />
       {apps.error && (
-        <p role="alert" className="text-primary-ink text-[11.5px]">
+        <p
+          role="alert"
+          className="my-1 rounded-md border border-[var(--cat-border)] bg-[var(--cat-hover)] px-2.5 py-2 text-[12px] leading-snug text-[var(--cat-ink)]"
+        >
           {apps.error}
         </p>
       )}

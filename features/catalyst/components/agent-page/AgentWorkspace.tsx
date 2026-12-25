@@ -1,6 +1,5 @@
 'use client'
 
-import { PanelLeftOpen } from 'lucide-react'
 import { usePathname, useSearchParams } from 'next/navigation'
 import { useEffect, useState } from 'react'
 
@@ -10,6 +9,7 @@ import { AgentChatPanel } from '@/features/catalyst/components/agent-page/AgentC
 import { AgentHome } from '@/features/catalyst/components/agent-page/AgentHome'
 import type { RecentChatsProps } from '@/features/catalyst/components/agent-page/AgentRecentChats'
 import { AgentSidebar } from '@/features/catalyst/components/agent-page/AgentSidebar'
+import { AgentTopBar } from '@/features/catalyst/components/agent-page/AgentTopBar'
 import {
   AgentUiProvider,
   useAgentUi,
@@ -124,29 +124,6 @@ function Content({ orgSlug, brandName, chat, blank, home }: ContentProps): JSX.E
   return <AgentChatPanel orgSlug={orgSlug} brandName={brandName} chat={chat} />
 }
 
-interface SidebarBarProps {
-  open: boolean | null
-  onOpen: () => void
-}
-
-/** Shown while the sidebar is away: the one button that brings it back. */
-function SidebarBar({ open, onOpen }: SidebarBarProps): JSX.Element {
-  return (
-    <div className={`flex items-center gap-2 px-3 py-2 ${barClass(open)}`}>
-      <button
-        type="button"
-        onClick={onOpen}
-        aria-label="Show sidebar"
-        title="Show sidebar"
-        className="grid size-8 place-items-center rounded-md text-[var(--cat-ink-2)] hover:bg-[var(--cat-hover)] hover:text-[var(--cat-ink)] focus-visible:ring-2 focus-visible:ring-[#e04a3d] focus-visible:outline-none"
-      >
-        <PanelLeftOpen size={17} strokeWidth={1.7} />
-      </button>
-      <span className="text-[14px] font-semibold text-[var(--cat-ink)]">Agent mode</span>
-    </div>
-  )
-}
-
 const DESKTOP = '(min-width: 768px)'
 
 interface SidebarState {
@@ -172,12 +149,6 @@ function useSidebar(): SidebarState {
       if (!window.matchMedia(DESKTOP).matches) setOpen(false)
     },
   }
-}
-
-/** The bar that brings the sidebar back shows whenever the sidebar is away. */
-function barClass(open: boolean | null): string {
-  if (open === null) return 'md:hidden'
-  return open ? 'hidden' : ''
 }
 
 /** The live chat for this URL, with what the signed-in person may do in it. */
@@ -214,8 +185,9 @@ interface ShellState {
 }
 
 /**
- * The full-page agent: a sidebar (new chat, every Workspace page, past chats) beside
- * one main area that shows the conversation or the page picked in the sidebar.
+ * The full-page agent: a sidebar (new chat, the Agent's pages, past chats) beside one
+ * main area with a bar on top (the Content and Results pages as dropdowns). The main
+ * area shows the conversation or the page picked.
  * A new chat moves to its own URL without remounting, so the entrance plays once.
  */
 export function AgentWorkspace(props: AgentWorkspaceProps): JSX.Element {
@@ -243,7 +215,7 @@ export function AgentWorkspace(props: AgentWorkspaceProps): JSX.Element {
           onHide={sidebar.hide}
         />
         <div className="relative flex min-w-0 flex-1 flex-col">
-          <SidebarBar open={sidebar.open} onOpen={sidebar.show} />
+          <AgentTopBar sidebarOpen={sidebar.open} onShowSidebar={sidebar.show} />
           <ArticleChatBar orgSlug={orgSlug} chat={chats.find(c => c.id === chatId)} />
           {shell.error ? (
             <ProgramNotice message={shell.error} />

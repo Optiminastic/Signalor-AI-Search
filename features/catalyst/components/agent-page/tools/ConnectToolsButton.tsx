@@ -28,7 +28,7 @@ interface ConnectToolsButtonProps {
 }
 
 const TRIGGER =
-  'grid h-8 w-8 place-items-center rounded-md border border-[var(--cat-border)] text-[var(--cat-ink-2)] hover:bg-[var(--cat-hover)]'
+  'grid size-8 place-items-center rounded-full text-[var(--cat-ink-2)] transition-colors hover:bg-[var(--cat-hover)] hover:text-[var(--cat-ink)] focus-visible:ring-2 focus-visible:ring-[#e04a3d] focus-visible:outline-none'
 // Room the menu needs above the + button before it opens upwards; otherwise it opens below.
 const MIN_ROOM_ABOVE = 440
 const POPOVER_UP = 'bottom-10 max-h-[calc(100dvh-140px)]'
@@ -170,7 +170,7 @@ export function ConnectToolsButton({ orgSlug }: ConnectToolsButtonProps): JSX.El
         onClick={() => setOpen(!open)}
         className={TRIGGER}
       >
-        {open ? <X size={15} strokeWidth={2.2} /> : <Plus size={16} strokeWidth={2.2} />}
+        {open ? <X size={15} strokeWidth={2.2} /> : <Plus size={17} strokeWidth={1.8} />}
       </button>
       {open && <ToolsPopover {...{ orgSlug, notice, opensUp }} id={panelId} onClose={close} />}
     </div>

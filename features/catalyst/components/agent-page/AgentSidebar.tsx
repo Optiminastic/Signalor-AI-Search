@@ -31,7 +31,7 @@ const SECTION_LABEL =
 const ROW =
   'flex h-8 w-full items-center gap-2 rounded-md px-2.5 text-left text-[13px] text-[var(--cat-ink-2)] transition-colors hover:bg-[var(--cat-hover)] hover:text-[var(--cat-ink)] focus-visible:ring-2 focus-visible:ring-[#e04a3d]/60 focus-visible:outline-none focus-visible:ring-inset'
 const NEW_CHAT =
-  'flex h-9 w-full items-center gap-2 rounded-md border border-[var(--cat-border)] bg-[var(--cat-content)] px-2.5 text-[13px] font-medium text-[var(--cat-ink)] transition-colors hover:bg-[var(--cat-hover)] focus-visible:ring-2 focus-visible:ring-[#e04a3d] focus-visible:outline-none'
+  'flex h-9 w-full items-center gap-2 rounded-md border border-[var(--cat-border)] px-2.5 text-[13px] font-medium text-[var(--cat-ink)] transition-colors hover:bg-[var(--cat-hover)] focus-visible:ring-2 focus-visible:ring-[#e04a3d] focus-visible:outline-none'
 /** Unchosen: a column on a desktop, away on a phone. Otherwise as the person chose. */
 function frameClass(open: boolean | null): string {
   if (open === null) return 'max-md:hidden'

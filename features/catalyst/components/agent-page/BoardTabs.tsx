@@ -162,19 +162,40 @@ function moveFocus(event: KeyboardEvent<HTMLDivElement>, onChange: (tab: BoardTa
   onChange(next.dataset.tab as BoardTab)
 }
 
+export interface TabGroup {
+  label: string | null
+  tabs: BoardTab[]
+  /** Where the group lives: the sidebar's list, or a dropdown in the bar above the page. */
+  place: 'sidebar' | 'bar'
+}
+
 /**
- * The menu's groups, most important first; a tab not listed here is not shown.
+ * Every group of pages, most important first; a tab not listed here is not shown.
  * The first group has no heading: the two pages everyone opens sit at the top.
  */
-const GROUPS: { label: string | null; tabs: BoardTab[] }[] = [
-  { label: null, tabs: ['overview', 'approvals'] },
-  { label: 'Content', tabs: ['articles', 'guest', 'social', 'business'] },
-  { label: 'Results', tabs: ['prompts', 'indexing', 'tracking', 'keywords'] },
-  { label: 'Agent', tabs: ['activity', 'runs', 'brain', 'memory', 'report', 'integrations'] },
+const GROUPS: TabGroup[] = [
+  { label: null, tabs: ['overview', 'approvals'], place: 'sidebar' },
+  { label: 'Content', tabs: ['articles', 'guest', 'social', 'business'], place: 'bar' },
+  { label: 'Results', tabs: ['prompts', 'indexing', 'tracking', 'keywords'], place: 'bar' },
+  {
+    label: 'Agent',
+    tabs: ['activity', 'runs', 'brain', 'memory', 'report', 'integrations'],
+    place: 'sidebar',
+  },
 ]
+const SIDEBAR_GROUPS = GROUPS.filter(group => group.place === 'sidebar')
+/** The groups shown as dropdowns in the bar above the page. */
+export const BAR_GROUPS = GROUPS.filter(group => group.place === 'bar')
+
+/** A group's pages that are on show, in the group's own order. */
+export function groupTabs(group: TabGroup): { id: BoardTab; label: string }[] {
+  return group.tabs
+    .filter(id => !HIDDEN_TABS.has(id))
+    .flatMap(id => TABS.filter(tab => tab.id === id))
+}
 
 /** The app's own filled icon set, the same family as the dashboard's sidebar. */
-const ICONS: Record<BoardTab, LucideIcon> = {
+export const TAB_ICONS: Record<BoardTab, LucideIcon> = {
   overview: LayoutGrid,
   approvals: CheckCircle2,
   articles: FileText,
@@ -211,8 +232,22 @@ const WAITING: Partial<Record<BoardTab, { count: CountKey; label: string }>> = {
   business: { count: 'business', label: 'business listing to create' },
 }
 
+/** How many things wait for the owner across a group's pages. */
+export function groupWaiting(group: TabGroup, badges: BoardBadges): number {
+  return groupTabs(group).reduce((sum, tab) => {
+    const waiting = WAITING[tab.id]
+    return sum + (waiting ? badges[waiting.count] : 0)
+  }, 0)
+}
+
 /** The count beside a tab, when that tab has something waiting. */
-function TabCounts({ id, badges }: { id: BoardTab; badges: BoardBadges }): JSX.Element | null {
+export function TabCounts({
+  id,
+  badges,
+}: {
+  id: BoardTab
+  badges: BoardBadges
+}): JSX.Element | null {
   if (id === 'approvals') return <TabBadges badges={badges} />
   const waiting = WAITING[id]
   return waiting ? <CountBadge count={badges[waiting.count]} label={waiting.label} /> : null
@@ -226,7 +261,7 @@ interface TabButtonProps {
 }
 
 function TabButton({ tab, selected, badges, onChange }: TabButtonProps): JSX.Element {
-  const Icon = ICONS[tab.id]
+  const Icon = TAB_ICONS[tab.id]
   return (
     <button
       type="button"
@@ -255,14 +290,14 @@ function TabButton({ tab, selected, badges, onChange }: TabButtonProps): JSX.Ele
 }
 
 interface GroupProps extends Pick<BoardTabsProps, 'value' | 'onChange' | 'badges'> {
-  group: (typeof GROUPS)[number]
+  group: TabGroup
   open: boolean
   onToggle: () => void
 }
 
 /** One section of the menu: its heading folds the pages under it away and back. */
 function Group({ group, open, onToggle, value, onChange, badges }: GroupProps): JSX.Element | null {
-  const tabs = TABS.filter(t => group.tabs.includes(t.id) && !HIDDEN_TABS.has(t.id))
+  const tabs = groupTabs(group)
   if (tabs.length === 0) return null
   return (
     <div role="presentation" className="flex flex-col gap-0.5">
@@ -296,11 +331,11 @@ function Group({ group, open, onToggle, value, onChange, badges }: GroupProps): 
 }
 
 /** A group with no heading cannot be folded; the others are open unless folded. */
-function stays(group: (typeof GROUPS)[number], folded: ReadonlySet<string>): boolean {
+function stays(group: TabGroup, folded: ReadonlySet<string>): boolean {
   return group.label === null || !folded.has(group.label)
 }
 
-/** The Workspace menu: grouped pages, what needs the owner first; each group folds. */
+/** The sidebar's pages: what needs the owner first, then the Agent's own; each group folds. Content and Results live in the bar above the page. */
 export function BoardTabs({ value, onChange, badges }: BoardTabsProps): JSX.Element {
   const [folded, setFolded] = useState<ReadonlySet<string>>(new Set())
   const toggle = (label: string): void =>
@@ -317,7 +352,7 @@ export function BoardTabs({ value, onChange, badges }: BoardTabsProps): JSX.Elem
       onKeyDown={event => moveFocus(event, onChange)}
       className="flex flex-col gap-3"
     >
-      {GROUPS.map(group => (
+      {SIDEBAR_GROUPS.map(group => (
         <Group
           key={group.label ?? 'top'}
           group={group}

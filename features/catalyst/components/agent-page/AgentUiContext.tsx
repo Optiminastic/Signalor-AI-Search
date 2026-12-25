@@ -101,3 +101,17 @@ export function useOpenIntegrations(): (() => void) | null {
   const shared = useContext(AgentUiContext)
   return shared ? () => shared.setTab('integrations') : null
 }
+
+/**
+ * Sends a message into the open chat and returns to it. Null when the person can only
+ * read, or outside an Agent screen.
+ */
+export function useAskAgent(): ((message: string) => void) | null {
+  const shared = useContext(AgentUiContext)
+  if (!shared?.ask) return null
+  const { ask, closePanel } = shared
+  return message => {
+    closePanel()
+    ask(message)
+  }
+}

@@ -4,12 +4,9 @@ import { useEffect, useState } from 'react'
 
 import { AgentRichText } from '@/features/catalyst/components/agent-page/AgentRichText'
 import { CopyReply } from '@/features/catalyst/components/agent-page/CopyReply'
-import { cardToolKeys } from '@/features/catalyst/components/agent-page/dashboard-cards'
 import { DashboardCards } from '@/features/catalyst/components/agent-page/DashboardCards'
 import { JumpToLatest } from '@/features/catalyst/components/agent-page/JumpToLatest'
 import { OutreachCards } from '@/features/catalyst/components/agent-page/OutreachCards'
-import { replyActions } from '@/features/catalyst/components/agent-page/reply-actions'
-import { ReplyActionChips } from '@/features/catalyst/components/agent-page/ReplyActionChips'
 import { ReplyHeader } from '@/features/catalyst/components/agent-page/ReplyHeader'
 import { WorkingReply } from '@/features/catalyst/components/agent-page/WorkingReply'
 import { useFollowLatest } from '@/hooks/useFollowLatest'
@@ -26,9 +23,6 @@ interface AgentThreadProps {
   column: string
   messages: AgentChatMessage[]
   error: string | null
-  /** Sends a suggested follow-up; suggestions are hidden while a reply is being written. */
-  onAsk: (question: string) => void
-  busy: boolean
 }
 
 const BOLD_MARK = '**'
@@ -42,12 +36,10 @@ function closeOpenBold(text: string): string {
 interface AgentReplyProps {
   message: AgentChatMessage
   onGrow: () => void
-  /** Only the latest reply offers next steps. */
-  actions: { asked: string[]; onAsk: (question: string) => void } | null
 }
 
-/** Under a finished reply: what it read, the drafts it started, what it changed, copy, and next steps. */
-function ReplyExtras({ message, onGrow, actions }: AgentReplyProps): JSX.Element {
+/** Under a finished reply: what it read, the drafts it started, what it changed, and copy. */
+function ReplyExtras({ message, onGrow }: AgentReplyProps): JSX.Element {
   const complete = message.status === 'complete'
   return (
     <>
@@ -59,21 +51,11 @@ function ReplyExtras({ message, onGrow, actions }: AgentReplyProps): JSX.Element
         <p className="text-primary-ink mt-2 text-[11px] font-medium">Plan updated</p>
       )}
       {complete && <CopyReply text={message.content} />}
-      {complete && actions && (
-        <ReplyActionChips
-          actions={replyActions(
-            [...message.tools, ...cardToolKeys(message.dashboardCards)],
-            message.content,
-            actions.asked,
-          )}
-          onAsk={actions.onAsk}
-        />
-      )}
     </>
   )
 }
 
-function AgentReply({ message, onGrow, actions }: AgentReplyProps): JSX.Element {
+function AgentReply({ message, onGrow }: AgentReplyProps): JSX.Element {
   // A reply that mounts while pending is being written during this visit, so it
   // types out when it lands; replies loaded from history render at once.
   const [animate] = useState(message.status === 'pending')
@@ -87,13 +69,13 @@ function AgentReply({ message, onGrow, actions }: AgentReplyProps): JSX.Element 
     <div className={AGENT_BUBBLE}>
       <ReplyHeader message={message} />
       <AgentRichText text={typing ? closeOpenBold(visible) : visible} />
-      {!typing && <ReplyExtras message={message} onGrow={onGrow} actions={actions} />}
+      {!typing && <ReplyExtras message={message} onGrow={onGrow} />}
     </div>
   )
 }
 
 /** One message: the owner's on the right in a tinted block, the agent's across the column. */
-function ThreadMessage({ message, onGrow, actions }: AgentReplyProps): JSX.Element {
+function ThreadMessage({ message, onGrow }: AgentReplyProps): JSX.Element {
   if (message.role === 'user') {
     return (
       <div className="cat-agent-enter flex justify-end">
@@ -103,17 +85,15 @@ function ThreadMessage({ message, onGrow, actions }: AgentReplyProps): JSX.Eleme
   }
   return (
     <div className="cat-agent-enter flex justify-start">
-      <AgentReply message={message} onGrow={onGrow} actions={actions} />
+      <AgentReply message={message} onGrow={onGrow} />
     </div>
   )
 }
 
 /** The live conversation with the agent, newest at the bottom. It owns the scroll area. */
 export function AgentThread(props: AgentThreadProps): JSX.Element {
-  const { column, messages, error, onAsk, busy } = props
+  const { column, messages, error } = props
   const last = messages[messages.length - 1]
-  const asked = messages.filter(m => m.role === 'user').map(m => m.content)
-  const nextSteps = busy ? null : { asked, onAsk }
   const latestKey = `${String(last?.id ?? '')}:${last?.status ?? ''}`
   const { viewport, end, following, onScroll, keepUp, jumpToLatest } = useFollowLatest(
     latestKey,
@@ -130,12 +110,7 @@ export function AgentThread(props: AgentThreadProps): JSX.Element {
         <div className={`${column} flex flex-1 flex-col`}>
           <div className="flex flex-1 flex-col gap-6 pt-3 pb-8" aria-live="polite">
             {messages.map(message => (
-              <ThreadMessage
-                key={message.id}
-                message={message}
-                onGrow={keepUp}
-                actions={message.id === last?.id ? nextSteps : null}
-              />
+              <ThreadMessage key={message.id} message={message} onGrow={keepUp} />
             ))}
             {error && (
               <p role="alert" className={`${AGENT_BUBBLE} text-primary-ink`}>

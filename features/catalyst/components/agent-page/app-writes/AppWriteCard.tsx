@@ -12,6 +12,8 @@ interface AppWriteCardProps {
   canDecide: boolean
   busy: boolean
   onDecide: (writeId: number, decision: AppWriteDecision) => void
+  /** Hands a refused change back to the Agent to correct; left out when the person can only read. */
+  onFix?: (write: AppWrite) => void
 }
 
 const LOGOS = 'https://logos.composio.dev/api'
@@ -77,7 +79,7 @@ function Payload({ write }: { write: AppWrite }): JSX.Element {
   )
 }
 
-function Outcome({ write }: { write: AppWrite }): JSX.Element | null {
+function Outcome({ write, onFix }: Pick<AppWriteCardProps, 'write' | 'onFix'>): JSX.Element | null {
   if (write.status === 'pending') return null
   const outcome = OUTCOME[write.status]
   const Icon = outcome.icon
@@ -87,6 +89,11 @@ function Outcome({ write }: { write: AppWrite }): JSX.Element | null {
         <Icon size={15} aria-hidden="true" className={outcome.className} /> {outcome.label}
       </p>
       {write.error && <p className="mt-1 text-[12px] text-[var(--cat-ink-2)]">{write.error}</p>}
+      {write.status === 'failed' && onFix && (
+        <button type="button" onClick={() => onFix(write)} className={`${SECONDARY} mt-2.5`}>
+          Ask the Agent to fix it
+        </button>
+      )}
     </div>
   )
 }
@@ -130,7 +137,7 @@ export function AppWriteCard(props: AppWriteCardProps): JSX.Element {
     >
       <Head write={write} />
       <Payload write={write} />
-      <Outcome write={write} />
+      <Outcome write={write} onFix={props.onFix} />
       <Decide {...props} />
     </article>
   )
