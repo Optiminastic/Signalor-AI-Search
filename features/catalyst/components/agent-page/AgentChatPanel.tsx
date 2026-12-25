@@ -1,7 +1,6 @@
 import { SignalorMark } from '@/components/SignalorMark'
 import { AgentComposer } from '@/features/catalyst/components/agent-page/AgentComposer'
 import { AgentThread } from '@/features/catalyst/components/agent-page/AgentThread'
-import { BoardLauncher } from '@/features/catalyst/components/agent-page/BoardLauncher'
 import type { AgentChatMessage } from '@/lib/api/agent-mode-chat'
 
 interface AgentChatPanelProps {
@@ -38,7 +37,6 @@ export function AgentChatPanel({ orgSlug, brandName, chat }: AgentChatPanelProps
             <p className="truncate text-[11px] text-[var(--cat-ink-3)]">Growing {brandName}</p>
           </div>
         </div>
-        <BoardLauncher />
       </header>
       <AgentThread
         column={COLUMN}

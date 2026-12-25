@@ -1,15 +1,12 @@
 'use client'
 
 import { AgentLog } from '@/features/catalyst/components/agent-page/AgentLog'
+import { MemoryPage } from '@/features/catalyst/components/agent-page/AgentMemory'
 import { useAgentUi } from '@/features/catalyst/components/agent-page/AgentUiContext'
 import { AgentApprovalsPanel } from '@/features/catalyst/components/agent-page/approvals/AgentApprovalsPanel'
 import { EditingArticleCard } from '@/features/catalyst/components/agent-page/ArticleChatBar'
 import { ArticlesPanel } from '@/features/catalyst/components/agent-page/articles/ArticlesPanel'
-import {
-  BoardTabs,
-  boardPanelId,
-  type BoardTab,
-} from '@/features/catalyst/components/agent-page/BoardTabs'
+import { boardPanelId, type BoardTab } from '@/features/catalyst/components/agent-page/BoardTabs'
 import { BrainPanel } from '@/features/catalyst/components/agent-page/brain/BrainPanel'
 import { BusinessProfilePanel } from '@/features/catalyst/components/agent-page/business/BusinessProfilePanel'
 import { GuestPostsPanel } from '@/features/catalyst/components/agent-page/guest-posts/GuestPostsPanel'
@@ -20,12 +17,13 @@ import { PromptPresencePanel } from '@/features/catalyst/components/agent-page/p
 import { RunsPanel } from '@/features/catalyst/components/agent-page/runs/RunsPanel'
 import { SocialPanel } from '@/features/catalyst/components/agent-page/social/SocialPanel'
 import { RankTrackingPanel } from '@/features/catalyst/components/agent-page/tracking/RankTrackingPanel'
-import { SideSheet, type SheetSize } from '@/features/catalyst/components/SideSheet'
+import { WeeklyReport } from '@/features/catalyst/components/agent-page/WeeklyReport'
 import { useAgentApprovals, type AgentApprovals } from '@/hooks/useAgentApprovals'
-import { useBoardBadges } from '@/hooks/useBoardBadges'
 
-interface AgentCanvasProps {
+interface WorkspacePageProps {
   orgSlug: string
+  /** The week a `?report=` link names, for the Weekly report page; empty for the latest. */
+  reportWeek: string
 }
 
 /** Each tab's heading. */
@@ -43,6 +41,8 @@ const HEADINGS: Record<BoardTab, string> = {
   tracking: 'Tracking',
   runs: 'What the agent did on its own',
   brain: 'What the agent knows about your brand',
+  memory: 'What the agent remembers',
+  report: 'Weekly report',
 }
 
 /** Approvals writes its own header (title, purpose and count), so it gets no heading here. */
@@ -55,21 +55,26 @@ function BoardHeading({ tab }: { tab: BoardTab }): JSX.Element | null {
   )
 }
 
-/** Lists read well in a narrow drawer; tabs with tables and side-by-side panels get more room. */
-const NARROW_TABS: ReadonlySet<BoardTab> = new Set<BoardTab>(['approvals', 'activity', 'runs'])
+/** Lists read best in a narrow column; the brain is a map and takes the whole page. */
+const NARROW_TABS: ReadonlySet<BoardTab> = new Set<BoardTab>([
+  'approvals',
+  'activity',
+  'runs',
+  'memory',
+  'report',
+])
+const WIDTH_NARROW = 'max-w-[820px]'
+const WIDTH_WIDE = 'max-w-[1180px]'
+const WIDTH_FULL = 'max-w-none'
 
-/** The brain is a map of five columns, so it gets the widest sheet. */
-function sheetSize(tab: BoardTab): SheetSize {
-  if (tab === 'brain') return 'map'
-  return NARROW_TABS.has(tab) ? 'regular' : 'wide'
+function pageWidth(tab: BoardTab): string {
+  if (tab === 'brain') return WIDTH_FULL
+  return NARROW_TABS.has(tab) ? WIDTH_NARROW : WIDTH_WIDE
 }
 
-interface BoardPanelProps extends AgentCanvasProps {
-  tab: BoardTab
+interface PanelProps extends WorkspacePageProps {
   approvals: AgentApprovals
 }
-
-type PanelProps = Pick<BoardPanelProps, 'orgSlug' | 'approvals'>
 
 /** One panel per tab. Typed over every tab, so a new tab without a panel fails to compile. */
 const PANELS: Record<BoardTab, (props: PanelProps) => JSX.Element> = {
@@ -92,53 +97,27 @@ const PANELS: Record<BoardTab, (props: PanelProps) => JSX.Element> = {
   tracking: ({ orgSlug }) => <RankTrackingPanel orgSlug={orgSlug} />,
   runs: ({ orgSlug }) => <RunsPanel orgSlug={orgSlug} />,
   brain: ({ orgSlug }) => <BrainPanel orgSlug={orgSlug} />,
+  memory: ({ orgSlug }) => <MemoryPage orgSlug={orgSlug} />,
+  report: ({ orgSlug, reportWeek }) => <WeeklyReport orgSlug={orgSlug} initialKey={reportWeek} />,
   activity: ({ orgSlug }) => <AgentLog orgSlug={orgSlug} />,
 }
 
-/** The open tab's content. */
-function BoardPanel({ tab, orgSlug, approvals }: BoardPanelProps): JSX.Element {
-  return PANELS[tab]({ orgSlug, approvals })
-}
-
-function SheetHeader(): JSX.Element {
-  return (
-    <div className="flex items-center gap-2.5">
-      <p className="text-[14px] font-semibold text-[var(--cat-ink)]">Workspace</p>
-      <p className="hidden items-center gap-1.5 text-[11.5px] text-[var(--cat-ink-3)] sm:flex">
-        <span aria-hidden className="bg-success size-1.5 rounded-full" /> Updates automatically
-      </p>
-    </div>
-  )
-}
-
 /**
- * The board: everything the agent did and the drafts waiting for approval. It opens
- * as a panel over the chat (from the chat's shortcuts, a reply's chips, or a
- * `?tab=` link), so the chat stays the one main surface.
+ * One Workspace page, filling the main area in place of the chat: everything the
+ * agent did and the drafts waiting for approval. The sidebar picks which page; a
+ * reply's chips and a `?tab=` link open one directly.
  */
-export function AgentCanvas({ orgSlug }: AgentCanvasProps): JSX.Element | null {
-  const { tab, setTab, panelOpen, closePanel } = useAgentUi()
+export function WorkspacePage({ orgSlug, reportWeek }: WorkspacePageProps): JSX.Element {
+  const { tab } = useAgentUi()
   const approvals = useAgentApprovals(orgSlug)
-  const badges = useBoardBadges(orgSlug, approvals)
-  if (!panelOpen) return null
   return (
-    <SideSheet
-      label="Agent board"
-      header={<SheetHeader />}
-      onClose={closePanel}
-      size={sheetSize(tab)}
-    >
-      <div className="flex min-h-full flex-col md:flex-row">
-        <aside className="shrink-0 border-b border-[var(--cat-border)] bg-[var(--cat-card)] px-2 py-2 md:w-[188px] md:border-r md:border-b-0 md:py-3">
-          <BoardTabs value={tab} onChange={setTab} badges={badges} />
-        </aside>
-        <div className="min-w-0 flex-1 px-5 py-5 md:px-6">
-          <BoardHeading tab={tab} />
-          <div role="tabpanel" id={boardPanelId(tab)} aria-labelledby={`agent-board-tab-${tab}`}>
-            <BoardPanel {...{ tab, orgSlug, approvals }} />
-          </div>
+    <section aria-label="Workspace" className="cat-agent-enter min-h-0 flex-1 overflow-y-auto">
+      <div className={`mx-auto w-full px-5 py-6 md:px-8 ${pageWidth(tab)}`}>
+        <BoardHeading tab={tab} />
+        <div role="tabpanel" id={boardPanelId(tab)} aria-labelledby={`agent-board-tab-${tab}`}>
+          {PANELS[tab]({ orgSlug, reportWeek, approvals })}
         </div>
       </div>
-    </SideSheet>
+    </section>
   )
 }

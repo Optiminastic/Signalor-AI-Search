@@ -2,13 +2,10 @@
 
 import { useState, type FormEvent } from 'react'
 
-import { TOP_BAR_CHIP } from '@/features/catalyst/components/agent-page/top-bar-styles'
 import { useAgentMemory } from '@/hooks/useAgentMemory'
 import { MEMORY_MAX_CHARS, type AgentMemory } from '@/lib/api/agent-mode-memory'
-import { Brain, ChevronDown, X } from '@/lib/icons'
+import { X } from '@/lib/icons'
 
-const PANEL =
-  'absolute right-0 z-50 mt-2 flex max-h-[70vh] w-[340px] max-w-[calc(100vw-2rem)] flex-col rounded-xl border border-[var(--cat-card-border)] bg-[var(--cat-content)] shadow-lg'
 const SOURCE_LABEL: Record<AgentMemory['source'], string> = {
   chat: 'Saved from a chat',
   owner: 'Added by you',
@@ -173,50 +170,17 @@ export function MemoryNotes({ orgSlug, topic }: MemoryNotesProps): JSX.Element {
   )
 }
 
-function MemoryPanel({ orgSlug }: Pick<MemoryNotesProps, 'orgSlug'>): JSX.Element {
+/** The Memory page: every note the Agent keeps about the brand, with suggestions to keep or dismiss. */
+export function MemoryPage({ orgSlug }: Pick<MemoryNotesProps, 'orgSlug'>): JSX.Element {
   return (
-    <div className={PANEL}>
-      <div className="px-3 pt-3 pb-2">
-        <p className="text-[13px] font-semibold text-[var(--cat-ink)]">What the Agent remembers</p>
-        <p className="mt-0.5 text-[12px] leading-snug text-[var(--cat-ink-3)]">
-          Preferences and facts it keeps in mind in every chat and scheduled run. Tell it in chat,
-          or add one here.
-        </p>
+    <div>
+      <p className="mb-4 max-w-[60ch] text-[13px] leading-snug text-[var(--cat-ink-2)]">
+        Preferences and facts the Agent keeps in mind in every chat and scheduled run. Tell it in
+        chat, or add one here. The Brain shows the same notes filed by part of the brand.
+      </p>
+      <div className="flex flex-col rounded-md border border-[var(--cat-border)] bg-[var(--cat-card)] py-1">
+        <MemoryNotes orgSlug={orgSlug} />
       </div>
-      <MemoryNotes orgSlug={orgSlug} />
-    </div>
-  )
-}
-
-interface AgentMemoryMenuProps {
-  orgSlug: string
-}
-
-/** "Memory" menu in the top bar: the notes the Agent keeps about the brand, to read, add and delete. */
-export function AgentMemoryMenu({ orgSlug }: AgentMemoryMenuProps): JSX.Element {
-  const [open, setOpen] = useState(false)
-  return (
-    <div className="relative">
-      <button
-        type="button"
-        className={TOP_BAR_CHIP}
-        onClick={() => setOpen(o => !o)}
-        aria-expanded={open}
-      >
-        <Brain size={15} /> <span className="hidden sm:inline">Memory</span>{' '}
-        <ChevronDown size={14} />
-      </button>
-      {open && (
-        <>
-          <button
-            aria-hidden
-            tabIndex={-1}
-            className="fixed inset-0 z-40 cursor-default"
-            onClick={() => setOpen(false)}
-          />
-          <MemoryPanel orgSlug={orgSlug} />
-        </>
-      )}
     </div>
   )
 }

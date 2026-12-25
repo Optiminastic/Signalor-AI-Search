@@ -42,6 +42,8 @@ export const TAB_LABELS: Record<BoardTab, string> = {
   indexing: 'Indexing',
   runs: 'Runs',
   brain: 'Brain',
+  memory: 'Memory',
+  report: 'Weekly report',
 }
 
 /** "Edit with Agent" tools: they work on a Content Studio article, which has no board tab. */

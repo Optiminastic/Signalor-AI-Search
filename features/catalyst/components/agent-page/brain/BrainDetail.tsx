@@ -3,7 +3,7 @@
 import { ArrowUpRight, MessageCircle, X } from 'lucide-react'
 import Link from 'next/link'
 
-import { MemoryNotes } from '@/features/catalyst/components/agent-page/AgentMemoryMenu'
+import { MemoryNotes } from '@/features/catalyst/components/agent-page/AgentMemory'
 import { useAgentUi } from '@/features/catalyst/components/agent-page/AgentUiContext'
 import { boardTabFrom } from '@/features/catalyst/components/agent-page/BoardTabs'
 import {

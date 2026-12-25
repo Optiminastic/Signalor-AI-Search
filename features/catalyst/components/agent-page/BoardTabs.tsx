@@ -1,22 +1,27 @@
+'use client'
+
 import {
   Activity,
   Brain,
   Building2,
+  ChevronDown,
+  CalendarDays,
   CircleCheck,
   FileText,
   Globe,
   LayoutDashboard,
   MessageSquareText,
   MessagesSquare,
+  NotebookPen,
   PenLine,
   Play,
   Search,
   TrendingUp,
   type LucideIcon,
 } from 'lucide-react'
-import type { KeyboardEvent } from 'react'
+import { useState, type KeyboardEvent } from 'react'
 
-import { BLUE, BRAND, GREEN, PURPLE, YELLOW } from '@/features/catalyst/constants'
+import { YELLOW } from '@/features/catalyst/constants'
 
 export type BoardTab =
   | 'overview'
@@ -32,6 +37,8 @@ export type BoardTab =
   | 'tracking'
   | 'runs'
   | 'brain'
+  | 'memory'
+  | 'report'
 
 export interface BoardBadges {
   awaiting: number
@@ -47,7 +54,8 @@ export interface BoardBadges {
 }
 
 interface BoardTabsProps {
-  value: BoardTab
+  /** The open tab; null while the chat is showing, so no tab is marked. */
+  value: BoardTab | null
   onChange: (tab: BoardTab) => void
   /** Drafts awaiting the owner, whether any send has an unknown outcome, and article drafts waiting. */
   badges: BoardBadges
@@ -64,6 +72,8 @@ const TABS: { id: BoardTab; label: string; className?: string }[] = [
   { id: 'indexing', label: 'Indexing' },
   { id: 'runs', label: 'Runs' },
   { id: 'brain', label: 'Brain' },
+  { id: 'memory', label: 'Memory' },
+  { id: 'report', label: 'Weekly report' },
   { id: 'tracking', label: 'Tracking' },
 ]
 
@@ -149,13 +159,15 @@ function moveFocus(event: KeyboardEvent<HTMLDivElement>, onChange: (tab: BoardTa
   onChange(next.dataset.tab as BoardTab)
 }
 
-/** The menu's groups, most important first; a tab not listed here is not shown. */
-const GROUPS: { label: string; tabs: BoardTab[] }[] = [
-  { label: 'At a glance', tabs: ['overview'] },
-  { label: 'Needs you', tabs: ['approvals'] },
+/**
+ * The menu's groups, most important first; a tab not listed here is not shown.
+ * The first group has no heading: the two pages everyone opens sit at the top.
+ */
+const GROUPS: { label: string | null; tabs: BoardTab[] }[] = [
+  { label: null, tabs: ['overview', 'approvals'] },
   { label: 'Content', tabs: ['articles', 'guest', 'social', 'business'] },
   { label: 'Results', tabs: ['prompts', 'indexing', 'tracking', 'keywords'] },
-  { label: 'Agent', tabs: ['activity', 'runs', 'brain'] },
+  { label: 'Agent', tabs: ['activity', 'runs', 'brain', 'memory', 'report'] },
 ]
 
 const ICONS: Record<BoardTab, LucideIcon> = {
@@ -172,34 +184,14 @@ const ICONS: Record<BoardTab, LucideIcon> = {
   runs: Play,
   brain: Brain,
   business: Building2,
+  memory: NotebookPen,
+  report: CalendarDays,
 }
-
-const TEAL = '#0d9488'
-const PINK = '#e1306c'
-
-/** Each tab's own colour, on its icon tile, so the menu is told apart at a glance. */
-const TAB_COLOR: Record<BoardTab, string> = {
-  overview: BRAND,
-  approvals: YELLOW,
-  articles: BLUE,
-  guest: PURPLE,
-  social: PINK,
-  business: GREEN,
-  prompts: PURPLE,
-  indexing: BLUE,
-  tracking: GREEN,
-  keywords: TEAL,
-  activity: TEAL,
-  runs: BLUE,
-  brain: PINK,
-}
-/** How strong the tile's tint is behind the icon, as a share of the tab's colour. */
-const TILE_TINT = 14
 
 // The selected tab is a soft fill with an accent bar on its leading edge. Keyboard focus
 // is an inset ring, so a focused tab never looks like an outlined button.
 const TAB =
-  'relative flex h-8 shrink-0 items-center gap-2 rounded-md px-2.5 text-left text-[13px] whitespace-nowrap transition-colors focus-visible:ring-2 focus-visible:ring-[#e04a3d]/60 focus-visible:outline-none focus-visible:ring-inset md:w-full'
+  'relative flex h-8 shrink-0 items-center gap-2 rounded-md px-2.5 text-left text-[13px] whitespace-nowrap transition-colors focus-visible:ring-2 focus-visible:ring-[#e04a3d]/60 focus-visible:outline-none focus-visible:ring-inset w-full'
 const TAB_ON = 'bg-[var(--cat-hover)] font-semibold text-[var(--cat-ink)]'
 const TAB_OFF = 'text-[var(--cat-ink-2)] hover:bg-[var(--cat-hover)] hover:text-[var(--cat-ink)]'
 
@@ -244,57 +236,93 @@ function TabButton({ tab, selected, badges, onChange }: TabButtonProps): JSX.Ele
       className={`${TAB} ${selected ? TAB_ON : TAB_OFF}`}
     >
       {selected && (
-        <span
-          aria-hidden
-          className="absolute inset-y-1.5 left-0 hidden w-0.5 rounded-full bg-[#e04a3d] md:block"
-        />
+        <span aria-hidden className="absolute inset-y-1.5 left-0 w-0.5 rounded-full bg-[#e04a3d]" />
       )}
-      <span
-        aria-hidden
-        className="grid size-[22px] shrink-0 place-items-center rounded-md"
-        style={{
-          color: TAB_COLOR[tab.id],
-          background: `color-mix(in srgb, ${TAB_COLOR[tab.id]} ${String(TILE_TINT)}%, transparent)`,
-        }}
-      >
-        <Icon size={13} strokeWidth={2} />
-      </span>
+      <Icon
+        size={16}
+        strokeWidth={selected ? 2 : 1.7}
+        aria-hidden="true"
+        className={`shrink-0 ${selected ? 'text-primary-ink' : 'text-[var(--cat-ink-3)]'}`}
+      />
       <span className="flex-1">{tab.label}</span>
       <TabCounts id={tab.id} badges={badges} />
     </button>
   )
 }
 
-/** The board's menu: one grouped list with an icon per section, what needs the owner first. */
+interface GroupProps extends Pick<BoardTabsProps, 'value' | 'onChange' | 'badges'> {
+  group: (typeof GROUPS)[number]
+  open: boolean
+  onToggle: () => void
+}
+
+/** One section of the menu: its heading folds the pages under it away and back. */
+function Group({ group, open, onToggle, value, onChange, badges }: GroupProps): JSX.Element | null {
+  const tabs = TABS.filter(t => group.tabs.includes(t.id) && !HIDDEN_TABS.has(t.id))
+  if (tabs.length === 0) return null
+  return (
+    <div role="presentation" className="flex flex-col gap-0.5">
+      {group.label && (
+        <button
+          type="button"
+          onClick={onToggle}
+          aria-expanded={open}
+          className="flex h-7 w-full items-center justify-between rounded-md px-2.5 text-[12px] text-[var(--cat-ink-3)] hover:text-[var(--cat-ink-2)] focus-visible:ring-2 focus-visible:ring-[#e04a3d]/60 focus-visible:outline-none focus-visible:ring-inset"
+        >
+          {group.label}
+          <ChevronDown
+            size={13}
+            aria-hidden="true"
+            className={`transition-transform duration-150 motion-reduce:transition-none ${open ? '' : '-rotate-90'}`}
+          />
+        </button>
+      )}
+      {open &&
+        tabs.map(tab => (
+          <TabButton
+            key={tab.id}
+            tab={tab}
+            selected={tab.id === value}
+            badges={badges}
+            onChange={onChange}
+          />
+        ))}
+    </div>
+  )
+}
+
+/** A group with no heading cannot be folded; the others are open unless folded. */
+function stays(group: (typeof GROUPS)[number], folded: ReadonlySet<string>): boolean {
+  return group.label === null || !folded.has(group.label)
+}
+
+/** The Workspace menu: grouped pages, what needs the owner first; each group folds. */
 export function BoardTabs({ value, onChange, badges }: BoardTabsProps): JSX.Element {
+  const [folded, setFolded] = useState<ReadonlySet<string>>(new Set())
+  const toggle = (label: string): void =>
+    setFolded(now => {
+      const next = new Set(now)
+      if (!next.delete(label)) next.add(label)
+      return next
+    })
   return (
     <div
       role="tablist"
-      aria-label="Agent board"
+      aria-label="Workspace"
       aria-orientation="vertical"
       onKeyDown={event => moveFocus(event, onChange)}
-      className="flex gap-1 overflow-x-auto pb-2 [scrollbar-width:none] md:flex-col md:gap-5 md:overflow-visible md:pb-0"
+      className="flex flex-col gap-3"
     >
-      {GROUPS.map(group => {
-        const tabs = TABS.filter(t => group.tabs.includes(t.id) && !HIDDEN_TABS.has(t.id))
-        if (tabs.length === 0) return null
-        return (
-          <div key={group.label} role="presentation" className="flex gap-1 md:flex-col md:gap-0.5">
-            <p className="hidden px-2.5 pb-1.5 text-[10.5px] font-semibold tracking-[0.08em] text-[var(--cat-ink-3)] uppercase md:block">
-              {group.label}
-            </p>
-            {tabs.map(tab => (
-              <TabButton
-                key={tab.id}
-                tab={tab}
-                selected={tab.id === value}
-                badges={badges}
-                onChange={onChange}
-              />
-            ))}
-          </div>
-        )
-      })}
+      {GROUPS.map(group => (
+        <Group
+          key={group.label ?? 'top'}
+          group={group}
+          // The group holding the open page never hides it.
+          open={stays(group, folded) || (value !== null && group.tabs.includes(value))}
+          onToggle={() => toggle(group.label ?? '')}
+          {...{ value, onChange, badges }}
+        />
+      ))}
     </div>
   )
 }
