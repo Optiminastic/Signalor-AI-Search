@@ -1,3 +1,5 @@
+import Link from 'next/link'
+
 import { Chip, type ChipColor } from '@/components/base/badges/chip'
 import { formatDate, formatMoney } from '@/lib/format'
 import { ArrowUpRight, CreditCard } from '@/lib/icons'
@@ -25,16 +27,13 @@ export function PlanBilling({
   // renewal date are indistinguishable from real ones once they are on screen.
   if (unavailable) {
     return (
-      <SectionCard
-        title="Plan & billing"
-        description="Manage your subscription and payment method."
-      >
+      <SectionCard title="Your plan" description="What you pay and when it renews.">
         <SectionUnavailable what="plan and billing details" />
       </SectionCard>
     )
   }
   return (
-    <SectionCard title="Plan & billing" description="Manage your subscription and payment method.">
+    <SectionCard title="Your plan" description="What you pay and when it renews.">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
           <div className="flex items-center gap-2">
@@ -56,20 +55,20 @@ export function PlanBilling({
           </p>
         </div>
         <div className="flex items-center gap-2">
-          <button
-            type="button"
+          <Link
+            href="/settings/billing"
             className="inline-flex h-9 items-center gap-1.5 rounded-md border border-[var(--cat-border)] bg-[var(--cat-card)] px-3.5 text-[13px] font-medium text-[var(--cat-ink)] transition hover:bg-[var(--cat-hover)]"
           >
             <CreditCard className="h-3.5 w-3.5" />
-            Manage billing
-          </button>
-          <button
-            type="button"
+            Billing
+          </Link>
+          <Link
+            href="/pricing"
             className="auth-cta-btn inline-flex h-9 items-center gap-1.5 rounded-md px-3.5 text-[13px] font-medium text-white"
           >
-            Upgrade
+            Change plan
             <ArrowUpRight className="h-3.5 w-3.5" />
-          </button>
+          </Link>
         </div>
       </div>
     </SectionCard>

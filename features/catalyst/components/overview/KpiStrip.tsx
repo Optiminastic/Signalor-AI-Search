@@ -1,9 +1,18 @@
 'use client'
 
+import { useParams } from 'next/navigation'
+
 import { KpiTile } from '@/features/catalyst/components/overview/KpiTile'
 import { kpiSource } from '@/features/catalyst/kpi-source'
 import { useBrandPath } from '@/hooks/useBrandPath'
 import type { Kpi } from '@/hooks/useOverviewKpis'
+
+/** Where a tile's source path points: an Overview anchor, a brand page, or an absolute path. */
+function sourceHref(path: string, slug: string, brandPath: (sub?: string) => string): string {
+  if (path.startsWith('#')) return path
+  if (path.startsWith('/')) return path.replace('{slug}', slug)
+  return brandPath(path)
+}
 
 /**
  * The six headline numbers in one card, divided by hairlines (the 1px gap shows the
@@ -12,6 +21,8 @@ import type { Kpi } from '@/hooks/useOverviewKpis'
  */
 export function KpiStrip({ kpis }: { kpis: Kpi[] }): JSX.Element {
   const brandPath = useBrandPath()
+  const params = useParams()
+  const slug = typeof params?.slug === 'string' ? params.slug : ''
   return (
     <section
       aria-label="Key numbers"
@@ -25,7 +36,7 @@ export function KpiStrip({ kpis }: { kpis: Kpi[] }): JSX.Element {
               kpi={kpi}
               integrationsHref={brandPath('integrations')}
               source={{
-                href: source.path.startsWith('#') ? source.path : brandPath(source.path),
+                href: sourceHref(source.path, slug, brandPath),
                 label: source.label,
                 cta: source.cta,
               }}

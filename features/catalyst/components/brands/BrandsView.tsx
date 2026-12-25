@@ -105,8 +105,11 @@ function BrandsHeader({
   return (
     <header className="mb-5 flex items-start justify-between gap-3">
       <div>
-        <h1 className="text-[22px] font-semibold tracking-tight text-[var(--cat-ink)]">Brands</h1>
-        <p className="mt-1 text-[13px] text-[var(--cat-ink-3)]">{capacityLabel(count, capacity)}</p>
+        <h2 className="text-[20px] font-bold tracking-tight text-[var(--cat-ink)]">Brands</h2>
+        <p className="mt-1 text-[13px] text-[var(--cat-ink-2)]">
+          {capacityLabel(count, capacity)}. Open a brand to edit its profile, analytics and
+          settings.
+        </p>
       </div>
       <PrimaryButton
         icon={Plus}
