@@ -21,13 +21,11 @@ import {
   type DateFilter,
 } from '@/features/catalyst/components/prompt-tracker/PromptDateFilter'
 import {
-  buildBrandStanding,
   buildCitationGroups,
   buildEngineStats,
   buildRuns,
   buildTotals,
   filterResults,
-  type BrandStanding,
   type CitationGroup,
   type EngineStats,
   type PromptRun,
@@ -46,13 +44,12 @@ interface DetailAnalytics {
   engines: EngineStats[]
   citations: CitationGroup[]
   totals: PromptTotals
-  standing: BrandStanding
 }
 
 /** Where "Prompt Tracking" in the breadcrumb leads: the prompts tab of Visibility. */
 const PROMPT_LIST_QUERY = '?tab=prompts'
 
-function Breadcrumb({ prompt }: { prompt: string | undefined }): JSX.Element {
+function Breadcrumb(): JSX.Element {
   const brandPath = useBrandPath()
   return (
     <nav aria-label="Breadcrumb" className="flex min-w-0 items-center gap-1.5 text-[13px]">
@@ -63,9 +60,7 @@ function Breadcrumb({ prompt }: { prompt: string | undefined }): JSX.Element {
         Prompt Tracking
       </TransitionLink>
       <ChevronRight size={13} className="shrink-0 text-[var(--cat-ink-3)]" />
-      <span className="truncate font-semibold text-[var(--cat-ink)]" title={prompt}>
-        {prompt ?? 'Prompt'}
-      </span>
+      <span className="text-[var(--cat-ink-3)]">Prompt</span>
     </nav>
   )
 }
@@ -101,7 +96,6 @@ function useDetailAnalytics(item: TrackedPrompt, filter: DateFilter): DetailAnal
       engines: buildEngineStats(results),
       citations: buildCitationGroups(results),
       totals: buildTotals(runs, results),
-      standing: buildBrandStanding(results),
     }
   }, [item, filter])
 }
@@ -128,7 +122,10 @@ function DetailHeader({
     // relative z-40 keeps the date filter's popover above the content below.
     <div className="cat-rise relative z-40 mb-4 flex flex-wrap items-center gap-3">
       <div className="min-w-0 flex-1">
-        <Breadcrumb prompt={item.prompt} />
+        <Breadcrumb />
+        <h1 className="mt-2 text-[22px] leading-snug font-semibold tracking-tight text-[var(--cat-ink)]">
+          {item.prompt}
+        </h1>
         <div className="mt-2.5">
           <PromptTags item={item} />
         </div>
@@ -170,7 +167,6 @@ function TabBody({ tab, item, slug, analytics, range }: TabBodyProps): JSX.Eleme
       slug={slug}
       results={analytics.results}
       totals={analytics.totals}
-      standing={analytics.standing}
       filter={range.filter}
       onFilterChange={range.onChange}
     />
@@ -201,10 +197,14 @@ function PromptDetailBody({ item, slug, busy, onRun }: PromptDetailBodyProps): J
         onRun={onRun}
       />
       <PromptDetailTabs active={tab} counts={{}} onChange={setTab} />
-      <p className="py-3 text-[11px] text-[var(--cat-ink-3)] tabular-nums">
-        {results.length} engine {results.length === 1 ? 'answer' : 'answers'} · {runs.length}{' '}
-        {runs.length === 1 ? 'run' : 'runs'}
-      </p>
+      {tab === 'overview' ? (
+        <div className="h-5" />
+      ) : (
+        <p className="py-3 text-[11px] text-[var(--cat-ink-3)] tabular-nums">
+          {results.length} engine {results.length === 1 ? 'answer' : 'answers'} · {runs.length}{' '}
+          {runs.length === 1 ? 'run' : 'runs'}
+        </p>
+      )}
       <TabBody
         tab={tab}
         item={item}
