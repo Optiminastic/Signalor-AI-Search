@@ -1,4 +1,3 @@
-import Link from 'next/link'
 import type { ReactNode } from 'react'
 
 import type { Brand } from '@/features/catalyst/brands-data'
@@ -6,11 +5,9 @@ import { BrandGeneralSettings } from '@/features/catalyst/components/brands/Bran
 import { BrandPauseButton } from '@/features/catalyst/components/brands/BrandPauseButton'
 import { BrandScheduleField } from '@/features/catalyst/components/brands/BrandScheduleField'
 import { DeleteBrandAction } from '@/features/catalyst/components/brands/DeleteBrandAction'
-import { MembersTable } from '@/features/catalyst/components/brands/MembersTable'
-import { ArrowLeft } from '@/lib/icons'
 
 const LABEL = 'mb-1.5 block text-[12px] font-medium text-[var(--cat-ink-2)]'
-const ENGINES = ['ChatGPT', 'Gemini', 'Perplexity', 'Claude', 'Google', 'Bing']
+const ENGINES = ['ChatGPT', 'Gemini', 'Perplexity', 'Claude']
 
 function Section({
   title,
@@ -83,39 +80,13 @@ function DangerZone({ brand }: { brand: Brand }): JSX.Element {
   )
 }
 
+/** Settings → Brands → General: details, analysis schedule, pause and delete. */
 export function BrandSettingsView({ brand }: { brand: Brand }): JSX.Element {
   return (
-    <div className="mx-auto w-full max-w-[860px]">
-      <Link
-        href="/dashboard/brands"
-        className="mb-4 inline-flex items-center gap-1.5 text-[12px] font-medium text-[var(--cat-ink-3)] transition-colors hover:text-[var(--cat-ink)]"
-      >
-        <ArrowLeft size={14} />
-        Brands
-      </Link>
-      <header className="mb-6 flex items-center gap-3">
-        <span className="text-primary-ink grid h-11 w-11 shrink-0 place-items-center rounded-md bg-[rgba(224,74,61,0.12)] text-[17px] font-semibold uppercase">
-          {brand.name[0]}
-        </span>
-        <div>
-          <h1 className="text-[20px] font-semibold tracking-tight text-[var(--cat-ink)]">
-            {brand.name}
-          </h1>
-          <p className="text-[13px] text-[var(--cat-ink-3)]">{brand.url} · Brand settings</p>
-        </div>
-      </header>
-
-      <div className="space-y-5">
-        <GeneralSection brand={brand} />
-        <Section
-          title="Team & access"
-          description="Invite teammates and control what they can do (RBAC)."
-        >
-          <MembersTable />
-        </Section>
-        <AnalysisSection brand={brand} />
-        <DangerZone brand={brand} />
-      </div>
+    <div className="space-y-5">
+      <GeneralSection brand={brand} />
+      <AnalysisSection brand={brand} />
+      <DangerZone brand={brand} />
     </div>
   )
 }

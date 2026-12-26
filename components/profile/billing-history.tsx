@@ -1,11 +1,11 @@
 import { formatDate, formatMoney } from '@/lib/format'
-import { Download } from '@/lib/icons'
 import type { AccountInvoice } from '@/services/account.service'
 
+import { InvoiceDownload } from './invoice-download'
 import { SectionCard } from './section-card'
 import { SectionEmpty, SectionUnavailable } from './section-state'
 
-function InvoiceRow({ invoice }: { invoice: AccountInvoice }): JSX.Element {
+function InvoiceRow({ invoice, email }: { invoice: AccountInvoice; email: string }): JSX.Element {
   return (
     <li className="flex items-center gap-3 px-5 py-3">
       <div className="min-w-0 flex-1">
@@ -18,13 +18,7 @@ function InvoiceRow({ invoice }: { invoice: AccountInvoice }): JSX.Element {
       <span className="w-16 text-right text-[13px] font-medium text-[var(--cat-ink)] tabular-nums">
         {formatMoney(invoice.amount, invoice.currency)}
       </span>
-      <button
-        type="button"
-        aria-label="Download invoice"
-        className="rounded-md p-1.5 text-[var(--cat-ink-3)] transition hover:bg-[var(--cat-hover)] hover:text-[var(--cat-ink)]"
-      >
-        <Download className="h-4 w-4" />
-      </button>
+      <InvoiceDownload email={email} id={invoice.id} />
     </li>
   )
 }
@@ -32,14 +26,16 @@ function InvoiceRow({ invoice }: { invoice: AccountInvoice }): JSX.Element {
 /** Past invoices with download actions. */
 export function BillingHistory({
   invoices,
+  email,
   unavailable = false,
 }: {
   invoices: AccountInvoice[]
+  email: string
   unavailable?: boolean
 }): JSX.Element {
   if (unavailable || invoices.length === 0) {
     return (
-      <SectionCard title="Billing history" description="Download your past invoices.">
+      <SectionCard title="Invoices" description="Every payment, with a PDF to download.">
         {unavailable ? (
           <SectionUnavailable what="billing history" />
         ) : (
@@ -49,10 +45,10 @@ export function BillingHistory({
     )
   }
   return (
-    <SectionCard title="Billing history" description="Download your past invoices." flush>
+    <SectionCard title="Invoices" description="Every payment, with a PDF to download." flush>
       <ul className="divide-y divide-[var(--cat-border-soft)]">
         {invoices.map(inv => (
-          <InvoiceRow key={inv.id} invoice={inv} />
+          <InvoiceRow key={inv.id} invoice={inv} email={email} />
         ))}
       </ul>
     </SectionCard>

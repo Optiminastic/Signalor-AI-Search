@@ -1,10 +1,6 @@
-import { BrandsView } from '@/features/catalyst/components/brands/BrandsView'
-import { CatalystShell } from '@/features/catalyst/components/CatalystShell'
+import { redirect } from 'next/navigation'
 
-export default function BrandsPage(): JSX.Element {
-  return (
-    <CatalystShell>
-      <BrandsView />
-    </CatalystShell>
-  )
+/** Brands moved into Settings. */
+export default function BrandsPage(): never {
+  redirect('/settings/brands')
 }

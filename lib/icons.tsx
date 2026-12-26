@@ -27,6 +27,7 @@ import {
   IconCircleXFilled,
   IconClipboardListFilled,
   IconClockFilled,
+  IconCoinFilled,
   IconCompassFilled,
   IconCreditCardFilled,
   IconEyeFilled,
@@ -50,6 +51,7 @@ import {
   IconPencilFilled,
   IconPlayerPlayFilled,
   IconQuoteFilled,
+  IconReceiptFilled,
   IconRosetteDiscountCheckFilled,
   IconSettingsFilled,
   IconShieldFilled,
@@ -90,6 +92,8 @@ export const CheckCircle2 = f(IconCircleCheckFilled)
 export const ClipboardList = f(IconClipboardListFilled)
 export const Compass = f(IconCompassFilled)
 export const CreditCard = f(IconCreditCardFilled)
+export const Coins = f(IconCoinFilled)
+export const Receipt = f(IconReceiptFilled)
 export const Eye = f(IconEyeFilled)
 export const Facebook = f(IconBrandFacebookFilled)
 export const FileCheck2 = f(IconFileFilled)

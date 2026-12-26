@@ -1,6 +1,6 @@
 import { z } from 'zod'
 
-import { apiGet } from './client'
+import { apiGet, apiGetBlob } from './client'
 
 /**
  * GET /api/payments/usage/ — the account's plan caps and what it has consumed.
@@ -105,4 +105,9 @@ export async function getSubscriptionStatus(email: string): Promise<Subscription
 export async function listInvoices(email: string): Promise<Invoice[]> {
   const data = await apiGet<unknown>('/api/payments/invoices/', { params: { email } })
   return invoiceListSchema.parse(data).items
+}
+
+/** GET /api/payments/invoice/?email=&payment_id= — one invoice as a PDF. */
+export function downloadInvoice(email: string, paymentId: string): Promise<Blob> {
+  return apiGetBlob('/api/payments/invoice/', { params: { email, payment_id: paymentId } })
 }

@@ -1,7 +1,10 @@
 import type { Kpi } from '@/hooks/useOverviewKpis'
 
 export interface KpiSource {
-  /** The dashboard sub-path, e.g. "visibility?tab=competitors", or "#id" on the Overview. */
+  /**
+   * The dashboard sub-path, e.g. "visibility?tab=competitors", "#id" on the Overview, or an
+   * absolute path where `{slug}` is the brand (e.g. its Settings page).
+   */
   path: string
   /** Where the link goes, in plain words (link title and screen-reader name). */
   label: string
@@ -38,7 +41,7 @@ const SOURCES: Record<Kpi['key'], KpiSource> = {
     cta: 'Checks',
   },
   traffic: {
-    path: 'visibility?tab=brand&view=analytics',
+    path: '/settings/brands/{slug}/analytics',
     label: 'See AI traffic in Analytics',
     cta: 'Analytics',
   },

@@ -27,7 +27,7 @@ export function SidebarUser({ collapsed }: { collapsed?: boolean }): JSX.Element
   if (collapsed) {
     return (
       <Link
-        href="/profile"
+        href="/settings/account"
         title={name}
         aria-label={name}
         className="mt-3 flex justify-center border-t border-[var(--cat-border-soft)] pt-3"
@@ -41,7 +41,7 @@ export function SidebarUser({ collapsed }: { collapsed?: boolean }): JSX.Element
   // the chevron in its own small boxed button.
   return (
     <Link
-      href="/profile"
+      href="/settings/account"
       className="bg-background-primary-default hover:bg-background-secondary-hover mt-3.5 flex items-center gap-2.5 rounded-2xl border border-[var(--cat-border-soft)] p-2 transition-colors focus-visible:ring-2 focus-visible:ring-[rgba(224,74,61,0.4)] focus-visible:outline-none"
     >
       <UserAvatar name={name} />

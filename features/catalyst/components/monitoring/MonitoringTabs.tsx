@@ -6,7 +6,6 @@ import {
   IconCoinPoundFilled,
   IconEyeFilled,
   IconMessageFilled,
-  IconRosetteDiscountCheckFilled,
   type TablerIcon,
 } from '@tabler/icons-react'
 import Link from 'next/link'
@@ -14,8 +13,6 @@ import { useSearchParams } from 'next/navigation'
 import type { ComponentType } from 'react'
 
 import { AiMentionsView } from '@/features/catalyst/components/ai-mentions/AiMentionsView'
-import { AnalyticsView } from '@/features/catalyst/components/analytics/AnalyticsView'
-import { BrandProfileView } from '@/features/catalyst/components/brand-profile/BrandProfileView'
 import { CitedUrlsView } from '@/features/catalyst/components/cited-urls/CitedUrlsView'
 import { CompetitorsView } from '@/features/catalyst/components/competitors/CompetitorsView'
 import { CrawlerLogsView } from '@/features/catalyst/components/crawlers/CrawlerLogsView'
@@ -75,15 +72,6 @@ const GROUPS: MonitoringGroup[] = [
       // links (the Overview's Site errors card) still open it.
       { key: 'siteone', label: 'Health', View: SiteAuditView },
       { key: 'crawlers', label: 'Crawlers', View: CrawlerLogsView },
-    ],
-  },
-  {
-    key: 'brand',
-    label: 'Brand',
-    icon: IconRosetteDiscountCheckFilled,
-    views: [
-      { key: 'profile', label: 'Profile', View: BrandProfileView },
-      { key: 'analytics', label: 'Analytics', View: AnalyticsView },
     ],
   },
   {

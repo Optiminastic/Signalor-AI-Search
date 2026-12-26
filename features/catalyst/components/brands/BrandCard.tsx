@@ -2,6 +2,7 @@ import Link from 'next/link'
 
 import type { Brand } from '@/features/catalyst/brands-data'
 import { StatusPill, TickBar } from '@/features/catalyst/components/brands/BrandBits'
+import { brandSettingsPath } from '@/features/catalyst/components/settings/settings-tabs'
 import { scoreColor } from '@/features/catalyst/visibility-data'
 import { ArrowRight, Settings, Timer } from '@/lib/icons'
 
@@ -48,7 +49,7 @@ function BrandCardHeader({ brand }: { brand: Brand }): JSX.Element {
       <div className="flex shrink-0 items-center gap-1.5">
         <StatusPill status={brand.status} />
         <Link
-          href={`/dashboard/brands/${brand.slug}/settings`}
+          href={brandSettingsPath(brand.slug)}
           className="grid h-7 w-7 place-items-center rounded-md text-[var(--cat-ink-3)] transition-colors hover:bg-[var(--cat-hover)] hover:text-[var(--cat-ink)]"
           aria-label={`${brand.name} settings`}
         >
