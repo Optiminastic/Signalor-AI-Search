@@ -61,7 +61,7 @@ export interface PromptsView {
 
 export interface SentimentView {
   breakdown: SentimentBreakdown
-  /** The 0-100 sentiment score (the Sentiment KPI); null when there is none. */
+  /** The -100 to 100 sentiment score (the AI sentiment KPI); null when there is none. */
   score: number | null
   previous: number | null
   isLoading: boolean

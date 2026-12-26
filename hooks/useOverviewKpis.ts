@@ -72,8 +72,8 @@ const COPY: KpiCopy[] = [
   },
   {
     key: 'sentiment',
-    label: 'Sentiment',
-    help: 'How positively AI describes your brand across answers that mention it this period, scored 0 to 100 (0 = negative, 50 = neutral, 100 = positive).',
+    label: 'AI sentiment',
+    help: 'How positively AI describes your brand across answers that mention it this period, scored -100 to 100 (positive = 100, neutral = 50, not identified = 0, negative = -100).',
     unit: '',
     changeUnit: 'pts',
     comparedWith: VS_PERIOD,

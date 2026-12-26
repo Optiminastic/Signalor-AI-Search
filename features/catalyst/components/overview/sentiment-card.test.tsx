@@ -19,7 +19,7 @@ describe('SentimentCard', () => {
 
   it('shows the score on a gauge coloured by its band, with the change', () => {
     expect(html).toContain('74')
-    expect(html).toContain('/100')
+    expect(html).toContain('stroke-dasharray="87 100"') // -100..100 mapped onto the ring
     expect(html).toContain(`stroke="${TONE_COLOR.positive}"`)
     expect(html).toContain('+5 pts')
   })
@@ -62,7 +62,7 @@ describe('SentimentCard', () => {
       />,
     )
     expect(unmentioned).not.toContain('No sentiment yet')
-    expect(unmentioned).toContain('/100')
+    expect(unmentioned).toContain('stroke-dasharray="50 100"') // 0 sits mid-ring
     expect(unmentioned).toContain('Neutral')
     // grey like a neutral answer, never the red of a negative score
     expect(unmentioned).toContain(`stroke="${TONE_COLOR.neutral}"`)
