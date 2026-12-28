@@ -206,3 +206,34 @@ export {
   Wrench,
   X,
 } from 'lucide-react'
+
+/**
+ * Light outline versions, for quiet lists (the Agent's steps) where a column of
+ * filled shapes is too heavy. Named "...Line" so they are never mixed up.
+ */
+export {
+  Activity as ActivityLine,
+  Bell as BellLine,
+  Blocks as BlocksLine,
+  Bookmark as BookmarkLine,
+  BookOpen as BookOpenLine,
+  Calendar as CalendarLine,
+  FileSearch as FileSearchLine,
+  FileText as FileTextLine,
+  Gauge as GaugeLine,
+  Globe as GlobeLine,
+  Hash as HashLine,
+  HeartPulse as HeartPulseLine,
+  LayoutDashboard as LayoutLine,
+  Mail as MailLine,
+  MessageSquare as MessageLine,
+  PenLine as PenLineOutline,
+  Plug as PlugLine,
+  Repeat as RepeatLine,
+  Settings2 as SettingsLine,
+  Share2 as ShareLine,
+  ShieldCheck as ShieldCheckLine,
+  ShoppingBag as ShoppingBagLine,
+  Target as TargetLine,
+  Users as UsersLine,
+} from 'lucide-react'

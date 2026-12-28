@@ -1,5 +1,6 @@
 'use client'
 
+import { ToolText } from '@/features/catalyst/components/agent-page/ToolText'
 import { useMoreApps, type MoreAppsState } from '@/hooks/useMoreApps'
 import type { MoreApp } from '@/lib/api/agent-mode-connectors'
 import { Check } from '@/lib/icons'
@@ -94,7 +95,11 @@ function Intro({ available, failed }: { available: boolean; failed: boolean }): 
     )
   }
   if (failed) return null
-  return <p className={NOTE}>Webflow, Notion, Google Docs and more are not switched on yet.</p>
+  return (
+    <p className={NOTE}>
+      <ToolText>Webflow, Notion, Google Docs and more are not switched on yet.</ToolText>
+    </p>
+  )
 }
 
 /**

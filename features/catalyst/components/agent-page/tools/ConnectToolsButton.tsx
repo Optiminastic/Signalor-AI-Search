@@ -21,6 +21,7 @@ import {
   type FinderReturn,
 } from '@/features/catalyst/components/agent-page/tools/finder-return'
 import { MoreAppsGroup } from '@/features/catalyst/components/agent-page/tools/MoreAppsGroup'
+import { ToolText } from '@/features/catalyst/components/agent-page/ToolText'
 import { Plus, X } from '@/lib/icons'
 
 interface ConnectToolsButtonProps {
@@ -125,7 +126,8 @@ function AllIntegrationsLink({ onClose }: { onClose: () => void }): JSX.Element 
       onClick={open}
       className="mt-2 w-full rounded-md border-t border-[var(--cat-border-soft)] px-1 pt-2.5 pb-0.5 text-left text-[12px] text-[var(--cat-ink-2)] hover:text-[var(--cat-ink)] focus-visible:ring-2 focus-visible:ring-[#e04a3d] focus-visible:outline-none"
     >
-      Gmail, contact finders and the rest are in <span className="underline">Integrations</span>
+      <ToolText>Gmail, contact finders and the rest are in</ToolText>{' '}
+      <span className="underline">Integrations</span>
     </button>
   )
 }

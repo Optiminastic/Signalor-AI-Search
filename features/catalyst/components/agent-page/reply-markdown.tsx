@@ -1,6 +1,7 @@
 import type { Components } from 'react-markdown'
 
 import { CodeBlock, CodeBlockCode } from '@/components/prompt-kit/code-block'
+import { ToolText } from '@/features/catalyst/components/agent-page/ToolText'
 import { useCatalystTheme } from '@/features/catalyst/components/CatalystThemeProvider'
 
 /**
@@ -52,13 +53,40 @@ const ReplyCode: NonNullable<Components['code']> = ({ className, children, node 
 export const REPLY_COMPONENTS: Partial<Components> = {
   code: ReplyCode,
   pre: ({ children }) => <>{children}</>,
-  h1: ({ children }) => <h3 className={HEADING}>{children}</h3>,
-  h2: ({ children }) => <h3 className={HEADING}>{children}</h3>,
-  h3: ({ children }) => <h3 className={HEADING}>{children}</h3>,
-  h4: ({ children }) => <h4 className={HEADING}>{children}</h4>,
-  p: ({ children }) => <p className="my-2 first:mt-0 last:mb-0">{children}</p>,
+  h1: ({ children }) => (
+    <h3 className={HEADING}>
+      <ToolText>{children}</ToolText>
+    </h3>
+  ),
+  h2: ({ children }) => (
+    <h3 className={HEADING}>
+      <ToolText>{children}</ToolText>
+    </h3>
+  ),
+  h3: ({ children }) => (
+    <h3 className={HEADING}>
+      <ToolText>{children}</ToolText>
+    </h3>
+  ),
+  h4: ({ children }) => (
+    <h4 className={HEADING}>
+      <ToolText>{children}</ToolText>
+    </h4>
+  ),
+  p: ({ children }) => (
+    <p className="my-2 first:mt-0 last:mb-0">
+      <ToolText>{children}</ToolText>
+    </p>
+  ),
   strong: ({ children }) => (
-    <strong className="font-semibold text-[var(--cat-ink)]">{children}</strong>
+    <strong className="font-semibold text-[var(--cat-ink)]">
+      <ToolText>{children}</ToolText>
+    </strong>
+  ),
+  em: ({ children }) => (
+    <em>
+      <ToolText>{children}</ToolText>
+    </em>
   ),
   ul: ({ children }) => (
     <ul className="my-2 list-disc space-y-1.5 pl-5 marker:text-[var(--cat-ink-3)]">{children}</ul>
@@ -68,7 +96,11 @@ export const REPLY_COMPONENTS: Partial<Components> = {
       {children}
     </ol>
   ),
-  li: ({ children }) => <li className="pl-0.5">{children}</li>,
+  li: ({ children }) => (
+    <li className="pl-0.5">
+      <ToolText>{children}</ToolText>
+    </li>
+  ),
   a: ({ href, children }) =>
     isSafeLink(href) ? (
       <a
@@ -101,6 +133,14 @@ export const REPLY_COMPONENTS: Partial<Components> = {
   tbody: ({ children }) => (
     <tbody className="divide-y divide-[var(--cat-border)]">{children}</tbody>
   ),
-  th: ({ children }) => <th className={`${CELL} font-medium`}>{children}</th>,
-  td: ({ children }) => <td className={`${CELL} tabular-nums`}>{children}</td>,
+  th: ({ children }) => (
+    <th className={`${CELL} font-medium`}>
+      <ToolText>{children}</ToolText>
+    </th>
+  ),
+  td: ({ children }) => (
+    <td className={`${CELL} tabular-nums`}>
+      <ToolText>{children}</ToolText>
+    </td>
+  ),
 }

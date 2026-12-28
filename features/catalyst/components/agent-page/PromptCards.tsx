@@ -17,6 +17,7 @@ import {
   PROMPT_TEXT,
   PROMPT_TITLE,
 } from '@/features/catalyst/components/agent-page/prompt-styles'
+import { ToolText } from '@/features/catalyst/components/agent-page/ToolText'
 import type { OwnerPrompt, QuestionPrompt, ShortcutPrompt } from '@/lib/api/agent-mode-cards'
 import { ArrowRight, ArrowUpRight, Compass, CornerDownRight, HelpCircle } from '@/lib/icons'
 
@@ -97,7 +98,7 @@ function QuestionOptions({ prompt, open }: QuestionOptionsProps): JSX.Element {
           className={PROMPT_BUTTON}
         >
           <CornerDownRight {...BUTTON_ICON} className="text-[var(--cat-ink-3)]" />
-          {option}
+          <ToolText>{option}</ToolText>
         </button>
       ))}
     </div>

@@ -7,6 +7,7 @@ import { timeLabel, type TimelineRow } from '@/features/catalyst/agent-activity-
 import { formatWhen } from '@/features/catalyst/agent-approvals'
 import { useAgentUi } from '@/features/catalyst/components/agent-page/AgentUiContext'
 import { TAB_LABELS } from '@/features/catalyst/components/agent-page/reply-actions'
+import { ToolText } from '@/features/catalyst/components/agent-page/ToolText'
 import { NEG, YELLOW } from '@/features/catalyst/constants'
 import {
   Bot,
@@ -99,7 +100,7 @@ export function ActivityRow({ row }: ActivityRowProps): JSX.Element {
         <div className="flex items-start justify-between gap-3">
           <p className="min-w-0 text-[13px] leading-5 font-medium text-[var(--cat-ink)]">
             {TONE_LABEL[line.tone] && <span className="sr-only">{TONE_LABEL[line.tone]}</span>}
-            {line.title}
+            <ToolText>{line.title}</ToolText>
             {row.count > 1 && (
               <span
                 className="ml-1.5 rounded-sm border border-[var(--cat-border)] px-1 align-[1px] text-[10.5px] font-semibold text-[var(--cat-ink-3)] tabular-nums"
@@ -113,7 +114,7 @@ export function ActivityRow({ row }: ActivityRowProps): JSX.Element {
         </div>
         {line.detail && (
           <p className="mt-0.5 max-w-[68ch] text-[12.5px] leading-[18px] break-words text-[var(--cat-ink-2)]">
-            {line.detail}
+            <ToolText>{line.detail}</ToolText>
           </p>
         )}
         <OpenTab row={row} />

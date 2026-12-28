@@ -29,7 +29,7 @@ const REPORT: IndexingReport = {
 describe('indexing tab', () => {
   it('links to Integrations until Search Console is connected', () => {
     const html = renderToStaticMarkup(<IndexingSetup orgSlug="brand" status="not_connected" />)
-    expect(html).toContain('Connect Search Console')
+    expect(html.replace(/<[^>]+>/g, '')).toContain('Connect Search Console')
     expect(html).toContain('href="/dashboard/brand/integrations"')
   })
 

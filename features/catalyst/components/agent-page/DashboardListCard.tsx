@@ -2,6 +2,7 @@ import Link from 'next/link'
 
 import { dashboardHref } from '@/features/catalyst/components/agent-page/dashboard-cards'
 import { DashboardCardFrame } from '@/features/catalyst/components/agent-page/DashboardCardFrame'
+import { ToolText } from '@/features/catalyst/components/agent-page/ToolText'
 import { TickBar } from '@/features/catalyst/components/brands/BrandBits'
 import type { DashboardRow, ListCard } from '@/lib/api/agent-mode-cards'
 
@@ -20,10 +21,12 @@ function RowText({ row, href }: RowProps): JSX.Element {
     <div className="min-w-0 flex-1">
       {href ? (
         <Link href={href} className={`${title} hover:text-primary-ink block`}>
-          {row.title}
+          <ToolText>{row.title}</ToolText>
         </Link>
       ) : (
-        <p className={title}>{row.title}</p>
+        <p className={title}>
+          <ToolText>{row.title}</ToolText>
+        </p>
       )}
       {row.subtitle && (
         <p className="mt-0.5 truncate text-[12px] text-[var(--cat-ink-3)]">{row.subtitle}</p>

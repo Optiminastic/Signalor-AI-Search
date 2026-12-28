@@ -2,6 +2,7 @@ import { ArrowRight } from 'lucide-react'
 import Link from 'next/link'
 
 import type { NeedItem, NeedKey } from '@/features/catalyst/components/agent-page/home/home-model'
+import { ToolText } from '@/features/catalyst/components/agent-page/ToolText'
 import { AlertTriangle, CheckCircle2, Link2, UserRound, type LucideIcon } from '@/lib/icons'
 
 const ICONS: Record<NeedKey, LucideIcon> = {
@@ -43,7 +44,7 @@ function NeedCardBody({ item }: { item: NeedItem }): JSX.Element {
       </span>
       <span className="mt-3 text-[13.5px] font-semibold text-[var(--cat-ink)]">{item.title}</span>
       <span className="mt-0.5 text-[12.5px] leading-snug text-[var(--cat-ink-2)]">
-        {item.detail}
+        <ToolText>{item.detail}</ToolText>
       </span>
       <span className="text-primary-ink mt-auto flex items-center gap-1 pt-3 text-[12.5px] font-medium">
         {item.cta}
@@ -71,7 +72,9 @@ function NeedRowBody({ item }: { item: NeedItem }): JSX.Element {
         <span className="block text-[13.5px] font-semibold text-[var(--cat-ink)]">
           {item.count > 0 ? `${String(item.count)} · ${item.title}` : item.title}
         </span>
-        <span className="block truncate text-[12.5px] text-[var(--cat-ink-2)]">{item.detail}</span>
+        <span className="block truncate text-[12.5px] text-[var(--cat-ink-2)]">
+          <ToolText>{item.detail}</ToolText>
+        </span>
       </span>
       <span className="text-primary-ink flex shrink-0 items-center gap-1 text-[12.5px] font-medium">
         {item.cta}

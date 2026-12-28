@@ -1,4 +1,5 @@
 import { SECTION_TITLE } from '@/features/catalyst/components/agent-page/approvals/approval-styles'
+import { ToolText } from '@/features/catalyst/components/agent-page/ToolText'
 import type { RequestIndexingItem } from '@/lib/api/agent-mode-indexing'
 
 interface RequestIndexingListProps {
@@ -38,7 +39,7 @@ function PageRow({
         onClick={() => onOpened(item.url)}
         className={LINK_BUTTON}
       >
-        Open in Search Console
+        <ToolText>Open in Search Console</ToolText>
       </a>
     </li>
   )

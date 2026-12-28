@@ -2,6 +2,7 @@
 
 import { useState } from 'react'
 
+import { ToolText } from '@/features/catalyst/components/agent-page/ToolText'
 import { PrimaryButton } from '@/features/catalyst/components/PrimaryButton'
 import type { AppWrite, AppWriteDecision, AppWriteStatus } from '@/lib/api/agent-mode-app-writes'
 import { AlertTriangle, CheckCircle2, Timer, XCircle, type LucideIcon } from '@/lib/icons'
@@ -47,7 +48,7 @@ function Head({ write }: { write: AppWrite }): JSX.Element {
       />
       <div className="min-w-0 flex-1">
         <p className="text-[13.5px] leading-snug font-semibold text-[var(--cat-ink)]">
-          {write.summary}
+          <ToolText>{write.summary}</ToolText>
         </p>
         <p className="mt-0.5 truncate text-[11.5px] text-[var(--cat-ink-3)]">
           {write.actionName || write.action} · {write.toolkit}

@@ -20,6 +20,7 @@ import {
   PROMPT_TEXT,
   PROMPT_TITLE,
 } from '@/features/catalyst/components/agent-page/prompt-styles'
+import { ToolText } from '@/features/catalyst/components/agent-page/ToolText'
 import { PrimaryButton } from '@/features/catalyst/components/PrimaryButton'
 import { useMoreApps } from '@/hooks/useMoreApps'
 import type { ConnectPrompt } from '@/lib/api/agent-mode-cards'
@@ -148,7 +149,11 @@ export function ConnectPromptCard({ prompt, asked }: ConnectPromptCardProps): JS
       <ToolMark prompt={prompt} />
       <span className="min-w-0 flex-1 basis-48">
         <span className={PROMPT_TITLE}>{prompt.name} is not connected</span>
-        {prompt.text && <span className={PROMPT_TEXT}>{prompt.text}</span>}
+        {prompt.text && (
+          <span className={PROMPT_TEXT}>
+            <ToolText>{prompt.text}</ToolText>
+          </span>
+        )}
       </span>
       {prompt.via === 'app' ? (
         <AppConnect prompt={prompt} asked={asked} canConnect={canConnect} />

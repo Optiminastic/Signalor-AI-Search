@@ -9,6 +9,7 @@ import {
 } from '@/features/catalyst/components/agent-page/approvals/approval-styles'
 import { ApprovalRow } from '@/features/catalyst/components/agent-page/approvals/ApprovalRow'
 import { ReadyPostRow } from '@/features/catalyst/components/agent-page/social/ReadyPostRow'
+import { ToolText } from '@/features/catalyst/components/agent-page/ToolText'
 import type { AgentApprovals } from '@/hooks/useAgentApprovals'
 import type { AgentAction } from '@/lib/api/agent-mode-approvals'
 import { markSocialPostPosted } from '@/lib/api/agent-mode-social-posts'
@@ -64,9 +65,11 @@ function ReadySection({ ready, busyId, onPosted }: ReadySectionProps): JSX.Eleme
     <section aria-label="Approved, ready to post" className="flex flex-col gap-2">
       <h3 className={SECTION_TITLE}>Approved, ready to post</h3>
       <p className={MUTED_TEXT}>
-        Without Buffer, copy each post, publish it yourself, then mark it posted. With Buffer
-        connected (the + next to the chat box), approved posts go to your Buffer queue
-        automatically.
+        <ToolText>
+          Without Buffer, copy each post, publish it yourself, then mark it posted. With Buffer
+          connected (the + next to the chat box), approved posts go to your Buffer queue
+          automatically.
+        </ToolText>
       </p>
       <ul className="flex flex-col gap-2">
         {ready.map(action =>

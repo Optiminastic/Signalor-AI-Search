@@ -7,45 +7,48 @@ import {
   type ToolStep,
 } from '@/features/catalyst/agent-tool-labels'
 import { ToolIcon } from '@/features/catalyst/components/agent-page/ToolIcon'
-import { Timer } from '@/lib/icons'
 
 interface ReplyStepsProps {
   steps: RawStep[]
-  /** "Thought for 12s", shown as the first line when known. */
-  thought?: string
 }
 
-const ROW = 'flex items-center gap-2'
-
-/** One tool in plain words: which app, a count for a repeat, and whether it failed. */
+/** One tool in plain words, with a count when it ran several times in a row. */
 function stepText(step: ToolStep): string {
-  const where = step.app ? ` (${appName(step.app)})` : ''
   const times = step.times > 1 ? `, ${String(step.times)} times` : ''
-  return `${toolLabel(step.tool)}${where}${times}${step.ok ? '' : ' (did not work)'}`
+  return `${toolLabel(step.tool)}${times}`
+}
+
+/** One step: its icon or logo, joined to the next by a thin line, and what was done. */
+function StepRow({ step }: { step: ToolStep }): JSX.Element {
+  return (
+    <StepsItem className="group/step flex gap-2.5">
+      <span className="flex flex-col items-center">
+        <ToolIcon step={step} />
+        <span
+          aria-hidden
+          className="my-0.5 w-px flex-1 bg-[var(--cat-border)] group-last/step:hidden"
+        />
+      </span>
+      <span className="min-w-0 pb-3 text-[13px] leading-5 text-[var(--cat-ink-2)] group-last/step:pb-0">
+        {stepText(step)}
+        {step.app && <span className="text-[var(--cat-ink-3)]"> · {appName(step.app)}</span>}
+        {!step.ok && <span className="text-[var(--cat-ink-3)]"> · did not work</span>}
+      </span>
+    </StepsItem>
+  )
 }
 
 /**
- * What the agent did for a reply, as the lines of a prompt-kit Steps list: how long
- * it thought, then one line per tool with its logo or icon. The same tool run several
- * times in a row is one line with a count.
+ * What the agent did for a reply, as a light timeline: one line per tool, with the
+ * logo of the product it used or an icon for what it looked at. The same tool run
+ * several times in a row is one line with a count.
  */
-export function ReplySteps({ steps, thought }: ReplyStepsProps): JSX.Element {
+export function ReplySteps({ steps }: ReplyStepsProps): JSX.Element {
   return (
-    <>
-      {thought && (
-        <StepsItem className={ROW}>
-          <span className="grid size-[18px] shrink-0 place-items-center text-[var(--cat-ink-3)]">
-            <Timer size={13} strokeWidth={2} aria-hidden />
-          </span>
-          {thought}
-        </StepsItem>
-      )}
+    <div>
       {foldSteps(steps).map((step, index) => (
-        <StepsItem key={`${step.tool}-${String(index)}`} className={ROW}>
-          <ToolIcon step={step} />
-          {stepText(step)}
-        </StepsItem>
+        <StepRow key={`${step.tool}-${String(index)}`} step={step} />
       ))}
-    </>
+    </div>
   )
 }
