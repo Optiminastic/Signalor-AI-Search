@@ -17,29 +17,25 @@ function hrefOf(html: string, label: string): string | undefined {
 describe('UseHero', () => {
   const html = renderToStaticMarkup(<UseHero />)
 
-  it('puts the headline on the photo card', () => {
+  it('puts the headline over the product, with no photo', () => {
     expect(html).toContain('<h1')
     expect(html).toContain('Rank your brand No.\u00a01 on the internet')
     expect(html).toContain('Enroll in the world&#x27;s most powerful SEO agent.')
-    expect(html).toMatch(/<img[^>]*alt=""/)
+    expect(html).toContain('SignalorAI Agent')
+    expect(html).not.toContain('/home/')
   })
 
-  it('runs the photo the full width of the screen, not inside the content column', () => {
-    expect(html).not.toContain('max-w-6xl')
-    expect(html).toContain('px-3')
+  it('shows the site, the Agent and the fixes, each marked as an example', () => {
+    expect(html).toContain('Your website')
+    expect(html).toContain('GEO pillars')
+    expect(html.match(/>Example</g)).toHaveLength(3)
   })
 
-  it('fills the screen height under the header, with a small corner radius', () => {
-    expect(html).toContain('min-h-[max(460px,calc(100svh-7rem))]')
-    expect(html).toContain('rounded-xl')
-    expect(html).not.toContain('rounded-2xl')
-  })
-
-  it('offers sign-up and a demo, not the free score', () => {
+  it('offers only sign-up, not a demo or the free score', () => {
     expect(hrefOf(html, 'Create a free account')).toBe('/sign-up')
     expect(html).not.toContain('/tools/url-analyzer')
     expect(html).not.toMatch(/free score/i)
-    expect(hrefOf(html, 'Book a demo')).toBe('/contact-sales')
+    expect(html).not.toContain('Book a demo')
   })
 })
 
@@ -62,18 +58,19 @@ describe('EngineBand', () => {
 describe('FannedShots', () => {
   const html = renderToStaticMarkup(<FannedShots />)
 
-  it('has the statement over three overlapping screenshots', () => {
+  it('has the statement over three overlapping pieces of the product', () => {
     expect(html).toContain(USE_FAN_HEADING)
-    expect((html.match(/<img/g) ?? []).length).toBe(3)
+    expect(html.match(/role="img" aria-label=/g)?.length).toBeGreaterThanOrEqual(3)
+    expect(html.match(/>Example</g)).toHaveLength(3)
   })
 })
 
 describe('ProductTour', () => {
   const html = renderToStaticMarkup(<ProductTour />)
 
-  it('keeps one tab per product area, over a photo', () => {
+  it('keeps one tab per product area, with no photo', () => {
     for (const step of TOUR_STEPS) expect(html).toContain(step.label)
-    expect(html).toMatch(/<img[^>]*alt=""/)
+    expect(html).not.toContain('<img')
   })
 
   it('still says the figures are an example', () => {

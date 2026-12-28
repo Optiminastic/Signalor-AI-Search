@@ -1,12 +1,12 @@
 import { AdLink } from '@/features/site/components/analytics/ad-link'
 
-import { ShotFrame } from '@/features/site/components/campaign/ShotFrame'
 import {
   STEPS_EYEBROW,
   STEPS_HEADING,
   TRY_STEPS,
   type TryStep,
 } from '@/features/site/components/campaign/try-content'
+import { VisualStage } from '@/features/site/components/campaign/visuals/VisualStage'
 import { HOME_CONTAINER, HOME_PRIMARY_BUTTON } from '@/features/site/components/home/home-styles'
 import { ArrowRight } from '@/features/site/components/icons'
 
@@ -17,6 +17,7 @@ interface StepRowProps {
 }
 
 function StepRow({ step, number, last }: StepRowProps): JSX.Element {
+  const { Piece, label } = step.visual
   const flip = number % 2 === 0
   return (
     <li className="grid grid-cols-[minmax(0,1fr)] items-center gap-8 md:grid-cols-2 md:gap-14">
@@ -35,7 +36,9 @@ function StepRow({ step, number, last }: StepRowProps): JSX.Element {
           </AdLink>
         )}
       </div>
-      <ShotFrame photo={step.photo} shot={step.shot.src} shotAlt={step.shot.alt} />
+      <VisualStage label={label}>
+        <Piece />
+      </VisualStage>
     </li>
   )
 }

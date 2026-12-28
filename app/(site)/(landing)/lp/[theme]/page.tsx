@@ -46,8 +46,7 @@ export default async function ThemePage({ params }: ThemePageProps): Promise<JSX
         heading={theme.headline}
         subline={theme.subline}
         text={theme.text}
-        photo={theme.photo}
-        shot={theme.shot}
+        visual={theme.visual}
       />
       <FactStrip facts={FACTS} />
       <CardSection

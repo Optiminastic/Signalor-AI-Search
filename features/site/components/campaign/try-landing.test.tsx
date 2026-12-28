@@ -2,11 +2,14 @@ import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it, vi } from 'vitest'
 
 import { HowItWorks } from '@/features/site/components/campaign/HowItWorks'
-import { ShotFrame } from '@/features/site/components/campaign/ShotFrame'
 import { SignalsBand } from '@/features/site/components/campaign/SignalsBand'
 import { TryHero } from '@/features/site/components/campaign/TryHero'
 import { SIGNAL_CARDS } from '@/features/site/components/campaign/content'
-import { TRY_HERO_ENGINES, TRY_STEPS } from '@/features/site/components/campaign/try-content'
+import {
+  SIGNAL_VISUALS,
+  TRY_HERO_ENGINES,
+  TRY_STEPS,
+} from '@/features/site/components/campaign/try-content'
 
 vi.mock('next/navigation', () => ({ useRouter: () => ({ push: vi.fn() }) }))
 
@@ -18,13 +21,13 @@ function hrefOf(html: string, label: string): string | undefined {
 describe('TryHero', () => {
   const html = renderToStaticMarkup(<TryHero />)
 
-  it('has the headline, a sign-up button and the demo link', () => {
+  it('has the headline and one button, to sign up', () => {
     expect(html).toContain('Rank your brand')
     expect(html).toContain('No. 1 on')
     expect(html).toContain('the internet')
     expect(html).toContain('Enroll in the world&#x27;s most powerful SEO agent.')
     expect(hrefOf(html, 'Create a free account')).toBe('/sign-up')
-    expect(hrefOf(html, 'Book a demo')).toBe('/contact-sales')
+    expect(html).not.toContain('Book a demo')
   })
 
   it('no longer asks for a website or offers the free score', () => {
@@ -45,27 +48,20 @@ describe('TryHero', () => {
     expect(html).not.toContain('No account required')
   })
 
-  it('shows the product on a photo', () => {
-    expect(html).toMatch(/<img[^>]*alt="[^"]*Signalor[^"]*"/)
-  })
-})
-
-describe('ShotFrame', () => {
-  it('puts the product screenshot on a decorative photo', () => {
-    const html = renderToStaticMarkup(
-      <ShotFrame photo="/home/answer-meadow.jpg" shot="/hero.png" shotAlt="The overview" />,
-    )
-    expect(html).toContain('alt="The overview"')
-    expect(html).toMatch(/<img[^>]*alt=""/)
+  it('shows the product drawn in code, marked as an example', () => {
+    expect(html).toMatch(/role="img" aria-label="[^"]*Signalor agent[^"]*"/)
+    expect(html).toContain('Example')
+    expect(html).not.toContain('agent-chat')
   })
 })
 
 describe('SignalsBand', () => {
   const html = renderToStaticMarkup(<SignalsBand />)
 
-  it('shows each of the three signals with a real product screenshot', () => {
+  it('shows each of the three signals with its own piece of the product', () => {
     for (const card of SIGNAL_CARDS) expect(html).toContain(card.title)
-    expect((html.match(/<img/g) ?? []).length).toBe(SIGNAL_CARDS.length)
+    for (const visual of SIGNAL_VISUALS) expect(html).toContain(`aria-label="${visual.label}"`)
+    expect(html.match(/>Example</g)).toHaveLength(SIGNAL_CARDS.length)
   })
 
   it('leads with the buyers-ask-AI line', () => {

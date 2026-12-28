@@ -6,6 +6,8 @@ export interface TourRow {
 
 export interface TourPanel {
   title: string
+  /** The values run from 0 to 100, so each row also gets a tick meter. */
+  scored?: boolean
   rows: readonly TourRow[]
 }
 
@@ -26,6 +28,7 @@ export const TOUR_STEPS: readonly TourStep[] = [
     panels: [
       {
         title: 'How AI engines see your brand',
+        scored: true,
         rows: [
           { label: 'AI visibility', value: '64%' },
           { label: 'Share of voice', value: '37%' },
@@ -36,6 +39,7 @@ export const TOUR_STEPS: readonly TourStep[] = [
       },
       {
         title: 'GEO pillars',
+        scored: true,
         rows: [
           { label: 'Content', value: '72' },
           { label: 'Schema', value: '58' },
@@ -46,6 +50,7 @@ export const TOUR_STEPS: readonly TourStep[] = [
       },
       {
         title: 'Leaderboard',
+        scored: true,
         rows: [
           { label: 'Your brand', detail: '+6', value: '64%' },
           { label: 'Rival A', detail: '−2', value: '52%' },
@@ -71,6 +76,7 @@ export const TOUR_STEPS: readonly TourStep[] = [
     panels: [
       {
         title: 'Prompts',
+        scored: true,
         rows: [
           {
             label: 'Your brand vs Rival A for small teams',

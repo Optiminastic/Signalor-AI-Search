@@ -4,7 +4,7 @@ import {
   HERO_TEXT,
   LANDING_ENROLL_LINE,
 } from '@/features/site/components/campaign/content'
-import { TRY_HERO_PHOTO, TRY_HERO_SHOT } from '@/features/site/components/campaign/try-content'
+import { TRY_HERO_VISUAL } from '@/features/site/components/campaign/try-content'
 import { PhotoPill } from '@/features/site/components/home/PhotoPill'
 
 /** The /try hero: the shared landing hero with the campaign headline. */
@@ -21,8 +21,7 @@ export function TryHero(): JSX.Element {
       }
       subline={LANDING_ENROLL_LINE}
       text={HERO_TEXT}
-      photo={TRY_HERO_PHOTO}
-      shot={TRY_HERO_SHOT}
+      visual={TRY_HERO_VISUAL}
     />
   )
 }

@@ -1,14 +1,12 @@
-import Image from 'next/image'
-
 import { SIGNAL_CARDS } from '@/features/site/components/campaign/content'
 import {
   SIGNALS_HEADING,
   SIGNALS_TEXT,
-  SIGNAL_SHOTS,
+  SIGNAL_VISUALS,
 } from '@/features/site/components/campaign/try-content'
 import { HOME_CONTAINER } from '@/features/site/components/home/home-styles'
 
-/** The dark band: one line about buyers and AI, then the three signals, each with its screen. */
+/** The dark band: one line about buyers and AI, then the three signals, each with its piece of the product. */
 export function SignalsBand(): JSX.Element {
   return (
     <section aria-labelledby="try-signals-heading" className={`${HOME_CONTAINER} py-14 sm:py-20`}>
@@ -20,30 +18,23 @@ export function SignalsBand(): JSX.Element {
           {SIGNALS_HEADING}
         </h2>
         <p className="mt-4 max-w-lg text-[15px] leading-relaxed text-white/70">{SIGNALS_TEXT}</p>
-        <ul className="mt-10 grid grid-cols-[minmax(0,1fr)] gap-4 md:grid-cols-3">
+        <ul className="mt-10 grid grid-cols-[minmax(0,1fr)] gap-10 lg:grid-cols-3 lg:gap-x-5 lg:gap-y-5">
           {SIGNAL_CARDS.map((card, i) => {
-            const shot = SIGNAL_SHOTS[i]
+            const visual = SIGNAL_VISUALS[i]
             return (
-              <li key={card.title} className="bg-card rounded-xl p-2.5">
-                {shot && (
-                  <div className="ring-border relative aspect-[4/3] overflow-hidden rounded-lg ring-1">
-                    <Image
-                      src={shot.src}
-                      alt={shot.alt}
-                      fill
-                      sizes="(min-width: 768px) 340px, 100vw"
-                      className="object-cover object-left-top"
-                    />
+              <li
+                key={card.title}
+                className="grid grid-cols-[minmax(0,1fr)] gap-5 md:grid-cols-2 md:items-center md:gap-8 lg:row-span-2 lg:grid-cols-[minmax(0,1fr)] lg:grid-rows-subgrid lg:items-stretch lg:gap-5"
+              >
+                {visual && (
+                  <div role="img" aria-label={visual.label} className="flex items-stretch">
+                    <visual.Piece />
                   </div>
                 )}
-                <div className="px-2.5 pt-4 pb-3">
-                  <p className="text-primary-ink mb-1.5 text-[12.5px] font-semibold">
-                    {card.eyebrow}
-                  </p>
-                  <h3 className="text-foreground text-[15px] font-semibold">{card.title}</h3>
-                  <p className="text-muted-foreground mt-1 text-[13.5px] leading-relaxed">
-                    {card.text}
-                  </p>
+                <div>
+                  <p className="mb-1.5 text-[12.5px] font-semibold text-white/60">{card.eyebrow}</p>
+                  <h3 className="text-[15px] font-semibold text-white">{card.title}</h3>
+                  <p className="mt-1 text-[13.5px] leading-relaxed text-white/70">{card.text}</p>
                 </div>
               </li>
             )

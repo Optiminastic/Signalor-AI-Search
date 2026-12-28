@@ -1,20 +1,22 @@
 'use client'
 
-import Image from 'next/image'
-
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import {
   TOUR_DISCLAIMER,
   TOUR_STEPS,
   type TourPanel,
 } from '@/features/site/components/campaign/tour-content'
-import { USE_TOUR_HEADING, USE_TOUR_PHOTO } from '@/features/site/components/campaign/use-content'
+import { USE_TOUR_HEADING } from '@/features/site/components/campaign/use-content'
+import { CalmBackdrop } from '@/features/site/components/home/CalmBackdrop'
 import { HOME_CONTAINER } from '@/features/site/components/home/home-styles'
+import { HomeTickBar } from '@/features/site/components/home/HomeTickBar'
 import { cn } from '@/lib/utils'
 
-/** A tab as a frosted pill on the photo; the open one turns solid white. */
+/** A tab as a frosted pill on the dark panel; the open one turns solid white. */
 const TAB_PILL =
   'h-auto flex-none rounded-full bg-white/10 px-4 py-2 text-[13.5px] font-semibold text-white/90 ring-1 ring-white/30 backdrop-blur-sm hover:bg-white/20 hover:text-white data-active:bg-white data-active:text-neutral-900 data-active:ring-white'
+
+const METER_TICKS = 14
 
 function Panel({ panel, wide }: { panel: TourPanel; wide: boolean }): JSX.Element {
   return (
@@ -35,8 +37,13 @@ function Panel({ panel, wide }: { panel: TourPanel; wide: boolean }): JSX.Elemen
               <p className="text-foreground text-[13.5px]">{row.label}</p>
               {row.detail && <p className="text-muted-foreground text-[12.5px]">{row.detail}</p>}
             </div>
-            <span className="text-foreground shrink-0 text-[13.5px] font-semibold tabular-nums">
-              {row.value}
+            <span className="flex shrink-0 items-center gap-3">
+              {panel.scored && (
+                <HomeTickBar value={parseFloat(row.value)} label={row.label} ticks={METER_TICKS} />
+              )}
+              <span className="text-foreground min-w-8 text-right text-[13.5px] font-semibold tabular-nums">
+                {row.value}
+              </span>
             </span>
           </li>
         ))}
@@ -45,19 +52,12 @@ function Panel({ panel, wide }: { panel: TourPanel; wide: boolean }): JSX.Elemen
   )
 }
 
-/** The product, one tab per area, filled with sample data on a photo panel. */
+/** The product, one tab per area, filled with sample data on a dark panel. */
 export function ProductTour(): JSX.Element {
   return (
     <section aria-label="Product tour" className={`${HOME_CONTAINER} pb-14`}>
       <div className="relative isolate overflow-hidden rounded-2xl bg-neutral-900 px-4 py-10 sm:px-8 sm:py-14">
-        <Image
-          src={USE_TOUR_PHOTO}
-          alt=""
-          fill
-          sizes="(min-width: 1152px) 1100px, 100vw"
-          className="-z-10 object-cover"
-        />
-        <div aria-hidden className="absolute inset-0 -z-10 bg-black/25" />
+        <CalmBackdrop onDark />
         <h2 className="mx-auto max-w-2xl text-center text-3xl leading-[1.15] font-medium tracking-tight text-balance text-white sm:text-[2.6rem]">
           {USE_TOUR_HEADING}
         </h2>

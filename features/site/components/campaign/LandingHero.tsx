@@ -1,16 +1,11 @@
 import Image from 'next/image'
-import Link from 'next/link'
 import type { ReactNode } from 'react'
 
 import { AdLink } from '@/features/site/components/analytics/ad-link'
-import { ShotFrame } from '@/features/site/components/campaign/ShotFrame'
-import { TRY_HERO_ENGINES, type Shot } from '@/features/site/components/campaign/try-content'
+import { TRY_HERO_ENGINES, type Visual } from '@/features/site/components/campaign/try-content'
+import { VisualStage } from '@/features/site/components/campaign/visuals/VisualStage'
 import { engineNamed } from '@/features/site/components/home/engines'
-import {
-  HOME_CONTAINER,
-  HOME_OUTLINE_BUTTON,
-  HOME_PRIMARY_BUTTON,
-} from '@/features/site/components/home/home-styles'
+import { HOME_CONTAINER, HOME_PRIMARY_BUTTON } from '@/features/site/components/home/home-styles'
 import { ArrowRight } from '@/features/site/components/icons'
 import { cn } from '@/lib/utils'
 
@@ -23,9 +18,7 @@ interface LandingHeroProps {
   /** One bold line under the headline. */
   subline: string
   text: string
-  /** A photo from public/home that sits behind the screenshot. */
-  photo: string
-  shot: Shot
+  visual: Visual
 }
 
 function EngineList(): JSX.Element {
@@ -65,9 +58,6 @@ function Actions(): JSX.Element {
           Create a free account
           <ArrowRight className="size-4" />
         </AdLink>
-        <Link href="/contact-sales" className={HOME_OUTLINE_BUTTON}>
-          Book a demo
-        </Link>
       </div>
       <p className="text-muted-foreground mt-4 text-[13px]">
         Sign up, add your website, and see what AI engines say about you.
@@ -76,9 +66,9 @@ function Actions(): JSX.Element {
   )
 }
 
-/** An ad landing page's hero: copy and the sign-up button on the left, the product on a photo on the right. */
+/** An ad landing page's hero: copy and the sign-up button on the left, a piece of the product on the right. */
 export function LandingHero(props: LandingHeroProps): JSX.Element {
-  const { headingId, eyebrow, heading, subline, text, photo, shot } = props
+  const { headingId, eyebrow, heading, subline, text, visual } = props
   return (
     <section aria-labelledby={headingId} className="relative">
       <div aria-hidden className="home-grid-bg pointer-events-none absolute inset-0" />
@@ -102,7 +92,9 @@ export function LandingHero(props: LandingHeroProps): JSX.Element {
           <EngineList />
           <Actions />
         </div>
-        <ShotFrame photo={photo} shot={shot.src} shotAlt={shot.alt} priority />
+        <VisualStage label={visual.label}>
+          <visual.Piece />
+        </VisualStage>
       </div>
     </section>
   )

@@ -1,8 +1,7 @@
-import { HomeTickBar } from '@/features/site/components/home/HomeTickBar'
-
 import { BentoCard } from './BentoCard'
 import { SAMPLE_BRAND, SAMPLE_PILLARS, SAMPLE_SCORE } from './bento-sample'
 import { ExampleTag } from './ExampleTag'
+import { PillarRows } from './PillarRows'
 
 /** The score with its six pillars, each on a tick meter. */
 export function ScoreCard(): JSX.Element {
@@ -19,19 +18,9 @@ export function ScoreCard(): JSX.Element {
         {SAMPLE_SCORE}
         <span className="text-muted-foreground text-xl font-medium">/100</span>
       </p>
-      <ul className="border-border mt-6 flex flex-col gap-3 border-t pt-5">
-        {SAMPLE_PILLARS.map(pillar => (
-          <li key={pillar.name} className="flex items-center justify-between gap-3 text-[13px]">
-            <span className="text-muted-foreground">{pillar.name}</span>
-            <span className="flex items-center gap-3">
-              <HomeTickBar value={pillar.score} label={pillar.name} ticks={18} />
-              <span className="text-foreground w-6 text-right font-semibold tabular-nums">
-                {pillar.score}
-              </span>
-            </span>
-          </li>
-        ))}
-      </ul>
+      <div className="border-border mt-6 border-t pt-5">
+        <PillarRows pillars={SAMPLE_PILLARS} />
+      </div>
     </BentoCard>
   )
 }

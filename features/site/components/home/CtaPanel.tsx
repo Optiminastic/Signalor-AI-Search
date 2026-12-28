@@ -1,6 +1,7 @@
 import Link from 'next/link'
 
 import { AdLink } from '@/features/site/components/analytics/ad-link'
+import { CalmBackdrop } from '@/features/site/components/home/CalmBackdrop'
 import { HOME_MEDIA } from '@/features/site/components/home/home-media'
 import {
   HOME_CONTAINER,
@@ -30,17 +31,26 @@ const OFFERS = {
   },
 } as const
 
-/** The closing call to action on the looping clip, with white text and buttons. */
+/** The home page's looping clip, with the button that pauses it. */
+function ClipBackdrop(): JSX.Element {
+  return (
+    <>
+      <div aria-hidden className="absolute inset-0 -z-10">
+        <LoopVideo media={HOME_MEDIA.cta} className="object-[50%_45%]" />
+        <div className="absolute inset-0 bg-black/35" />
+      </div>
+      <MotionToggle />
+    </>
+  )
+}
+
+/** The closing call to action: on the looping clip on the home page, on a calm dark panel on the ad pages. */
 export function CtaPanel({ variant = 'score' }: CtaPanelProps): JSX.Element {
   const offer = OFFERS[variant]
   return (
     <section aria-labelledby="home-cta-heading" className={`${HOME_CONTAINER} pb-16 sm:pb-20`}>
       <div className="relative isolate overflow-hidden rounded-2xl bg-neutral-900 px-6 py-20 text-center sm:px-12 sm:py-24">
-        <div aria-hidden className="absolute inset-0 -z-10">
-          <LoopVideo media={HOME_MEDIA.cta} className="object-[50%_45%]" />
-          <div className="absolute inset-0 bg-black/35" />
-        </div>
-        <MotionToggle />
+        {variant === 'score' ? <ClipBackdrop /> : <CalmBackdrop onDark />}
         <h2
           id="home-cta-heading"
           className="mx-auto max-w-2xl text-3xl leading-[1.15] font-medium tracking-tight text-balance text-white sm:text-[2.6rem]"
@@ -55,9 +65,11 @@ export function CtaPanel({ variant = 'score' }: CtaPanelProps): JSX.Element {
             {offer.label}
             <ArrowRight className="size-4" />
           </AdLink>
-          <Link href="/contact-sales" className={HOME_GLASS_BUTTON}>
-            Book a demo
-          </Link>
+          {variant === 'score' && (
+            <Link href="/contact-sales" className={HOME_GLASS_BUTTON}>
+              Book a demo
+            </Link>
+          )}
         </div>
       </div>
     </section>

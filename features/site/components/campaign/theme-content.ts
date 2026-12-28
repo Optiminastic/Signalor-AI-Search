@@ -7,7 +7,9 @@
  * product differs; it never claims done-for-you services or packages.
  */
 import type { Card } from '@/features/site/components/campaign/content'
-import type { Shot } from '@/features/site/components/campaign/try-content'
+import { TRY_HERO_VISUAL, type Visual } from '@/features/site/components/campaign/try-content'
+import { PromptsVisual } from '@/features/site/components/campaign/visuals/PromptsVisual'
+import { SourcesVisual } from '@/features/site/components/campaign/visuals/SourcesVisual'
 import type { FaqEntry } from '@/features/site/components/home/FaqSection'
 
 export interface LandingTheme {
@@ -20,9 +22,8 @@ export interface LandingTheme {
   headline: string
   subline: string
   text: string
-  /** A photo from public/home behind the hero screenshot. */
-  photo: string
-  shot: Shot
+  /** The piece of the product beside the headline. */
+  visual: Visual
   cardsTitle: string
   cardsText: string
   cards: readonly Card[]
@@ -48,11 +49,7 @@ const AI_SEO: LandingTheme = {
   headline: 'AI SEO software that gets your brand into AI answers',
   subline: 'AI search engine optimization for ChatGPT, Gemini, Claude and Perplexity.',
   text: 'signalor.ai is an AI visibility tool and an AEO audit tool in one. Check how visible you are in ChatGPT, see which sources AI cites, and let the agent draft the fixes for you to approve.',
-  photo: '/home/agency-roses.jpg',
-  shot: {
-    src: '/home/agent-chat.jpg',
-    alt: 'The Signalor agent answering how visible a brand is in AI search, with its visibility figures and tracked prompts',
-  },
+  visual: TRY_HERO_VISUAL,
   cardsTitle: 'Every AI SEO tool you need, in one place',
   cardsText: 'Measure where you stand in AI search, find what holds you back, and fix it.',
   cards: [
@@ -132,8 +129,7 @@ const SEO_AUTOMATION: LandingTheme = {
   headline: 'SEO automation software with an agent that does the work',
   subline: 'An automated SEO platform for the age of AI search.',
   text: 'signalor.ai audits your site, tracks your rank in AI answers and drafts the fixes on a schedule. You stay in control: nothing is sent or published without your approval.',
-  photo: '/home/answer-meadow.jpg',
-  shot: { src: '/hero.png', alt: 'The Signalor overview with priority actions to approve' },
+  visual: TRY_HERO_VISUAL,
   cardsTitle: 'Automated SEO, from audit to fix',
   cardsText: 'The repeat work runs by itself. The decisions stay with you.',
   cards: [
@@ -217,8 +213,10 @@ const LINK_BUILDING: LandingTheme = {
   headline: 'AI link building, without hiring a link building agency',
   subline: 'Software that finds the sites, drafts the outreach and tracks the links.',
   text: 'signalor.ai finds the sites AI engines already cite in your market, drafts a personal pitch to each one, and sends it only after you approve. White hat, editorial link building, run from your own account.',
-  photo: '/home/enterprise-doves.jpg',
-  shot: { src: '/carousel1.png', alt: 'Signalor GEO score and citation analysis for a brand' },
+  visual: {
+    Piece: SourcesVisual,
+    label: 'The sites AI cites most, and whether each mentions the brand',
+  },
   cardsTitle: 'What link building services do, as software',
   cardsText: 'The research and the drafting are done for you. The relationships stay yours.',
   cards: [
@@ -292,10 +290,9 @@ const AI_SEO_CONTENT: LandingTheme = {
   headline: 'AI SEO content that AI engines quote',
   subline: 'AI content optimization and AI SEO copywriting, grounded in your own data.',
   text: 'signalor.ai sees which questions AI answers without you, then drafts the pages, FAQs and posts that fill the gap. You review every draft before it is published.',
-  photo: '/home/pricing-green.jpg',
-  shot: {
-    src: '/PromptSheet.png',
-    alt: 'Answers from several AI engines, with the brand highlighted',
+  visual: {
+    Piece: PromptsVisual,
+    label: 'The questions buyers ask AI, with how often each names the brand',
   },
   cardsTitle: 'Content written for the answers you are missing',
   cardsText: 'Every draft starts from a real prompt where AI left your brand out.',

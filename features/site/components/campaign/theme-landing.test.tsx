@@ -60,8 +60,7 @@ describe('LandingHero', () => {
       heading={theme.headline}
       subline={theme.subline}
       text={theme.text}
-      photo={theme.photo}
-      shot={theme.shot}
+      visual={theme.visual}
     />,
   )
 
