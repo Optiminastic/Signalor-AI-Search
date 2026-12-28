@@ -1,5 +1,5 @@
-import { BrandsView } from '@/features/catalyst/components/brands/BrandsView'
+import { BrandsSettingsView } from '@/features/catalyst/components/settings/brands/BrandsSettingsView'
 
 export default function BrandsSettingsPage(): JSX.Element {
-  return <BrandsView />
+  return <BrandsSettingsView />
 }

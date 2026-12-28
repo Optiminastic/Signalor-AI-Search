@@ -5,6 +5,7 @@ import { useState, type ReactNode } from 'react'
 import { Card } from '@/features/catalyst/components/Card'
 import { CardHead } from '@/features/catalyst/components/CardHead'
 import { DataState } from '@/features/catalyst/components/DataState'
+import { BacklinksSkeleton } from '@/features/catalyst/components/skeletons/BacklinksSkeleton'
 import { NEG } from '@/features/catalyst/constants'
 import { explorerErrorMessage, useBacklinkCompare } from '@/hooks/useBacklinkExplorer'
 import { useMarketplaceOrders } from '@/hooks/useMarketplace'
@@ -210,6 +211,7 @@ export function CompareOverview(): JSX.Element {
       )}
       <DataState
         isLoading={isLoading}
+        skeleton={<BacklinksSkeleton />}
         isEmpty={!isError && !data?.rows.length}
         emptyTitle="No backlink data yet"
         emptyHint="Once your site\u2019s backlinks are fetched, the comparison appears here."

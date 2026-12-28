@@ -6,6 +6,7 @@ import type { ReactNode } from 'react'
 
 import { BrandIdentity } from '@/features/catalyst/components/brands/BrandBits'
 import { DataState } from '@/features/catalyst/components/DataState'
+import { TAB_FOCUS } from '@/features/catalyst/components/tab-focus'
 import { useBrands } from '@/hooks/useBrands'
 import { ArrowUpRight } from '@/lib/icons'
 
@@ -32,7 +33,7 @@ function SubTabs({ slug }: { slug: string }): JSX.Element {
             key={label}
             href={href}
             aria-current={active ? 'page' : undefined}
-            className={`-mb-px border-b-2 px-3 py-2 text-[13px] font-medium transition-colors ${
+            className={`-mb-px ${TAB_FOCUS} border-b-2 px-3 py-2 text-[13px] font-medium transition-colors ${
               active
                 ? 'border-[var(--cat-ink)] text-[var(--cat-ink)]'
                 : 'border-transparent text-[var(--cat-ink-3)] hover:text-[var(--cat-ink)]'

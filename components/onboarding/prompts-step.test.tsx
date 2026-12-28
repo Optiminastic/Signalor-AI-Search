@@ -9,6 +9,16 @@ const LONG_PROMPT =
   'Which AI-centric technology services partners help a global enterprise move a large legacy estate to the cloud without a long freeze?'
 const SHORT_PROMPT = 'Best technology services partners for AI?'
 
+const volumes = vi.hoisted(() => ({
+  ready: true,
+  byPrompt: new Map<string, { prompt: string; volume: number; keyword: string }>(),
+}))
+vi.mock('./use-prompt-volumes', () => ({
+  usePromptVolumes: () => ({ market: '', loading: false, ...volumes }),
+}))
+
+vi.mock('./use-wizard-steps', () => ({ useWizardSteps: () => ['prompts', 'launch'] }))
+
 vi.mock('@/services/onboarding.service', () => ({
   suggestPrompts: vi.fn().mockResolvedValue([]),
 }))
@@ -46,5 +56,25 @@ describe('PromptsStep', () => {
     expect(classes).toBeDefined()
     expect(classes).not.toMatch(/\btruncate\b/)
     expect(classes).toMatch(/\bbreak-words\b/)
+  })
+
+  it('holds the prompts back until their search volume is in', () => {
+    volumes.ready = false
+    const html = renderToStaticMarkup(<PromptsStep />)
+    volumes.ready = true
+    expect(html).not.toContain(SHORT_PROMPT)
+    expect(html).toContain('Checking how many people search')
+  })
+
+  it('shows one keyword and its searches beside a prompt', () => {
+    volumes.byPrompt.set(SHORT_PROMPT, {
+      prompt: SHORT_PROMPT,
+      volume: 8100,
+      keyword: 'ai consulting',
+    })
+    const html = renderToStaticMarkup(<PromptsStep />)
+    volumes.byPrompt.clear()
+    expect(html.match(/>ai consulting</g)).toHaveLength(1)
+    expect(html).toContain('8.1K')
   })
 })

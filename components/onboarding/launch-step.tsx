@@ -3,53 +3,38 @@
 import { useRouter } from 'next/navigation'
 import { useState } from 'react'
 
+import { MAIN_PILLARS } from '@/features/catalyst/pillar-groups'
 import { storePendingAnalysisAfterPayment } from '@/features/site/lib/internal-nav'
 import { useSession } from '@/lib/auth-client'
 import { ArrowLeft, Loader2, Rocket } from '@/lib/icons'
 import { routes } from '@/lib/routes'
 import { launchAnalysis, subscriptionGate } from '@/services/onboarding.service'
-import {
-  clearWizardProgress,
-  useOnboardingWizardStore,
-  type Platform,
-} from '@/stores/useOnboardingWizardStore'
+import { clearWizardProgress, useOnboardingWizardStore } from '@/stores/useOnboardingWizardStore'
 import { useProjectStore } from '@/stores/useProjectStore'
 
 import { RecentAnalysisNotice } from './recent-analysis-notice'
+import { useSiteStack } from './use-site-stack'
+import { useWizardSteps } from './use-wizard-steps'
 
-const PLATFORM_LABELS: Record<Platform, string> = {
-  shopify: 'Shopify',
-  wordpress: 'WordPress',
-  webflow: 'Webflow',
-  framer: 'Framer',
-  nextjs: 'Next.js',
-}
-
-const PILLARS = ['Content', 'Schema', 'E-E-A-T', 'Technical', 'Entity', 'AI Visibility']
-
-/** Step 7: review summary and launch the first analysis. */
+/** Last step: review summary and launch the first analysis. */
 export function LaunchStep(): JSX.Element {
   const router = useRouter()
   const { data: session } = useSession()
-  const {
-    companyName,
-    platform,
-    siteUrl,
-    orgId,
-    prompts,
-    appInstalled,
-    analyticsConnected,
-    setStep,
-  } = useOnboardingWizardStore()
+  const { companyName, siteUrl, orgId, prompts, analyticsConnected, setStep } =
+    useOnboardingWizardStore()
+  const steps = useWizardSteps()
   const setActiveOrgId = useProjectStore(s => s.setActiveOrgId)
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
   const [retryAt, setRetryAt] = useState('')
 
+  const { stack, checking } = useSiteStack(siteUrl)
+
   const summary: Array<{ k: string; v: string; warn?: boolean }> = [
     { k: 'Brand', v: companyName || '—' },
-    { k: 'Platform', v: PLATFORM_LABELS[platform as Platform] ?? platform },
-    { k: 'App installed', v: appInstalled ? 'Yes' : 'Not yet', warn: !appInstalled },
+    { k: 'Platform', v: stack || (checking ? 'Checking…' : 'Not detected') },
+    // The app is connected later, on the Integrations page.
+    { k: 'App installed', v: 'Not yet', warn: true },
     { k: 'Analytics', v: analyticsConnected ? 'Connected' : 'Skipped' },
     { k: 'Prompts', v: `${prompts.filter(Boolean).length} tracked` },
   ]
@@ -156,12 +141,12 @@ export function LaunchStep(): JSX.Element {
       </div>
 
       <div className="flex flex-wrap justify-center gap-2">
-        {PILLARS.map(n => (
+        {MAIN_PILLARS.map(({ key, label }) => (
           <span
-            key={n}
+            key={key}
             className="rounded-md border border-black/8 bg-white px-3 py-1.5 text-[11px] font-medium tracking-tight text-neutral-500"
           >
-            {n}
+            {label}
           </span>
         ))}
       </div>
@@ -193,7 +178,7 @@ export function LaunchStep(): JSX.Element {
 
       <button
         type="button"
-        onClick={() => setStep('apps')}
+        onClick={() => setStep(steps[steps.indexOf('launch') - 1])}
         disabled={loading}
         className="hover:text-foreground flex h-9 w-full items-center justify-center gap-1.5 text-[13px] text-neutral-500 transition disabled:opacity-60"
       >

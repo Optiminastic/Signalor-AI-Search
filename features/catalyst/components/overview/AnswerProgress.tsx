@@ -1,6 +1,6 @@
 'use client'
 
-import { useState } from 'react'
+import { useState, type CSSProperties } from 'react'
 
 import { EngineLogo } from '@/features/catalyst/components/EngineLogo'
 import { engineLabel } from '@/features/catalyst/engine-logos'
@@ -13,6 +13,8 @@ const PIN_ROOM = 22
 const MISSED = 'var(--cat-hover)'
 /** Past this share the pin's label sits left of the pin, so it never leaves the card. */
 const FLIP_AT = 60
+/** How long the colours take to run along the bar the first time. */
+const SWEEP_MS = 600
 
 interface AnswerProgressProps {
   bars: AnswerBar[]
@@ -23,7 +25,10 @@ interface AnswerProgressProps {
 function Pin({ share }: { share: number }): JSX.Element {
   const pct = Math.round(share * 100)
   return (
-    <div className="pointer-events-none absolute top-0 bottom-0" style={{ left: `${pct}%` }}>
+    <div
+      className="cat-late pointer-events-none absolute top-0 bottom-0"
+      style={{ left: `${pct}%` }}
+    >
       <span
         className={`absolute -top-0.5 ${pct > FLIP_AT ? 'right-1.5' : 'left-1.5'} text-[11.5px] font-semibold whitespace-nowrap text-[var(--cat-ink)] tabular-nums`}
       >
@@ -91,14 +96,17 @@ export function AnswerProgress({ bars, colorOf }: AnswerProgressProps): JSX.Elem
         onPointerLeave={() => setHovered(null)}
       >
         <div className="flex gap-[2px]" style={{ height: BAR_HEIGHT }} aria-hidden>
-          {bars.map(bar => (
+          {bars.map((bar, i) => (
             <span
               key={bar.key}
-              className="h-full min-w-px flex-1 rounded-[2px] transition-opacity"
-              style={{
-                backgroundColor: bar.named ? colorOf(bar.engine) : MISSED,
-                opacity: hovered !== null && hovered !== bar.key ? 0.45 : 1,
-              }}
+              className="cat-tick h-full min-w-px flex-1 rounded-[2px] transition-opacity"
+              style={
+                {
+                  '--cat-delay': `${Math.round((i / bars.length) * SWEEP_MS)}ms`,
+                  backgroundColor: bar.named ? colorOf(bar.engine) : MISSED,
+                  opacity: hovered !== null && hovered !== bar.key ? 0.45 : 1,
+                } as CSSProperties
+              }
               onPointerEnter={() => setHovered(bar.key)}
             />
           ))}

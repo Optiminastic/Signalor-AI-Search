@@ -9,17 +9,30 @@ function isActive(pathname: string, href: string): boolean {
   return pathname === href || pathname.startsWith(`${href}/`)
 }
 
-/** Settings menu: a column on wide screens, one scrolling row on phones. */
+/** One line each, so a long email is cut with dots instead of breaking mid-word. */
+function SignedInAs({ email }: { email: string }): JSX.Element {
+  return (
+    <div className="mt-4 hidden border-t border-[var(--cat-border)] px-2.5 pt-4 text-[12px] text-[var(--cat-ink-3)] lg:block">
+      <p>Signed in as</p>
+      <p title={email} className="truncate font-medium text-[var(--cat-ink-2)]">
+        {email}
+      </p>
+    </div>
+  )
+}
+
+/** Settings menu: a column on wide screens, a row that wraps on phones. */
 export function SettingsNav({ email }: { email?: string }): JSX.Element {
   const pathname = usePathname() ?? ''
   return (
-    <aside className="lg:sticky lg:top-20 lg:self-start">
+    // 88px is where it starts (top bar + page padding), so it never moves while scrolling.
+    <aside className="lg:sticky lg:top-[88px] lg:self-start">
       <h1 className="mb-4 px-2.5 text-[22px] font-bold tracking-tight text-[var(--cat-ink)]">
         Settings
       </h1>
       <nav
         aria-label="Settings sections"
-        className="-mx-1 flex gap-1 overflow-x-auto px-1 pb-1 lg:flex-col lg:overflow-visible"
+        className="flex flex-wrap gap-1 lg:flex-col lg:flex-nowrap"
       >
         {SETTINGS_TABS.map(({ label, href, Icon }) => {
           const active = isActive(pathname, href)
@@ -40,11 +53,7 @@ export function SettingsNav({ email }: { email?: string }): JSX.Element {
           )
         })}
       </nav>
-      {email && (
-        <p className="mt-4 hidden border-t border-[var(--cat-border)] px-2.5 pt-4 text-[12px] break-all text-[var(--cat-ink-3)] lg:block">
-          Signed in as {email}
-        </p>
-      )}
+      {email && <SignedInAs email={email} />}
     </aside>
   )
 }

@@ -1,8 +1,11 @@
+import { Bone } from '@/features/catalyst/components/Bone'
 import { DataState } from '@/features/catalyst/components/DataState'
 import { CategoryDonut } from '@/features/catalyst/components/overview/CategoryDonut'
 import { CategoryLegend } from '@/features/catalyst/components/overview/CategoryLegend'
 import { InfoTip } from '@/features/catalyst/components/overview/InfoTip'
+import { DomainsSkeleton } from '@/features/catalyst/components/overview/skeletons/DomainsSkeleton'
 import { type DomainAnalysis } from '@/features/catalyst/domain-categories'
+import { useReveal } from '@/hooks/useReveal'
 import { Loader2 } from '@/lib/icons'
 
 const HELP =
@@ -29,7 +32,7 @@ export function ClassifyingChip({ count }: { count: number }): JSX.Element {
   )
 }
 
-function Header({ data, fromAllAnswers }: DomainAnalysisView): JSX.Element {
+function Header({ data, fromAllAnswers, isLoading }: DomainAnalysisView): JSX.Element {
   return (
     <div className="flex flex-wrap items-start justify-between gap-x-3 gap-y-2">
       <div>
@@ -47,6 +50,7 @@ function Header({ data, fromAllAnswers }: DomainAnalysisView): JSX.Element {
         </p>
       </div>
       <div className="flex shrink-0 flex-wrap items-center justify-end gap-2">
+        {isLoading && <Bone className="h-[21px] w-32 rounded-md" />}
         {data.pending > 0 && <ClassifyingChip count={data.pending} />}
         {data.categories.length > 0 && (
           <span className="rounded-md bg-[var(--cat-hover)] px-2 py-0.5 text-[11.5px] font-medium text-[var(--cat-ink-2)]">
@@ -62,14 +66,17 @@ function Header({ data, fromAllAnswers }: DomainAnalysisView): JSX.Element {
 /** What kind of sites cite you: a donut of citations by category, with each category's share. */
 export function DomainAnalysisCard({ view }: { view: DomainAnalysisView }): JSX.Element {
   const { data } = view
+  const reveal = useReveal<HTMLElement>('domains', !view.isLoading && data.categories.length > 0)
   return (
     <section
+      {...reveal}
       aria-labelledby="overview-domains-heading"
       className="flex min-w-0 flex-col gap-5 rounded-2xl border border-[var(--cat-card-border)] bg-[var(--cat-card)] p-5"
     >
       <Header {...view} />
       <DataState
         isLoading={view.isLoading}
+        skeleton={<DomainsSkeleton />}
         isError={view.isError}
         isEmpty={data.categories.length === 0 && data.pending === 0}
         emptyTitle="No cited sites yet"

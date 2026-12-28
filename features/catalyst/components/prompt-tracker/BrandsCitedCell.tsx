@@ -17,7 +17,7 @@ export function BrandsCitedCell({ results }: BrandsCitedCellProps): JSX.Element 
           <span
             key={b.domain}
             title={b.isBrand ? `${b.domain} (you)` : b.domain}
-            className={`grid size-[26px] place-items-center rounded-md border bg-[var(--cat-card)] ring-2 ring-[var(--cat-canvas)] ${
+            className={`grid size-[26px] place-items-center rounded-md border bg-[var(--cat-card)] ring-2 ring-[var(--cat-card)] ${
               b.isBrand ? 'z-10 border-[#e04a3d]' : 'border-[var(--cat-border)]'
             }`}
           >

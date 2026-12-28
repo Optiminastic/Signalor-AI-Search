@@ -157,6 +157,7 @@ export {
   CalendarRange,
   Brain,
   Building2,
+  ChartNoAxesColumn,
   Check,
   ChevronDown,
   ChevronLeft,

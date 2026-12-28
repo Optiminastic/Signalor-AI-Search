@@ -38,6 +38,9 @@ export interface TrendPoint {
   /** Per brand, in the brands' order. */
   mentions: number[]
   citations: number[]
+  /** Per brand, how many of the day's answers name it, and how many link to its site. */
+  namedIn: number[]
+  citedIn: number[]
 }
 
 function pad(n: number): string {
@@ -70,7 +73,8 @@ export function latestPerEngine(results: PromptEngineResult[]): PromptEngineResu
   return [...byEngine.values()].sort((a, b) => rank(a.engine) - rank(b.engine))
 }
 
-function onBrandSite(citation: Citation, brand: TrackedBrand): boolean {
+/** Is this source a page on the brand's own site? */
+export function onBrandSite(citation: Citation, brand: TrackedBrand): boolean {
   if (brand.isBrand && citation.isBrand) return true
   const domain = brand.domain
   return Boolean(domain) && (citation.domain === domain || citation.domain.endsWith(`.${domain}`))
@@ -89,6 +93,10 @@ export function mentionCounts(
 ): number[] {
   const found = answerBrands({ text, result, brands })
   return brands.map(b => found.find(f => f.name === b.name && f.domain === b.domain)?.mentions ?? 0)
+}
+
+function hits(rows: number[][], width: number): number[] {
+  return Array.from({ length: width }, (_, i) => rows.filter(row => (row[i] ?? 0) > 0).length)
 }
 
 function sum(rows: number[][], width: number): number[] {
@@ -110,20 +118,52 @@ export function buildTrend(
     .sort(([a], [b]) => a.localeCompare(b))
     .map(([key, list]) => {
       const answers = latestPerEngine(list)
+      const named = answers.map(a => mentionCounts(a, texts.get(a.id) ?? a.snippet, brands))
+      const cited = answers.map(a => brands.map(b => citationCount(a, b)))
       return {
         key,
         time: dayTime(key),
         answers,
-        mentions: sum(
-          answers.map(a => mentionCounts(a, texts.get(a.id) ?? a.snippet, brands)),
-          brands.length,
-        ),
-        citations: sum(
-          answers.map(a => brands.map(b => citationCount(a, b))),
-          brands.length,
-        ),
+        mentions: sum(named, brands.length),
+        citations: sum(cited, brands.length),
+        namedIn: hits(named, brands.length),
+        citedIn: hits(cited, brands.length),
       }
     })
+}
+
+export interface TrendHeadline {
+  /** Your count on the latest day with answers. */
+  count: number
+  /** Answers that day that name you (or link to you), and all of that day's answers. */
+  inAnswers: number
+  answers: number
+  time: number
+  /** Against the day before it with answers; null when there is none. */
+  change: number | null
+  sinceTime: number | null
+}
+
+/** Your number on the latest day, and how it moved. Null without answers or your brand. */
+export function trendHeadline(
+  points: TrendPoint[],
+  brands: TrackedBrand[],
+  metric: 'mentions' | 'citations',
+): TrendHeadline | null {
+  const you = brands.findIndex(b => b.isBrand)
+  const last = points[points.length - 1]
+  if (you < 0 || !last) return null
+  const before = points[points.length - 2]
+  const count = last[metric][you] ?? 0
+  const within = metric === 'mentions' ? last.namedIn : last.citedIn
+  return {
+    count,
+    inAnswers: within[you] ?? 0,
+    answers: last.answers.length,
+    time: last.time,
+    change: before ? count - (before[metric][you] ?? 0) : null,
+    sinceTime: before ? before.time : null,
+  }
 }
 
 const STEPS = [1, 2, 3, 5, 10, 15, 20, 25, 50, 100, 200, 250, 500, 1000]

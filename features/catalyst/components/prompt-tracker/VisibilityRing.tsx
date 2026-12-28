@@ -37,6 +37,7 @@ export function VisibilityRing({ value }: VisibilityRingProps): JSX.Element {
           r={RADIUS}
           fill="none"
           stroke={color}
+          className="cat-arc"
           strokeWidth={STROKE}
           strokeLinecap="round"
           strokeDasharray={`${String((pct / 100) * CIRCUMFERENCE)} ${String(CIRCUMFERENCE)}`}

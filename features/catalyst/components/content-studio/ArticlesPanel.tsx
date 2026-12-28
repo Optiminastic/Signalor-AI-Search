@@ -2,6 +2,7 @@
 
 import { Card } from '@/features/catalyst/components/Card'
 import { DataState } from '@/features/catalyst/components/DataState'
+import { ArticlesSkeleton } from '@/features/catalyst/components/skeletons/ArticlesSkeleton'
 import { useArticles } from '@/hooks/useContentStudio'
 import { LANGUAGES, type ArticleSummary } from '@/lib/api/content-studio'
 
@@ -64,6 +65,7 @@ export function ArticlesPanel({ slug, onOpen }: ArticlesPanelProps): JSX.Element
   return (
     <DataState
       isLoading={isLoading || !slug}
+      skeleton={<ArticlesSkeleton />}
       isError={isError}
       isEmpty={!data.length}
       emptyTitle="No articles yet"

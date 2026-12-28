@@ -8,6 +8,7 @@ import { CalendarArticleActions } from '@/features/catalyst/components/calendar/
 import { CalendarBoard } from '@/features/catalyst/components/calendar/CalendarBoard'
 import { CalendarHeader } from '@/features/catalyst/components/calendar/CalendarHeader'
 import { DataState } from '@/features/catalyst/components/DataState'
+import { CalendarSkeleton } from '@/features/catalyst/components/skeletons/CalendarSkeleton'
 import { useActiveProject } from '@/hooks/useActiveProject'
 import { useArticleCalendar } from '@/hooks/useArticleCalendar'
 import { useBrandPath } from '@/hooks/useBrandPath'
@@ -67,6 +68,7 @@ function BoardArea({ data, orgSlug, runSlug }: BoardAreaRenderProps): JSX.Elemen
   return (
     <DataState
       isLoading={data.loading}
+      skeleton={<CalendarSkeleton />}
       isEmpty={!data.merged}
       emptyTitle={data.error ?? EMPTY_TITLE}
       emptyHint={data.error ? '' : EMPTY_HINT}

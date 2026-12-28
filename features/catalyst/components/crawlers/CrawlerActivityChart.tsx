@@ -1,4 +1,5 @@
 import { ChartFrame } from '@/features/catalyst/components/ChartFrame'
+import { drawDelay } from '@/features/catalyst/draw'
 import type { CrawlerDay } from '@/hooks/useCrawlerLogs'
 
 const W = 680
@@ -69,6 +70,8 @@ function DayBar({ day, index, count, max, colors }: DayBarProps): JSX.Element {
       {stackSegments(day, max).map(seg => (
         <rect
           key={seg.botIndex}
+          className="cat-grow"
+          style={drawDelay((index / count) * 400)}
           x={cx - barW / 2}
           y={seg.y}
           width={barW}

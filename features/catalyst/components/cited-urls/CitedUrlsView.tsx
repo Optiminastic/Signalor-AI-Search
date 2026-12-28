@@ -16,6 +16,7 @@ import { CitedUrlsSummary } from '@/features/catalyst/components/cited-urls/Cite
 import { DataState } from '@/features/catalyst/components/DataState'
 import { InfoTip } from '@/features/catalyst/components/overview/InfoTip'
 import { Segmented } from '@/features/catalyst/components/overview/Segmented'
+import { CitedUrlsSkeleton } from '@/features/catalyst/components/skeletons/CitedUrlsSkeleton'
 import { useCitedUrls } from '@/hooks/useCitedUrls'
 import type { CitedUrl, CitedUrls } from '@/lib/api/cited-urls'
 
@@ -152,6 +153,7 @@ export function CitedUrlsView(): JSX.Element {
       <Header data={data} days={days} onDays={setDays} />
       <DataState
         isLoading={isLoading}
+        skeleton={<CitedUrlsSkeleton />}
         isError={isError}
         isEmpty={!data || data.urls.length === 0}
         emptyTitle="No cited pages yet"

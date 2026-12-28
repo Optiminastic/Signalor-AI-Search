@@ -60,7 +60,7 @@ function ColumnHeads(): JSX.Element {
 /** Per-engine mention volume, weekly shape and sentiment score. */
 export function TopEnginesCard({ sources }: { sources: TopSources['sources'] }): JSX.Element {
   return (
-    <Card>
+    <Card draw="trend-engines">
       <CardHead title="Top AI engines" />
       <div className="divide-y divide-[var(--cat-border-soft)]">
         {sources.length === 0 ? (

@@ -20,7 +20,7 @@ import { InsightsView } from '@/features/catalyst/components/insights/InsightsVi
 import { OutcomesActionsView } from '@/features/catalyst/components/outcomes/OutcomesActionsView'
 import { OutcomesBacklinksView } from '@/features/catalyst/components/outcomes/OutcomesBacklinksView'
 import { PromptTrackerView } from '@/features/catalyst/components/prompt-tracker/PromptTrackerView'
-import { SiteAuditView } from '@/features/catalyst/components/site-audit/SiteAuditView'
+import { TAB_FOCUS } from '@/features/catalyst/components/tab-focus'
 import { BRAND_SOFT, BRAND_STRONG } from '@/features/catalyst/constants'
 import { useBrandPath } from '@/hooks/useBrandPath'
 
@@ -67,12 +67,8 @@ const GROUPS: MonitoringGroup[] = [
     key: 'website',
     label: 'Website',
     icon: IconBugFilled,
-    views: [
-      // Health is the Site Audit's crawl (CodoSEO). Key kept as 'siteone' so existing
-      // links (the Overview's Site errors card) still open it.
-      { key: 'siteone', label: 'Health', View: SiteAuditView },
-      { key: 'crawlers', label: 'Crawlers', View: CrawlerLogsView },
-    ],
+    // Key kept as 'crawlers' so existing links still open it.
+    views: [{ key: 'crawlers', label: 'AI readiness', View: CrawlerLogsView }],
   },
   {
     // Its own tab (audit #06), no longer under Visibility.
@@ -99,10 +95,13 @@ interface Selection {
   view: MonitoringView
 }
 
+/** Removed sub-views and where their old links go: Health (`siteone`) is now AI readiness. */
+const MOVED: Record<string, string> = { siteone: 'crawlers' }
+
 /** The group holding a sub-view with this key, e.g. 'insights' -> Visibility. */
 function findView(key: string | null): Selection | null {
   for (const group of GROUPS) {
-    const view = group.views.find(v => v.key === key)
+    const view = group.views.find(v => v.key === (MOVED[key ?? ''] ?? key))
     if (view) return { group, view }
   }
   return null
@@ -133,7 +132,7 @@ function GroupTabs({ active }: { active: MonitoringGroup }): JSX.Element {
           <Link
             key={group.key}
             href={`${brandPath('visibility')}?tab=${group.key}`}
-            className={`-mb-px flex shrink-0 items-center gap-1.5 border-b-2 px-3.5 py-2.5 text-[13px] font-medium transition-colors ${
+            className={`-mb-px ${TAB_FOCUS} flex shrink-0 items-center gap-1.5 border-b-2 px-3.5 py-2.5 text-[13px] font-medium transition-colors ${
               on
                 ? 'border-[#e04a3d] text-[var(--cat-ink)]'
                 : 'border-transparent text-[var(--cat-ink-2)] hover:text-[var(--cat-ink)]'
@@ -171,7 +170,7 @@ function ViewTabs({
           <Link
             key={view.key}
             href={`${brandPath('visibility')}?tab=${group.key}&view=${view.key}`}
-            className={`rounded-md px-2.5 py-1.5 text-[13px] whitespace-nowrap transition-colors ${
+            className={`rounded-md px-2.5 py-1.5 text-[13px] whitespace-nowrap transition-colors ${TAB_FOCUS} ${
               on ? 'font-semibold' : 'font-medium hover:bg-[var(--cat-hover)]'
             }`}
             style={

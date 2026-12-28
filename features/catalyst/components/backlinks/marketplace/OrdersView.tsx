@@ -2,6 +2,7 @@
 
 import { DataState } from '@/features/catalyst/components/DataState'
 import { SiteFavicon } from '@/features/catalyst/components/SiteFavicon'
+import { SkeletonTable } from '@/features/catalyst/components/skeletons/SkeletonTable'
 import { GREEN, NEG, YELLOW } from '@/features/catalyst/constants'
 import { useCancelOrder } from '@/hooks/useMarketplace'
 import type { MarketplaceOrder } from '@/lib/api/marketplace'
@@ -91,6 +92,7 @@ export function OrdersView({ slug, orders, isLoading, isError }: OrdersViewProps
   return (
     <DataState
       isLoading={isLoading}
+      skeleton={<SkeletonTable rows={5} columns={['w-20', 'w-16', 'w-16']} row="h-14" logo />}
       isError={isError}
       isEmpty={!orders || orders.length === 0}
       emptyTitle="No orders yet"

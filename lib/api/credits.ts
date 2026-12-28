@@ -10,6 +10,19 @@ const creditEntrySchema = z.object({
   balance_after: z.number(),
   note: z.string().optional().default(''),
   created_at: z.string(),
+  /** The backlink order this change belongs to. */
+  order: z
+    .object({
+      id: z.number(),
+      domain: z.string(),
+      status: z.string(),
+      brand_name: z.string(),
+      brand_slug: z.string(),
+    })
+    .nullable()
+    .optional(),
+  /** The payment that added these credits; '' when none did. */
+  payment_id: z.string().optional().default(''),
 })
 
 const creditsSchema = z.object({

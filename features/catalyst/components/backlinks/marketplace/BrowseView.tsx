@@ -3,6 +3,7 @@
 import { useDeferredValue, useState } from 'react'
 
 import { DataState } from '@/features/catalyst/components/DataState'
+import { SkeletonTable } from '@/features/catalyst/components/skeletons/SkeletonTable'
 import { ToolbarSelect } from '@/features/catalyst/components/ToolbarSelect'
 import { useMarketplace } from '@/hooks/useMarketplace'
 import {
@@ -48,12 +49,11 @@ function ResultsBar({ total, pageSize, onPageSize }: ResultsBarProps): JSX.Eleme
 }
 
 /** Search and filter the catalogue; every change goes back to page 1. */
+const LOADING = <SkeletonTable rows={12} columns={['w-20', 'w-14', 'w-16', 'w-16', 'w-14']} logo />
+const FIRST_PAGE: MarketplaceQuery = { sort: 'authority', page: 1, page_size: 25 }
+
 export function BrowseView({ slug, onOrder }: BrowseViewProps): JSX.Element {
-  const [query, setQuery] = useState<MarketplaceQuery>({
-    sort: 'authority',
-    page: 1,
-    page_size: 25,
-  })
+  const [query, setQuery] = useState(FIRST_PAGE)
   // Typing in the search box shouldn't fire a request per keystroke.
   const deferred = useDeferredValue(query)
   const { data, isLoading, isError } = useMarketplace(slug, deferred)
@@ -72,6 +72,7 @@ export function BrowseView({ slug, onOrder }: BrowseViewProps): JSX.Element {
       />
       <DataState
         isLoading={isLoading}
+        skeleton={LOADING}
         isError={isError}
         isEmpty={!data || data.results.length === 0}
         emptyTitle="No sites match"

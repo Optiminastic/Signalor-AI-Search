@@ -8,6 +8,7 @@ import {
   dayKey,
   latestPerEngine,
   niceTicks,
+  trendHeadline,
 } from '@/features/catalyst/prompt-trend'
 
 const BRANDS: TrackedBrand[] = [
@@ -108,5 +109,29 @@ describe('prompt trend', () => {
     expect(niceTicks(12)).toEqual([0, 3, 6, 9, 12])
     expect(niceTicks(5)).toEqual([0, 2, 4, 6])
     expect(niceTicks(0)).toEqual([0, 1])
+  })
+
+  it('heads each chart with your latest number and the change since the day before', () => {
+    const early = answer(1, ['chatgpt', '2026-12-18T10:00:00'], { mentioned: true })
+    const a = answer(2, ['chatgpt', '2026-12-25T10:00:00'], {
+      mentioned: true,
+      citations: [cite('zerodha.com', true)],
+    })
+    const b = answer(3, ['gemini', '2026-12-25T10:00:00'])
+    const texts = new Map([
+      [1, 'Zerodha is good.'],
+      [2, 'Zerodha is good. Zerodha is cheap.'],
+      [3, 'Groww is fine.'],
+    ])
+    const points = buildTrend([early, a, b], texts, BRANDS)
+    expect(trendHeadline(points, BRANDS, 'mentions')).toMatchObject({
+      count: 2,
+      inAnswers: 1,
+      answers: 2,
+      change: 1,
+    })
+    expect(trendHeadline(points, BRANDS, 'citations')).toMatchObject({ count: 1, inAnswers: 1 })
+    expect(trendHeadline(points.slice(1), BRANDS, 'mentions')?.change).toBeNull()
+    expect(trendHeadline([], BRANDS, 'mentions')).toBeNull()
   })
 })

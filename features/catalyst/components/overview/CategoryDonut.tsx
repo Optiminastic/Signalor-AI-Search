@@ -1,9 +1,13 @@
+import type { CSSProperties } from 'react'
+
 import { DOMAIN_CATEGORIES, type CategoryRow } from '@/features/catalyst/domain-categories'
 
 const SIZE = 180
 const STROKE = 30
 const R = (SIZE - STROKE) / 2
 const CIRCUMFERENCE = 2 * Math.PI * R
+/** The ring is drawn as one sweep: each slice starts when the one before it ends. */
+const SWEEP_MS = 800
 /** A hairline gap between slices, in px along the ring. */
 const GAP = 1.5
 
@@ -28,6 +32,11 @@ export function donutArcs(rows: CategoryRow[], total: number): Arc[] {
   }))
 }
 
+function sweep(start: number, length: number): CSSProperties {
+  const ms = (part: number): string => `${Math.round((part / CIRCUMFERENCE) * SWEEP_MS)}ms`
+  return { '--cat-delay': ms(start), '--cat-time': ms(length) } as CSSProperties
+}
+
 /** The ring: one arc per category, sized by its citations. */
 function Arcs({ rows, total }: CategoryDonutProps): JSX.Element {
   return (
@@ -45,6 +54,8 @@ function Arcs({ rows, total }: CategoryDonutProps): JSX.Element {
           <circle
             key={category}
             data-arc={category}
+            className="cat-arc cat-arc-sweep"
+            style={sweep(start, length)}
             cx={SIZE / 2}
             cy={SIZE / 2}
             r={R}

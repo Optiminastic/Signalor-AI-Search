@@ -302,39 +302,6 @@ export async function setCitationGapStatus(
   return apiPatch(`/api/analyzer/runs/s/${slug}/citation-gaps/`, body)
 }
 
-/** IndexNow — push pages into Bing's index, which ChatGPT search reads. */
-
-export const indexNowSetupSchema = z.object({
-  configured: z.boolean().default(false),
-  key: z.string().default(''),
-  key_file_url: z.string().default(''),
-  key_file_contents: z.string().default(''),
-  verified: z.boolean().default(false),
-  message: z.string().default(''),
-  why: z.string().default(''),
-  detail: z.string().default(''),
-})
-export type IndexNowSetup = z.infer<typeof indexNowSetupSchema>
-
-export const indexNowResultSchema = z.object({
-  submitted: z.number().default(0),
-  status_code: z.number().nullable().default(null),
-  ok: z.boolean().default(false),
-  message: z.string().default(''),
-  urls: z.array(z.string()).default([]),
-})
-export type IndexNowResult = z.infer<typeof indexNowResultSchema>
-
-export async function getIndexNowSetup(slug: string): Promise<IndexNowSetup> {
-  return indexNowSetupSchema.parse(await apiGet<unknown>(`/api/analyzer/runs/s/${slug}/indexnow/`))
-}
-
-export async function submitToIndexNow(slug: string): Promise<IndexNowResult> {
-  return indexNowResultSchema.parse(
-    await apiPost<unknown>(`/api/analyzer/runs/s/${slug}/indexnow/`, {}),
-  )
-}
-
 /** Entity resolution — can engines resolve the brand name at all? */
 
 export const entityResolutionSchema = z.object({

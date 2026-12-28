@@ -2,6 +2,7 @@
 
 import { DataState } from '@/features/catalyst/components/DataState'
 import { PLAN_CARD } from '@/features/catalyst/components/plan/plan-styles'
+import { AnswersSkeleton } from '@/features/catalyst/components/skeletons/AnswersSkeleton'
 import { useAiMentions, type AiMentionsState } from '@/hooks/useAiMentions'
 import type { AiMentions } from '@/lib/api/ai-mentions'
 
@@ -58,6 +59,7 @@ export function AiMentionsView(): JSX.Element {
     <div className="flex flex-col gap-4 pb-6">
       <DataState
         isLoading={isLoading}
+        skeleton={<AnswersSkeleton />}
         isError={isError}
         isEmpty={!data}
         emptyTitle="No AI mentions yet"

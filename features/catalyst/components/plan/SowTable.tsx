@@ -1,4 +1,5 @@
 import { TickBar } from '@/features/catalyst/components/brands/BrandBits'
+import { Draw } from '@/features/catalyst/components/Draw'
 import { PLAN_TD, PLAN_TH } from '@/features/catalyst/components/plan/plan-styles'
 import type { SowRow } from '@/features/catalyst/plan/plan-sow'
 
@@ -47,7 +48,7 @@ function Row({ row }: { row: SowRow }): JSX.Element {
 /** Each pillar's contract quota, this period's progress, who does what, and the expected lift. */
 export function SowTable({ rows }: { rows: SowRow[] }): JSX.Element {
   return (
-    <div className="overflow-x-auto">
+    <Draw name="sow" className="overflow-x-auto">
       <table className="w-full min-w-[900px]">
         <thead>
           <tr>
@@ -65,6 +66,6 @@ export function SowTable({ rows }: { rows: SowRow[] }): JSX.Element {
           ))}
         </tbody>
       </table>
-    </div>
+    </Draw>
   )
 }

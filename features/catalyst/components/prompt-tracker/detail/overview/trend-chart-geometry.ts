@@ -1,10 +1,12 @@
-// Scales and label placement for the prompt Overview line charts (pixel units).
+// Scales and label placement for the layered line charts (pixel units).
 
-export const CHART_HEIGHT = 230
-export const PAD = { left: 34, right: 124, top: 12, bottom: 30 } as const
-/** Least room between two date labels, and between two end labels. */
+export const CHART_HEIGHT = 214
+/** Values sit on the right; under the plot come the check dots, then the dates. */
+export const PAD = { left: 6, right: 44, top: 10, bottom: 42 } as const
+/** Least room between two date labels. */
 const X_LABEL_GAP = 64
-export const END_LABEL_GAP = 16
+/** Keeps a lone first dot whole at the left edge. */
+const LONE_DOT = 5
 
 export interface Plot {
   width: number
@@ -15,12 +17,12 @@ export interface Plot {
   max: number
 }
 
-/** Days sit by their real date, so a gap between runs shows as a gap. */
+/** Days sit by their real date, so a gap between runs shows as a gap. A lone day starts the plot. */
 export function xAt(index: number, plot: Plot): number {
   const inner = Math.max(1, plot.width - PAD.left - PAD.right)
   const first = plot.times[0] ?? 0
   const span = (plot.times[plot.times.length - 1] ?? 0) - first
-  if (plot.times.length <= 1 || span <= 0) return PAD.left + inner / 2
+  if (plot.times.length <= 1 || span <= 0) return PAD.left + LONE_DOT
   return PAD.left + (((plot.times[index] ?? first) - first) / span) * inner
 }
 
@@ -46,28 +48,6 @@ export function xLabelIndexes(plot: Plot): number[] {
     if (prev === undefined || xAt(prev, plot) - xAt(i, plot) >= X_LABEL_GAP) kept.push(i)
   }
   return kept.reverse()
-}
-
-/** Moves end labels apart so none overlap, keeping their order and staying in the plot. */
-export function spreadLabels(ys: number[], plot: Plot): number[] {
-  const order = ys.map((y, i) => ({ y, i })).sort((a, b) => a.y - b.y)
-  const top = PAD.top
-  const bottom = plot.height - PAD.bottom
-  for (let k = 0; k < order.length; k += 1) {
-    const prev = order[k - 1]
-    const cur = order[k]
-    if (cur) cur.y = Math.max(cur.y, prev ? prev.y + END_LABEL_GAP : top)
-  }
-  for (let k = order.length - 1; k >= 0; k -= 1) {
-    const next = order[k + 1]
-    const cur = order[k]
-    if (cur) cur.y = Math.min(cur.y, next ? next.y - END_LABEL_GAP : bottom)
-  }
-  const out = [...ys]
-  order.forEach(({ y, i }) => {
-    out[i] = y
-  })
-  return out
 }
 
 const SHORT = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short' })

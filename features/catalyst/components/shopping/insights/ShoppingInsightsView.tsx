@@ -6,6 +6,7 @@ import { TrackerSetupCard } from '@/features/catalyst/components/outcomes/Tracke
 import { SalesSourcesTable } from '@/features/catalyst/components/shopping/insights/SalesSourcesTable'
 import { SalesStrip } from '@/features/catalyst/components/shopping/insights/SalesStrip'
 import { TopActionsCard } from '@/features/catalyst/components/shopping/insights/TopActionsCard'
+import { ShoppingSkeleton } from '@/features/catalyst/components/skeletons/ShoppingSkeleton'
 import { useShoppingInsights } from '@/hooks/useShoppingInsights'
 import type { Sales } from '@/lib/api/signals'
 
@@ -43,7 +44,12 @@ export function ShoppingInsightsView(): JSX.Element {
   const { sales, isLoading, isError } = useShoppingInsights()
   return (
     <div className="flex flex-col gap-4 pb-6 [&>*]:shrink-0">
-      <DataState isLoading={isLoading} isError={isError} isEmpty={false}>
+      <DataState
+        isLoading={isLoading}
+        skeleton={<ShoppingSkeleton />}
+        isError={isError}
+        isEmpty={false}
+      >
         {sales ? (
           <Body sales={sales} />
         ) : (

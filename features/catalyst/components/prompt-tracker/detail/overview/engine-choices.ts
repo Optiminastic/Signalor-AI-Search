@@ -1,4 +1,4 @@
-import type { EngineChoice } from '@/features/catalyst/components/prompt-tracker/detail/overview/EngineButtons'
+import type { EngineChoice } from '@/features/catalyst/components/prompt-tracker/detail/overview/EngineTabs'
 import type { TrackedBrand } from '@/features/catalyst/prompt-answer-brands'
 import type { PromptEngineResult } from '@/features/catalyst/prompt-tracker-data'
 import { ENGINE_ORDER, mentionCounts, type TrendPoint } from '@/features/catalyst/prompt-trend'

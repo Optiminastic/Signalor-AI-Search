@@ -11,6 +11,7 @@ import {
 } from '@/features/catalyst/components/prompt-tracker/PromptChips'
 import { ResponseText } from '@/features/catalyst/components/prompt-tracker/ResponseText'
 import { SiteFavicon } from '@/features/catalyst/components/SiteFavicon'
+import { TAB_FOCUS } from '@/features/catalyst/components/tab-focus'
 import { LOGO_SIZE } from '@/features/catalyst/constants'
 import { brandsInAnswer } from '@/features/catalyst/prompt-detail-analytics'
 import type { Citation, PromptEngineResult } from '@/features/catalyst/prompt-tracker-data'
@@ -116,7 +117,7 @@ function TabButton({
       role="tab"
       aria-selected={selected}
       onClick={onSelect}
-      className={`border-b-2 pt-2.5 pb-2 text-[13px] transition-colors ${
+      className={`border-b-2 ${TAB_FOCUS} pt-2.5 pb-2 text-[13px] transition-colors ${
         selected
           ? 'border-[#e04a3d] font-semibold text-[var(--cat-ink)]'
           : 'border-transparent font-medium text-[var(--cat-ink-3)] hover:text-[var(--cat-ink)]'

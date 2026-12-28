@@ -101,7 +101,7 @@ function XLabels({ labels, width, height }: Size & { labels: string[] }): JSX.El
 
 function SeriesLine({ s, size }: { s: TrendSeries; size: Size }): JSX.Element {
   return (
-    <g>
+    <g className="cat-fill">
       <polyline
         points={linePoints(s.points, size)}
         fill="none"

@@ -1,4 +1,5 @@
 import { TickBar } from '@/features/catalyst/components/brands/BrandBits'
+import { Draw } from '@/features/catalyst/components/Draw'
 import type { Listing } from '@/lib/api/marketplace'
 
 import { ListingSite } from './ListingSite'
@@ -56,7 +57,7 @@ function Row({
 /** The catalogue: one row per site, price in credits, a Buy now button. */
 export function MarketplaceTable({ rows, onOrder }: MarketplaceTableProps): JSX.Element {
   return (
-    <div className="relative overflow-x-auto">
+    <Draw name="listings" className="relative overflow-x-auto">
       <table className="w-full min-w-[720px] border-collapse">
         <thead>
           <tr>
@@ -76,6 +77,6 @@ export function MarketplaceTable({ rows, onOrder }: MarketplaceTableProps): JSX.
           ))}
         </tbody>
       </table>
-    </div>
+    </Draw>
   )
 }

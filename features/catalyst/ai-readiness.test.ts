@@ -1,31 +1,10 @@
 import { describe, expect, it } from 'vitest'
 
-import { botAccess, fixText, partPercent, readinessColor } from '@/features/catalyst/ai-readiness'
+import { readinessColor, readinessKpi } from '@/features/catalyst/ai-readiness'
 import { GREEN, NEG, YELLOW } from '@/features/catalyst/constants'
-import { aiReadinessSchema } from '@/lib/api/siteAuditGeo'
-
-const bot = (
-  o: Partial<{ status: number | null; blocked: boolean; challenge: boolean }>,
-): {
-  bot: string
-  status: number | null
-  blocked: boolean
-  challenge: boolean
-} => ({ bot: 'GPTBot', status: 200, blocked: false, challenge: false, ...o })
 
 describe('ai-readiness', () => {
-  it('reads each live bot fetch as gets the page, bot challenge or blocked', () => {
-    expect(botAccess(bot({}))).toBe('ok')
-    expect(botAccess(bot({ challenge: true }))).toBe('challenge')
-    expect(botAccess(bot({ blocked: true, challenge: true }))).toBe('blocked')
-    expect(botAccess(bot({ status: 403 }))).toBe('blocked')
-    expect(botAccess(bot({ status: 301 }))).toBe('redirect')
-  })
-
-  it('turns part points into a share and colours scores', () => {
-    expect(partPercent(5, 6)).toBe(83)
-    expect(partPercent(-3, 12)).toBe(0)
-    expect(partPercent(1, 0)).toBe(0)
+  it('colours scores', () => {
     expect([readinessColor(78), readinessColor(55), readinessColor(20)]).toEqual([
       GREEN,
       YELLOW,
@@ -33,25 +12,15 @@ describe('ai-readiness', () => {
     ])
   })
 
-  it('drops the trailing doc link from a fix', () => {
-    expect(fixText('Add a publication date — https://developers.google.com/x')).toBe(
-      'Add a publication date',
-    )
-    expect(fixText('Add Organization schema')).toBe('Add Organization schema')
+  it('shows the total of the GEO pillars, and never 0 when there is none', () => {
+    const ready = readinessKpi({ value: 74.6, status: 'ready' }, false)
+    expect([ready.value, ready.state, ready.detail]).toEqual([74.6, 'ready', undefined])
+    const none = readinessKpi(undefined, false)
+    expect([none.value, none.state]).toEqual([null, 'empty'])
+    expect(readinessKpi(undefined, true).state).toBe('loading')
   })
 
-  it('parses the API shape with missing optional lists', () => {
-    const d = aiReadinessSchema.parse({
-      score: 78,
-      band: 'good',
-      parts: [{ key: 'robots', points: 14, max: 14 }],
-      bots: [{ bot: 'GPTBot', status: 200, blocked: false, challenge: false }],
-      robots: { found: true },
-      llms_txt: { found: false },
-      recommendations: [],
-    })
-    expect(d.robots.bots_blocked).toEqual([])
-    expect(d.llms_txt.validation_warnings).toEqual([])
-    expect(d.penalty).toEqual({ points: 0, reasons: [] })
+  it('says when the site is still being measured', () => {
+    expect(readinessKpi({ value: null, status: 'measuring' }, false).detail).toContain('Measuring')
   })
 })

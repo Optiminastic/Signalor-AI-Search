@@ -1,5 +1,6 @@
 'use client'
 
+import { useQueryClient } from '@tanstack/react-query'
 import { useEffect } from 'react'
 
 import { useSession } from '@/lib/auth-client'
@@ -17,6 +18,7 @@ import { clearPendingAccountType, readPendingAccountType } from './pending-accou
 export function usePersistPendingAccountType(): void {
   const { data: session } = useSession()
   const email = session?.user?.email
+  const queryClient = useQueryClient()
 
   useEffect(() => {
     if (!email) return
@@ -25,6 +27,10 @@ export function usePersistPendingAccountType(): void {
     void persistAccountType(email, pending.accountType, {
       agencyName: pending.agencyName,
       role: pending.role,
-    }).finally(clearPendingAccountType)
-  }, [email])
+    }).finally(() => {
+      clearPendingAccountType()
+      // The steps depend on it: an agency also gets the analytics step.
+      void queryClient.invalidateQueries({ queryKey: ['agency', 'role'] })
+    })
+  }, [email, queryClient])
 }

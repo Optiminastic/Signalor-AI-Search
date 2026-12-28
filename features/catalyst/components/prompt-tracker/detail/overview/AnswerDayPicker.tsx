@@ -12,7 +12,7 @@ interface AnswerDayPickerProps {
 }
 
 const STEP =
-  'flex h-9 w-9 items-center justify-center rounded-lg border border-[var(--cat-card-border)] text-[var(--cat-ink-2)] transition-colors hover:bg-[var(--cat-hover)] disabled:cursor-not-allowed disabled:opacity-40'
+  'flex h-8 w-9 items-center justify-center rounded-lg border border-[var(--cat-card-border)] text-[var(--cat-ink-2)] transition-colors hover:bg-[var(--cat-hover)] disabled:cursor-not-allowed disabled:opacity-40'
 
 /** Older / newer buttons around a list of the days with answers. */
 export function AnswerDayPicker({ points, selected, onSelect }: AnswerDayPickerProps): JSX.Element {
@@ -34,7 +34,7 @@ export function AnswerDayPicker({ points, selected, onSelect }: AnswerDayPickerP
         aria-label="Answer date"
         value={selected}
         onChange={e => onSelect(e.target.value)}
-        className="h-9 rounded-lg border border-[var(--cat-card-border)] bg-[var(--cat-card)] px-3 text-[13.5px] font-medium text-[var(--cat-ink)]"
+        className="h-8 rounded-lg border border-[var(--cat-card-border)] bg-[var(--cat-card)] px-3 text-[12.5px] font-medium text-[var(--cat-ink)]"
       >
         {[...points].reverse().map((p, i) => (
           <option key={p.key} value={p.key}>

@@ -2,7 +2,21 @@ import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it, vi } from 'vitest'
 
 import { MasterSowControls } from '@/features/catalyst/components/plan/MasterSowControls'
+import type { ToolbarSelectProps } from '@/features/catalyst/components/ToolbarSelect'
 import type { MasterSow } from '@/hooks/useMasterSow'
+
+/** The themed list only exists once opened, so a plain one shows what the dropdown is given. */
+vi.mock('@/features/catalyst/components/ToolbarSelect', () => ({
+  ToolbarSelect: ({ label, value, options }: ToolbarSelectProps<string>): JSX.Element => (
+    <select aria-label={label} value={value} onChange={() => undefined}>
+      {options.map(o => (
+        <option key={o.value} value={o.value}>
+          {o.label}
+        </option>
+      ))}
+    </select>
+  ),
+}))
 
 const noop = vi.fn()
 const COUNTS = { all: 30, seo: 10, aeo: 8, geo: 8, local: 4 }

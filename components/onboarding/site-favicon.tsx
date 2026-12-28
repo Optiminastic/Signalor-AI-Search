@@ -33,16 +33,16 @@ export function SiteFavicon({ value }: { value: string }): JSX.Element {
 
   useEffect(() => setFailed(false), [domain])
 
-  if (!domain || failed) return <Globe className="h-4 w-4 text-neutral-300" aria-hidden />
+  if (!domain || failed) return <Globe className="size-5 shrink-0 text-neutral-300" aria-hidden />
   // External favicon (Google's service) — a plain img, not next/image, so it
   // isn't run through the optimiser or gated on a remotePatterns config.
   return (
     <img
       src={`https://www.google.com/s2/favicons?domain=${domain}&sz=64`}
       alt=""
-      width={16}
-      height={16}
-      className="h-4 w-4 rounded-sm"
+      width={20}
+      height={20}
+      className="size-5 shrink-0 rounded"
       onError={() => setFailed(true)}
     />
   )

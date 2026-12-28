@@ -49,7 +49,7 @@ These hold for the marketing site and the dashboard alike. The Parts below add s
 ### 0.5 Motion baseline
 
 - Everything respects `prefers-reduced-motion: reduce` and disables its animation there.
-- Marketing pages have **no entrance animations**. The dashboard uses a single **rise + fade** on mount (`cat-rise`) and nothing else. No ambient loops beyond the sanctioned marketing ones (`--animate-float` hero bubbles, `--animate-blink` chat caret, the home page's decorative clips and its "Get cited" word band, which both stop with the home pause button and never move under reduced motion), no per-number count-ups, no scroll-triggered motion.
+- Marketing pages have **no entrance animations**. The dashboard uses a single **rise + fade** on mount (`cat-rise`), plus diagrams that **draw in once per visit** (B8c). No ambient loops beyond the sanctioned marketing ones (`--animate-float` hero bubbles, `--animate-blink` chat caret, the home page's decorative clips and its "Get cited" word band, which both stop with the home pause button and never move under reduced motion), no per-number count-ups, and no other scroll-triggered motion.
 - **One sanctioned exception: the analysis story on `/loading`.** While an analysis runs, four small scenes made of mock product UI (crawling, preparing, scoring, planning; `app/(site)/(app)/loading/_story/`) may loop (`story-*` keyframes in `app/globals.css`). Brand colours only, no numbers in the illustrations. Every element's resting style is its finished frame, so under `prefers-reduced-motion: reduce` the animations are off and each scene shows its final frame.
 
 ### 0.6 Icons
@@ -599,7 +599,10 @@ Intentionally minimal - a single **rise + fade** on mount so content settles in 
 - One keyframe `cat-rise` (opacity 0->1, `translateY(8px)->0`, `0.42s`, ease-out). Two utilities: `.cat-rise` for a single element and `.cat-stagger` which animates its direct children with a `+0.05s` cascade (via `nth-child`).
 - Applied to: the topbar / tasks toolbar (`.cat-rise`), the dashboard card grid and the tasks stat row (`.cat-stagger`), and the tasks table (`.cat-rise`). Metrics ride in with their card.
 - **Respects `prefers-reduced-motion: reduce`** - the animation is disabled entirely.
-- No hover/scroll animation and no per-number count-ups; motion is an entrance only, never ambient.
+- No hover/scroll animation and no per-number count-ups; motion is an entrance only, never ambient. The one exception is below.
+- **Diagrams draw in once per visit** (`hooks/useReveal.ts` + the `data-reveal` rules in `app/globals.css`): when the card's data is ready and it is on screen, in about a second. Wrap the diagram in `<Draw name>` (or `<Card draw>`; names are unique per page) and mark the shapes `cat-arc` (rings, donuts), `cat-line` (lines, with `pathLength={1}`), `cat-fill` (bars), `cat-grow` (columns), `cat-pop` (bubbles), `cat-tick` (tick meters, automatic in `TickBar`) or `cat-late` (a label that follows). Coming back to the page shows them finished; a new value moves from the old one. Numbers never count up.
+- **Every page loads as its own outline**, never a spinner: a shape in `components/skeletons/` with the same size and columns as the content, passed to `DataState skeleton=` and listed in `PageLoading.tsx` for the first load. Button and busy spinners stay.
+- **Loading is a skeleton of the card's own layout**, built from `Bone` and passed to `DataState` as `skeleton`, the same size as the content. While newer data loads, keep the old numbers (`hooks/useHeld.ts`).
 
 ### Stacking-context gotcha (read before adding any dropdown or popover)
 

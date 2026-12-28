@@ -1,44 +1,33 @@
-'use client'
+import { botState, robotsNote } from '@/features/catalyst/geo-pillars'
+import type { GeoBot } from '@/lib/api/geo-pillars'
 
-import { botAccess, BOT_ACCESS } from '@/features/catalyst/ai-readiness'
-import type { AiReadiness } from '@/lib/api/siteAuditGeo'
-
-interface AiBotsListProps {
-  bots: AiReadiness['bots']
-  robots: AiReadiness['robots']
+function BotLine({ bot }: { bot: GeoBot }): JSX.Element {
+  const state = botState(bot)
+  return (
+    <li className="flex items-center gap-3 py-1.5 text-[12.5px]">
+      <span className="size-1.5 shrink-0 rounded-full" style={{ background: state.color }} />
+      <span className="w-[130px] shrink-0 font-medium text-[var(--cat-ink)]">{bot.bot}</span>
+      {/* A status, not a link: the hint says what it means. */}
+      <span title={state.hint} className="shrink-0 cursor-help" style={{ color: state.color }}>
+        {state.label}
+      </span>
+      <span className="ml-auto hidden truncate text-[var(--cat-ink-3)] sm:block">
+        {robotsNote(bot)}
+      </span>
+    </li>
+  )
 }
 
-/** robots.txt's verdict for one bot, as a short note. */
-function robotsNote(bot: string, robots: AiReadiness['robots']): string {
-  if (robots.bots_blocked.includes(bot)) return 'robots.txt blocks it'
-  if (robots.bots_partial.includes(bot)) return 'robots.txt blocks part of the site'
-  if (robots.bots_allowed.includes(bot)) return 'robots.txt allows it'
-  return robots.found ? 'Not named in robots.txt' : 'No robots.txt'
-}
-
-/** Each AI crawler fetched live as itself: what it got, plus robots.txt's rule for it. */
-export function AiBotsList({ bots, robots }: AiBotsListProps): JSX.Element {
+/** Each AI bot: what it got when it visited the homepage, and robots.txt's rule for it. */
+export function AiBotsList({ bots }: { bots: GeoBot[] }): JSX.Element {
+  if (bots.length === 0) {
+    return <p className="text-[12.5px] text-[var(--cat-ink-3)]">Checked with your GEO pillars.</p>
+  }
   return (
     <ul className="flex flex-col divide-y divide-[var(--cat-border)]">
-      {bots.map(b => {
-        const access = BOT_ACCESS[botAccess(b)]
-        return (
-          <li key={b.bot} className="flex items-center gap-3 py-1.5 text-[12.5px]">
-            <span className="size-1.5 shrink-0 rounded-full" style={{ background: access.color }} />
-            <span className="w-[130px] shrink-0 font-medium text-[var(--cat-ink)]">{b.bot}</span>
-            {/* A status, not a link: the hint says what it means. */}
-            <span title={access.hint} className="cursor-help" style={{ color: access.color }}>
-              {access.label}
-            </span>
-            <span className="text-[var(--cat-ink-3)] tabular-nums">
-              {b.status ? `HTTP ${b.status}` : '-'}
-            </span>
-            <span className="ml-auto truncate text-[var(--cat-ink-3)]">
-              {robotsNote(b.bot, robots)}
-            </span>
-          </li>
-        )
-      })}
+      {bots.map(b => (
+        <BotLine key={b.bot} bot={b} />
+      ))}
     </ul>
   )
 }

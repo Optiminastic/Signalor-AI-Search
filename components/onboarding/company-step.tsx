@@ -15,7 +15,7 @@ export function CompanyStep(): JSX.Element {
     e.preventDefault()
     if (!name.trim()) return
     setCompanyName(name.trim())
-    setStep('platform')
+    setStep('url')
   }
 
   return (

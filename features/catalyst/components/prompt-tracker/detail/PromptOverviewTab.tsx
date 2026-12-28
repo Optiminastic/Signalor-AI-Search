@@ -1,44 +1,38 @@
 'use client'
 
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState, type RefObject } from 'react'
 
+import { NoAnswers } from '@/features/catalyst/components/prompt-tracker/detail/NoAnswers'
 import { AnswerPanel } from '@/features/catalyst/components/prompt-tracker/detail/overview/AnswerPanel'
 import {
   engineChoices,
   promptEngines,
 } from '@/features/catalyst/components/prompt-tracker/detail/overview/engine-choices'
-import {
-  EngineButtons,
-  type EngineChoice,
-} from '@/features/catalyst/components/prompt-tracker/detail/overview/EngineButtons'
+import type { EngineChoice } from '@/features/catalyst/components/prompt-tracker/detail/overview/EngineTabs'
 import { TrendCard } from '@/features/catalyst/components/prompt-tracker/detail/overview/TrendCard'
-import { RangeTabs } from '@/features/catalyst/components/prompt-tracker/detail/RangeTabs'
-import type { DateFilter } from '@/features/catalyst/components/prompt-tracker/PromptDateFilter'
+import type { AnswerRef } from '@/features/catalyst/components/prompt-tracker/detail/performance/open-answer'
 import {
-  brandRates,
-  shareOfVoice,
-  type TrackedBrand,
-} from '@/features/catalyst/prompt-answer-brands'
+  RangeToolbar,
+  type RangeProps,
+} from '@/features/catalyst/components/prompt-tracker/detail/RangeToolbar'
+import { brandRates, shareOfVoice } from '@/features/catalyst/prompt-answer-brands'
 import type { PromptTotals } from '@/features/catalyst/prompt-detail-analytics'
+import type { PromptAnswers } from '@/features/catalyst/prompt-performance'
 import type { PromptEngineResult, TrackedPrompt } from '@/features/catalyst/prompt-tracker-data'
-import { buildTrend, type TrendPoint } from '@/features/catalyst/prompt-trend'
-import { usePromptAnswerTexts } from '@/hooks/usePromptAnswerTexts'
-import { useTrackedBrands } from '@/hooks/useTrackedBrands'
+import type { TrendPoint } from '@/features/catalyst/prompt-trend'
+import { usePromptTrend } from '@/hooks/usePromptTrend'
 
-interface PromptOverviewTabProps {
+interface PromptOverviewTabProps extends RangeProps {
   item: TrackedPrompt
   slug: string
   /** Answers inside the date range. */
   results: PromptEngineResult[]
   totals: PromptTotals
-  filter: DateFilter
-  onFilterChange: (filter: DateFilter) => void
+  /** The answer to open on, when another tab links to one. */
+  focus: AnswerRef | null
 }
 
-interface OverviewData {
-  brands: TrackedBrand[]
-  texts: Map<number, string>
-  points: TrendPoint[]
+interface OverviewData extends PromptAnswers {
   shareOfVoice: number
 }
 
@@ -47,44 +41,13 @@ function useOverviewData(
   slug: string,
   results: PromptEngineResult[],
 ): OverviewData {
-  const brands = useTrackedBrands(slug)
-  const texts = usePromptAnswerTexts(slug, item.id, item.results)
+  const data = usePromptTrend(item, slug, results)
   return useMemo(() => {
-    const points = buildTrend(results, texts, brands)
-    const counted = points.flatMap(p => p.answers)
-    const rates = brandRates(
-      counted.map(result => ({ result, text: texts.get(result.id) ?? result.snippet })),
-      brands,
-    )
-    return { brands, texts, points, shareOfVoice: shareOfVoice(rates) }
-  }, [brands, texts, results])
-}
-
-function Toolbar({
-  filter,
-  onFilterChange,
-  points,
-}: Pick<PromptOverviewTabProps, 'filter' | 'onFilterChange'> & {
-  points: TrendPoint[]
-}): JSX.Element {
-  const answers = points.reduce((n, p) => n + p.answers.length, 0)
-  return (
-    <div className="flex flex-wrap items-center justify-between gap-3">
-      <RangeTabs filter={filter} onChange={onFilterChange} />
-      <p className="text-[13px] text-[var(--cat-ink-3)] tabular-nums">
-        {answers} {answers === 1 ? 'answer' : 'answers'} · {points.length}{' '}
-        {points.length === 1 ? 'day' : 'days'} with results
-      </p>
-    </div>
-  )
-}
-
-function Empty(): JSX.Element {
-  return (
-    <p className="rounded-2xl border border-[var(--cat-card-border)] bg-[var(--cat-card)] p-6 text-[13px] text-[var(--cat-ink-3)]">
-      No answers in this date range. Pick a longer range or run the prompt now.
-    </p>
-  )
+    const answers = data.points
+      .flatMap(p => p.answers)
+      .map(result => ({ result, text: data.texts.get(result.id) ?? result.snippet }))
+    return { ...data, shareOfVoice: shareOfVoice(brandRates(answers, data.brands)) }
+  }, [data])
 }
 
 interface Selection {
@@ -96,9 +59,9 @@ interface Selection {
 }
 
 /** The day (latest unless one is picked) and the engine whose answer is shown. */
-function useSelection(item: TrackedPrompt, data: OverviewData): Selection {
-  const [pickedDay, pickDay] = useState<string | null>(null)
-  const [pickedEngine, pickEngine] = useState<string | null>(null)
+function useSelection(item: TrackedPrompt, data: OverviewData, focus: AnswerRef | null): Selection {
+  const [pickedDay, pickDay] = useState<string | null>(focus?.key ?? null)
+  const [pickedEngine, pickEngine] = useState<string | null>(focus?.engine ?? null)
   const { points, brands, texts } = data
   const point = points.find(p => p.key === pickedDay) ?? points[points.length - 1]
   const choices = engineChoices(promptEngines(item.results), point, { texts, brands })
@@ -109,17 +72,31 @@ function useSelection(item: TrackedPrompt, data: OverviewData): Selection {
   return { point, choices, chosen, pickDay, pickEngine }
 }
 
+/** Brings the answer into view when the tab opens on one. */
+function useScrollTo(focus: AnswerRef | null): RefObject<HTMLDivElement | null> {
+  const ref = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    if (focus) ref.current?.scrollIntoView({ block: 'start' })
+  }, [focus])
+  return ref
+}
+
 /** Mentions and citations by day, then one engine's answer on a chosen day. */
 export function PromptOverviewTab(props: PromptOverviewTabProps): JSX.Element {
   const { item, slug, results, totals } = props
   const data = useOverviewData(item, slug, results)
-  const { point, choices, chosen, pickDay, pickEngine } = useSelection(item, data)
+  const { point, choices, chosen, pickDay, pickEngine } = useSelection(item, data, props.focus)
   const answer = chosen?.result
+  const answerRef = useScrollTo(props.focus)
   return (
-    <div className="space-y-4">
-      <Toolbar filter={props.filter} onFilterChange={props.onFilterChange} points={data.points} />
+    <div className="space-y-3">
+      <RangeToolbar
+        filter={props.filter}
+        onFilterChange={props.onFilterChange}
+        points={data.points}
+      />
       {!point || !chosen ? (
-        <Empty />
+        <NoAnswers />
       ) : (
         <>
           <TrendCard
@@ -128,14 +105,14 @@ export function PromptOverviewTab(props: PromptOverviewTabProps): JSX.Element {
             headline={{ avgPosition: totals.avgPosition, shareOfVoice: data.shareOfVoice }}
             onPickDay={pickDay}
           />
-          <EngineButtons choices={choices} selected={chosen.engine} onSelect={pickEngine} />
-          <AnswerPanel
-            engineLabel={chosen.label}
-            result={answer}
-            text={answer ? (data.texts.get(answer.id) ?? answer.snippet) : ''}
-            brands={data.brands}
-            day={{ points: data.points, selected: point.key, onSelect: pickDay }}
-          />
+          <div ref={answerRef} className="scroll-mt-4">
+            <AnswerPanel
+              engines={{ choices, selected: chosen.engine, onSelect: pickEngine }}
+              text={answer ? (data.texts.get(answer.id) ?? answer.snippet) : ''}
+              brands={data.brands}
+              day={{ points: data.points, selected: point.key, onSelect: pickDay }}
+            />
+          </div>
         </>
       )}
     </div>

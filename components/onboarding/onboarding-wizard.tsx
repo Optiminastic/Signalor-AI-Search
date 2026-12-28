@@ -10,45 +10,35 @@ import { routes } from '@/lib/routes'
 import {
   hasWizardProgress,
   useOnboardingWizardStore,
-  WIZARD_STEP_ORDER,
   type WizardStep,
 } from '@/stores/useOnboardingWizardStore'
 
 import { AnalyticsStep } from './analytics-step'
-import { AppsStep } from './apps-step'
 import { CompanyStep } from './company-step'
-import { InstallStep } from './install-step'
 import { LaunchStep } from './launch-step'
 import { OnboardingMarketingPanel } from './onboarding-marketing-panel'
-import { PlatformStep } from './platform-step'
 import { ProfileStep } from './profile-step'
 import { PromptsStep } from './prompts-step'
+import { StepHeader } from './step-header'
 import { UrlStep } from './url-step'
+import { useWizardSteps } from './use-wizard-steps'
 
-const STEP_HEADER: Record<WizardStep, { title: string; description: string }> = {
+const STEP_HEADER: Record<WizardStep, { title: string; description: string } | null> = {
   company: { title: 'Brand details', description: 'Tell us about your brand.' },
-  platform: { title: "Where's your site built?", description: 'Pick your platform to connect.' },
-  url: { title: 'Your website', description: 'Enter your site URL to start analysis.' },
+  url: { title: 'Your website', description: 'Enter your site address to start the analysis.' },
   profile: { title: 'Brand profile', description: 'Check what we found about your brand.' },
-  install: { title: 'Connect your site', description: 'Install SignalorAI to enable auto-fixes.' },
-  prompts: { title: 'Prompts to track', description: "We'll watch how AI answers these." },
+  // The prompts step draws its own header, which holds the Add prompt button.
+  prompts: null,
   analytics: { title: 'Connect analytics', description: 'Measure AI-driven traffic (optional).' },
-  apps: {
-    title: 'Connect your apps',
-    description: 'Let the agent read from your tools (optional).',
-  },
   launch: { title: 'Review & launch', description: 'Confirm and start your first analysis.' },
 }
 
 const STEP_COMPONENTS: Record<WizardStep, () => JSX.Element> = {
   company: CompanyStep,
-  platform: PlatformStep,
   url: UrlStep,
   profile: ProfileStep,
-  install: InstallStep,
   prompts: PromptsStep,
   analytics: AnalyticsStep,
-  apps: AppsStep,
   launch: LaunchStep,
 }
 
@@ -76,27 +66,33 @@ const NARROW_CONTENT_CLASS = 'w-[420px]'
 /** The brand profile has seven fields, so it gets the whole screen instead of the 420px column. */
 const WIDE_CONTENT_CLASS = 'w-full max-w-[1200px]'
 const WIDE_STEPS: readonly WizardStep[] = ['profile']
+/** Prompts are whole questions: a wider column, with the image panel kept beside it. */
+const ROOMY_CONTENT_CLASS = 'w-full max-w-[1116px]'
+const ROOMY_STEPS: readonly WizardStep[] = ['prompts']
+
+function contentClass(wide: boolean, roomy: boolean): string {
+  if (wide) return WIDE_CONTENT_CLASS
+  return roomy ? ROOMY_CONTENT_CLASS : NARROW_CONTENT_CLASS
+}
 
 function WizardBody({ step, newBrand }: { step: WizardStep; newBrand: boolean }): JSX.Element {
-  const stepIndex = Math.max(0, WIZARD_STEP_ORDER.indexOf(step))
-  const { title, description } = STEP_HEADER[step]
+  const steps = useWizardSteps()
+  const stepIndex = Math.max(0, steps.indexOf(step))
+  const header = STEP_HEADER[step]
   const StepComponent = STEP_COMPONENTS[step]
 
   return (
     <div>
       <div className="relative mb-5">
-        <OnboardingStepper current={stepIndex + 1} total={WIZARD_STEP_ORDER.length} />
+        <OnboardingStepper current={stepIndex + 1} total={steps.length} />
         <span className="absolute top-1/2 right-0 -translate-y-1/2 text-[11px] text-neutral-400 tabular-nums">
-          {stepIndex + 1}/{WIZARD_STEP_ORDER.length}
+          {stepIndex + 1}/{steps.length}
         </span>
       </div>
 
-      <div className="space-y-1.5">
-        <h1 className="text-foreground text-xl font-semibold tracking-tight">{title}</h1>
-        <p className="text-[13px] leading-relaxed font-light text-neutral-400">{description}</p>
-      </div>
+      {header && <StepHeader {...header} />}
 
-      <div className="mt-5">
+      <div className={header ? 'mt-5' : ''}>
         <StepComponent />
       </div>
 
@@ -114,11 +110,13 @@ export function OnboardingWizard({ newBrand = false }: OnboardingWizardProps): J
 
   const hydrated = useWizardHydration()
   const wide = hydrated && WIDE_STEPS.includes(step)
+  const roomy = hydrated && ROOMY_STEPS.includes(step)
 
   return (
     <AuthShell
       wide={wide}
-      contentClassName={wide ? WIDE_CONTENT_CLASS : NARROW_CONTENT_CLASS}
+      roomy={roomy}
+      contentClassName={contentClass(wide, roomy)}
       rightPanel={<OnboardingMarketingPanel />}
     >
       {hydrated ? (
@@ -133,7 +131,13 @@ export function OnboardingWizard({ newBrand = false }: OnboardingWizardProps): J
 const FOOTER_LINK =
   'text-foreground hover:decoration-foreground font-medium underline decoration-neutral-300 underline-offset-2'
 
-function WizardFooter({ newBrand }: OnboardingWizardProps): JSX.Element {
+/**
+ * Adding a brand can only be called off before it is created, which the website step does.
+ * After that, leaving would keep an empty brand, so there is just the step's own Back.
+ */
+function WizardFooter({ newBrand }: OnboardingWizardProps): JSX.Element | null {
+  const { step, orgId } = useOnboardingWizardStore()
+  if (newBrand && (step !== 'company' || orgId !== null)) return null
   if (newBrand) {
     return (
       <p className="mt-6 text-center text-xs text-neutral-500">

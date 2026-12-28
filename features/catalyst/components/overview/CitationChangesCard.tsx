@@ -3,6 +3,7 @@
 import { useState } from 'react'
 
 import { Pager } from '@/features/catalyst/components/backlinks/Pager'
+import { Bone } from '@/features/catalyst/components/Bone'
 import { DataState } from '@/features/catalyst/components/DataState'
 import {
   CHANGES_SHOWN,
@@ -10,6 +11,7 @@ import {
 } from '@/features/catalyst/components/overview/CitationChangesTable'
 import { InfoTip } from '@/features/catalyst/components/overview/InfoTip'
 import { Segmented } from '@/features/catalyst/components/overview/Segmented'
+import { ChangesSkeleton } from '@/features/catalyst/components/overview/skeletons/ChangesSkeleton'
 import {
   rowsForTab,
   type ChangeRow,
@@ -18,6 +20,7 @@ import {
   type ChangeTab,
 } from '@/features/catalyst/overview-citation-changes'
 import type { ChangesView } from '@/hooks/useOverviewData'
+import { useReveal } from '@/hooks/useReveal'
 
 const HELP = `Every website AI cited when answering your prompts, compared with your analysis before. New: not cited last time. Stable: share moved less than ${STABLE_WITHIN} points.`
 const TABS: { value: ChangeTab; label: string }[] = [
@@ -29,14 +32,23 @@ const TABS: { value: ChangeTab; label: string }[] = [
 ]
 
 interface HeaderProps {
+  isLoading: boolean
   hasPrevious: boolean
   options: { value: ChangeTab; label: string; count: number }[]
   tab: ChangeTab
   onTab: (tab: ChangeTab) => void
 }
 
+/** Only says there is nothing to compare with once that is known. */
+function subtitle(isLoading: boolean, hasPrevious: boolean): string {
+  if (isLoading) return 'Sources AI cites for your prompts'
+  return hasPrevious
+    ? 'Sources AI cites for your prompts, compared with your analysis before'
+    : 'Sources AI cites for your prompts. Changes appear after your next analysis.'
+}
+
 /** Title, what the table compares, and the tabs. */
-function Header({ hasPrevious, options, tab, onTab }: HeaderProps): JSX.Element {
+function Header({ isLoading, hasPrevious, options, tab, onTab }: HeaderProps): JSX.Element {
   return (
     <div className="flex flex-wrap items-center justify-between gap-3">
       <div>
@@ -48,11 +60,10 @@ function Header({ hasPrevious, options, tab, onTab }: HeaderProps): JSX.Element 
           <InfoTip text={HELP} />
         </h2>
         <p className="mt-0.5 text-[12.5px] text-[var(--cat-ink-3)]">
-          {hasPrevious
-            ? 'Sources AI cites for your prompts, compared with your analysis before'
-            : 'Sources AI cites for your prompts. Changes appear after your next analysis.'}
+          {subtitle(isLoading, hasPrevious)}
         </p>
       </div>
+      {isLoading && <Bone className="h-9 w-[420px] max-w-full shrink rounded-lg" />}
       {hasPrevious && (
         <Segmented options={options} value={tab} onChange={onTab} label="Show sources" />
       )}
@@ -125,6 +136,7 @@ function ChangesPage({ rows, hasPrevious, page, onPage }: ChangesPageProps): JSX
 export function CitationChangesCard({ changes }: { changes: ChangesView }): JSX.Element {
   const [tab, setTab] = useState<ChangeTab>('top')
   const [page, setPage] = useState(1)
+  const reveal = useReveal<HTMLElement>('changes', !changes.isLoading && changes.rows.length > 0)
   const counts = tabCounts(changes.rows)
   const rows = rowsForTab(changes.rows, tab)
   const options = TABS.map(t => ({ ...t, count: counts[t.value] }))
@@ -134,12 +146,20 @@ export function CitationChangesCard({ changes }: { changes: ChangesView }): JSX.
   }
   return (
     <section
+      {...reveal}
       aria-labelledby="overview-changes-heading"
       className="flex min-w-0 flex-col gap-3 rounded-2xl border border-[var(--cat-card-border)] bg-[var(--cat-card)] p-5"
     >
-      <Header hasPrevious={changes.hasPrevious} options={options} tab={tab} onTab={onTab} />
+      <Header
+        isLoading={changes.isLoading}
+        hasPrevious={changes.hasPrevious}
+        options={options}
+        tab={tab}
+        onTab={onTab}
+      />
       <DataState
         isLoading={changes.isLoading}
+        skeleton={<ChangesSkeleton />}
         isError={changes.isError}
         isEmpty={rows.length === 0}
         {...emptyCopy(changes.rows.length > 0)}

@@ -110,7 +110,7 @@ function ProfileBody({
         saving={mutations.saving}
         onSave={mutations.save}
       />
-      <ProfileSources urls={profileSources(profile)} />
+      <ProfileSources urls={profileSources(profile).urls} />
     </div>
   )
 }
