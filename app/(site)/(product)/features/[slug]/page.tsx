@@ -27,5 +27,5 @@ export default async function FeaturePage({
 }: FeatureRouteProps): Promise<React.JSX.Element> {
   const page = findFeaturePage((await params).slug)
   if (!page) notFound()
-  return <FeatureRoute page={page} tabs />
+  return <FeatureRoute page={page} />
 }

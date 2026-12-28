@@ -26,7 +26,7 @@ export function SolutionsHero({
 }) {
   return (
     <section className="relative bg-transparent" aria-labelledby="solutions-hero-heading">
-      <div className="px-6 pt-10 pb-12 lg:px-12 lg:pt-14 lg:pb-16">
+      <div className="px-6 pt-16 pb-12 lg:px-12 lg:pt-14 lg:pb-16">
         <h1
           id="solutions-hero-heading"
           className="site-hero-enter text-foreground max-w-4xl text-4xl leading-[1.08] font-bold tracking-tight sm:text-5xl lg:text-[3.25rem]"

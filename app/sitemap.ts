@@ -24,6 +24,7 @@ const PUBLIC_ROUTES: Route[] = [
   { path: '/features/citation-gap-analysis', changeFrequency: 'weekly', priority: 0.7 },
   { path: '/features/ai-search-volume', changeFrequency: 'weekly', priority: 0.7 },
   { path: '/features/fact-check', changeFrequency: 'weekly', priority: 0.7 },
+  { path: '/features/sitemap-audit', changeFrequency: 'weekly', priority: 0.7 },
   { path: '/security', changeFrequency: 'weekly', priority: 0.5 },
   { path: '/solutions/competitive-lens', changeFrequency: 'weekly', priority: 0.8 },
   { path: '/solutions/fix-playbook', changeFrequency: 'weekly', priority: 0.8 },

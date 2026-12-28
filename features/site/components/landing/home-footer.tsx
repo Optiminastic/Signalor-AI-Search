@@ -4,6 +4,7 @@ import { ExternalLink, Github, Linkedin, Twitter } from '@/features/site/compone
 import { GridCornerHandles, GridHandle } from '@/features/site/components/landing/home-grid'
 import { HomeFooterRecentPosts } from '@/features/site/components/landing/home-footer-recent-posts'
 import LogoComp from '@/features/site/components/LogoComp'
+import { FooterEmail } from '@/features/site/components/footer-email'
 import { MailLink } from '@/features/site/components/mail-link'
 
 export type FooterLink = {
@@ -184,6 +185,7 @@ function FooterBrandCell(): JSX.Element {
         The AI visibility platform to monitor, score, and grow how generative search cites your
         brand.
       </p>
+      <FooterEmail />
       <ul className="mt-6 flex items-center gap-2">
         {SOCIAL_LINKS.map(({ href, label, icon: Icon }) => (
           <li key={label}>
