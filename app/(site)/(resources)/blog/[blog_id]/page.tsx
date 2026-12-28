@@ -323,7 +323,7 @@ export default async function BlogPostPage({ params }: { params: Promise<{ blog_
   ])
 
   return (
-    <MarketingShell>
+    <MarketingShell crumb={post.title}>
       <JsonLd id="ld-article" data={articleLd} />
       <JsonLd id="ld-article-breadcrumb" data={breadcrumbLd} />
 

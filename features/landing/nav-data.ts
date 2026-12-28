@@ -70,8 +70,8 @@ export const PRODUCT_MORE: MenuSection = {
   links: [
     {
       label: 'Sitemap Audit',
-      desc: 'Score every page for AI',
-      href: '/site-map',
+      desc: 'Check your pages for AI',
+      href: '/features/sitemap-audit',
       icon: IconSitemap,
     },
     {

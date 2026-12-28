@@ -43,6 +43,7 @@ import {
   IconLayoutGridFilled,
   IconLinkFilled,
   IconLockFilled,
+  IconHomeFilled,
   IconMailFilled,
   IconMessageCircleFilled,
   IconMessageFilled,
@@ -114,6 +115,7 @@ export const Linkedin = f(IconBrandLinkedinFilled)
 export const ListChecks = f(IconSquareRoundedCheckFilled)
 export const ListTodo = f(IconSquareRoundedCheckFilled)
 export const Lock = f(IconLockFilled)
+export const Home = f(IconHomeFilled)
 export const Mail = f(IconMailFilled)
 export const MessageCircle = f(IconMessageCircleFilled)
 export const MessageSquare = f(IconMessageFilled)

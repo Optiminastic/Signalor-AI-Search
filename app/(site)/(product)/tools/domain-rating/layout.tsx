@@ -61,7 +61,7 @@ export default function DomainRatingLayout({ children }: { children: React.React
         id="ld-domain-rating-breadcrumb"
         data={breadcrumbJsonLd([
           { name: 'Home', path: '/' },
-          { name: 'Free Tools', path: '/tools/domain-rating' },
+          { name: 'Free Tools', path: '/tools' },
           { name: 'Domain Rating Checker', path: '/tools/domain-rating' },
         ])}
       />
