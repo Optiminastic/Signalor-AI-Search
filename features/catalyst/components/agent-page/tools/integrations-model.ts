@@ -11,6 +11,9 @@ export type Capability =
   | 'write'
   | 'listing'
   | 'reviews'
+  | 'traffic'
+  | 'store'
+  | 'content'
 
 export const CAPABILITY_LABELS: Record<Capability, string> = {
   send: 'Sending emails',
@@ -22,6 +25,9 @@ export const CAPABILITY_LABELS: Record<Capability, string> = {
   write: 'Changes you approve',
   listing: 'Maps listing',
   reviews: 'Rating and reviews',
+  traffic: 'Site traffic',
+  store: 'Orders and products',
+  content: 'Posts and pages',
 }
 
 /** How a tool is connected. */
@@ -29,7 +35,7 @@ export type ConnectWay =
   /** Opens the tool's own sign-in. */
   | { kind: 'sign_in'; run: () => void; label: string }
   /** Connected on another page of ours. */
-  | { kind: 'link'; href: string }
+  | { kind: 'link'; href: string; label?: string }
   /** Connected by pasting an API key. */
   | { kind: 'key' }
   /** Nothing to sign in to: it has a screen of its own, which the button opens. */
@@ -102,10 +108,11 @@ export function connectedSummary(items: Integration[]): string {
  */
 const LEADING: string[] = [
   'keywords:search_console',
-  'app:googleanalytics',
-  'app:wordpress',
+  'own:google-analytics',
+  'own:shopify',
+  'own:wordpress',
+  'own:woocommerce',
   'app:webflow',
-  'app:shopify',
   'app:slack',
   'google-business-profile',
 ]

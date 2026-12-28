@@ -88,10 +88,11 @@ function ConnectButton({ item }: { item: Integration }): JSX.Element | null {
     )
   }
   if (way.kind === 'link') {
+    const label = way.label ?? 'Connect'
     return (
-      <Link href={way.href} aria-label={`Connect ${item.name}`} className={BUTTON}>
+      <Link href={way.href} aria-label={`${label}: ${item.name}`} className={BUTTON}>
         <ArrowUpRight {...ICON} />
-        Connect
+        {label}
       </Link>
     )
   }

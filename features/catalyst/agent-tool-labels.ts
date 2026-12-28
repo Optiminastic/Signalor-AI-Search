@@ -6,6 +6,10 @@
 const TOOL_LABELS: Record<string, string> = {
   get_integrations: 'Checked your connected tools',
   get_store_data: 'Read your store data',
+  read_page: 'Opened a page',
+  get_traffic: 'Read Google Analytics',
+  get_search_performance: 'Read Search Console',
+  check_google_position: 'Searched Google',
   ask_owner: 'Asked you a question',
   offer_connect: 'Offered a tool to connect',
   show_shortcut: 'Added a shortcut',
@@ -159,6 +163,9 @@ export function foldSteps(steps: RawStep[]): ToolStep[] {
 /** Tools that are about one product we ship a logo for. */
 const TOOL_LOGOS: Record<string, string> = {
   draft_outreach: '/logos/gmail.svg',
+  get_traffic: '/logos/google-analytics.svg',
+  get_search_performance: '/logos/search-console.svg',
+  check_google_position: '/logos/google.svg',
 }
 const APP_LOGOS = 'https://logos.composio.dev/api'
 const APP_KEY = /^[a-z][a-z0-9]{1,30}$/

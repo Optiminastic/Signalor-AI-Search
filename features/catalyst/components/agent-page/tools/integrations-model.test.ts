@@ -66,14 +66,14 @@ describe('orderIntegrations', () => {
       'buffer',
       'google-business-profile',
       'app:notion',
-      'app:shopify',
-      'app:googleanalytics',
+      'own:shopify',
+      'own:google-analytics',
     ]
     const ordered = orderIntegrations(ids.map(id => tool(id, { id })))
     expect(ordered.map(t => t.id)).toEqual([
       'keywords:search_console',
-      'app:googleanalytics',
-      'app:shopify',
+      'own:google-analytics',
+      'own:shopify',
       'google-business-profile',
       'app:notion',
       'gmail',

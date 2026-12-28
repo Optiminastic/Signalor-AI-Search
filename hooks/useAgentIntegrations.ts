@@ -4,6 +4,7 @@ import { useAgentUi } from '@/features/catalyst/components/agent-page/AgentUiCon
 import { channelsText } from '@/features/catalyst/components/agent-page/tools/BufferRow'
 import {
   orderIntegrations,
+  type Capability,
   type Integration,
 } from '@/features/catalyst/components/agent-page/tools/integrations-model'
 import { useAgentSocial } from '@/hooks/useAgentSocial'
@@ -11,6 +12,7 @@ import { useBufferConnection, type BufferConnection } from '@/hooks/useBufferCon
 import { useBusinessProfile } from '@/hooks/useBusinessProfile'
 import { useContactFinders, type ContactFinders } from '@/hooks/useContactFinders'
 import { useGmailConnection, type GmailConnection } from '@/hooks/useGmailConnection'
+import { useIntegrations, type ConnectedDetail } from '@/hooks/useIntegrations'
 import { useKeywordTools } from '@/hooks/useKeywordTools'
 import { useMoreApps, type MoreAppsState } from '@/hooks/useMoreApps'
 import type { BusinessProfileReport } from '@/lib/api/agent-mode-business-profile'
@@ -155,6 +157,51 @@ function appRows(apps: MoreAppsState): Integration[] {
   }))
 }
 
+/**
+ * Signalor's own integrations, connected on the dashboard's Integrations page (a
+ * Google property, a store, a site). The Agent reads through them, so they are
+ * listed here with their real state and a link to where they are connected.
+ */
+const OWN: { slug: string; name: string; logo: string; uses: Capability[] }[] = [
+  {
+    slug: 'google-analytics',
+    name: 'Google Analytics',
+    logo: '/logos/google-analytics.svg',
+    uses: ['traffic'],
+  },
+  { slug: 'shopify', name: 'Shopify', logo: '/logos/shopify.svg', uses: ['store'] },
+  { slug: 'wordpress', name: 'WordPress', logo: '/logos/wordpress.svg', uses: ['content'] },
+  { slug: 'woocommerce', name: 'WooCommerce', logo: '', uses: ['store'] },
+]
+const CHOOSE_PROPERTY = 'Signed in. Choose a property to finish.'
+
+interface OwnRowsOptions {
+  orgSlug: string
+  details: Map<string, ConnectedDetail>
+}
+
+function ownRows({ orgSlug, details }: OwnRowsOptions): Integration[] {
+  const href = `/dashboard/${encodeURIComponent(orgSlug)}/integrations`
+  return OWN.map(tool => {
+    const detail = details.get(tool.slug)
+    const ready = detail !== undefined && !detail.needsChoice
+    return {
+      id: `own:${tool.slug}`,
+      name: tool.name,
+      logo: tool.logo,
+      uses: tool.uses,
+      connected: ready,
+      detail: detail?.needsChoice ? CHOOSE_PROPERTY : (detail?.boundTo ?? ''),
+      inUse: false,
+      busy: false,
+      error: null,
+      connect: { kind: 'link', href, label: detail?.needsChoice ? 'Choose property' : 'Connect' },
+      connectWithKey: null,
+      disconnect: null,
+    }
+  })
+}
+
 interface BusinessRowOptions {
   report: BusinessProfileReport | null
   /** Opens the Google Business screen, where the listing is checked or drafted. */
@@ -203,11 +250,13 @@ export function useAgentIntegrations(orgSlug: string): AgentIntegrations {
   const connection = useBufferConnection(orgSlug)
   const apps = useMoreApps(orgSlug, { newTab: true, pollMs: APPS_POLL_MS })
   const business = useBusinessProfile(orgSlug)
+  const { details } = useIntegrations()
   const { setTab } = useAgentUi()
   const items = orderIntegrations([
     gmailRow(gmail),
     ...finderRows(finders),
     ...keywordRows({ orgSlug, keywords }),
+    ...ownRows({ orgSlug, details }),
     bufferRow({ buffer, connection }),
     businessRow({ report: business.report, open: () => setTab('business') }),
     ...appRows(apps),
