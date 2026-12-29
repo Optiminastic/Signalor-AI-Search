@@ -47,6 +47,8 @@ export interface TrackedPrompt {
   cited: boolean
   mentions: number
   runs: number
+  /** AI answers checked across every engine and date, whatever the table is filtered to; unset when unknown. */
+  answers?: number
   /** Estimated monthly search demand; null when the API does not supply it. */
   volume: number | null
   /** Aggregate tone across engine answers: positive | neutral | negative. */
