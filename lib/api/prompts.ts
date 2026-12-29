@@ -268,6 +268,8 @@ export const citationGapSchema = z.object({
   note: z.string().default(''),
   competitors_named: z.array(z.string()).default([]),
   offer: listingSchema.nullable().default(null),
+  /** One of the 13 domain categories; null while the site is still being labelled. */
+  category: z.string().nullable().default(null),
 })
 export type CitationGap = z.infer<typeof citationGapSchema>
 
@@ -279,8 +281,10 @@ export const citationGapsSchema = z.object({
       prompts_lost: z.number().default(0),
       live: z.number().default(0),
       pitched: z.number().default(0),
+      /** Sites still being labelled with their category. */
+      pending_categories: z.number().default(0),
     })
-    .default({ total: 0, prompts_lost: 0, live: 0, pitched: 0 }),
+    .default({ total: 0, prompts_lost: 0, live: 0, pitched: 0, pending_categories: 0 }),
   similar_offers: z.array(listingSchema).default([]),
   similar_basis: z.enum(['niche', 'popular']).default('popular'),
   balance: z.number().nullable().default(null),
