@@ -1,9 +1,10 @@
 import { z } from 'zod'
 
 import { setAccountType as apiSetAccountType } from '@/lib/api/account'
-import { generatePrompts, startAnalysis } from '@/lib/api/analyzer'
+import { generateKeywords, generatePrompts, startAnalysis } from '@/lib/api/analyzer'
 import { ApiError } from '@/lib/api/client'
 import { fetchOnboardingToken } from '@/lib/api/onboarding'
+import { saveOnboardingKeywords } from '@/lib/api/onboarding-profile'
 import {
   checkOrganizationExists as apiCheckOrganizationExists,
   createOrganization as apiCreateOrganization,
@@ -160,6 +161,9 @@ function orgIdFromConflict(data: unknown): number | undefined {
   return parsed.success ? parsed.data.organization.id : undefined
 }
 
+/** Sample keywords for stub mode only (no backend). Never shown to real users. */
+const STUB_KEYWORDS = ['ai visibility tracking', 'generative engine optimization']
+
 /** Sample prompts for stub mode only (no backend). Never shown to real users. */
 const STUB_PROMPTS = [
   'How do I check whether AI assistants recommend my website?',
@@ -195,6 +199,43 @@ export async function suggestPrompts(input: {
     return prompts
   } catch {
     return []
+  }
+}
+
+/**
+ * Suggest Google keywords to track. Like prompts, an empty list on failure: the
+ * step then asks the user to type their own instead of showing made-up ones.
+ */
+export async function suggestKeywords(input: {
+  brandName: string
+  brandUrl: string
+  orgId?: number | null
+}): Promise<string[]> {
+  if (USE_STUBS) {
+    await delay(STUB_DELAY_MS)
+    return STUB_KEYWORDS
+  }
+  try {
+    let token: string | undefined
+    try {
+      token = await fetchOnboardingToken()
+    } catch {
+      // Best-effort: the endpoint may accept the call without a token.
+    }
+    return await generateKeywords(input, token)
+  } catch {
+    return []
+  }
+}
+
+/** Save the chosen keywords for the brand. Never blocks launch: a failure only means none were saved. */
+export async function saveKeywords(orgId: number, keywords: string[]): Promise<boolean> {
+  if (USE_STUBS) return true
+  try {
+    await saveOnboardingKeywords(orgId, keywords)
+    return true
+  } catch {
+    return false
   }
 }
 
