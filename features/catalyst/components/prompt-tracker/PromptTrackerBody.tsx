@@ -4,6 +4,10 @@ import { useRouter } from 'next/navigation'
 import { useMemo } from 'react'
 
 import { FaqBuilderRow } from '@/features/catalyst/components/prompt-tracker/FaqBuilderRow'
+import {
+  LEARNING_MIN_ANSWERS,
+  learningCount,
+} from '@/features/catalyst/components/prompt-tracker/learning-phase'
 import { PromptDiagrams } from '@/features/catalyst/components/prompt-tracker/PromptDiagrams'
 import { PromptTable } from '@/features/catalyst/components/prompt-tracker/PromptTable'
 import {
@@ -22,6 +26,15 @@ function PendingNote(): JSX.Element {
     <p className="flex items-center gap-1.5 border-b border-[var(--cat-border)] px-4 py-2 text-[12px] text-[var(--cat-ink-3)]">
       <Loader2 size={12} className="animate-spin" />
       Some prompts are still being answered. This list refreshes automatically.
+    </p>
+  )
+}
+
+function LearningNote({ count }: { count: number }): JSX.Element {
+  return (
+    <p className="border-b border-[var(--cat-border)] px-4 py-2 text-[12px] text-[var(--cat-ink-3)]">
+      {count === 1 ? '1 prompt is' : `${String(count)} prompts are`} still learning. A score settles
+      once a prompt has {LEARNING_MIN_ANSWERS} AI answers checked.
     </p>
   )
 }
@@ -71,6 +84,7 @@ export function PromptTrackerBody({
     () => allEngines.map(p => forEngine(p, filters.engine)),
     [allEngines, filters.engine],
   )
+  const learning = learningCount(prompts)
   return (
     <>
       <PromptDiagrams
@@ -81,6 +95,7 @@ export function PromptTrackerBody({
         onEngine={onEngine}
       />
       {prompts.some(p => p.results.length === 0) && <PendingNote />}
+      {learning > 0 && <LearningNote count={learning} />}
       <PromptList prompts={listedPrompts(scoped, filters)} {...actions} />
       <FaqBuilderRow slug={slug} never={neverNamed(prompts)} />
     </>
