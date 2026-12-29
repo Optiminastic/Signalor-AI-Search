@@ -47,3 +47,58 @@ export async function getCitedUrls(slug: string, days: number): Promise<CitedUrl
     await apiGet<unknown>(`/api/analyzer/runs/s/${slug}/cited-urls/?days=${days}`),
   )
 }
+
+const pageSignalsSchema = z.object({
+  title: z.string(),
+  format: z.string(),
+  format_label: z.string(),
+  /** ISO date the page was last changed or published; null when it shows none. */
+  updated: z.string().nullable(),
+  age_days: z.number().nullable(),
+  /** Words in the HTML as served, before any JavaScript runs. */
+  words: z.number(),
+  tables: z.number(),
+  lists: z.number(),
+  questions: z.number(),
+  /** Schema types still worth having (retired ones left out). */
+  schema: z.array(z.string()),
+  noindex: z.boolean(),
+})
+
+const citedPageSchema = z.object({
+  url: z.string(),
+  domain: z.string(),
+  domain_type: z.string(),
+  /** False when the page could not be read, so only the site-level facts are present. */
+  fetched: z.boolean(),
+  /** Open PageRank 0-10, null when unknown. */
+  authority: z.number().nullable(),
+  retrieval: z.object({ allowed: z.array(z.string()), blocked: z.array(z.string()) }),
+  signals: pageSignalsSchema.optional(),
+  influential_section: z
+    .object({ heading: z.string(), snippet: z.string(), shared: z.number() })
+    .nullable()
+    .optional(),
+  you: pageSignalsSchema.nullable().optional(),
+  gaps: z
+    .array(
+      z.object({ signal: z.string(), theirs: z.string(), yours: z.string(), advice: z.string() }),
+    )
+    .default([]),
+})
+
+export type PageSignals = z.infer<typeof pageSignalsSchema>
+export type CitedPage = z.infer<typeof citedPageSchema>
+
+/** Why AI cited one page: its format, freshness and structure, set against the brand's own page. */
+export async function inspectCitedPage(
+  slug: string,
+  url: string,
+  engine: string,
+): Promise<CitedPage> {
+  return citedPageSchema.parse(
+    await apiGet<unknown>(`/api/analyzer/runs/s/${slug}/cited-urls/inspect/`, {
+      params: { url, ...(engine ? { engine } : {}) },
+    }),
+  )
+}

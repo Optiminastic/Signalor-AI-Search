@@ -6,6 +6,8 @@ import { DraftPageButton } from '@/features/catalyst/components/DraftPageButton'
 import { Draw } from '@/features/catalyst/components/Draw'
 import { BrandsCitedCell } from '@/features/catalyst/components/prompt-tracker/BrandsCitedCell'
 import { needsDraftPage } from '@/features/catalyst/components/prompt-tracker/draft-page-cta'
+import { isLearning } from '@/features/catalyst/components/prompt-tracker/learning-phase'
+import { LearningBadge } from '@/features/catalyst/components/prompt-tracker/LearningBadge'
 import { MentionsMeter } from '@/features/catalyst/components/prompt-tracker/MentionsMeter'
 import {
   PromptTag,
@@ -207,7 +209,10 @@ function PromptTableRow({ item, volumeMax, ...actions }: RowProps): JSX.Element 
   return (
     <tr className="border-b border-[var(--cat-border)] transition-colors hover:bg-[var(--cat-hover)]">
       <td className={TD}>
-        <VisibilityRing value={item.visibility} />
+        <span className="flex flex-col items-start gap-1">
+          <VisibilityRing value={item.visibility} />
+          {isLearning(item) && <LearningBadge prompt={item} />}
+        </span>
       </td>
       <td className={TD}>
         <PromptCell item={item} onOpen={actions.onOpen} />

@@ -185,6 +185,7 @@ export {
   Maximize2,
   Megaphone,
   Menu,
+  Package,
   Minimize2,
   Minus,
   Monitor,

@@ -78,6 +78,10 @@ const subscriptionSchema = z.object({
   /** Cancelled: access continues until the period or trial ends. */
   cancel_at_period_end: z.boolean().optional(),
   customer_since: z.string().optional(),
+  /** Days of free access the first analysis will unlock; 0 when it will not. */
+  free_grant_days: z.number().optional(),
+  /** Running on the card-less free months, not a paid plan or card trial. */
+  is_free_grant: z.boolean().optional(),
 })
 
 export type Subscription = z.infer<typeof subscriptionSchema>

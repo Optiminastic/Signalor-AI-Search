@@ -8,19 +8,25 @@ import { storePendingAnalysisAfterPayment } from '@/features/site/lib/internal-n
 import { useSession } from '@/lib/auth-client'
 import { ArrowLeft, Loader2, Rocket } from '@/lib/icons'
 import { routes } from '@/lib/routes'
-import { launchAnalysis, subscriptionGate } from '@/services/onboarding.service'
+import { launchAnalysis, saveKeywords, subscriptionGate } from '@/services/onboarding.service'
 import { clearWizardProgress, useOnboardingWizardStore } from '@/stores/useOnboardingWizardStore'
 import { useProjectStore } from '@/stores/useProjectStore'
 
 import { RecentAnalysisNotice } from './recent-analysis-notice'
+import { useFreeDays } from './use-free-days'
 import { useSiteStack } from './use-site-stack'
 import { useWizardSteps } from './use-wizard-steps'
+
+/** "Self-Serve, 3 months free" for the free days the first analysis unlocks. */
+function freeMonthsText(days: number): string {
+  return `Self-Serve, ${Math.round(days / 30)} months free`
+}
 
 /** Last step: review summary and launch the first analysis. */
 export function LaunchStep(): JSX.Element {
   const router = useRouter()
   const { data: session } = useSession()
-  const { companyName, siteUrl, orgId, prompts, analyticsConnected, setStep } =
+  const { companyName, siteUrl, orgId, prompts, keywords, analyticsConnected, setStep } =
     useOnboardingWizardStore()
   const steps = useWizardSteps()
   const setActiveOrgId = useProjectStore(s => s.setActiveOrgId)
@@ -29,6 +35,7 @@ export function LaunchStep(): JSX.Element {
   const [retryAt, setRetryAt] = useState('')
 
   const { stack, checking } = useSiteStack(siteUrl)
+  const freeDays = useFreeDays(session?.user?.email ?? '')
 
   const summary: Array<{ k: string; v: string; warn?: boolean }> = [
     { k: 'Brand', v: companyName || '—' },
@@ -37,6 +44,8 @@ export function LaunchStep(): JSX.Element {
     { k: 'App installed', v: 'Not yet', warn: true },
     { k: 'Analytics', v: analyticsConnected ? 'Connected' : 'Skipped' },
     { k: 'Prompts', v: `${prompts.filter(Boolean).length} tracked` },
+    { k: 'Keywords', v: `${keywords.length} tracked` },
+    ...(freeDays > 0 ? [{ k: 'Plan', v: freeMonthsText(freeDays) }] : []),
   ]
 
   const handleLaunch = async (): Promise<void> => {
@@ -44,6 +53,8 @@ export function LaunchStep(): JSX.Element {
     setError('')
     try {
       const email = session?.user?.email ?? ''
+      // Saved before the payment check: the keywords belong to the brand, not to the analysis.
+      if (orgId) await saveKeywords(orgId, keywords)
       // Non-subscribers pick a plan first; subscribers (and internal emails)
       // go straight into the analysis. Pricing opens on the audience matching
       // the account type chosen at sign-up (brand vs agency).

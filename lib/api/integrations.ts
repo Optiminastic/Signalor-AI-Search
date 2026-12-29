@@ -294,6 +294,44 @@ export const gaDataSchema = z.object({
 })
 export type GAData = z.infer<typeof gaDataSchema>
 
+const gaAiPagesSchema = z.object({
+  date_start: z.string().optional(),
+  date_end: z.string().optional(),
+  pages: z
+    .array(
+      z.object({
+        path: z.string(),
+        sessions: z.number(),
+        engines: z.array(z.object({ engine: z.string(), sessions: z.number() })).default([]),
+      }),
+    )
+    .default([]),
+})
+export type GAAiPages = z.infer<typeof gaAiPagesSchema>
+
+/**
+ * GET /api/integrations/google-analytics/ai-pages/?email=&org_id=&days= → the pages AI
+ * assistants sent visitors to. Null when GA isn't connected (a normal state).
+ */
+export async function getGAAiPages(
+  email: string,
+  { days, orgId }: { days?: number; orgId?: number } = {},
+): Promise<GAAiPages | null> {
+  try {
+    const data = await apiGet<unknown>('/api/integrations/google-analytics/ai-pages/', {
+      params: {
+        email: normalizeEmail(email),
+        ...(days ? { days: String(days) } : {}),
+        ...(orgId ? { org_id: String(orgId) } : {}),
+      },
+    })
+    return gaAiPagesSchema.parse(data)
+  } catch (err) {
+    if (err instanceof ApiError && err.status === 404) return null
+    throw err
+  }
+}
+
 /**
  * GET /api/integrations/google-analytics/data/?email=&days= → GA4 data.
  *

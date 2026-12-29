@@ -16,6 +16,7 @@ import {
   clearWizardProgress,
   currentStep,
   hasWizardProgress,
+  keywordsMatchSite,
   promptsMatchSite,
   siteKey,
   useOnboardingWizardStore,
@@ -85,12 +86,20 @@ describe('prompts belong to one website', () => {
 
 describe('wizard steps', () => {
   it('asks only agencies to connect Google Analytics', () => {
-    expect(wizardSteps(false)).toEqual(['company', 'url', 'profile', 'prompts', 'launch'])
+    expect(wizardSteps(false)).toEqual([
+      'company',
+      'url',
+      'profile',
+      'prompts',
+      'keywords',
+      'launch',
+    ])
     expect(wizardSteps(true)).toEqual([
       'company',
       'url',
       'profile',
       'prompts',
+      'keywords',
       'analytics',
       'launch',
     ])
@@ -108,5 +117,39 @@ describe('wizard steps', () => {
     expect(useOnboardingWizardStore.getState().step).toBe('launch')
     expect(useOnboardingWizardStore.getState().companyName).toBe('Moonly')
     sessionStorage.clear()
+  })
+})
+
+describe('keywords belong to one website', () => {
+  afterEach(() => {
+    useOnboardingWizardStore.getState().reset()
+    sessionStorage.clear()
+  })
+
+  it('drops the keywords when the website changes', () => {
+    const store = useOnboardingWizardStore.getState()
+    store.setSiteUrl('https://signalor.ai')
+    store.setKeywords(['ai visibility tracking'])
+    useOnboardingWizardStore.getState().setSiteUrl('https://www.ltm.com')
+    expect(useOnboardingWizardStore.getState().keywords).toEqual([])
+  })
+
+  it('keeps them when only the spelling of the same website changes', () => {
+    const store = useOnboardingWizardStore.getState()
+    store.setSiteUrl('ltm.com')
+    store.setKeywords(['it consulting'])
+    useOnboardingWizardStore.getState().setSiteUrl('https://www.ltm.com/')
+    expect(useOnboardingWizardStore.getState().keywords).toEqual(['it consulting'])
+  })
+
+  it('matches only keywords suggested for the website in the wizard', () => {
+    const own = { keywords: ['k'], keywordsFor: 'ltm.com', siteUrl: 'https://ltm.com' }
+    expect(keywordsMatchSite(own)).toBe(true)
+    expect(keywordsMatchSite({ ...own, keywordsFor: '' })).toBe(false)
+    expect(keywordsMatchSite({ ...own, keywords: [] })).toBe(false)
+  })
+
+  it('starts the keywords step after the prompts step', () => {
+    expect(wizardSteps(false).indexOf('keywords')).toBe(wizardSteps(false).indexOf('prompts') + 1)
   })
 })

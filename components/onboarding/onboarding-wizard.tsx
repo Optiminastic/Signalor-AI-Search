@@ -15,6 +15,7 @@ import {
 
 import { AnalyticsStep } from './analytics-step'
 import { CompanyStep } from './company-step'
+import { KeywordsStep } from './keywords-step'
 import { LaunchStep } from './launch-step'
 import { OnboardingMarketingPanel } from './onboarding-marketing-panel'
 import { ProfileStep } from './profile-step'
@@ -29,6 +30,10 @@ const STEP_HEADER: Record<WizardStep, { title: string; description: string } | n
   profile: { title: 'Brand profile', description: 'Check what we found about your brand.' },
   // The prompts step draws its own header, which holds the Add prompt button.
   prompts: null,
+  keywords: {
+    title: 'Keywords to track',
+    description: 'The Google searches buyers use to find what you offer.',
+  },
   analytics: { title: 'Connect analytics', description: 'Measure AI-driven traffic (optional).' },
   launch: { title: 'Review & launch', description: 'Confirm and start your first analysis.' },
 }
@@ -38,6 +43,7 @@ const STEP_COMPONENTS: Record<WizardStep, () => JSX.Element> = {
   url: UrlStep,
   profile: ProfileStep,
   prompts: PromptsStep,
+  keywords: KeywordsStep,
   analytics: AnalyticsStep,
   launch: LaunchStep,
 }
@@ -68,7 +74,7 @@ const WIDE_CONTENT_CLASS = 'w-full max-w-[1200px]'
 const WIDE_STEPS: readonly WizardStep[] = ['profile']
 /** Prompts are whole questions: a wider column, with the image panel kept beside it. */
 const ROOMY_CONTENT_CLASS = 'w-full max-w-[1116px]'
-const ROOMY_STEPS: readonly WizardStep[] = ['prompts']
+const ROOMY_STEPS: readonly WizardStep[] = ['prompts', 'keywords']
 
 function contentClass(wide: boolean, roomy: boolean): string {
   if (wide) return WIDE_CONTENT_CLASS
