@@ -9,6 +9,7 @@ import { SentimentSkeleton } from '@/features/catalyst/components/overview/skele
 import { engineLabel } from '@/features/catalyst/engine-logos'
 import {
   scoreBand,
+  TONE_LABEL,
   TONES,
   toneShare,
   type Tone,
@@ -17,30 +18,28 @@ import {
 import type { SentimentView } from '@/hooks/useOverviewData'
 import { useReveal } from '@/hooks/useReveal'
 
-/** Diverging: green / neutral grey / red, kept distinct from the engine colours. */
+/** Diverging: green / neutral grey / red, and stripes for a tone we could not read. */
 export const TONE_COLOR: Record<Tone, string> = {
-  positive: '#16a34a',
+  notIdentified: 'repeating-linear-gradient(135deg, #b4b4be 0 2px, var(--cat-hover) 2px 4px)',
   neutral: '#a1a1aa',
   negative: '#dc2626',
-}
-const TONE_LABEL: Record<Tone, string> = {
-  positive: 'Positive',
-  neutral: 'Neutral',
-  negative: 'Negative',
+  positive: '#16a34a',
 }
 const HELP =
-  'How AI talks about you in the answers that name you. The score runs -100 to 100 (positive 100, neutral 50, not identified 0, negative -100); the split counts each answer as positive, neutral or negative.'
+  'How AI talks about you in the answers that name you. The score runs -100 to 100 (positive 100, neutral 50, not identified 0, negative -100); not identified means the answer names you but its tone could not be read.'
 
 interface GaugeProps {
   score: number
   previous: number | null
   /** Answers exist but none names you: a neutral 0, not the red of a negative score. */
   unmentioned: boolean
+  /** No answer has a readable tone, so a 0 is grey too. */
+  noTone: boolean
 }
 
 /** The -100 to 100 score on a half ring (empty at -100, full at 100), coloured by its band, with the change below. */
-function Gauge({ score, previous, unmentioned }: GaugeProps): JSX.Element {
-  const stroke = TONE_COLOR[unmentioned ? 'neutral' : scoreBand(score)]
+function Gauge({ score, previous, unmentioned, noTone }: GaugeProps): JSX.Element {
+  const stroke = TONE_COLOR[noTone ? 'neutral' : scoreBand(score)]
   return (
     <div className="relative mx-auto shrink-0" style={{ width: GAUGE.width, height: GAUGE.height }}>
       <svg width={GAUGE.width} height={GAUGE.height} aria-hidden>
@@ -79,23 +78,29 @@ function Gauge({ score, previous, unmentioned }: GaugeProps): JSX.Element {
   )
 }
 
-/** Positive / neutral / negative as shares of the answers that name you. */
+/**
+ * Each tone as a share of the answers that name you: one line, or two centred rows when
+ * the card is too narrow for the four names.
+ */
 function ToneStats({ split }: { split: ToneSplit }): JSX.Element {
   return (
-    <dl className="grid grid-cols-3 gap-3 border-t border-[var(--cat-card-border)] pt-3">
+    <dl className="grid grid-cols-2 gap-x-2 gap-y-3 border-t border-[var(--cat-card-border)] pt-3 text-center @min-[256px]:flex @min-[256px]:justify-between">
       {TONES.map(tone => (
-        <div key={tone} className="min-w-0">
-          <dd className="text-[18px] leading-none font-semibold text-[var(--cat-ink)] tabular-nums">
-            {toneShare(split, tone)}%
-          </dd>
-          <dt className="mt-1.5 flex items-center gap-1.5 truncate text-[11.5px] text-[var(--cat-ink-3)]">
+        <div key={tone} className="flex min-w-0 flex-col">
+          <dt className="order-2 mt-1.5 text-[11.5px] whitespace-nowrap text-[var(--cat-ink-2)]">
+            {TONE_LABEL[tone]}
+          </dt>
+          <dd className="order-1 flex items-center justify-center gap-1.5 text-[17px] leading-none font-semibold text-[var(--cat-ink)] tabular-nums">
             <span
               aria-hidden
               className="size-2 shrink-0 rounded-full"
               style={{ background: TONE_COLOR[tone] }}
             />
-            {TONE_LABEL[tone]} · {split[tone]}
-          </dt>
+            {toneShare(split, tone)}%
+          </dd>
+          <dd className="order-3 mt-0.5 text-[11px] whitespace-nowrap text-[var(--cat-ink-3)] tabular-nums">
+            {split[tone]} {split[tone] === 1 ? 'answer' : 'answers'}
+          </dd>
         </div>
       ))}
     </dl>
@@ -120,7 +125,8 @@ function EngineTone({ engine, split, index }: EngineToneProps): JSX.Element {
       <span
         style={{ '--cat-delay': `${index * 80}ms` } as CSSProperties}
         className="cat-fill flex h-2 min-w-0 flex-1 gap-[2px] overflow-hidden rounded-full"
-        aria-label={`${engineLabel(engine)}: ${toneShare(split, 'positive')}% positive, ${toneShare(split, 'negative')}% negative`}
+        role="img"
+        aria-label={`${engineLabel(engine)}: ${TONES.map(t => `${toneShare(split, t)}% ${TONE_LABEL[t]}`).join(', ')}`}
       >
         {TONES.map(tone =>
           split[tone] > 0 ? (
@@ -145,7 +151,7 @@ function Heading(): JSX.Element {
       id="overview-sentiment-heading"
       className="inline-flex items-center gap-1.5 text-[15px] font-semibold text-[var(--cat-ink)]"
     >
-      Sentiment
+      AI Sentiment
       <InfoTip text={HELP} />
     </h2>
   )
@@ -156,6 +162,7 @@ export function SentimentCard({ sentiment }: { sentiment: SentimentView }): JSX.
   const { breakdown, score, previous } = sentiment
   const reveal = useReveal<HTMLElement>('sentiment', !sentiment.isLoading && score !== null)
   const unmentioned = score === 0 && breakdown.overall.total === 0
+  const noTone = breakdown.overall.total === breakdown.overall.notIdentified && score === 0
   return (
     <section
       {...reveal}
@@ -168,16 +175,20 @@ export function SentimentCard({ sentiment }: { sentiment: SentimentView }): JSX.
         skeleton={<SentimentSkeleton />}
         isError={sentiment.isError}
         isEmpty={breakdown.overall.total === 0 && score === null}
-        emptyTitle="No sentiment yet"
-        emptyHint="Sentiment appears once AI names you in an answer."
+        emptyTitle="No AI sentiment yet"
+        emptyHint="AI sentiment appears once AI names you in an answer."
       >
-        {score !== null && <Gauge score={score} previous={previous} unmentioned={unmentioned} />}
+        {score !== null && (
+          <Gauge score={score} previous={previous} unmentioned={unmentioned} noTone={noTone} />
+        )}
         {unmentioned && (
           <p className="text-center text-[12.5px] text-[var(--cat-ink-3)]">
             No answer names you yet, so there is nothing to score.
           </p>
         )}
-        <ToneStats split={breakdown.overall} />
+        <div className="@container">
+          <ToneStats split={breakdown.overall} />
+        </div>
         <ul className="flex flex-1 flex-col justify-around gap-2.5">
           {breakdown.byEngine.map((e, i) => (
             <EngineTone key={e.engine} engine={e.engine} split={e.split} index={i} />

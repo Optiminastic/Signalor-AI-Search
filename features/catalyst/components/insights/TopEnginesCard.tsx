@@ -35,9 +35,9 @@ function EngineRow({ source }: { source: TopSources['sources'][number] }): JSX.E
         <Sparkline points={source.spark} color={sentimentColor(source.sentiment)} className="h-7" />
       </div>
       <span
-        className="w-[64px] shrink-0 text-right text-[12px] font-semibold tabular-nums"
+        className="w-[76px] shrink-0 text-right text-[12px] font-semibold tabular-nums"
         style={{ color: sentimentColor(source.sentiment) }}
-        title={`Sentiment ${Math.round(source.sentiment)} out of 100`}
+        title={`AI sentiment ${Math.round(source.sentiment)} out of 100`}
       >
         {Math.round(source.sentiment)}
         <span className="text-[10.5px] font-normal text-[var(--cat-ink-3)]">/100</span>
@@ -52,7 +52,7 @@ function ColumnHeads(): JSX.Element {
     <div className="flex items-center gap-2.5 pb-1.5 text-[11px] font-medium text-[var(--cat-ink-3)]">
       <span className="flex-1">Engine · mentions</span>
       <span className="w-[72px] shrink-0">Weekly trend</span>
-      <span className="w-[64px] shrink-0 text-right whitespace-nowrap">Sentiment</span>
+      <span className="w-[76px] shrink-0 text-right whitespace-nowrap">AI Sentiment</span>
     </div>
   )
 }

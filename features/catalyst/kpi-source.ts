@@ -32,7 +32,7 @@ const SOURCES: Record<Kpi['key'], KpiSource> = {
   },
   sentiment: {
     path: 'visibility?tab=prompts',
-    label: 'See sentiment for each prompt',
+    label: 'See AI sentiment for each prompt',
     cta: 'Prompts',
   },
   readiness: {

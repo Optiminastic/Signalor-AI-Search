@@ -1,16 +1,25 @@
 /**
- * "Sentiment" for the Overview: the tone of the AI answers that name you, overall
+ * "AI Sentiment" for the Overview: the tone of the AI answers that name you, overall
  * and per engine. Pure: no React.
  */
 import type { TrackedPrompt } from '@/features/catalyst/prompt-tracker-data'
 
-export type Tone = 'positive' | 'neutral' | 'negative'
-export const TONES: Tone[] = ['positive', 'neutral', 'negative']
+export type Tone = 'notIdentified' | 'neutral' | 'negative' | 'positive'
+/** In the order they are shown. */
+export const TONES: Tone[] = ['notIdentified', 'neutral', 'negative', 'positive']
+
+export const TONE_LABEL: Record<Tone, string> = {
+  notIdentified: 'Not Identified',
+  neutral: 'Neutral',
+  negative: 'Negative',
+  positive: 'Positive',
+}
 
 export interface ToneSplit {
-  positive: number
+  notIdentified: number
   neutral: number
   negative: number
+  positive: number
   /** Answers counted (those that name you). */
   total: number
 }
@@ -25,14 +34,20 @@ export interface SentimentBreakdown {
   byEngine: EngineTone[]
 }
 
-/** Anything that isn't clearly positive or negative counts as neutral. */
+/** An answer saved without a readable tone is not identified (the score counts it as 0). */
 export function toneOf(sentiment: string): Tone {
   const value = sentiment.trim().toLowerCase()
-  if (value === 'positive') return 'positive'
-  return value === 'negative' ? 'negative' : 'neutral'
+  if (value === 'positive' || value === 'neutral' || value === 'negative') return value
+  return 'notIdentified'
 }
 
-const empty = (): ToneSplit => ({ positive: 0, neutral: 0, negative: 0, total: 0 })
+const empty = (): ToneSplit => ({
+  notIdentified: 0,
+  neutral: 0,
+  negative: 0,
+  positive: 0,
+  total: 0,
+})
 
 function add(split: ToneSplit, tone: Tone): void {
   split[tone] += 1
@@ -73,7 +88,7 @@ export function toneShare(split: ToneSplit, tone: Tone): number {
 }
 
 /** The band a -100 to 100 sentiment score falls in (neutral answers score 50). */
-export function scoreBand(score: number): Tone {
+export function scoreBand(score: number): Exclude<Tone, 'notIdentified'> {
   if (score >= 60) return 'positive'
   return score < 40 ? 'negative' : 'neutral'
 }

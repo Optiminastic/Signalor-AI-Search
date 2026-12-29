@@ -54,9 +54,10 @@ describe('sentimentBreakdown', () => {
 
   it('counts the tone of answers that name you, ignoring the rest', () => {
     expect(sentimentBreakdown(prompts).overall).toEqual({
-      positive: 2,
-      neutral: 2,
+      notIdentified: 1,
+      neutral: 1,
       negative: 1,
+      positive: 2,
       total: 5,
     })
   })
@@ -64,30 +65,40 @@ describe('sentimentBreakdown', () => {
   it('splits by engine in the engine card order', () => {
     const { byEngine } = sentimentBreakdown(prompts, ['claude', 'chatgpt'])
     expect(byEngine.map(e => e.engine)).toEqual(['claude', 'chatgpt'])
-    expect(byEngine[0]?.split).toEqual({ positive: 1, neutral: 0, negative: 1, total: 2 })
+    expect(byEngine[0]?.split).toEqual({
+      notIdentified: 0,
+      neutral: 0,
+      negative: 1,
+      positive: 1,
+      total: 2,
+    })
   })
 
   it('is empty without answers', () => {
     expect(sentimentBreakdown([])).toEqual({
-      overall: { positive: 0, neutral: 0, negative: 0, total: 0 },
+      overall: { notIdentified: 0, neutral: 0, negative: 0, positive: 0, total: 0 },
       byEngine: [],
     })
   })
 })
 
 describe('tone helpers', () => {
-  it('reads unknown sentiment as neutral', () => {
-    expect([toneOf('POSITIVE'), toneOf('negative'), toneOf('mixed'), toneOf('')]).toEqual([
+  it('reads a missing or unknown sentiment as not identified', () => {
+    expect([toneOf('POSITIVE'), toneOf('negative'), toneOf('neutral'), toneOf('')]).toEqual([
       'positive',
       'negative',
       'neutral',
-      'neutral',
+      'notIdentified',
     ])
   })
 
   it('gives shares and bands', () => {
-    expect(toneShare({ positive: 1, neutral: 1, negative: 2, total: 4 }, 'negative')).toBe(50)
-    expect(toneShare({ positive: 0, neutral: 0, negative: 0, total: 0 }, 'positive')).toBe(0)
+    expect(
+      toneShare({ notIdentified: 0, neutral: 1, negative: 2, positive: 1, total: 4 }, 'negative'),
+    ).toBe(50)
+    expect(
+      toneShare({ notIdentified: 0, neutral: 0, negative: 0, positive: 0, total: 0 }, 'positive'),
+    ).toBe(0)
     expect([scoreBand(74), scoreBand(50), scoreBand(39)]).toEqual([
       'positive',
       'neutral',

@@ -13,6 +13,7 @@ import { ResponseText } from '@/features/catalyst/components/prompt-tracker/Resp
 import { SiteFavicon } from '@/features/catalyst/components/SiteFavicon'
 import { TAB_FOCUS } from '@/features/catalyst/components/tab-focus'
 import { LOGO_SIZE } from '@/features/catalyst/constants'
+import { TONE_LABEL } from '@/features/catalyst/overview-sentiment'
 import { brandsInAnswer } from '@/features/catalyst/prompt-detail-analytics'
 import type { Citation, PromptEngineResult } from '@/features/catalyst/prompt-tracker-data'
 import { formatTaskDate } from '@/features/catalyst/tasks-data'
@@ -216,12 +217,12 @@ function HeaderStats({ result }: { result: PromptEngineResult }): JSX.Element {
       <Stat label="Visibility">
         <MentionIndicator mentioned={result.mentioned} position={result.position} size="md" />
       </Stat>
-      <Stat label="Sentiment">
+      <Stat label="AI Sentiment">
         <span
           className="text-[13px] font-semibold capitalize"
           style={{ color: sentimentColor(sentiment) ?? 'var(--cat-ink-3)' }}
         >
-          {sentiment || 'Unknown'}
+          {sentiment || (result.mentioned ? TONE_LABEL.notIdentified : 'Unknown')}
         </span>
       </Stat>
       <Stat label="Model">
