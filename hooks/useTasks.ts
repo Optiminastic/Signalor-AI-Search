@@ -3,6 +3,7 @@
 import { useQuery } from '@tanstack/react-query'
 
 import { BLUE, BRAND, GREEN, NEG, YELLOW } from '@/features/catalyst/constants'
+import { plainTaskName } from '@/features/catalyst/task-plain-names'
 import { formatTaskDate, isTaskDone } from '@/features/catalyst/tasks-data'
 import type {
   Priority,
@@ -47,7 +48,8 @@ function progressOf(status: string): number {
 function toTask(action: UserAction, project: ProjectRef): TaskItem {
   return {
     taskId: action.id,
-    name: action.title || action.action_type || 'Untitled action',
+    name:
+      plainTaskName(action.finding_code, action.title) || action.action_type || 'Untitled action',
     child: false,
     project,
     description: action.description,
