@@ -180,7 +180,7 @@ export function enginesIn(answers: ComparedAnswer[]): string[] {
   const seen = new Set(answers.map(a => a.engine))
   return [
     ...ENGINE_ORDER.filter(e => seen.has(e)),
-    ...[...seen].filter(e => !ENGINE_ORDER.includes(e)).sort(),
+    ...[...seen].filter(e => !ENGINE_ORDER.includes(e)).sort((a, b) => a.localeCompare(b)),
   ]
 }
 

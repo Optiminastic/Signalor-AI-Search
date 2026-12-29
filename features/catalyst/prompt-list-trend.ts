@@ -62,7 +62,7 @@ export function listTrend(prompts: TrackedPrompt[], date: DateFilter): ListPoint
     const key = dayKey(r.checkedAt)
     if (key && inRange) days.add(key)
   }
-  return [...days].sort().map(key => pointAt(prompts, key))
+  return [...days].sort((a, b) => a.localeCompare(b)).map(key => pointAt(prompts, key))
 }
 
 /** How often each AI engine names you. Every tracked engine is listed, answered or not. */
