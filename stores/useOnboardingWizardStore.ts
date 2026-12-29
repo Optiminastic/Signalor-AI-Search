@@ -1,10 +1,32 @@
 import { create } from 'zustand'
 import { createJSONStorage, persist } from 'zustand/middleware'
 
-export type WizardStep = 'company' | 'url' | 'profile' | 'prompts' | 'analytics' | 'launch'
+export type WizardStep =
+  | 'company'
+  | 'url'
+  | 'profile'
+  | 'prompts'
+  | 'keywords'
+  | 'analytics'
+  | 'launch'
 
-const INDIVIDUAL_STEPS: WizardStep[] = ['company', 'url', 'profile', 'prompts', 'launch']
-const AGENCY_STEPS: WizardStep[] = ['company', 'url', 'profile', 'prompts', 'analytics', 'launch']
+const INDIVIDUAL_STEPS: WizardStep[] = [
+  'company',
+  'url',
+  'profile',
+  'prompts',
+  'keywords',
+  'launch',
+]
+const AGENCY_STEPS: WizardStep[] = [
+  'company',
+  'url',
+  'profile',
+  'prompts',
+  'keywords',
+  'analytics',
+  'launch',
+]
 
 /** The steps in order. Google Analytics is asked of agencies only; others connect it in Settings. */
 export function wizardSteps(isAgency: boolean): WizardStep[] {
@@ -32,6 +54,10 @@ interface WizardState {
   prompts: string[]
   /** The website (siteKey) the prompts were written for, so another site's prompts are never reused. */
   promptsFor: string
+  /** Google search keywords to track for the brand. */
+  keywords: string[]
+  /** The website (siteKey) the keywords were suggested for. */
+  keywordsFor: string
   analyticsConnected: boolean
 }
 
@@ -41,6 +67,7 @@ interface WizardActions {
   setSiteUrl: (url: string) => void
   setOrgId: (orgId: number | null) => void
   setPrompts: (prompts: string[]) => void
+  setKeywords: (keywords: string[]) => void
   setAnalyticsConnected: (connected: boolean) => void
   reset: () => void
 }
@@ -52,6 +79,8 @@ const initialState: WizardState = {
   orgId: null,
   prompts: [],
   promptsFor: '',
+  keywords: [],
+  keywordsFor: '',
   analyticsConnected: false,
 }
 
@@ -72,6 +101,13 @@ export function promptsMatchSite(
   return state.prompts.length > 0 && state.promptsFor === siteKey(state.siteUrl)
 }
 
+/** The saved keywords were suggested for the website currently in the wizard. */
+export function keywordsMatchSite(
+  state: Pick<WizardState, 'keywords' | 'keywordsFor' | 'siteUrl'>,
+): boolean {
+  return state.keywords.length > 0 && state.keywordsFor === siteKey(state.siteUrl)
+}
+
 /** sessionStorage key for the wizard's progress (cleared on sign-out and after launch). */
 export const WIZARD_STORAGE_KEY = 'signalor.onboarding.wizard'
 
@@ -87,15 +123,16 @@ export const useOnboardingWizardStore = create<WizardState & WizardActions>()(
       ...initialState,
       setStep: step => set({ step }),
       setCompanyName: companyName => set({ companyName }),
-      // A different website makes the earlier prompts wrong: drop them so new ones are written.
+      // A different website makes the earlier prompts and keywords wrong: drop them so new ones are written.
       setSiteUrl: siteUrl =>
         set(
           siteKey(siteUrl) === siteKey(get().siteUrl)
             ? { siteUrl }
-            : { siteUrl, prompts: [], promptsFor: '' },
+            : { siteUrl, prompts: [], promptsFor: '', keywords: [], keywordsFor: '' },
         ),
       setOrgId: orgId => set({ orgId }),
       setPrompts: prompts => set({ prompts, promptsFor: siteKey(get().siteUrl) }),
+      setKeywords: keywords => set({ keywords, keywordsFor: siteKey(get().siteUrl) }),
       setAnalyticsConnected: analyticsConnected => set({ analyticsConnected }),
       reset: () => set(initialState),
     }),
