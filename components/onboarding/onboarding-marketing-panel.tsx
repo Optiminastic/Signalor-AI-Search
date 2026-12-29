@@ -12,6 +12,8 @@ const GEO_FACTS: Record<WizardStep, string> = {
     'AI engines describe a brand from what its own site and the web say about it. A clear profile keeps that description right.',
   prompts:
     '70%+ of buying research now starts inside an AI chat — tracking the exact prompts is your real share of voice.',
+  keywords:
+    'Google still sends the most traffic. Brands that rank for their keywords are also the ones AI engines cite most.',
   analytics:
     'Visitors from AI answers convert 4–6× higher than classic organic search — they arrive pre-qualified.',
   launch:

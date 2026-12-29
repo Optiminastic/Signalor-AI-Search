@@ -95,6 +95,7 @@ export interface GeneratePromptsInput {
 }
 
 const generatePromptsSchema = z.object({ prompts: z.array(z.string()) })
+const generateKeywordsSchema = z.object({ keywords: z.array(z.string()) })
 
 /** POST /api/analyzer/generate-prompts/ → AI-suggested tracking prompts for a brand. */
 export async function generatePrompts(
@@ -107,6 +108,19 @@ export async function generatePrompts(
     { headers: await promptHeaders(onboardingToken) },
   )
   return generatePromptsSchema.parse(data).prompts
+}
+
+/** POST /api/analyzer/suggest-keywords/ → Google search keywords to track (token-gated like prompts). */
+export async function generateKeywords(
+  input: GeneratePromptsInput,
+  onboardingToken?: string,
+): Promise<string[]> {
+  const data = await apiPost<unknown>(
+    '/api/analyzer/suggest-keywords/',
+    { brand_name: input.brandName, brand_url: input.brandUrl, org_id: input.orgId ?? undefined },
+    { headers: await promptHeaders(onboardingToken) },
+  )
+  return generateKeywordsSchema.parse(data).keywords
 }
 
 /* ───────────────────────────────────────────────────────────────── visibility */
