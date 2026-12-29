@@ -14,6 +14,7 @@ import {
 import { PromptTotalsRow } from '@/features/catalyst/components/prompt-tracker/PromptTotalsRow'
 import { SignalBars, signalLevel } from '@/features/catalyst/components/prompt-tracker/SignalBars'
 import { VisibilityRing } from '@/features/catalyst/components/prompt-tracker/VisibilityRing'
+import { TONE_LABEL } from '@/features/catalyst/overview-sentiment'
 import type { TrackedPrompt } from '@/features/catalyst/prompt-tracker-data'
 import { formatCompactNumber, formatShortDate } from '@/lib/format'
 import { ChevronDown, ChevronRight, ChevronUp, Loader2, RefreshCw, Trash2 } from '@/lib/icons'
@@ -35,7 +36,7 @@ const COLUMNS: readonly Column[] = [
   { key: 'prompt', label: 'Prompt', className: 'w-full' },
   { key: null, label: 'Type' },
   { key: 'volume', label: 'Volume', className: 'w-px' },
-  { key: null, label: 'Sentiment' },
+  { key: null, label: 'AI Sentiment' },
   { key: 'mentions', label: 'Brand mentions' },
   { key: null, label: 'Brands cited' },
   { key: 'createdAt', label: 'Created', className: 'w-px' },
@@ -56,10 +57,17 @@ export function sortPrompts(prompts: TrackedPrompt[], key: SortKey, asc: boolean
   return [...prompts].sort((a, b) => (asc ? compare(a, b, key) : compare(b, a, key)))
 }
 
-function SentimentCell({ value }: { value: string }): JSX.Element {
+/** The tone of the answers naming you; '-' when none does. */
+function SentimentCell({ value, named }: { value: string; named: boolean }): JSX.Element {
   const key = value.toLowerCase()
   const color = sentimentColor(key)
-  if (!color) return <span className="text-[var(--cat-ink-3)]">-</span>
+  if (!color) {
+    return (
+      <span className="text-[12px] whitespace-nowrap text-[var(--cat-ink-3)]">
+        {named ? TONE_LABEL.notIdentified : '-'}
+      </span>
+    )
+  }
   return (
     <span className="text-[12px] font-medium capitalize" style={{ color }}>
       {key}
@@ -211,7 +219,7 @@ function PromptTableRow({ item, volumeMax, ...actions }: RowProps): JSX.Element 
         <VolumeCell value={item.volume} max={volumeMax} />
       </td>
       <td className={TD}>
-        <SentimentCell value={item.sentiment} />
+        <SentimentCell value={item.sentiment} named={item.mentions > 0} />
       </td>
       <td className={`${TD} whitespace-nowrap`}>
         <MentionsMeter mentions={item.mentions} runs={item.runs} />
