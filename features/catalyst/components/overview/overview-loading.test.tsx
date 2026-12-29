@@ -26,7 +26,7 @@ describe('OverviewLoading', () => {
   )
 
   it('shows every card by name, still empty', () => {
-    for (const title of ['GEO pillars', 'Competitors leaderboard', 'Site errors', 'Sentiment']) {
+    for (const title of ['GEO pillars', 'Competitors leaderboard', 'Site errors', 'AI Sentiment']) {
       expect(html).toContain(title)
     }
     expect(html).toContain('animate-pulse')

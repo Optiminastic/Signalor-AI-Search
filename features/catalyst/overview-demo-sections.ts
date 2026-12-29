@@ -107,22 +107,22 @@ export const DEMO_PREVIOUS_CITATIONS: CitationStats = {
   })),
 }
 
-const tone = (positive: number, neutral: number, negative: number): ToneSplit => ({
-  positive,
-  neutral,
-  negative,
-  total: positive + neutral + negative,
-})
+/** Counts in the card's order: not identified, neutral, negative, positive. */
+const tone = (...counts: [number, number, number, number]): ToneSplit => {
+  const [notIdentified, neutral, negative, positive] = counts
+  const total = notIdentified + neutral + negative + positive
+  return { notIdentified, neutral, negative, positive, total }
+}
 
 /** Sample tone of the answers that name you, overall and per engine (engine card order). */
 export const DEMO_SENTIMENT: SentimentBreakdown = {
-  overall: tone(31, 13, 4),
+  overall: tone(3, 10, 4, 31),
   byEngine: [
-    { engine: 'perplexity', split: tone(9, 3, 0) },
-    { engine: 'chatgpt', split: tone(7, 2, 1) },
-    { engine: 'gemini', split: tone(6, 3, 1) },
-    { engine: 'claude', split: tone(6, 2, 0) },
-    { engine: 'copilot', split: tone(3, 3, 2) },
+    { engine: 'perplexity', split: tone(0, 3, 0, 9) },
+    { engine: 'chatgpt', split: tone(1, 1, 1, 7) },
+    { engine: 'gemini', split: tone(1, 2, 1, 6) },
+    { engine: 'claude', split: tone(0, 2, 0, 6) },
+    { engine: 'copilot', split: tone(1, 2, 2, 3) },
   ],
 }
 

@@ -27,16 +27,17 @@ function HalfRing(): JSX.Element {
   )
 }
 
-/** Sentiment while it loads: the empty half ring, the tone split and a bar per engine. */
+/** AI Sentiment while it loads: the empty half ring, the tone split and a bar per engine. */
 export function SentimentSkeleton(): JSX.Element {
   return (
     <>
       <HalfRing />
-      <div className="grid grid-cols-3 gap-3 border-t border-[var(--cat-card-border)] pt-3">
-        {['a', 'b', 'c'].map(key => (
-          <div key={key} className="flex flex-col gap-2">
-            <Bone className="h-[18px] w-10" />
-            <Bone className="h-3 w-14" />
+      <div className="grid grid-cols-4 gap-3 border-t border-[var(--cat-card-border)] pt-3">
+        {['a', 'b', 'c', 'd'].map(key => (
+          <div key={key} className="flex flex-col items-center gap-2">
+            <Bone className="h-[17px] w-10" />
+            <Bone className="h-3 w-full max-w-14" />
+            <Bone className="h-3 w-full max-w-12" />
           </div>
         ))}
       </div>
