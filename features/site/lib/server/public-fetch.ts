@@ -70,6 +70,11 @@ export interface PublicFetchResult {
   text: string
   /** The address finally read, after redirects. */
   finalUrl: string
+  contentType?: string
+  /** The `X-Robots-Tag` header, which can keep a page out of search. */
+  robotsTag?: string
+  /** The site answered with a robot check instead of the page. We never try to pass it. */
+  challenged?: boolean
 }
 
 export interface PublicFetchOptions {
@@ -101,7 +106,15 @@ export async function fetchPublic(
         continue
       }
       const text = res.ok ? await readCapped(res, maxBytes) : ''
-      return { ok: res.ok, status: res.status, text, finalUrl: url.toString() }
+      return {
+        ok: res.ok,
+        status: res.status,
+        text,
+        finalUrl: url.toString(),
+        contentType: res.headers.get('content-type') ?? undefined,
+        robotsTag: res.headers.get('x-robots-tag') ?? undefined,
+        challenged: res.headers.get('cf-mitigated') === 'challenge',
+      }
     }
   } catch {
     return { ok: false, status: 0, text: '', finalUrl: url.toString() }

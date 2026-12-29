@@ -102,6 +102,7 @@ See https://signalor.ai/pricing for the live page.
 - **Schema validator (`/tools/schema-validator`)**: paste a URL or JSON-LD blob to validate Schema.org markup against expected types and required fields.
 - **AI crawler checker (`/tools/ai-crawler-checker`)**: read a live or pasted robots.txt and see, for 12 AI and search bots, whether each may crawl and which rule decided it.
 - **llms.txt generator (`/tools/llms-txt-generator`)**: build an llms.txt file in the llmstxt.org format from a site's sitemap, page titles and descriptions.
+- **Sitemap generator (`/tools/sitemap-generator`)**: open a site's pages (up to 500) and build a sitemap.xml, with the reason for each page left out.
 - **Competitor analysis (`/tools/competitors-analysis`)**: surface which competing brands AI engines cite for prompts in your category.
 
 ---

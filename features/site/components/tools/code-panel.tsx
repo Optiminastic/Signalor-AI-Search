@@ -11,7 +11,7 @@ interface CodePanelProps {
 export function CodePanel({ filename, code, actions }: CodePanelProps): React.JSX.Element {
   return (
     <div className="ring-border overflow-hidden rounded-xl bg-white shadow-sm ring-1 shadow-black/5">
-      <div className="border-border bg-muted/50 flex items-center justify-between gap-3 border-b px-4 py-2">
+      <div className="border-border bg-muted/50 flex flex-wrap items-center justify-between gap-x-3 gap-y-2 border-b px-4 py-2">
         <span className="text-muted-foreground font-mono text-xs">{filename}</span>
         <div className="flex items-center gap-2">
           {actions}

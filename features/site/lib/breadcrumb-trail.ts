@@ -38,6 +38,7 @@ const NAMES: Record<string, string> = {
   '/tools/ai-crawler-checker': 'AI crawler checker',
   '/tools/ai-prompt-generator': 'AI prompt generator',
   '/tools/llms-txt-generator': 'llms.txt generator',
+  '/tools/sitemap-generator': 'Sitemap generator',
   '/tools/url-analyzer': 'URL analyzer',
   '/ai-visibility-tracker/chatgpt': 'ChatGPT tracker',
   '/ai-visibility-tracker/google-ai-mode': 'Google AI Mode tracker',

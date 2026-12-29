@@ -129,7 +129,7 @@ export function linksFromHtml(html: string): string[] {
   return [...html.matchAll(/<a\s[^>]*href=["']([^"'#]+)["']/gi)].map(m => decodeXml(m[1]!))
 }
 
-function decodeXml(s: string): string {
+export function decodeXml(s: string): string {
   return s
     .replace(/&amp;/g, '&')
     .replace(/&lt;/g, '<')

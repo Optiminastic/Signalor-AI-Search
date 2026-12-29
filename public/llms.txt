@@ -65,6 +65,7 @@ Traditional SEO optimizes for ranked links in classic search results. GEO/AEO op
 - [Schema validator](https://signalor.ai/tools/schema-validator): validate Schema.org JSON-LD on a page.
 - [AI crawler checker](https://signalor.ai/tools/ai-crawler-checker): see which AI bots a site's robots.txt allows or blocks.
 - [llms.txt generator](https://signalor.ai/tools/llms-txt-generator): build an llms.txt file from a site's own pages.
+- [Sitemap generator](https://signalor.ai/tools/sitemap-generator): build a sitemap.xml from a site's live pages.
 - [Competitor analysis](https://signalor.ai/tools/competitors-analysis): see how competing brands rank in AI answers.
 - [Domain Rating checker](https://signalor.ai/tools/domain-rating): free Domain Rating (DR) and authority score for any domain.
 

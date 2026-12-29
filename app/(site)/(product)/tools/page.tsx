@@ -11,6 +11,7 @@ import {
   MessageSquare,
   BarChart3,
   ListChecks,
+  Map,
   Radar,
 } from '@/features/site/components/icons'
 import { PageBackdrop } from '@/features/site/components/contact-sales/page-backdrop'
@@ -67,6 +68,12 @@ const TOOLS: Tool[] = [
     title: 'llms.txt generator',
     desc: 'Build a ready-to-publish llms.txt from your own pages. Copy or download it.',
     icon: FileText,
+  },
+  {
+    href: '/tools/sitemap-generator',
+    title: 'Sitemap generator',
+    desc: 'Create a sitemap.xml from your live pages, and see which ones were left out and why.',
+    icon: Map,
   },
   {
     href: '/tools/ai-prompt-generator',

@@ -38,9 +38,9 @@ export type ToolOutcome<T> = { ok: true; data: T } | { ok: false; error: string 
 
 const errorSchema = z.object({ error: z.string() })
 
-async function postTool<T>(
+export async function postTool<T>(
   path: string,
-  body: Record<string, string>,
+  body: Record<string, unknown>,
   schema: z.ZodType<T>,
 ): Promise<ToolOutcome<T>> {
   let res: Response

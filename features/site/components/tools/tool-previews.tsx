@@ -98,6 +98,31 @@ function LlmsPreview(): React.JSX.Element {
   )
 }
 
+function SitemapPreview(): React.JSX.Element {
+  const rows: Array<[string, string | null]> = [
+    ['/pricing', null],
+    ['/products/trail-shoe', null],
+    ['/old-sale', 'broken'],
+  ]
+  return (
+    <Frame label="sitemap.xml">
+      <ul className="space-y-1">
+        {rows.map(([path, problem]) => (
+          <li key={path} className="flex items-center gap-2 text-[11px]">
+            {problem ? (
+              <X className="text-destructive h-3 w-3" />
+            ) : (
+              <Check className="text-success h-3 w-3" />
+            )}
+            <span className="text-foreground font-mono">{path}</span>
+            {problem && <span className="text-muted-foreground">left out, {problem}</span>}
+          </li>
+        ))}
+      </ul>
+    </Frame>
+  )
+}
+
 function PromptPreview(): React.JSX.Element {
   return (
     <Frame label="Your prompts">
@@ -169,6 +194,7 @@ export const TOOL_PREVIEWS: Record<string, () => React.JSX.Element> = {
   '/tools/url-analyzer': UrlAnalyzerPreview,
   '/tools/ai-crawler-checker': CrawlerPreview,
   '/tools/llms-txt-generator': LlmsPreview,
+  '/tools/sitemap-generator': SitemapPreview,
   '/tools/ai-prompt-generator': PromptPreview,
   '/tools/competitors-analysis': CompetitorPreview,
   '/tools/schema-validator': SchemaPreview,

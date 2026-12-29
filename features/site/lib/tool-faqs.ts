@@ -198,3 +198,31 @@ export const AI_PROMPT_GENERATOR_FAQ: ToolFaqItem[] = [
       'A keyword is a short phrase typed into a search engine. A prompt is usually a longer, conversational question asked to an AI assistant, so it tells the AI more about what the buyer wants.',
   },
 ]
+
+export const SITEMAP_GENERATOR_FAQ: ToolFaqItem[] = [
+  {
+    question: 'Is the sitemap generator free?',
+    answer:
+      'Yes. You can build a sitemap with up to 500 pages, with no account and no payment. For a larger site you get a partial file, and we tell you so.',
+  },
+  {
+    question: 'How do I add the sitemap to my website?',
+    answer:
+      'Upload sitemap.xml to the main folder of your site so it opens at yourbrand.com/sitemap.xml. Then submit that address in Google Search Console and Bing Webmaster Tools.',
+  },
+  {
+    question: 'Why are some of my pages missing?',
+    answer:
+      'We leave out broken pages, redirects, copies, "noindex" pages and pages your robots.txt blocks, and list each one with the reason. We also don’t run JavaScript, so a page linked only through a script can be missed, and addresses that differ only after a "?" count as one page.',
+  },
+  {
+    question: 'Will a sitemap improve my Google ranking?',
+    answer:
+      'Not by itself. It helps search engines find your pages, which matters most for large or new sites. Whether a page is indexed and where it ranks depends on the page.',
+  },
+  {
+    question: 'How often should I update my sitemap?',
+    answer:
+      'Whenever you add, move or remove pages. The file you download does not update itself, so run the generator again after changes, or let your website platform create the sitemap if it can.',
+  },
+]
