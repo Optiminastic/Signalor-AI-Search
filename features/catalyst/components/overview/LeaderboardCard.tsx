@@ -29,7 +29,7 @@ const COL = {
   meter: 'hidden shrink-0 @[420px]:block',
 } as const
 const VISIBILITY_HELP =
-  'Ranked by AI visibility: the share of tracked AI answers (ChatGPT, Gemini, Claude and others) that name this brand, highest first. Brands with the same visibility share a rank. Share of voice never changes the order.'
+  'Ranked by AI visibility: the share of tracked AI responses (ChatGPT, Gemini, Claude and others) that name this brand, highest first. Brands with the same visibility share a rank. Share of voice never changes the order.'
 const SOV_HELP =
   'Share of voice: this brand’s part of the visibility shown here. You and your competitors together make 100%.'
 

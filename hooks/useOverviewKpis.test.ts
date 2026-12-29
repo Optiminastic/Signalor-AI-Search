@@ -4,14 +4,14 @@ import { answersDetail, toValues } from '@/hooks/useOverviewKpis'
 import type { OverviewKpis } from '@/lib/api/kpis'
 
 describe('answersDetail', () => {
-  it('says how many answers mentioned you and how many cited your site', () => {
+  it('says how many responses mentioned you and how many cited your site', () => {
     expect(answersDetail({ current: 15, naming: 12, naming_cited: 12 })).toBe(
-      '12 of 15 answers mentioned you, 12 with a citation',
+      '12 of 15 responses mentioned you, 12 with a citation',
     )
   })
 
   it('leaves out the citation part when the server does not send it', () => {
-    expect(answersDetail({ current: 15, naming: 3 })).toBe('3 of 15 answers mentioned you')
+    expect(answersDetail({ current: 15, naming: 3 })).toBe('3 of 15 responses mentioned you')
   })
 
   it('shows nothing before any answer has run', () => {

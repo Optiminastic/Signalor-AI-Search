@@ -32,7 +32,7 @@ function Pin({ share }: { share: number }): JSX.Element {
       <span
         className={`absolute -top-0.5 ${pct > FLIP_AT ? 'right-1.5' : 'left-1.5'} text-[11.5px] font-semibold whitespace-nowrap text-[var(--cat-ink)] tabular-nums`}
       >
-        {pct}% of answers name you
+        {pct}% of responses name you
       </span>
       <span className="absolute bottom-0 w-px bg-[var(--cat-ink)]" style={{ top: 4 }} />
       <span
@@ -114,7 +114,7 @@ export function AnswerProgress({ bars, colorOf }: AnswerProgressProps): JSX.Elem
         {bars.length > 0 && <Pin share={named / bars.length} />}
       </div>
       <p className="sr-only">
-        {named} of {bars.length} AI answers to your tracked prompts name you.
+        {named} of {bars.length} AI responses to your tracked prompts name you.
       </p>
       <div aria-live="polite" className="min-h-[16px]">
         {reading ? <Readout bar={reading} /> : <Legend bars={bars} colorOf={colorOf} />}
