@@ -5,19 +5,17 @@ import { useMemo } from 'react'
 import { AutoFixProvider } from '@/features/catalyst/components/autofix/AutoFixContext'
 import { DataState } from '@/features/catalyst/components/DataState'
 import { ActionsSkeleton } from '@/features/catalyst/components/skeletons/ActionsSkeleton'
+import { TaskCardList } from '@/features/catalyst/components/tasks/TaskCardList'
 import { TasksToolbar } from '@/features/catalyst/components/tasks/TasksToolbar'
-import { TaskTable } from '@/features/catalyst/components/tasks/TaskTable'
 import { BRAND } from '@/features/catalyst/constants'
 import type { ProjectRef, TaskItem } from '@/features/catalyst/tasks-data'
 import { useActiveProject } from '@/hooks/useActiveProject'
-import { useTaskMutations, type TaskMutations } from '@/hooks/useTaskMutations'
 import { useTasks, type TasksData } from '@/hooks/useTasks'
 
 interface TaskBoardProps {
   data: TasksData | undefined
   isLoading: boolean
   isError: boolean
-  mut: TaskMutations
   filter: ActionStatusFilter
 }
 
@@ -38,7 +36,7 @@ const EMPTY_COPY: Record<ActionStatusFilter, { title: string; hint: string }> = 
   },
 }
 
-function TaskBoard({ data, isLoading, isError, mut, filter }: TaskBoardProps): JSX.Element {
+function TaskBoard({ data, isLoading, isError, filter }: TaskBoardProps): JSX.Element {
   return (
     <div className="mt-3 flex min-w-0 flex-col gap-3">
       <DataState
@@ -49,11 +47,7 @@ function TaskBoard({ data, isLoading, isError, mut, filter }: TaskBoardProps): J
         emptyTitle={EMPTY_COPY[filter].title}
         emptyHint={EMPTY_COPY[filter].hint}
       >
-        {data && (
-          <div className="cat-rise cat-card-edge overflow-hidden rounded-2xl border border-[var(--cat-card-border)] bg-[var(--cat-card)]">
-            <TaskTable rows={data.rows} onToggleDone={mut.onToggleDone} busy={mut.busy} />
-          </div>
-        )}
+        {data && <TaskCardList rows={data.rows} />}
       </DataState>
     </div>
   )
@@ -71,7 +65,6 @@ function matchesFilter(row: TaskItem, filter: ActionStatusFilter): boolean {
 
 export function TasksView({ filter = 'all' }: { filter?: ActionStatusFilter } = {}): JSX.Element {
   const { email, activeOrg } = useActiveProject()
-  const mut = useTaskMutations(email)
 
   const project = useMemo<ProjectRef>(
     () => ({
@@ -91,13 +84,7 @@ export function TasksView({ filter = 'all' }: { filter?: ActionStatusFilter } = 
   return (
     <AutoFixProvider>
       <TasksToolbar />
-      <TaskBoard
-        data={filtered}
-        isLoading={isLoading}
-        isError={isError}
-        mut={mut}
-        filter={filter}
-      />
+      <TaskBoard data={filtered} isLoading={isLoading} isError={isError} filter={filter} />
     </AutoFixProvider>
   )
 }
