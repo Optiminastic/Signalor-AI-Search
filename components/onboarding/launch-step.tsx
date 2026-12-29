@@ -13,8 +13,14 @@ import { clearWizardProgress, useOnboardingWizardStore } from '@/stores/useOnboa
 import { useProjectStore } from '@/stores/useProjectStore'
 
 import { RecentAnalysisNotice } from './recent-analysis-notice'
+import { useFreeDays } from './use-free-days'
 import { useSiteStack } from './use-site-stack'
 import { useWizardSteps } from './use-wizard-steps'
+
+/** "Self-Serve, 3 months free" for the free days the first analysis unlocks. */
+function freeMonthsText(days: number): string {
+  return `Self-Serve, ${Math.round(days / 30)} months free`
+}
 
 /** Last step: review summary and launch the first analysis. */
 export function LaunchStep(): JSX.Element {
@@ -29,6 +35,7 @@ export function LaunchStep(): JSX.Element {
   const [retryAt, setRetryAt] = useState('')
 
   const { stack, checking } = useSiteStack(siteUrl)
+  const freeDays = useFreeDays(session?.user?.email ?? '')
 
   const summary: Array<{ k: string; v: string; warn?: boolean }> = [
     { k: 'Brand', v: companyName || '—' },
@@ -37,6 +44,7 @@ export function LaunchStep(): JSX.Element {
     { k: 'App installed', v: 'Not yet', warn: true },
     { k: 'Analytics', v: analyticsConnected ? 'Connected' : 'Skipped' },
     { k: 'Prompts', v: `${prompts.filter(Boolean).length} tracked` },
+    ...(freeDays > 0 ? [{ k: 'Plan', v: freeMonthsText(freeDays) }] : []),
   ]
 
   const handleLaunch = async (): Promise<void> => {
