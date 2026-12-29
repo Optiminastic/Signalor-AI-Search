@@ -106,7 +106,7 @@ export const PLAIN_TASK_NAMES: Readonly<Record<string, string>> = {
 }
 
 /** Research figures and timing notes the checker puts after a title: "(Research: +40% ...)". */
-const TITLE_NOTE = /\s*\((?:Research|Instant|\d+-Minute|\d+-Hour)[^)]*\)/gi
+const TITLE_NOTE = /\((?:Research|Instant|\d+-Minute|\d+-Hour)[^)]*\)/gi
 
 /**
  * The name to show for an action: the plain name for its rule code, else the
@@ -114,5 +114,5 @@ const TITLE_NOTE = /\s*\((?:Research|Instant|\d+-Minute|\d+-Hour)[^)]*\)/gi
  */
 export function plainTaskName(findingCode: string | undefined, title: string): string {
   const known = findingCode ? PLAIN_TASK_NAMES[findingCode] : undefined
-  return known ?? title.replace(TITLE_NOTE, '').trim()
+  return known ?? title.replace(TITLE_NOTE, '').replace(/ {2,}/g, ' ').trim()
 }

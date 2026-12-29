@@ -1,4 +1,3 @@
-import { useViewTransitionNavigate } from '@/components/providers/view-transition-provider'
 import { TransitionLink } from '@/components/TransitionLink'
 import { PriorityTag } from '@/features/catalyst/components/tasks/PriorityTag'
 import { SignalTag } from '@/features/catalyst/components/tasks/SignalTag'
@@ -28,29 +27,27 @@ function CardTags({ row }: TaskCardProps): JSX.Element {
 
 /**
  * One action as a card: a plain-language headline, one sentence on why it
- * matters, then what you can do about it. Clicking anywhere opens the action's
- * own page; the controls in the footer stop the click so they act in place.
+ * matters, then what you can do about it. The headline is a real link whose click
+ * area stretches over the whole card, so the card opens the action's own page
+ * for mouse and keyboard alike; the footer controls sit above it and act in place.
  */
 export function TaskCard({ row }: TaskCardProps): JSX.Element {
   const brandPath = useBrandPath()
-  const navigate = useViewTransitionNavigate()
   const href = brandPath(`tasks/${row.taskId}`)
   return (
-    <li
-      onClick={() => navigate(href)}
-      className="cat-card-edge flex cursor-pointer flex-col gap-3 rounded-2xl border border-[var(--cat-card-border)] bg-[var(--cat-card)] p-4 transition-colors hover:bg-[var(--cat-hover)]"
-    >
+    <li className="cat-card-edge relative flex flex-col gap-3 rounded-2xl border border-[var(--cat-card-border)] bg-[var(--cat-card)] p-4 transition-colors hover:bg-[var(--cat-hover)]">
       <CardTags row={row} />
       <div className="flex min-w-0 flex-col gap-1">
-        <h3 className="text-[15px] font-semibold text-[var(--cat-ink)]">{row.name}</h3>
+        <h3 className="text-[15px] font-semibold text-[var(--cat-ink)]">
+          <TransitionLink href={href} className="after:absolute after:inset-0 after:content-['']">
+            {row.name}
+          </TransitionLink>
+        </h3>
         <p className="line-clamp-2 text-[13px] text-[var(--cat-ink-2)]">
           {row.effect || row.description}
         </p>
       </div>
-      <div
-        className="flex flex-wrap items-center gap-3 border-t border-[var(--cat-border-soft)] pt-3"
-        onClick={e => e.stopPropagation()}
-      >
+      <div className="relative z-10 flex flex-wrap items-center gap-3 border-t border-[var(--cat-border-soft)] pt-3">
         <ActionCell
           recommendationId={row.recommendationId}
           findingCode={row.findingCode}
