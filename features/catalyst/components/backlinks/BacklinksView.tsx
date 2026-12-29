@@ -7,6 +7,7 @@ import { BacklinksExplorer } from '@/features/catalyst/components/backlinks/expl
 import { DomainsExplorer } from '@/features/catalyst/components/backlinks/explorer/DomainsExplorer'
 import { PagesExplorer } from '@/features/catalyst/components/backlinks/explorer/PagesExplorer'
 import { useBacklinkNav } from '@/features/catalyst/components/backlinks/explorer/useBacklinkNav'
+import { FreeKitPanel } from '@/features/catalyst/components/backlinks/free-kit/FreeKitPanel'
 import { MarketplacePanel } from '@/features/catalyst/components/backlinks/marketplace/MarketplacePanel'
 import { CompareOverview } from '@/features/catalyst/components/backlinks/overview/CompareOverview'
 import { DashHeader } from '@/features/catalyst/components/dash/DashStat'
@@ -19,6 +20,7 @@ const PANELS = {
   pages: PagesExplorer,
   gaps: CitationGapsPanel,
   marketplace: MarketplacePanel,
+  'free-kit': FreeKitPanel,
 }
 
 export function BacklinksView(): JSX.Element {

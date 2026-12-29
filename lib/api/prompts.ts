@@ -268,6 +268,8 @@ export const citationGapSchema = z.object({
   note: z.string().default(''),
   competitors_named: z.array(z.string()).default([]),
   offer: listingSchema.nullable().default(null),
+  /** One of the 13 domain categories; null while the site is still being labelled. */
+  category: z.string().nullable().default(null),
 })
 export type CitationGap = z.infer<typeof citationGapSchema>
 
@@ -279,8 +281,10 @@ export const citationGapsSchema = z.object({
       prompts_lost: z.number().default(0),
       live: z.number().default(0),
       pitched: z.number().default(0),
+      /** Sites still being labelled with their category. */
+      pending_categories: z.number().default(0),
     })
-    .default({ total: 0, prompts_lost: 0, live: 0, pitched: 0 }),
+    .default({ total: 0, prompts_lost: 0, live: 0, pitched: 0, pending_categories: 0 }),
   similar_offers: z.array(listingSchema).default([]),
   similar_basis: z.enum(['niche', 'popular']).default('popular'),
   balance: z.number().nullable().default(null),
@@ -354,5 +358,41 @@ export async function probeEntityResolution(slug: string): Promise<EntityResolut
       {},
       { signal: AbortSignal.timeout(60_000) },
     ),
+  )
+}
+
+/**
+ * First 3 off-page wins: a free peek that asks ChatGPT and Perplexity your top buying prompts
+ * and lists the sites cited instead of you. Costs no credits.
+ */
+export const FIRST_WINS_STATUSES = ['empty', 'running', 'ready', 'partial'] as const
+export type FirstWinsStatus = (typeof FIRST_WINS_STATUSES)[number]
+
+const firstWinsSchema = z.object({
+  status: z.enum(FIRST_WINS_STATUSES),
+  engines: z.array(z.string()).default([]),
+  prompts: z
+    .array(
+      z.object({
+        id: z.number(),
+        text: z.string(),
+        /** False when a top prompt had to stand in because there were fewer than three buying ones. */
+        buying_intent: z.boolean(),
+        answered_by: z.array(z.string()).default([]),
+      }),
+    )
+    .default([]),
+  wins: z.array(citationGapSchema).default([]),
+})
+export type FirstWins = z.infer<typeof firstWinsSchema>
+
+export async function getFirstWins(slug: string): Promise<FirstWins> {
+  return firstWinsSchema.parse(await apiGet<unknown>(`/api/analyzer/runs/s/${slug}/first-wins/`))
+}
+
+/** Start the peek in the background; the answer is the state right after starting. */
+export async function startFirstWins(slug: string): Promise<FirstWins> {
+  return firstWinsSchema.parse(
+    await apiPost<unknown>(`/api/analyzer/runs/s/${slug}/first-wins/`, {}),
   )
 }
