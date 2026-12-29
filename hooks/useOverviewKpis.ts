@@ -26,7 +26,7 @@ export interface Kpi {
   /** What "last time" means for this number. */
   comparedWith: string
   state: KpiState
-  /** A plain-words line under the label, e.g. "12 of 15 answers mentioned you". */
+  /** A plain-words line under the label, e.g. "12 of 15 responses mentioned you". */
   detail?: string
 }
 
@@ -49,7 +49,7 @@ const COPY: KpiCopy[] = [
   {
     key: 'visibility',
     label: 'AI visibility',
-    help: 'Share of tracked AI answers this period that mention your brand (including aliases). One prompt checked on one AI engine counts as one answer.',
+    help: 'Share of tracked AI responses this period that mention your brand (including aliases). One prompt checked on one AI engine counts as one response.',
     unit: '%',
     changeUnit: 'pts',
     comparedWith: VS_PERIOD,
@@ -97,10 +97,10 @@ export function buildKpis(values: KpiData[]): Kpi[] {
   }))
 }
 
-/** "12 of 15 answers mentioned you, 12 with a citation", or nothing before any answer. */
+/** "12 of 15 responses mentioned you, 12 with a citation", or nothing before any answer. */
 export function answersDetail(answers: OverviewKpis['answers']): string | undefined {
   if (!answers?.current || answers.naming === undefined) return undefined
-  const base = `${answers.naming} of ${answers.current} answers mentioned you`
+  const base = `${answers.naming} of ${answers.current} responses mentioned you`
   return answers.naming_cited === undefined
     ? base
     : `${base}, ${answers.naming_cited} with a citation`

@@ -15,7 +15,7 @@ function EngineRow({ entry }: { entry: EngineEntry }): JSX.Element {
   return (
     <li
       className="flex items-center gap-2.5 text-[12px]"
-      aria-label={`${name}: ${entry.value}% of answers name you${rankNote(entry)}`}
+      aria-label={`${name}: ${entry.value}% of responses name you${rankNote(entry)}`}
     >
       <EngineLogo name={entry.engine} size={14} />
       <span className="w-[76px] shrink-0 truncate text-[var(--cat-ink-2)]">{name}</span>

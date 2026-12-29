@@ -24,11 +24,11 @@ describe('AnswerProgress', () => {
   const html = renderToStaticMarkup(<AnswerProgress bars={bars} colorOf={colorOf} />)
 
   it('fills named answers in their engine colour and pins the share at the boundary', () => {
-    expect(html).toContain('50% of answers name you')
+    expect(html).toContain('50% of responses name you')
     expect(html).toContain('left:50%')
     expect(html).toContain('background-color:#f59e42')
     expect(html).toContain('background-color:#8b7cf6')
-    expect(html).toContain('2 of 4 AI answers')
+    expect(html).toContain('2 of 4 AI responses')
   })
 
   it('names each colour in a legend with its named count', () => {
