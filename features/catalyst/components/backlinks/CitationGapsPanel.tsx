@@ -14,6 +14,7 @@ import type { Listing } from '@/lib/api/marketplace'
 import type { CitationGap, CitationGaps } from '@/lib/api/prompts'
 import { X } from '@/lib/icons'
 
+import { FirstOffpageWinsCard } from './FirstOffpageWinsCard'
 import {
   ALL_SITES,
   filterGaps,
@@ -106,30 +107,33 @@ export function CitationGapsPanel(): JSX.Element {
   const [ordering, setOrdering] = useState<Listing | null>(null)
 
   return (
-    <Card>
-      <CardHead title="Citation gaps" />
-      <DataState
-        isLoading={projectLoading || isLoading}
-        skeleton={<SitesSkeleton />}
-        isError={isError}
-        isEmpty={!data || data.targets.length === 0}
-        emptyTitle="No citation gaps found"
-        emptyHint="Once prompts have run, the domains cited instead of you appear here."
-      >
-        {data && <GapsBody data={data} slug={slug} onOrder={setOrdering} />}
-      </DataState>
-      {ordering && (
-        <OrderSheet
-          listing={ordering}
-          slug={slug}
-          brandUrl={brandUrl}
-          brandHost={brandHost}
-          balance={data?.balance ?? 0}
-          onClose={() => setOrdering(null)}
-          onPlaced={() => setOrdering(null)}
-        />
-      )}
-    </Card>
+    <>
+      <FirstOffpageWinsCard />
+      <Card>
+        <CardHead title="Citation gaps" />
+        <DataState
+          isLoading={projectLoading || isLoading}
+          skeleton={<SitesSkeleton />}
+          isError={isError}
+          isEmpty={!data || data.targets.length === 0}
+          emptyTitle="No citation gaps found"
+          emptyHint="Once prompts have run, the domains cited instead of you appear here."
+        >
+          {data && <GapsBody data={data} slug={slug} onOrder={setOrdering} />}
+        </DataState>
+        {ordering && (
+          <OrderSheet
+            listing={ordering}
+            slug={slug}
+            brandUrl={brandUrl}
+            brandHost={brandHost}
+            balance={data?.balance ?? 0}
+            onClose={() => setOrdering(null)}
+            onPlaced={() => setOrdering(null)}
+          />
+        )}
+      </Card>
+    </>
   )
 }
 

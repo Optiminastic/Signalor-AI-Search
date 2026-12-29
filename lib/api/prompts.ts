@@ -360,3 +360,39 @@ export async function probeEntityResolution(slug: string): Promise<EntityResolut
     ),
   )
 }
+
+/**
+ * First 3 off-page wins: a free peek that asks ChatGPT and Perplexity your top buying prompts
+ * and lists the sites cited instead of you. Costs no credits.
+ */
+export const FIRST_WINS_STATUSES = ['empty', 'running', 'ready', 'partial'] as const
+export type FirstWinsStatus = (typeof FIRST_WINS_STATUSES)[number]
+
+const firstWinsSchema = z.object({
+  status: z.enum(FIRST_WINS_STATUSES),
+  engines: z.array(z.string()).default([]),
+  prompts: z
+    .array(
+      z.object({
+        id: z.number(),
+        text: z.string(),
+        /** False when a top prompt had to stand in because there were fewer than three buying ones. */
+        buying_intent: z.boolean(),
+        answered_by: z.array(z.string()).default([]),
+      }),
+    )
+    .default([]),
+  wins: z.array(citationGapSchema).default([]),
+})
+export type FirstWins = z.infer<typeof firstWinsSchema>
+
+export async function getFirstWins(slug: string): Promise<FirstWins> {
+  return firstWinsSchema.parse(await apiGet<unknown>(`/api/analyzer/runs/s/${slug}/first-wins/`))
+}
+
+/** Start the peek in the background; the answer is the state right after starting. */
+export async function startFirstWins(slug: string): Promise<FirstWins> {
+  return firstWinsSchema.parse(
+    await apiPost<unknown>(`/api/analyzer/runs/s/${slug}/first-wins/`, {}),
+  )
+}
