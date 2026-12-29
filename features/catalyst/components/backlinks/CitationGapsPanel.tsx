@@ -5,6 +5,7 @@ import { useState } from 'react'
 import { Card } from '@/features/catalyst/components/Card'
 import { CardHead } from '@/features/catalyst/components/CardHead'
 import { DataState } from '@/features/catalyst/components/DataState'
+import { DomainTypeLabel } from '@/features/catalyst/components/overview/DomainTypeLabel'
 import { SitesSkeleton } from '@/features/catalyst/components/skeletons/SitesSkeleton'
 import { GREEN, NEG } from '@/features/catalyst/constants'
 import { useActiveProject } from '@/hooks/useActiveProject'
@@ -13,6 +14,13 @@ import type { Listing } from '@/lib/api/marketplace'
 import type { CitationGap, CitationGaps } from '@/lib/api/prompts'
 import { X } from '@/lib/icons'
 
+import {
+  ALL_SITES,
+  filterGaps,
+  gapCategory,
+  type GapCategoryFilter as Filter,
+} from './gap-categories'
+import { GapCategoryFilter } from './GapCategoryFilter'
 import { GapEvidence, GapOffer, GapSite } from './GapOffer'
 import { OrderSheet } from './marketplace/OrderSheet'
 import { useBrandSite } from './marketplace/useBrandSite'
@@ -49,6 +57,16 @@ function HideButton({ gap, slug }: { gap: CitationGap; slug: string | undefined 
   )
 }
 
+/** The kind of site this is, once it has been sorted into one of the 13 categories. */
+function GapKind({ gap }: { gap: CitationGap }): JSX.Element | null {
+  const category = gapCategory(gap)
+  return category ? (
+    <span className="mt-0.5 block">
+      <DomainTypeLabel category={category} />
+    </span>
+  ) : null
+}
+
 interface GapRowProps {
   gap: CitationGap
   slug: string | undefined
@@ -60,6 +78,7 @@ function GapRow({ gap, slug, onOrder }: GapRowProps): JSX.Element {
     <li className="flex flex-wrap items-center gap-x-4 gap-y-2 border-b border-[var(--cat-border)] py-3 last:border-0">
       <span className="min-w-0 flex-1">
         <GapSite gap={gap} />
+        <GapKind gap={gap} />
         <span className="mt-0.5 block text-[11.5px] text-[var(--cat-ink-3)]">
           Cited in {gap.prompts_won} of your prompts where you were missing · {gap.citations}{' '}
           citations
@@ -165,34 +184,63 @@ function HiddenToggle({
 
 const GAPS_PAGE_SIZE = 25
 
+interface GapListProps {
+  rows: CitationGap[]
+  data: CitationGaps
+  /** Similar marketplace sites are suggestions for the whole list, not for one site type. */
+  showSimilar: boolean
+  slug: string | undefined
+  onOrder: (listing: Listing) => void
+}
+
+/** One page of gaps, then the marketplace's similar sites we could place you on. */
+function GapList({ rows, data, showSimilar, slug, onOrder }: GapListProps): JSX.Element {
+  return (
+    <ul className="mt-1">
+      {rows.map(gap => (
+        <GapRow key={gap.domain} gap={gap} slug={slug} onOrder={onOrder} />
+      ))}
+      {(showSimilar ? data.similar_offers : []).map(listing => (
+        <SuggestedRow
+          key={listing.id}
+          listing={listing}
+          basis={data.similar_basis}
+          onOrder={onOrder}
+        />
+      ))}
+    </ul>
+  )
+}
+
 function GapsBody({ data, slug, onOrder }: GapsBodyProps): JSX.Element {
   const [showHidden, setShowHidden] = useState(false)
   const [page, setPage] = useState(1)
-  const hidden = data.targets.filter(g => g.status === 'dismissed')
-  const shown = data.targets.filter(g => g.status !== 'dismissed')
+  const [kind, setKind] = useState<Filter>(ALL_SITES)
+  const inKind = filterGaps(data.targets, kind)
+  const hidden = inKind.filter(g => g.status === 'dismissed')
+  const shown = inKind.filter(g => g.status !== 'dismissed')
   const rows = [...shown, ...(showHidden ? hidden : [])]
   const pageRows = rows.slice((page - 1) * GAPS_PAGE_SIZE, page * GAPS_PAGE_SIZE)
+  const selectKind = (next: Filter): void => {
+    setKind(next)
+    setPage(1)
+  }
   return (
     <>
       <GapStats data={data} />
+      <GapCategoryFilter gaps={data.targets} value={kind} onChange={selectKind} />
       <p className="mt-3 text-[12px] text-[var(--cat-ink-3)]">
         These sites were cited in AI answers to your prompts that didn&apos;t mention you. Getting
         onto them feeds those answers directly. Sites marked “Live” now mention your brand; Signalor
         checks this automatically.
       </p>
-      <ul className="mt-1">
-        {pageRows.map(gap => (
-          <GapRow key={gap.domain} gap={gap} slug={slug} onOrder={onOrder} />
-        ))}
-        {data.similar_offers.map(listing => (
-          <SuggestedRow
-            key={listing.id}
-            listing={listing}
-            basis={data.similar_basis}
-            onOrder={onOrder}
-          />
-        ))}
-      </ul>
+      <GapList
+        rows={pageRows}
+        data={data}
+        showSimilar={kind === ALL_SITES}
+        slug={slug}
+        onOrder={onOrder}
+      />
       <Pager page={page} pageSize={GAPS_PAGE_SIZE} total={rows.length} onPage={setPage} />
       <HiddenToggle
         count={hidden.length}
