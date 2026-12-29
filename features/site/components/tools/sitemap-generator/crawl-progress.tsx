@@ -21,7 +21,7 @@ interface CrawlProgressCardProps {
 /** Live counts while the crawl runs, with a way to stop and keep what was found. */
 export function CrawlProgressCard({ progress, onStop }: CrawlProgressCardProps): React.JSX.Element {
   return (
-    <div className={cn(HOME_CARD, 'mt-5 p-5')}>
+    <div className={cn(HOME_CARD, 'mx-auto max-w-xl p-5')}>
       <div className="flex items-center justify-between gap-3">
         <p role="status" className="text-foreground flex items-center gap-2 text-sm font-medium">
           <Loader2 className="text-primary-ink h-4 w-4 animate-spin" aria-hidden />

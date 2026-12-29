@@ -1,10 +1,9 @@
-import Link from 'next/link'
-
 import { Download } from '@/features/site/components/icons'
 import { CodePanel } from '@/features/site/components/tools/code-panel'
 import { MAX_PAGES } from '@/features/site/lib/sitemap/crawl'
 import { renderSitemapText, renderSitemapXml } from '@/features/site/lib/sitemap/render'
 import type { SitemapResult, SkipReason } from '@/features/site/lib/sitemap/types'
+import { cn } from '@/features/site/lib/utils'
 
 import { AddressList } from './address-list'
 
@@ -50,15 +49,27 @@ function save({ name, type, content }: SaveFile): void {
   URL.revokeObjectURL(url)
 }
 
-function SaveButton({ label, file }: { label: string; file: SaveFile }): React.JSX.Element {
+const PRIMARY = 'bg-primary-strong h-11 rounded-md px-5 text-sm text-white hover:brightness-110'
+const SECONDARY =
+  'bg-card text-foreground ring-border hover:bg-muted/60 h-11 rounded-md px-4 text-sm ring-1'
+
+interface SaveButtonProps {
+  label: string
+  file: SaveFile
+  primary?: boolean
+}
+
+function SaveButton({ label, file, primary = false }: SaveButtonProps): React.JSX.Element {
   return (
     <button
       type="button"
       onClick={() => save(file)}
-      aria-label={`Download ${file.name}`}
-      className="bg-card text-foreground ring-border hover:bg-muted/60 inline-flex h-8 items-center gap-1.5 rounded-md px-3 text-xs font-semibold shadow-sm ring-1 shadow-black/5 transition-colors"
+      className={cn(
+        'inline-flex items-center gap-2 font-semibold shadow-sm transition',
+        primary ? PRIMARY : SECONDARY,
+      )}
     >
-      <Download className="h-3.5 w-3.5" aria-hidden />
+      <Download className="h-4 w-4" aria-hidden />
       {label}
     </button>
   )
@@ -81,76 +92,83 @@ function notices(data: SitemapResult): string[] {
   return out
 }
 
-function Findings({ data }: { data: SitemapResult }): React.JSX.Element | null {
+function Findings({ data }: { data: SitemapResult }): React.JSX.Element {
   const groups = REASON_ORDER.map(reason => ({
     reason,
     urls: data.skipped.filter(s => s.reason === reason).map(s => s.url),
   })).filter(g => g.urls.length > 0)
   const missing = data.missing ?? []
-  if (!groups.length && !missing.length) return null
   return (
-    <div className="ring-border divide-border divide-y rounded-xl bg-white shadow-sm ring-1 shadow-black/5">
-      {missing.length > 0 && (
-        <AddressList
-          title="Missing from your current sitemap"
-          note="These pages work but your live sitemap does not list them."
-          urls={missing}
-        />
-      )}
-      {groups.map(({ reason, urls }) => (
-        <AddressList key={reason} {...REASONS[reason]} urls={urls} />
-      ))}
+    <div className="rounded-xl bg-white p-4 shadow-xs sm:p-5">
+      <p className="text-primary-ink text-[11px] font-semibold tracking-[0.14em] uppercase">
+        What we found
+      </p>
+      <div className="divide-border mt-1 divide-y">
+        {missing.length > 0 && (
+          <AddressList
+            title="Missing from your current sitemap"
+            note="These pages work but your live sitemap does not list them."
+            urls={missing}
+          />
+        )}
+        {groups.map(({ reason, urls }) => (
+          <AddressList key={reason} {...REASONS[reason]} urls={urls} />
+        ))}
+        {!groups.length && !missing.length && (
+          <p className="text-muted-foreground py-3 text-sm">No problems. Nothing was left out.</p>
+        )}
+      </div>
+    </div>
+  )
+}
+
+function Summary({ data }: { data: SitemapResult }): React.JSX.Element {
+  const count = data.pages.length
+  return (
+    <div>
+      <h2 className="text-foreground text-2xl font-semibold tracking-tight">
+        {count} {count === 1 ? 'page is' : 'pages are'} in your sitemap
+      </h2>
+      <p className="text-muted-foreground mt-1 text-sm">
+        {data.domain}
+        {data.missing?.length === 0 && '. Your current sitemap already lists all of them.'}
+        {!data.hadSitemap && '. We found no sitemap on your site today.'}
+      </p>
     </div>
   )
 }
 
 export function SitemapResults({ data }: { data: SitemapResult }): React.JSX.Element {
   const xml = renderSitemapXml(data.pages)
-  const count = data.pages.length
+  const text = renderSitemapText(data.pages)
   return (
-    <div className="mt-5 space-y-3">
-      <p className="text-muted-foreground text-sm">
-        <span className="text-foreground font-semibold tabular-nums">{count}</span>{' '}
-        {count === 1 ? 'page' : 'pages'} on {data.domain} {count === 1 ? 'is' : 'are'} in your
-        sitemap.
-        {data.missing?.length === 0 && ' Your current sitemap already lists all of them.'}
-        {!data.hadSitemap && ' We found no sitemap on your site today.'}
-      </p>
-      {notices(data).map(text => (
+    <div className="space-y-4">
+      <div className="flex flex-wrap items-center justify-between gap-4">
+        <Summary data={data} />
+        <div className="flex flex-wrap gap-2">
+          <SaveButton
+            primary
+            label="Download sitemap.xml"
+            file={{ name: 'sitemap.xml', type: 'application/xml', content: xml }}
+          />
+          <SaveButton
+            label="Text list"
+            file={{ name: 'sitemap.txt', type: 'text/plain', content: text }}
+          />
+        </div>
+      </div>
+      {notices(data).map(notice => (
         <p
-          key={text}
-          className="border-border bg-muted/50 text-foreground rounded-lg border px-4 py-3 text-[13px] leading-relaxed"
+          key={notice}
+          className="border-border text-foreground rounded-lg border bg-white px-4 py-3 text-[13px] leading-relaxed"
         >
-          {text}
+          {notice}
         </p>
       ))}
-      <CodePanel
-        filename="sitemap.xml"
-        code={xml}
-        actions={
-          <>
-            <SaveButton
-              label="XML"
-              file={{ name: 'sitemap.xml', type: 'application/xml', content: xml }}
-            />
-            <SaveButton
-              label="Text"
-              file={{
-                name: 'sitemap.txt',
-                type: 'text/plain',
-                content: renderSitemapText(data.pages),
-              }}
-            />
-          </>
-        }
-      />
-      <Findings data={data} />
-      <p className="text-muted-foreground text-[13px] leading-relaxed">
-        Want the fix for each problem?{' '}
-        <Link href="/features/sitemap-audit" className="text-primary-ink font-semibold">
-          See the Sitemap Audit
-        </Link>
-      </p>
+      <div className="bg-muted/70 ring-border grid gap-2 rounded-2xl p-2 shadow-sm ring-1 lg:grid-cols-[1.25fr_1fr] lg:items-start">
+        <CodePanel filename="sitemap.xml" code={xml} />
+        <Findings data={data} />
+      </div>
     </div>
   )
 }

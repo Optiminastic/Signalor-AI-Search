@@ -11,7 +11,7 @@ interface AddressListProps {
 /** A closed row that opens to a list of page addresses. */
 export function AddressList({ title, note, urls }: AddressListProps): React.JSX.Element {
   return (
-    <details className="group px-4 py-3">
+    <details className="group py-3">
       <summary className="flex cursor-pointer list-none items-start justify-between gap-3 [&::-webkit-details-marker]:hidden">
         <span className="min-w-0">
           <span className="text-foreground block text-sm font-semibold">

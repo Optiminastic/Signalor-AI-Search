@@ -56,21 +56,32 @@ function AddressForm({ running, onSubmit }: AddressFormProps): React.JSX.Element
   )
 }
 
-export function SitemapGeneratorInline(): React.JSX.Element {
+interface SitemapToolProps {
+  /** The example shown until the visitor runs their own site. */
+  children: React.ReactNode
+}
+
+/** The address box, then the example, the live progress or the visitor's result. */
+export function SitemapTool({ children }: SitemapToolProps): React.JSX.Element {
   const { state, run, stop } = useSitemapGenerator()
   return (
-    <div className="w-full">
-      <AddressForm running={state.kind === 'running'} onSubmit={url => void run(url)} />
-      {state.kind === 'running' && <CrawlProgressCard progress={state.progress} onStop={stop} />}
-      {state.kind === 'error' && (
-        <div
-          role="alert"
-          className="border-destructive/30 bg-destructive/10 text-destructive mt-5 rounded-xl border p-4 text-sm"
-        >
-          {state.message}
-        </div>
-      )}
-      {state.kind === 'done' && <SitemapResults data={state.data} />}
+    <div className="relative">
+      <div className="mx-auto mt-8 max-w-xl">
+        <AddressForm running={state.kind === 'running'} onSubmit={url => void run(url)} />
+        {state.kind === 'error' && (
+          <div
+            role="alert"
+            className="border-destructive/30 bg-destructive/10 text-destructive mt-5 rounded-xl border p-4 text-sm"
+          >
+            {state.message}
+          </div>
+        )}
+      </div>
+      <div className="mx-auto mt-14 max-w-5xl">
+        {state.kind === 'running' && <CrawlProgressCard progress={state.progress} onStop={stop} />}
+        {state.kind === 'done' && <SitemapResults data={state.data} />}
+        {(state.kind === 'idle' || state.kind === 'error') && children}
+      </div>
     </div>
   )
 }
