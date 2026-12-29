@@ -9,6 +9,7 @@ import {
   pageAction,
   pagePath,
 } from '@/features/catalyst/components/cited-urls/cited-urls'
+import { CitedPageSheet } from '@/features/catalyst/components/cited-urls/CitedPageSheet'
 import { BrandFavicon } from '@/features/catalyst/components/competitors/BrandFavicon'
 import { DraftPageButton } from '@/features/catalyst/components/DraftPageButton'
 import { EngineLogo } from '@/features/catalyst/components/EngineLogo'
@@ -35,6 +36,7 @@ interface RowProps {
   row: CitedUrl
   type?: DomainCategory
   compared: boolean
+  onInspect: (row: CitedUrl) => void
 }
 
 const LOGO = 20
@@ -57,7 +59,7 @@ function KindChip({ kind }: { kind: CitedUrl['kind'] }): JSX.Element {
 }
 
 /** The site's type, then the page's address as a link. */
-function AddressLine({ row, type }: Omit<RowProps, 'compared'>): JSX.Element {
+function AddressLine({ row, type }: Pick<RowProps, 'row' | 'type'>): JSX.Element {
   const path = pagePath(row.url)
   return (
     <span className="flex min-w-0 flex-wrap items-center gap-x-1.5 text-[11.5px] text-[var(--cat-ink-3)]">
@@ -86,7 +88,7 @@ function AddressLine({ row, type }: Omit<RowProps, 'compared'>): JSX.Element {
 }
 
 /** Logo, the page's title (or path) with whose page it is, then the site's type and address. */
-function PageCell({ row, type }: Omit<RowProps, 'compared'>): JSX.Element {
+function PageCell({ row, type }: Pick<RowProps, 'row' | 'type'>): JSX.Element {
   return (
     <span className="flex min-w-0 items-center gap-3">
       <BrandFavicon
@@ -109,7 +111,7 @@ function PageCell({ row, type }: Omit<RowProps, 'compared'>): JSX.Element {
 }
 
 /** Citations in the period, with the previous period's count underneath. */
-function CitationsCell({ row, compared }: Omit<RowProps, 'type'>): JSX.Element {
+function CitationsCell({ row, compared }: Pick<RowProps, 'row' | 'compared'>): JSX.Element {
   return (
     <span className="flex flex-col items-end leading-tight tabular-nums">
       <span className="font-semibold text-[var(--cat-ink)]">{row.citations}</span>
@@ -128,12 +130,19 @@ function EnginesCell({ engines }: { engines: string[] }): JSX.Element {
   )
 }
 
-function ActionCell({ row }: { row: CitedUrl }): JSX.Element {
+function ActionCell({ row, onInspect }: Pick<RowProps, 'row' | 'onInspect'>): JSX.Element {
   const brandPath = useBrandPath()
   const action = pageAction(row)
   const topic = topicForCitedPage(row)
   return (
     <span className="flex items-center justify-end gap-3">
+      <button
+        type="button"
+        onClick={() => onInspect(row)}
+        className="text-[12.5px] font-medium whitespace-nowrap text-[var(--cat-ink)] underline-offset-2 hover:underline"
+      >
+        Why cited
+      </button>
       {topic && <DraftPageButton topic={topic} />}
       <Link
         href={`${brandPath(action.page)}${action.query}`}
@@ -164,7 +173,7 @@ function PromptsRow({ row }: { row: CitedUrl }): JSX.Element {
   )
 }
 
-function Row({ row, type, compared }: RowProps): JSX.Element {
+function Row({ row, type, compared, onInspect }: RowProps): JSX.Element {
   const [open, setOpen] = useState(false)
   const Chevron = open ? ChevronDown : ChevronRight
   return (
@@ -196,7 +205,7 @@ function Row({ row, type, compared }: RowProps): JSX.Element {
           </td>
         )}
         <td className={`${TD} text-right`}>
-          <ActionCell row={row} />
+          <ActionCell row={row} onInspect={onInspect} />
         </td>
       </tr>
       {open && <PromptsRow row={row} />}
@@ -206,25 +215,35 @@ function Row({ row, type, compared }: RowProps): JSX.Element {
 
 /** Cited pages: page, citations then and now, engines, status and the next step. */
 export function CitedUrlsTable({ rows, types, compared }: CitedUrlsTableProps): JSX.Element {
+  const [inspecting, setInspecting] = useState<CitedUrl | null>(null)
   return (
-    <table className={`w-full table-fixed ${compared ? 'min-w-[900px]' : 'min-w-[780px]'}`}>
-      <thead>
-        <tr>
-          <th className={`${TH} w-10`}>
-            <span className="sr-only">Prompts</span>
-          </th>
-          <th className={TH}>Cited page</th>
-          <th className={`${TH} w-[90px] text-right`}>Citations</th>
-          <th className={`${TH} w-[140px]`}>AI engines</th>
-          {compared && <th className={`${TH} w-[120px]`}>Status</th>}
-          <th className={`${TH} w-[230px] text-right`}>Next step</th>
-        </tr>
-      </thead>
-      <tbody>
-        {rows.map(row => (
-          <Row key={row.url} row={row} type={typeOf(types, row.domain)} compared={compared} />
-        ))}
-      </tbody>
-    </table>
+    <>
+      <table className={`w-full table-fixed ${compared ? 'min-w-[900px]' : 'min-w-[780px]'}`}>
+        <thead>
+          <tr>
+            <th className={`${TH} w-10`}>
+              <span className="sr-only">Prompts</span>
+            </th>
+            <th className={TH}>Cited page</th>
+            <th className={`${TH} w-[90px] text-right`}>Citations</th>
+            <th className={`${TH} w-[140px]`}>AI engines</th>
+            {compared && <th className={`${TH} w-[120px]`}>Status</th>}
+            <th className={`${TH} w-[230px] text-right`}>Next step</th>
+          </tr>
+        </thead>
+        <tbody>
+          {rows.map(row => (
+            <Row
+              key={row.url}
+              row={row}
+              type={typeOf(types, row.domain)}
+              compared={compared}
+              onInspect={setInspecting}
+            />
+          ))}
+        </tbody>
+      </table>
+      {inspecting && <CitedPageSheet row={inspecting} onClose={() => setInspecting(null)} />}
+    </>
   )
 }
