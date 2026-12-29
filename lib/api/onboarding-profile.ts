@@ -87,6 +87,18 @@ export async function fetchPromptVolumes(
   return volumesSchema.parse(raw)
 }
 
+const keywordsSavedSchema = z.object({ keywords: z.array(z.string()) })
+
+/** POST /api/analyzer/onboarding/keywords/: save the keywords chosen for the brand (replaces any earlier list). */
+export async function saveOnboardingKeywords(orgId: number, keywords: string[]): Promise<string[]> {
+  const raw = await apiPost<unknown>(
+    '/api/analyzer/onboarding/keywords/',
+    { org_id: orgId, keywords },
+    { headers: await authHeaders(), signal: AbortSignal.timeout(DRAFT_TIMEOUT_MS) },
+  )
+  return keywordsSavedSchema.parse(raw).keywords
+}
+
 const stackSchema = z.object({
   /** What the site is built with, '' when we aren't sure. */
   stack: z.string(),
