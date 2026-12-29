@@ -14,9 +14,6 @@ export interface TryStep {
 
 /** The hero's product picture. */
 export const TRY_HERO_PHOTO = '/home/agency-roses.jpg'
-
-/** The engines named under the /try headline, in this order. */
-export const TRY_HERO_ENGINES = ['ChatGPT', 'Perplexity', 'Claude', 'Gemini'] as const
 export const TRY_HERO_SHOT: Shot = {
   src: '/hero.png',
   alt: 'The Signalor overview: AI visibility, share of voice and priority actions',
@@ -40,8 +37,8 @@ export const TRY_STEPS: readonly TryStep[] = [
     shot: { src: '/carousel1.png', alt: 'A Signalor GEO score for a sample brand' },
   },
   {
-    title: 'See what 8 AI engines say about you',
-    text: 'Read the answers from ChatGPT, Claude, Gemini, Perplexity and more, with your brand highlighted wherever it is named.',
+    title: 'See what 4 AI engines say about you',
+    text: 'Read the answers from ChatGPT, Perplexity, Claude and Gemini, with your brand highlighted wherever it is named.',
     photo: '/home/agency-roses.jpg',
     shot: {
       src: '/PromptSheet.png',
@@ -50,7 +47,7 @@ export const TRY_STEPS: readonly TryStep[] = [
   },
   {
     title: 'Get the fix list, then sign up to run it',
-    text: 'Your free summary shows the five GEO pillars and what to fix first. Sign up to re-check every prompt weekly and approve the fixes.',
+    text: 'Your free summary shows the ten GEO pillars and what to fix first. Sign up to re-check every prompt weekly and approve the fixes.',
     photo: '/home/enterprise-doves.jpg',
     shot: { src: '/hero.png', alt: 'The Signalor overview with priority actions to approve' },
   },

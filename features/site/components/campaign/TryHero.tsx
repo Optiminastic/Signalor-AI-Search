@@ -2,12 +2,12 @@ import Image from 'next/image'
 import Link from 'next/link'
 
 import { ShotFrame } from '@/features/site/components/campaign/ShotFrame'
-import { HERO_EYEBROW, HERO_TEXT } from '@/features/site/components/campaign/content'
 import {
-  TRY_HERO_ENGINES,
-  TRY_HERO_PHOTO,
-  TRY_HERO_SHOT,
-} from '@/features/site/components/campaign/try-content'
+  CAMPAIGN_ENGINES,
+  HERO_EYEBROW,
+  HERO_TEXT,
+} from '@/features/site/components/campaign/content'
+import { TRY_HERO_PHOTO, TRY_HERO_SHOT } from '@/features/site/components/campaign/try-content'
 import { engineNamed } from '@/features/site/components/home/engines'
 import { HeroUrlForm } from '@/features/site/components/home/HeroUrlForm'
 import { HOME_CONTAINER } from '@/features/site/components/home/home-styles'
@@ -38,7 +38,7 @@ export function TryHero(): JSX.Element {
             aria-label="AI engines checked"
             className="mt-6 grid max-w-xs grid-cols-2 gap-y-2.5 sm:flex sm:max-w-none sm:flex-wrap sm:gap-x-5"
           >
-            {TRY_HERO_ENGINES.map(name => {
+            {CAMPAIGN_ENGINES.map(name => {
               const engine = engineNamed(name)
               if (!engine) return null
               return (

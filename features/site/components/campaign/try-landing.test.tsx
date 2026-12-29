@@ -5,8 +5,8 @@ import { HowItWorks } from '@/features/site/components/campaign/HowItWorks'
 import { ShotFrame } from '@/features/site/components/campaign/ShotFrame'
 import { SignalsBand } from '@/features/site/components/campaign/SignalsBand'
 import { TryHero } from '@/features/site/components/campaign/TryHero'
-import { SIGNAL_CARDS } from '@/features/site/components/campaign/content'
-import { TRY_HERO_ENGINES, TRY_STEPS } from '@/features/site/components/campaign/try-content'
+import { CAMPAIGN_ENGINES, SIGNAL_CARDS } from '@/features/site/components/campaign/content'
+import { TRY_STEPS } from '@/features/site/components/campaign/try-content'
 
 vi.mock('next/navigation', () => ({ useRouter: () => ({ push: vi.fn() }) }))
 
@@ -25,7 +25,7 @@ describe('TryHero', () => {
   })
 
   it('names all four engines with their logos, not just ChatGPT', () => {
-    for (const name of TRY_HERO_ENGINES) expect(html).toContain(name)
+    for (const name of CAMPAIGN_ENGINES) expect(html).toContain(name)
     for (const logo of ['chatgpt', 'perplexity', 'claude', 'gemini'])
       expect(html).toContain(`/logos/${logo}.svg`)
   })

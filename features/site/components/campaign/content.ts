@@ -11,13 +11,16 @@ export interface Fact {
   label: string
 }
 
+/** The engines the campaign pages name, in this order. */
+export const CAMPAIGN_ENGINES = ['ChatGPT', 'Perplexity', 'Claude', 'Gemini'] as const
+
 export const HERO_EYEBROW = 'AI visibility · GEO · AEO'
 export const HERO_TEXT =
-  "Your buyers ask AI before they ask you. signalor.ai tracks every answer across 8 AI engines, finds what's missing, and drafts the fix for your approval."
+  "Your buyers ask AI before they ask you. signalor.ai tracks every answer across 4 AI engines, finds what's missing, and drafts the fix for your approval."
 
 export const FACTS: readonly Fact[] = [
-  { value: '8', label: 'AI engines tracked' },
-  { value: '5', label: 'GEO pillars scored 0 to 100' },
+  { value: '4', label: 'AI engines tracked' },
+  { value: '10', label: 'GEO pillars scored 0 to 100' },
   { value: 'Weekly', label: 're-checks of every prompt' },
   { value: '~60s', label: 'to your first score' },
 ]
@@ -115,7 +118,7 @@ export const FAQ: readonly FaqEntry[] = [
   {
     question: 'What is signalor.ai?',
     answer:
-      'signalor.ai is an AI visibility and GEO platform. It shows how ChatGPT, Claude, Gemini, Perplexity and other AI engines mention your brand, which sources they cite, and what to fix on your site first.',
+      'signalor.ai is an AI visibility and GEO platform. It shows how ChatGPT, Perplexity, Claude and Gemini mention your brand, which sources they cite, and what to fix on your site first.',
   },
   {
     question: 'How is a GEO score different from AI visibility?',
@@ -145,7 +148,7 @@ export const FAQ: readonly FaqEntry[] = [
   {
     question: 'Which AI engines does signalor.ai track?',
     answer:
-      'signalor.ai tracks brand presence and citations across ChatGPT (OpenAI), Claude (Anthropic), Gemini (Google), Perplexity, Google AI Overviews, Microsoft Copilot, Grok (xAI), and DeepSeek. Engine coverage varies by plan; the Max plan includes all engines.',
+      'signalor.ai tracks brand presence and citations across four AI engines: ChatGPT (OpenAI), Perplexity, Claude (Anthropic) and Gemini (Google).',
   },
   {
     question: 'How do I get started with signalor.ai?',
