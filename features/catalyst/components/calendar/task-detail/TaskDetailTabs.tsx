@@ -1,3 +1,5 @@
+import { TAB_FOCUS } from '@/features/catalyst/components/tab-focus'
+
 export type DetailTab = 'details' | 'activity' | 'history'
 
 const TABS: { value: DetailTab; label: string }[] = [
@@ -28,7 +30,7 @@ export function TaskDetailTabs({ value, onChange }: TaskDetailTabsProps): JSX.El
             role="tab"
             aria-selected={on}
             onClick={() => onChange(tab.value)}
-            className={`-mb-px border-b-2 px-4 py-2.5 text-[14px] font-medium transition-colors focus-visible:ring-2 focus-visible:ring-[#e04a3d] focus-visible:outline-none ${
+            className={`-mb-px border-b-2 px-4 py-2.5 text-[14px] font-medium transition-colors ${TAB_FOCUS} ${
               on
                 ? 'border-[#e04a3d] text-[#e04a3d]'
                 : 'border-transparent text-[var(--cat-ink-2)] hover:text-[var(--cat-ink)]'

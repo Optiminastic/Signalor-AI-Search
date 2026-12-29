@@ -128,7 +128,7 @@ export function AgentThread(props: AgentThreadProps): JSX.Element {
       <div
         ref={viewport}
         onScroll={onScroll}
-        className="flex min-h-0 flex-1 flex-col overflow-y-auto [scrollbar-color:var(--cat-border)_transparent] [scrollbar-width:thin]"
+        className="flex min-h-0 flex-1 flex-col overflow-y-auto"
       >
         <div className={`${column} flex flex-1 flex-col`}>
           <div className="flex flex-1 flex-col gap-6 pt-3 pb-8" aria-live="polite">

@@ -5,6 +5,7 @@ import { Pool } from 'pg'
 import { demoLogin, demoOtp, isDemoEmail } from '@/lib/demo-login'
 import { sendOtpEmail } from '@/lib/email'
 import { env } from '@/lib/env'
+import { fillNameFromGoogle } from '@/lib/google-name'
 import { staffPasswordOnly } from '@/lib/staff-password'
 
 // better-auth talks to Postgres directly via a pg Pool (Kysely under the hood),
@@ -59,6 +60,13 @@ export const auth = betterAuth({
     },
   },
   socialProviders,
+  // A first link and every later Google sign-in: both bring a fresh token with the name.
+  databaseHooks: {
+    account: {
+      create: { after: account => fillNameFromGoogle(pool, account) },
+      update: { after: account => fillNameFromGoogle(pool, account) },
+    },
+  },
   plugins: [
     emailOTP({
       otpLength: 6,

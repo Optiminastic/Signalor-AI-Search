@@ -72,7 +72,7 @@ export function toneShare(split: ToneSplit, tone: Tone): number {
   return split.total > 0 ? Math.round((split[tone] / split.total) * 100) : 0
 }
 
-/** The band a 0-100 sentiment score falls in. */
+/** The band a -100 to 100 sentiment score falls in (neutral answers score 50). */
 export function scoreBand(score: number): Tone {
   if (score >= 60) return 'positive'
   return score < 40 ? 'negative' : 'neutral'

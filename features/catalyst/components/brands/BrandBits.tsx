@@ -1,6 +1,6 @@
 'use client'
 
-import { useState } from 'react'
+import { useState, type CSSProperties } from 'react'
 
 import type { Brand, BrandStatus } from '@/features/catalyst/brands-data'
 
@@ -36,6 +36,12 @@ function spectrumColor(i: number, ticks: number): string {
   return `oklch(${lightness.toFixed(3)} 0.17 ${hue.toFixed(1)})`
 }
 
+/** The tick's colour, and when it lights up as its card first appears. */
+function tickStyle(at: number, fill: string | undefined): CSSProperties {
+  const delay = { '--cat-delay': `${Math.round(at * 500)}ms` } as CSSProperties
+  return fill ? { ...delay, backgroundColor: fill } : delay
+}
+
 export function TickBar({
   value,
   ticks = 22,
@@ -61,8 +67,8 @@ export function TickBar({
           return (
             <span
               key={i}
-              className={`h-3.5 w-[3px] rounded-[1px] ${tickClass(i < filled, fill !== undefined)}`}
-              style={fill ? { backgroundColor: fill } : undefined}
+              className={`cat-tick h-3.5 w-[3px] rounded-[1px] ${tickClass(i < filled, fill !== undefined)}`}
+              style={tickStyle(i / ticks, fill)}
             />
           )
         })}

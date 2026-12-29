@@ -1,6 +1,7 @@
 'use client'
 
 import { DataState } from '@/features/catalyst/components/DataState'
+import { ShoppingSkeleton } from '@/features/catalyst/components/skeletons/ShoppingSkeleton'
 import { useProductAudit, type ProductAuditState } from '@/hooks/useProductAudit'
 
 import { GoogleShoppingButton } from './google/GoogleShoppingButton'
@@ -51,6 +52,7 @@ export function ProductPagesView(): JSX.Element {
       <Alert message={state.startError} />
       <DataState
         isLoading={isLoading}
+        skeleton={<ShoppingSkeleton />}
         isError={isError}
         isEmpty={!finished}
         emptyTitle={running ? 'Audit running' : 'No product audit yet'}

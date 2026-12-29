@@ -2,6 +2,7 @@
 
 import { DataState } from '@/features/catalyst/components/DataState'
 import { PLAN_CARD } from '@/features/catalyst/components/plan/plan-styles'
+import { ShoppingSkeleton } from '@/features/catalyst/components/skeletons/ShoppingSkeleton'
 import { missingReason, sourceOf } from '@/features/catalyst/signals/reviews-view-model'
 import { useReviews } from '@/hooks/useReviews'
 import type { Reviews } from '@/lib/api/reviews'
@@ -51,6 +52,7 @@ export function ReviewsView(): JSX.Element {
     <div className="flex flex-col gap-4 pb-6">
       <DataState
         isLoading={isLoading}
+        skeleton={<ShoppingSkeleton />}
         isError={isError}
         isEmpty={!data}
         emptyTitle="No reviews yet"

@@ -24,13 +24,11 @@ import {
   siteAuditChanges,
   siteAuditEngines,
   siteAuditKpis,
-  siteAuditPillars,
   siteAuditLeaders,
   livePromptsFirst,
   siteAuditPrompts,
   siteAuditSeries,
   siteAuditYMax,
-  type PillarScore,
 } from '@/features/catalyst/overview-site-audit'
 import { useActiveProject } from '@/hooks/useActiveProject'
 import { useCitationChanges, type ChangesView } from '@/hooks/useCitationChanges'
@@ -38,10 +36,10 @@ import { useCompetitorTrend, type CompetitorTrend } from '@/hooks/useCompetitorT
 import { useCompletedRuns } from '@/hooks/useCompletedRuns'
 import { useDomainAnalysis } from '@/hooks/useDomainAnalysis'
 import { useDomainTypes } from '@/hooks/useDomainTypes'
+import { useGeoPillars } from '@/hooks/useGeoPillars'
 import { useOverviewKpis, type Kpi } from '@/hooks/useOverviewKpis'
 import { usePrompts } from '@/hooks/usePrompts'
 import { useSiteAudit } from '@/hooks/useSiteAudit'
-import { useSiteAuditGeo } from '@/hooks/useSiteAuditGeo'
 import { useSiteAuditHistory, type SiteAuditPoint } from '@/hooks/useSiteAuditHistory'
 import type { VisibilityLeader } from '@/lib/api/kpis'
 import type { SiteAuditOverview } from '@/lib/api/siteAudit'
@@ -61,22 +59,20 @@ export interface PromptsView {
 
 export interface SentimentView {
   breakdown: SentimentBreakdown
-  /** The 0-100 sentiment score (the Sentiment KPI); null when there is none. */
+  /** The -100 to 100 sentiment score (the AI sentiment KPI); null when there is none. */
   score: number | null
   previous: number | null
   isLoading: boolean
   isError: boolean
 }
 
-interface OverviewData {
+export interface OverviewData {
   kpis: Kpi[]
   trend: CompetitorTrend
   prompts: PromptsView
   changes: ChangesView
   sentiment: SentimentView
   domains: DomainAnalysisView
-  /** The GEO pillars, 0-100 each, from the Site Audit; empty for other runs. */
-  pillars: PillarScore[]
   /** ISO date of the latest analysis, if any. */
   lastAnalysed?: string
   /** True when the numbers are sample data. */
@@ -122,7 +118,6 @@ function demoData(range: number): OverviewData {
     },
     sentiment: sentimentView(kpis, DEMO_SENTIMENT, false),
     domains: { data: domainAnalysis(DEMO_DOMAINS), ...ready },
-    pillars: [],
     lastAnalysed: demoDates().at(-1),
     isDemo: true,
     layoutReady: true,
@@ -185,7 +180,6 @@ function siteAuditData(
       ...ready,
     },
     prompts,
-    pillars: siteAuditPillars(ov),
     changes: pickChanges(base.changes, ov),
   }
 }
@@ -203,7 +197,7 @@ export function useOverviewData(range: number): OverviewData {
   const domains = useDomainAnalysis(slug)
   const types = useDomainTypes(slug)
   const siteAudit = useSiteAudit(slug)
-  const geo = useSiteAuditGeo(slug)
+  const geo = useGeoPillars(slug)
   const history = useSiteAuditHistory(DEMO ? [] : chartRuns)
   if (DEMO) return demoData(range)
   const base = trackedData({
@@ -256,7 +250,6 @@ function trackedData({
       tracked.isLoading,
     ),
     domains,
-    pillars: [],
     lastAnalysed,
     isDemo: false,
     layoutReady: true,

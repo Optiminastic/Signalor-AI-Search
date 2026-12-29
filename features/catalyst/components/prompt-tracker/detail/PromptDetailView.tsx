@@ -6,6 +6,10 @@ import { useMemo, useState } from 'react'
 import { TransitionLink } from '@/components/TransitionLink'
 import { DataState } from '@/features/catalyst/components/DataState'
 import { PrimaryButton } from '@/features/catalyst/components/PrimaryButton'
+import type {
+  AnswerRef,
+  OpenAnswer,
+} from '@/features/catalyst/components/prompt-tracker/detail/performance/open-answer'
 import { PromptActionTab } from '@/features/catalyst/components/prompt-tracker/detail/PromptActionTab'
 import {
   PromptDetailTabs,
@@ -14,23 +18,18 @@ import {
 import { PromptOverviewTab } from '@/features/catalyst/components/prompt-tracker/detail/PromptOverviewTab'
 import { PromptPerformanceTab } from '@/features/catalyst/components/prompt-tracker/detail/PromptPerformanceTab'
 import { DEFAULT_RANGE } from '@/features/catalyst/components/prompt-tracker/detail/RangeTabs'
+import type { RangeProps } from '@/features/catalyst/components/prompt-tracker/detail/RangeToolbar'
 import { CitedChip, PromptTag } from '@/features/catalyst/components/prompt-tracker/PromptChips'
 import {
   matchesDateFilter,
   PromptDateFilter,
   type DateFilter,
 } from '@/features/catalyst/components/prompt-tracker/PromptDateFilter'
+import { PromptPageSkeleton } from '@/features/catalyst/components/skeletons/PromptPageSkeleton'
 import {
-  buildBrandStanding,
-  buildCitationGroups,
-  buildEngineStats,
   buildRuns,
   buildTotals,
   filterResults,
-  type BrandStanding,
-  type CitationGroup,
-  type EngineStats,
-  type PromptRun,
   type PromptTotals,
 } from '@/features/catalyst/prompt-detail-analytics'
 import type { PromptEngineResult, TrackedPrompt } from '@/features/catalyst/prompt-tracker-data'
@@ -42,17 +41,14 @@ import { ChevronRight, Play } from '@/lib/icons'
 
 interface DetailAnalytics {
   results: PromptEngineResult[]
-  runs: PromptRun[]
-  engines: EngineStats[]
-  citations: CitationGroup[]
+  runs: number
   totals: PromptTotals
-  standing: BrandStanding
 }
 
 /** Where "Prompt Tracking" in the breadcrumb leads: the prompts tab of Visibility. */
 const PROMPT_LIST_QUERY = '?tab=prompts'
 
-function Breadcrumb({ prompt }: { prompt: string | undefined }): JSX.Element {
+function Breadcrumb(): JSX.Element {
   const brandPath = useBrandPath()
   return (
     <nav aria-label="Breadcrumb" className="flex min-w-0 items-center gap-1.5 text-[13px]">
@@ -63,9 +59,7 @@ function Breadcrumb({ prompt }: { prompt: string | undefined }): JSX.Element {
         Prompt Tracking
       </TransitionLink>
       <ChevronRight size={13} className="shrink-0 text-[var(--cat-ink-3)]" />
-      <span className="truncate font-semibold text-[var(--cat-ink)]" title={prompt}>
-        {prompt ?? 'Prompt'}
-      </span>
+      <span className="text-[var(--cat-ink-3)]">Prompt</span>
     </nav>
   )
 }
@@ -78,6 +72,14 @@ function PromptTags({ item }: { item: TrackedPrompt }): JSX.Element {
       {item.promptType && <PromptTag value={item.promptType} />}
       {item.isCustom && <PromptTag value="custom" />}
     </div>
+  )
+}
+
+function Counts({ answers, runs }: { answers: number; runs: number }): JSX.Element {
+  return (
+    <p className="py-2 text-[11px] text-[var(--cat-ink-3)] tabular-nums">
+      {answers} engine {answers === 1 ? 'answer' : 'answers'} · {runs} {runs === 1 ? 'run' : 'runs'}
+    </p>
   )
 }
 
@@ -97,18 +99,15 @@ function useDetailAnalytics(item: TrackedPrompt, filter: DateFilter): DetailAnal
     const runs = buildRuns(results)
     return {
       results,
-      runs,
-      engines: buildEngineStats(results),
-      citations: buildCitationGroups(results),
+      runs: runs.length,
       totals: buildTotals(runs, results),
-      standing: buildBrandStanding(results),
     }
   }, [item, filter])
 }
 
 interface HeaderProps {
   item: TrackedPrompt
-  /** The Overview tab has its own range tabs, so the header filter hides there. */
+  /** Overview and Performance have their own range tabs, so the header filter hides there. */
   showFilter: boolean
   filter: DateFilter
   onFilterChange: (filter: DateFilter) => void
@@ -126,10 +125,13 @@ function DetailHeader({
 }: HeaderProps): JSX.Element {
   return (
     // relative z-40 keeps the date filter's popover above the content below.
-    <div className="cat-rise relative z-40 mb-4 flex flex-wrap items-center gap-3">
+    <div className="cat-rise relative z-40 mb-1 flex flex-wrap items-center gap-3">
       <div className="min-w-0 flex-1">
-        <Breadcrumb prompt={item.prompt} />
-        <div className="mt-2.5">
+        <Breadcrumb />
+        <h1 className="mt-0.5 text-[19px] leading-snug font-semibold tracking-tight text-[var(--cat-ink)]">
+          {item.prompt}
+        </h1>
+        <div className="mt-1">
           <PromptTags item={item} />
         </div>
       </div>
@@ -143,21 +145,27 @@ function DetailHeader({
   )
 }
 
-interface TabBodyProps {
+interface TabBodyProps extends RangeProps {
   tab: PromptDetailTab
   item: TrackedPrompt
   slug: string
   analytics: DetailAnalytics
-  range: { filter: DateFilter; onChange: (filter: DateFilter) => void }
+  /** The answer the Overview opens on. */
+  focus: AnswerRef | null
+  onOpenAnswer: OpenAnswer
 }
 
-function TabBody({ tab, item, slug, analytics, range }: TabBodyProps): JSX.Element {
+function TabBody(props: TabBodyProps): JSX.Element {
+  const { tab, item, slug, analytics } = props
+  const range = { filter: props.filter, onFilterChange: props.onFilterChange }
   if (tab === 'performance') {
     return (
       <PromptPerformanceTab
-        engines={analytics.engines}
-        runs={analytics.runs}
-        citations={analytics.citations}
+        item={item}
+        slug={slug}
+        results={analytics.results}
+        onOpenAnswer={props.onOpenAnswer}
+        {...range}
       />
     )
   }
@@ -170,47 +178,44 @@ function TabBody({ tab, item, slug, analytics, range }: TabBodyProps): JSX.Eleme
       slug={slug}
       results={analytics.results}
       totals={analytics.totals}
-      standing={analytics.standing}
-      filter={range.filter}
-      onFilterChange={range.onChange}
+      focus={props.focus}
+      {...range}
     />
   )
 }
 
-interface PromptDetailBodyProps {
-  item: TrackedPrompt
-  slug: string
-  busy: boolean
-  onRun: () => void
-}
-
 function PromptDetailBody({ item, slug, busy, onRun }: PromptDetailBodyProps): JSX.Element {
   const [tab, setTab] = useState<PromptDetailTab>('overview')
+  const [focus, setFocus] = useState<AnswerRef | null>(null)
   const [filter, setFilter] = useState<DateFilter>(DEFAULT_RANGE)
   const analytics = useDetailAnalytics(item, filter)
   const { results, runs } = analytics
+  const show = (next: PromptDetailTab, answer: AnswerRef | null = null): void => {
+    setFocus(answer)
+    setTab(next)
+  }
 
   return (
     <div className="w-full">
       <DetailHeader
         item={item}
-        showFilter={tab !== 'overview'}
+        showFilter={tab === 'action'}
         filter={filter}
         onFilterChange={setFilter}
         busy={busy}
         onRun={onRun}
       />
-      <PromptDetailTabs active={tab} counts={{}} onChange={setTab} />
-      <p className="py-3 text-[11px] text-[var(--cat-ink-3)] tabular-nums">
-        {results.length} engine {results.length === 1 ? 'answer' : 'answers'} · {runs.length}{' '}
-        {runs.length === 1 ? 'run' : 'runs'}
-      </p>
+      <PromptDetailTabs active={tab} counts={{}} onChange={next => show(next)} />
+      {tab === 'action' ? <Counts answers={results.length} runs={runs} /> : <div className="h-3" />}
       <TabBody
         tab={tab}
         item={item}
         slug={slug}
         analytics={analytics}
-        range={{ filter, onChange: setFilter }}
+        filter={filter}
+        onFilterChange={setFilter}
+        focus={focus}
+        onOpenAnswer={answer => show('overview', answer)}
       />
     </div>
   )
@@ -229,6 +234,7 @@ export function PromptDetailView(): JSX.Element {
   return (
     <DataState
       isLoading={projectLoading || isLoading}
+      skeleton={<PromptPageSkeleton />}
       isError={isError}
       isEmpty={!slug || !item}
       emptyTitle="Prompt not found"

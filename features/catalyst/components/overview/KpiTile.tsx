@@ -1,5 +1,6 @@
 import Link from 'next/link'
 
+import { Bone } from '@/features/catalyst/components/Bone'
 import { InfoTip } from '@/features/catalyst/components/overview/InfoTip'
 import { percentChange } from '@/features/catalyst/overview-metrics'
 import type { Kpi } from '@/hooks/useOverviewKpis'
@@ -101,6 +102,7 @@ function Relative({ kpi }: { kpi: Kpi }): JSX.Element | null {
 
 function Change({ kpi }: { kpi: Kpi }): JSX.Element {
   const muted = 'text-[12.5px] text-[var(--cat-ink-3)]'
+  if (kpi.state === 'loading') return <Bone className="h-3 w-36" />
   if (kpi.state === 'connect') return <span className={muted}>Needs Google Analytics</span>
   if (kpi.value === null || kpi.previous === null)
     return <span className={muted}>No earlier data</span>

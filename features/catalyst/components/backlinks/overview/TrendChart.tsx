@@ -2,6 +2,7 @@
 
 import { useState, type MouseEvent } from 'react'
 
+import { Draw } from '@/features/catalyst/components/Draw'
 import type { CompareRow } from '@/lib/api/backlinkExplorer'
 
 import { formatCount, monthLabel, monthYear } from '../profile/profile-format'
@@ -123,6 +124,8 @@ function Lines({ rows, metric, g, hidden }: ChartProps & { g: Geometry }): JSX.E
         hidden.has(r.domain) ? null : (
           <path
             key={r.domain}
+            pathLength={1}
+            className="cat-line"
             d={linePath(r, metric, g)}
             fill="none"
             stroke={seriesColor(i)}
@@ -142,7 +145,7 @@ export function TrendChart({ rows, metric, hidden }: ChartProps): JSX.Element {
   const { hover, onMove, clear } = useHover(g)
   const name = metric === 'authority' ? 'Authority' : 'Referring domains'
   return (
-    <div className="relative">
+    <Draw name={`trend-${metric}`} className="relative">
       <svg
         viewBox={`0 0 ${W} ${H}`}
         className="w-full"
@@ -167,6 +170,6 @@ export function TrendChart({ rows, metric, hidden }: ChartProps): JSX.Element {
       {hover !== null && g.months[hover] && (
         <Tooltip rows={rows} metric={metric} hidden={hidden} month={g.months[hover]} />
       )}
-    </div>
+    </Draw>
   )
 }

@@ -1,5 +1,6 @@
 import { ActionTable } from '@/features/catalyst/components/agent/ActionTable'
 import { DataState } from '@/features/catalyst/components/DataState'
+import { ActionsSkeleton } from '@/features/catalyst/components/skeletons/ActionsSkeleton'
 import type { AgentPlan } from '@/lib/api/agent'
 
 function GroupHeading({ children }: { children: string }): JSX.Element {
@@ -24,6 +25,7 @@ export function AgentSections({ plan, isLoading, isError }: AgentSectionsProps):
       <GroupHeading>Today’s actions</GroupHeading>
       <DataState
         isLoading={isLoading}
+        skeleton={<ActionsSkeleton />}
         isError={isError}
         isEmpty={groups.length === 0}
         emptyTitle="You’re all caught up"

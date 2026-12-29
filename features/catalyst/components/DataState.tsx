@@ -8,6 +8,8 @@ interface DataStateProps {
   isEmpty?: boolean
   emptyTitle?: string
   emptyHint?: string
+  /** The card's own loading shape; without it, a spinner. */
+  skeleton?: ReactNode
   children: ReactNode
 }
 
@@ -16,6 +18,26 @@ function Centered({ children }: { children: ReactNode }): JSX.Element {
     <div className="flex min-h-[200px] flex-1 flex-col items-center justify-center gap-2 text-center">
       {children}
     </div>
+  )
+}
+
+/** The card's own skeleton, or a spinner when it has none. */
+function Loading({ skeleton }: { skeleton?: ReactNode }): JSX.Element {
+  if (skeleton) {
+    return (
+      <>
+        <span role="status" className="sr-only">
+          Loading
+        </span>
+        {skeleton}
+      </>
+    )
+  }
+  return (
+    <Centered>
+      <Loader2 className="h-5 w-5 animate-spin text-[var(--cat-ink-3)]" />
+      <p className="text-[13px] text-[var(--cat-ink-3)]">Loading…</p>
+    </Centered>
   )
 }
 
@@ -29,16 +51,10 @@ export function DataState({
   isEmpty,
   emptyTitle = 'No data yet',
   emptyHint = 'Run an analysis for this project to populate this page.',
+  skeleton,
   children,
 }: DataStateProps): JSX.Element {
-  if (isLoading) {
-    return (
-      <Centered>
-        <Loader2 className="h-5 w-5 animate-spin text-[var(--cat-ink-3)]" />
-        <p className="text-[13px] text-[var(--cat-ink-3)]">Loading…</p>
-      </Centered>
-    )
-  }
+  if (isLoading) return <Loading skeleton={skeleton} />
   if (isError) {
     return (
       <Centered>

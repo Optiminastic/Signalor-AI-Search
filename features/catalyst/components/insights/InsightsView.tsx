@@ -14,6 +14,7 @@ import {
   type TrendRange,
 } from '@/features/catalyst/components/insights/TrendRangeTabs'
 import { CitedDomainsCard } from '@/features/catalyst/components/monitoring/CitedDomainsCard'
+import { TrendsSkeleton } from '@/features/catalyst/components/skeletons/TrendsSkeleton'
 import { TaskStatCard } from '@/features/catalyst/components/tasks/TaskStatCard'
 import { useActiveProject } from '@/hooks/useActiveProject'
 import { useInsights, type InsightsData } from '@/hooks/useInsights'
@@ -35,7 +36,7 @@ function TrendCard({ data }: { data: InsightsData }): JSX.Element {
   )
 
   return (
-    <Card>
+    <Card draw="mentions">
       {/* The series is `brand_mentioned` per week, not citations — the two are
           deliberately different signals in this product, so the title says so. */}
       <CardHead title="Brand mentions by model" />
@@ -92,6 +93,7 @@ export function InsightsView(): JSX.Element {
       <div className="-mx-3 mt-3 min-h-0 flex-1 overflow-y-auto px-3">
         <DataState
           isLoading={projectLoading || isLoading}
+          skeleton={<TrendsSkeleton />}
           isError={isError}
           isEmpty={!slug || !data}
           emptyTitle="No insight data yet"

@@ -19,7 +19,10 @@ function VolumeRow({
       <div className="min-w-0 flex-1">
         <p className="truncate text-[13px] font-medium text-[var(--cat-ink)]">{label}</p>
         <span className="mt-1 flex h-1 w-full overflow-hidden rounded-full bg-[var(--cat-track)]">
-          <span className="rounded-full" style={{ width: `${width}%`, background: color }} />
+          <span
+            className="cat-fill rounded-full"
+            style={{ width: `${width}%`, background: color }}
+          />
         </span>
       </div>
       <span className="shrink-0 text-[12px] font-semibold text-[var(--cat-ink)] tabular-nums">

@@ -65,6 +65,8 @@ interface AuthShellProps {
   rightPanel?: ReactNode
   /** Full-screen form: no right-hand panel, the form column spans the whole width. */
   wide?: boolean
+  /** Give the form column more room and keep a narrower right-hand panel. */
+  roomy?: boolean
 }
 
 /**
@@ -76,12 +78,15 @@ export function AuthShell({
   contentClassName = '',
   rightPanel,
   wide = false,
+  roomy = false,
 }: AuthShellProps): JSX.Element {
   return (
     <div
       className={cn(
         'min-h-svh w-full bg-[#fafafa] text-[13px] leading-normal lg:grid lg:h-svh lg:overflow-hidden',
-        wide ? 'lg:grid-cols-1' : 'lg:grid-cols-2',
+        !wide && !roomy && 'lg:grid-cols-2',
+        wide && 'lg:grid-cols-1',
+        roomy && !wide && 'lg:grid-cols-[minmax(0,1.75fr)_minmax(0,1fr)]',
       )}
     >
       {/* LEFT — scrolls independently so the right illustration stays fixed. */}
@@ -93,7 +98,7 @@ export function AuthShell({
           </span>
         </Link>
 
-        <div className={cn('flex flex-1 flex-col justify-center', wide ? 'py-3' : 'py-8')}>
+        <div className={cn('flex flex-1 flex-col justify-center', wide || roomy ? 'py-3' : 'py-8')}>
           <div className={cn('relative z-10 mx-auto w-[380px] max-w-full', contentClassName)}>
             {/* Measured frame — the landing hero's annotated-box motif. */}
             <div className="bg-foreground/5 relative p-2">

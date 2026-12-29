@@ -5,7 +5,8 @@
 // (the site is a source) as a stronger signal than a name-drop, and the answer
 // text should not blur them.
 
-export type HighlightKind = 'domain' | 'name'
+/** `rival`: the competitor you are comparing with, by name or website. */
+export type HighlightKind = 'domain' | 'name' | 'rival'
 
 export interface HighlightTerm {
   value: string

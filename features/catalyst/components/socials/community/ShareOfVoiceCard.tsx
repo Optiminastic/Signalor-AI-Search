@@ -12,7 +12,7 @@ interface ShareOfVoiceCardProps {
 export function ShareOfVoiceCard({ voices }: ShareOfVoiceCardProps): JSX.Element {
   const total = voices.reduce((sum, v) => sum + v.threads, 0)
   return (
-    <Card>
+    <Card draw="voices">
       <CardHead title="Share of voice" />
       <p className="mb-1 text-[12px] text-[var(--cat-ink-3)]">
         Threads that name each brand in their title or snippet.

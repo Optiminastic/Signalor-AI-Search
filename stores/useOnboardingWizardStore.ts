@@ -1,53 +1,46 @@
 import { create } from 'zustand'
 import { createJSONStorage, persist } from 'zustand/middleware'
 
-export type WizardStep =
-  | 'company'
-  | 'platform'
-  | 'url'
-  | 'profile'
-  | 'install'
-  | 'prompts'
-  | 'analytics'
-  | 'apps'
-  | 'launch'
+export type WizardStep = 'company' | 'url' | 'profile' | 'prompts' | 'analytics' | 'launch'
 
-export type Platform = 'shopify' | 'wordpress' | 'webflow' | 'framer' | 'nextjs'
+const INDIVIDUAL_STEPS: WizardStep[] = ['company', 'url', 'profile', 'prompts', 'launch']
+const AGENCY_STEPS: WizardStep[] = ['company', 'url', 'profile', 'prompts', 'analytics', 'launch']
 
-export const WIZARD_STEP_ORDER: WizardStep[] = [
-  'company',
-  'platform',
-  'url',
-  'profile',
-  'install',
-  'prompts',
-  'analytics',
-  'apps',
-  'launch',
-]
+/** The steps in order. Google Analytics is asked of agencies only; others connect it in Settings. */
+export function wizardSteps(isAgency: boolean): WizardStep[] {
+  return isAgency ? AGENCY_STEPS : INDIVIDUAL_STEPS
+}
+
+/** Steps removed on 28 Dec 2026 -> where a tab saved on one of them continues. */
+const REMOVED_STEPS: Record<string, WizardStep> = {
+  platform: 'url',
+  install: 'prompts',
+  apps: 'launch',
+}
+
+/** A saved step as one that still exists. */
+export function currentStep(saved: string): WizardStep {
+  return REMOVED_STEPS[saved] ?? (AGENCY_STEPS.find(step => step === saved) || 'company')
+}
 
 interface WizardState {
   step: WizardStep
   companyName: string
-  platform: Platform
   siteUrl: string
   /** The single brand-as-project (backend Organization) created in the url step. */
   orgId: number | null
   prompts: string[]
   /** The website (siteKey) the prompts were written for, so another site's prompts are never reused. */
   promptsFor: string
-  appInstalled: boolean
   analyticsConnected: boolean
 }
 
 interface WizardActions {
   setStep: (step: WizardStep) => void
   setCompanyName: (name: string) => void
-  setPlatform: (platform: Platform) => void
   setSiteUrl: (url: string) => void
   setOrgId: (orgId: number | null) => void
   setPrompts: (prompts: string[]) => void
-  setAppInstalled: (installed: boolean) => void
   setAnalyticsConnected: (connected: boolean) => void
   reset: () => void
 }
@@ -55,12 +48,10 @@ interface WizardActions {
 const initialState: WizardState = {
   step: 'company',
   companyName: '',
-  platform: 'shopify',
   siteUrl: '',
   orgId: null,
   prompts: [],
   promptsFor: '',
-  appInstalled: false,
   analyticsConnected: false,
 }
 
@@ -96,7 +87,6 @@ export const useOnboardingWizardStore = create<WizardState & WizardActions>()(
       ...initialState,
       setStep: step => set({ step }),
       setCompanyName: companyName => set({ companyName }),
-      setPlatform: platform => set({ platform }),
       // A different website makes the earlier prompts wrong: drop them so new ones are written.
       setSiteUrl: siteUrl =>
         set(
@@ -106,7 +96,6 @@ export const useOnboardingWizardStore = create<WizardState & WizardActions>()(
         ),
       setOrgId: orgId => set({ orgId }),
       setPrompts: prompts => set({ prompts, promptsFor: siteKey(get().siteUrl) }),
-      setAppInstalled: appInstalled => set({ appInstalled }),
       setAnalyticsConnected: analyticsConnected => set({ analyticsConnected }),
       reset: () => set(initialState),
     }),
@@ -114,6 +103,10 @@ export const useOnboardingWizardStore = create<WizardState & WizardActions>()(
       name: WIZARD_STORAGE_KEY,
       storage: createJSONStorage(() => sessionStorage),
       skipHydration: true,
+      merge: (saved, state) => {
+        const progress = (saved ?? {}) as Partial<WizardState>
+        return { ...state, ...progress, step: currentStep(progress.step ?? state.step) }
+      },
     },
   ),
 )

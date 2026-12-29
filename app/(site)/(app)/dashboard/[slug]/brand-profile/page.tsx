@@ -1,10 +1,11 @@
-import { BrandProfileView } from '@/features/catalyst/components/brand-profile/BrandProfileView'
-import { CatalystShell } from '@/features/catalyst/components/CatalystShell'
+import { redirect } from 'next/navigation'
 
-export default function BrandProfilePage(): JSX.Element {
-  return (
-    <CatalystShell>
-      <BrandProfileView />
-    </CatalystShell>
-  )
+/** The brand profile moved into Settings → Brands → Profile. */
+export default async function BrandProfilePage({
+  params,
+}: {
+  params: Promise<{ slug: string }>
+}): Promise<never> {
+  const { slug } = await params
+  redirect(`/settings/brands/${slug}`)
 }

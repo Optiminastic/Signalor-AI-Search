@@ -38,24 +38,40 @@ function escapeRegExp(value: string): string {
   return value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
 }
 
-function wordIndex(text: string, term: string): number {
-  if (term.length < 2) return -1
-  const match = new RegExp(
-    `(^|[^\\p{L}\\p{N}])${escapeRegExp(term)}(?=$|[^\\p{L}\\p{N}])`,
-    'iu',
-  ).exec(text)
-  return match ? match.index + match[1].length : -1
+/** Names shorter than this are matched as written: loosening "Cint" would find "c int". */
+const LOOSE_MIN = 6
+const SEPARATOR = "[\\s\\-.&'’]?"
+
+/**
+ * A brand name as answers write it: "Acme Printing Store" and "AcmePrinting-Store" are one name,
+ * so spaces and hyphens between its letters don't matter.
+ */
+function nameSource(name: string): string {
+  const letters = name.match(/[\p{L}\p{N}]/gu) ?? []
+  return letters.length < LOOSE_MIN ? escapeRegExp(name) : letters.join(SEPARATOR)
+}
+
+function sources(brand: TrackedBrand): string[] {
+  const name = brand.name.trim()
+  return [
+    ...(name.length < 2 ? [] : [nameSource(name)]),
+    ...(brand.domain.length < 2 ? [] : [escapeRegExp(brand.domain)]),
+  ]
 }
 
 type Span = [start: number, end: number]
 
-function termSpans(text: string, term: string): Span[] {
-  if (term.length < 2) return []
-  const pattern = new RegExp(`(^|[^\\p{L}\\p{N}])${escapeRegExp(term)}(?=$|[^\\p{L}\\p{N}])`, 'giu')
-  return [...text.matchAll(pattern)].map(m => {
-    const start = (m.index ?? 0) + m[1].length
-    return [start, start + term.length]
-  })
+/** Every whole-word hit of the brand's name or domain, in text order. */
+function brandSpans(text: string, brand: TrackedBrand): Span[] {
+  return sources(brand)
+    .flatMap(source => {
+      const pattern = new RegExp(`(^|[^\\p{L}\\p{N}])(${source})(?=$|[^\\p{L}\\p{N}])`, 'giu')
+      return [...text.matchAll(pattern)].map((m): Span => {
+        const start = (m.index ?? 0) + (m[1] ?? '').length
+        return [start, start + (m[2] ?? '').length]
+      })
+    })
+    .sort((a, b) => a[0] - b[0])
 }
 
 /**
@@ -64,12 +80,9 @@ function termSpans(text: string, term: string): Span[] {
  * overlapping hits are merged before counting.
  */
 export function countMentions(text: string, brand: TrackedBrand): number {
-  const spans = [...termSpans(text, brand.name.trim()), ...termSpans(text, brand.domain)].sort(
-    (a, b) => a[0] - b[0],
-  )
   let count = 0
   let reach = -1
-  for (const [start, end] of spans) {
+  for (const [start, end] of brandSpans(text, brand)) {
     if (start >= reach) count += 1
     reach = Math.max(reach, end)
   }
@@ -78,10 +91,7 @@ export function countMentions(text: string, brand: TrackedBrand): number {
 
 /** Where the answer first names the brand (by name or domain), or -1. */
 export function mentionIndex(text: string, brand: TrackedBrand): number {
-  const hits = [wordIndex(text, brand.name.trim()), wordIndex(text, brand.domain)].filter(
-    i => i >= 0,
-  )
-  return hits.length ? Math.min(...hits) : -1
+  return brandSpans(text, brand)[0]?.[0] ?? -1
 }
 
 function citesDomain(result: PromptEngineResult, domain: string): boolean {

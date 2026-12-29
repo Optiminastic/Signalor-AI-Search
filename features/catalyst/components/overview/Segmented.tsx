@@ -30,7 +30,7 @@ function OptionButton<T extends string | number>({
       role="radio"
       aria-checked={on}
       onClick={onSelect}
-      className={`inline-flex h-7 shrink-0 items-center gap-1.5 rounded-md px-3 text-[12.5px] font-medium transition-colors ${
+      className={`inline-flex h-7 shrink-0 items-center gap-1.5 rounded-md px-3 text-[12.5px] font-medium transition-colors outline-none focus-visible:text-[var(--cat-ink)] focus-visible:underline ${
         on
           ? 'bg-[var(--cat-card)] text-[var(--cat-ink)] shadow-sm ring-1 ring-[var(--cat-border)]'
           : 'text-[var(--cat-ink-3)] hover:text-[var(--cat-ink)]'

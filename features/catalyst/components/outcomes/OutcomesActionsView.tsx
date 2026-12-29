@@ -11,6 +11,7 @@ import { OutcomeSummaryStrip } from '@/features/catalyst/components/outcomes/Out
 import { StepBars } from '@/features/catalyst/components/outcomes/StepBars'
 import { TrackerSetupCard } from '@/features/catalyst/components/outcomes/TrackerSetupCard'
 import { PLAN_CARD } from '@/features/catalyst/components/plan/plan-styles'
+import { OutcomesSkeleton } from '@/features/catalyst/components/skeletons/OutcomesSkeleton'
 import type { SignalAction } from '@/features/catalyst/signals/signals-types'
 import {
   actionProgress,
@@ -49,6 +50,7 @@ export function OutcomesActionsView(): JSX.Element {
       <TrackerSetupCard />
       <DataState
         isLoading={isLoading}
+        skeleton={<OutcomesSkeleton />}
         isError={isError}
         isEmpty={actions.length === 0}
         emptyTitle="No actions yet"

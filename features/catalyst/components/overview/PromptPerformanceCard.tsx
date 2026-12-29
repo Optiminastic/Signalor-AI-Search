@@ -6,6 +6,7 @@ import { DataState } from '@/features/catalyst/components/DataState'
 import { AnswerProgress } from '@/features/catalyst/components/overview/AnswerProgress'
 import { InfoTip } from '@/features/catalyst/components/overview/InfoTip'
 import { PromptList } from '@/features/catalyst/components/overview/PromptList'
+import { PromptsSkeleton } from '@/features/catalyst/components/overview/skeletons/PromptsSkeleton'
 import { engineColor } from '@/features/catalyst/constants'
 import {
   answerBars,
@@ -15,6 +16,7 @@ import {
 } from '@/features/catalyst/overview-prompts'
 import { useBrandPath } from '@/hooks/useBrandPath'
 import type { PromptsView } from '@/hooks/useOverviewData'
+import { useReveal } from '@/hooks/useReveal'
 import { ArrowRight, Crosshair, MessageSquareText } from '@/lib/icons'
 
 const HELP = `Each tracked prompt is checked on every AI engine. Strong: named in ${STRONG_AT}% or more of its answers; partial: named sometimes; not named: never. Position is where you appear, on average, when named.`
@@ -112,14 +114,17 @@ export function PromptPerformanceCard({
   const colorOf = (engine: string): string =>
     engineColor(engine, prompts.data.engines.indexOf(engine))
   const { prompts: list, named, engines } = prompts.data
+  const reveal = useReveal<HTMLElement>('prompts', !prompts.isLoading && list.length > 0)
   return (
     <section
+      {...reveal}
       aria-labelledby="overview-prompts-heading"
       className="flex min-w-0 flex-col gap-3 rounded-2xl border border-[var(--cat-card-border)] bg-[var(--cat-card)] p-5"
     >
       <Heading total={list.length} />
       <DataState
         isLoading={prompts.isLoading}
+        skeleton={<PromptsSkeleton />}
         isError={prompts.isError}
         isEmpty={list.length === 0}
         emptyTitle="No tracked prompts yet"

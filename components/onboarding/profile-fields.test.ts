@@ -8,6 +8,7 @@ import {
   items,
   PROFILE_FIELD_COUNT,
   profileSources,
+  sourcesLabel,
   toSections,
   toValues,
 } from './profile-fields'
@@ -46,7 +47,32 @@ describe('onboarding brand profile fields', () => {
 
   it('splits items and lists the sources', () => {
     expect(items('a, b\nc', true)).toEqual(['a', 'b', 'c'])
-    expect(profileSources(PROFILE)).toEqual(['https://ltm.com', 'https://ltm.com/about'])
+    expect(profileSources(PROFILE).urls).toEqual(['https://ltm.com', 'https://ltm.com/about'])
+  })
+})
+
+describe('sources label', () => {
+  const label = (websitePages: number | null, searchResults: number | null, urls = ['x']) =>
+    sourcesLabel({ urls, websitePages, searchResults })
+
+  it('counts website pages and Google results apart', () => {
+    expect(label(5, 8)).toEqual({
+      text: 'Read 5 website pages and 8 Google results',
+      siteRead: true,
+    })
+    expect(label(1, 0).text).toBe('Read 1 website page')
+  })
+
+  it('says when the website could not be read', () => {
+    expect(label(0, 8)).toEqual({
+      text: "Couldn't read your website. Filled from 8 Google results",
+      siteRead: false,
+    })
+    expect(label(null, null, []).siteRead).toBe(false)
+  })
+
+  it('stays neutral for drafts saved before the counts were kept', () => {
+    expect(label(null, null, ['a', 'b']).text).toBe('Read from 2 sources')
   })
 })
 

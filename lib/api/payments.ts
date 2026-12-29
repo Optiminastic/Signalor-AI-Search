@@ -1,6 +1,6 @@
 import { z } from 'zod'
 
-import { apiGet } from './client'
+import { apiGet, apiGetBlob } from './client'
 
 /**
  * GET /api/payments/usage/ — the account's plan caps and what it has consumed.
@@ -27,6 +27,8 @@ const usageSchema = z.object({
     max_autofixes_per_month: z.number().optional().default(0),
     max_autofixes_per_day: z.number().optional().default(0),
     max_autofix_regens: z.number().optional().default(0),
+    /** Backlink credits the plan adds with every payment; 0 = none. */
+    monthly_credits: z.number().optional().default(0),
   }),
   usage: z.object({
     projects: z.number(),
@@ -71,6 +73,11 @@ const subscriptionSchema = z.object({
     engines: z.array(z.string()),
   }),
   account_type: z.enum(['individual', 'agency']).optional(),
+  /** When a running trial ends and the first charge happens. */
+  trial_ends_at: z.string().nullable().optional(),
+  /** Cancelled: access continues until the period or trial ends. */
+  cancel_at_period_end: z.boolean().optional(),
+  customer_since: z.string().optional(),
 })
 
 export type Subscription = z.infer<typeof subscriptionSchema>
@@ -85,6 +92,8 @@ const invoiceSchema = z.object({
 
 const invoiceListSchema = z.object({
   items: z.array(invoiceSchema),
+  /** Set when the payment provider could not be reached; the list is then not complete. */
+  error: z.string().optional(),
 })
 
 export type Invoice = z.infer<typeof invoiceSchema>
@@ -104,5 +113,12 @@ export async function getSubscriptionStatus(email: string): Promise<Subscription
 /** GET /api/payments/invoices/?email= — past invoices. */
 export async function listInvoices(email: string): Promise<Invoice[]> {
   const data = await apiGet<unknown>('/api/payments/invoices/', { params: { email } })
-  return invoiceListSchema.parse(data).items
+  const list = invoiceListSchema.parse(data)
+  if (list.error) throw new Error('The payment provider could not be reached')
+  return list.items
+}
+
+/** GET /api/payments/invoice/?email=&payment_id= — one invoice as a PDF. */
+export function downloadInvoice(email: string, paymentId: string): Promise<Blob> {
+  return apiGetBlob('/api/payments/invoice/', { params: { email, payment_id: paymentId } })
 }

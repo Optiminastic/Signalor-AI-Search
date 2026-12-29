@@ -4,6 +4,7 @@ import { useMemo } from 'react'
 
 import { AutoFixProvider } from '@/features/catalyst/components/autofix/AutoFixContext'
 import { DataState } from '@/features/catalyst/components/DataState'
+import { ActionsSkeleton } from '@/features/catalyst/components/skeletons/ActionsSkeleton'
 import { TasksToolbar } from '@/features/catalyst/components/tasks/TasksToolbar'
 import { TaskTable } from '@/features/catalyst/components/tasks/TaskTable'
 import { BRAND } from '@/features/catalyst/constants'
@@ -42,6 +43,7 @@ function TaskBoard({ data, isLoading, isError, mut, filter }: TaskBoardProps): J
     <div className="mt-3 flex min-w-0 flex-col gap-3">
       <DataState
         isLoading={isLoading}
+        skeleton={<ActionsSkeleton />}
         isError={isError}
         isEmpty={!data || data.rows.length === 0}
         emptyTitle={EMPTY_COPY[filter].title}

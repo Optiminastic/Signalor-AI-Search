@@ -17,7 +17,7 @@ const ANALYTICS_FEATURES = [
 
 const GA_PROVIDERS = ['ga4', 'google_analytics', 'google-analytics']
 
-/** Step 6: connect Google Analytics (real GA4 OAuth, optional). */
+/** Agencies only: connect Google Analytics (real GA4 OAuth, optional). */
 export function AnalyticsStep(): JSX.Element {
   const { data: session } = useSession()
   const email = session?.user?.email ?? ''
@@ -111,7 +111,7 @@ export function AnalyticsStep(): JSX.Element {
         </button>
         <button
           type="button"
-          onClick={() => setStep('apps')}
+          onClick={() => setStep('launch')}
           className="shadow-input hover:text-foreground flex h-10 flex-1 items-center justify-center rounded-md border border-neutral-200 bg-white text-[13px] font-medium text-neutral-500 transition"
         >
           {connected ? 'Continue' : 'Skip for now'}

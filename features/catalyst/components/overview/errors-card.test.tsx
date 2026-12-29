@@ -18,7 +18,7 @@ describe('ErrorsCard', () => {
     expect(html).toMatch(/Critical<\/dt><dd[^>]*>2</)
     expect(html).toContain('14 pages return 404 Not Found')
     expect(html).toContain('14 broken links · 37 redirects · 1 security')
-    expect(html).toContain('href="/dashboard/acme/visibility?tab=website&amp;view=siteone"')
+    expect(html).toContain('href="/dashboard/acme/actions"')
   })
 
   it('says when there is no crawl yet', () => {

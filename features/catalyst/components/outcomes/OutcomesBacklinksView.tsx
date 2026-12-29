@@ -8,6 +8,7 @@ import { BacklinksTable } from '@/features/catalyst/components/outcomes/Backlink
 import { OutcomesHeader } from '@/features/catalyst/components/outcomes/OutcomesHeader'
 import { OutcomeSummaryStrip } from '@/features/catalyst/components/outcomes/OutcomeSummaryStrip'
 import { PLAN_CARD } from '@/features/catalyst/components/plan/plan-styles'
+import { OutcomesSkeleton } from '@/features/catalyst/components/skeletons/OutcomesSkeleton'
 import { backlinkRows, summarize } from '@/features/catalyst/signals/signals-view-model'
 import { useSignalActions } from '@/hooks/useSignalActions'
 
@@ -30,7 +31,12 @@ export function OutcomesBacklinksView(): JSX.Element {
         subtitle="Every link Signalor placed carries a tag, so each click is credited to the exact backlink"
         isSample={isSample}
       />
-      <DataState isLoading={isLoading} isError={isError} isEmpty={false}>
+      <DataState
+        isLoading={isLoading}
+        skeleton={<OutcomesSkeleton />}
+        isError={isError}
+        isEmpty={false}
+      >
         <OutcomeSummaryStrip summary={summarize(rows)} countLabel="Backlinks placed" />
         <section aria-label="Backlinks" className={PLAN_CARD}>
           {rows.length === 0 ? EMPTY : <BacklinksTable rows={rows} onOpen={setOpenId} />}
