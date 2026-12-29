@@ -4,11 +4,11 @@ import { useParams } from 'next/navigation'
 
 import { TransitionLink } from '@/components/TransitionLink'
 import { DataState } from '@/features/catalyst/components/DataState'
+import { NumberedSection } from '@/features/catalyst/components/tasks/detail/NumberedSection'
+import { TaskAffectedPages } from '@/features/catalyst/components/tasks/detail/TaskAffectedPages'
 import { TaskDescriptionBody } from '@/features/catalyst/components/tasks/detail/TaskDescriptionCard'
 import { TaskDetailHeader } from '@/features/catalyst/components/tasks/detail/TaskDetailHeader'
 import { TaskFixGuideBody } from '@/features/catalyst/components/tasks/detail/TaskFixGuide'
-import { TaskHighlights } from '@/features/catalyst/components/tasks/detail/TaskHighlights'
-import { TaskSection } from '@/features/catalyst/components/tasks/detail/TaskSection'
 import { TaskSidebar } from '@/features/catalyst/components/tasks/detail/TaskSidebar'
 import { TaskStepsBody } from '@/features/catalyst/components/tasks/detail/TaskStepsCard'
 import { useBrandPath } from '@/hooks/useBrandPath'
@@ -30,72 +30,61 @@ function BackToActions(): JSX.Element {
   )
 }
 
-/** In-page nav. Earns its place because the sections are collapsible and long —
- *  it is a table of contents, not decoration. */
-function JumpTo({ targets }: { targets: { id: string; label: string }[] }): JSX.Element {
+/** "13 pages affected", or nothing when the finding names no page. */
+function pagesMeta(count: number): string | undefined {
+  if (count === 0) return undefined
+  return `${count} ${count === 1 ? 'page' : 'pages'} affected`
+}
+
+/** Step 1: what the check found, which pages it is on, and why it matters. */
+function WhatWeFound({ task }: { task: TaskDetail }): JSX.Element {
   return (
-    <p className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[12.5px] text-[var(--cat-ink-3)]">
-      <span>Jump to:</span>
-      {targets.map(t => (
-        <a
-          key={t.id}
-          href={`#${t.id}`}
-          className="text-[var(--cat-ink-2)] hover:text-[var(--cat-ink)]"
-        >
-          {t.label}
-        </a>
-      ))}
-    </p>
+    <NumberedSection
+      step={1}
+      id="found"
+      title="What we found"
+      meta={pagesMeta(task.affectedPages.length)}
+    >
+      <TaskAffectedPages pages={task.affectedPages} />
+      <div className="mt-4 border-t border-[var(--cat-border)] pt-3">
+        <h3 className="mb-1.5 text-[13px] font-semibold text-[var(--cat-ink)]">Why it matters</h3>
+        <TaskDescriptionBody task={task} />
+      </div>
+    </NumberedSection>
+  )
+}
+
+/** Step 2: what to do about it, as the agent's steps or the written guide. */
+function HowToFix({ task }: { task: TaskDetail }): JSX.Element | null {
+  const hasSteps = task.steps.length > 0 || Boolean(task.actionGuide)
+  if (!hasSteps) return null
+  return (
+    <NumberedSection
+      step={2}
+      id="fix"
+      title={task.canAutoFix ? 'Or fix it yourself' : 'How to fix it'}
+    >
+      {task.steps.length > 0 ? (
+        <TaskStepsBody taskId={task.id} steps={task.steps} />
+      ) : (
+        <TaskFixGuideBody guide={task.actionGuide} />
+      )}
+    </NumberedSection>
   )
 }
 
 /**
- * The body: evidence on the left, the agent and state on the right.
+ * The body: the two steps on the left, state and the agent on the right.
  *
- * Structured as an issue page because that is what an action is — one finding,
- * its evidence, and what to do about it. Facts first as a key/value grid you
- * look things up in, then the prose, then the steps. Nothing is boxed inside a
- * box: sections are separated by rules, so the page has one visual weight for
- * content and another for chrome instead of five nested card borders.
+ * Read top to bottom: what we found, then how to fix it. The right rail holds
+ * what changes as you work (status, who, when) and the fix Signalor can do for you.
  */
 function TaskBody({ task, fix }: { task: TaskDetail; fix: TaskAutoFix }): JSX.Element {
-  const hasSteps = task.steps.length > 0 || Boolean(task.actionGuide)
-  // One name per section, used by both the jump link and the heading it lands
-  // on. They had drifted — "How to fix it" in the nav scrolled to a heading
-  // called "Or fix it yourself", so the link appeared to go somewhere else.
-  const fixTitle = task.canAutoFix ? 'Or fix it yourself' : 'How to fix it'
-  const targets = [
-    { id: 'highlights', label: 'Highlights' },
-    { id: 'why', label: 'Why this matters' },
-    ...(hasSteps ? [{ id: 'fix', label: fixTitle }] : []),
-  ]
-
   return (
-    <div className="cat-stagger grid grid-cols-1 items-start gap-x-6 gap-y-4 xl:grid-cols-[minmax(0,1fr)_300px]">
-      {/* The evidence lives on one elevated panel — the issue-page idiom, where
-          the event body is a surface and the page canvas shows around it. Flat
-          hairline sections directly on the dark canvas read as unfinished. */}
-      <div className="cat-card-edge min-w-0 rounded-2xl border border-[var(--cat-card-border)] bg-[var(--cat-card)]">
-        <div className="border-b border-[var(--cat-border)] px-4 py-2.5">
-          <JumpTo targets={targets} />
-        </div>
-        <div className="flex flex-col gap-4 p-4">
-          <TaskSection id="highlights" title="Highlights">
-            <TaskHighlights task={task} />
-          </TaskSection>
-          <TaskSection id="why" title="Why this matters">
-            <TaskDescriptionBody task={task} />
-          </TaskSection>
-          {hasSteps && (
-            <TaskSection id="fix" title={fixTitle}>
-              {task.steps.length > 0 ? (
-                <TaskStepsBody taskId={task.id} steps={task.steps} />
-              ) : (
-                <TaskFixGuideBody guide={task.actionGuide} />
-              )}
-            </TaskSection>
-          )}
-        </div>
+    <div className="cat-stagger grid grid-cols-1 items-start gap-x-6 gap-y-4 xl:grid-cols-[minmax(0,1fr)_320px]">
+      <div className="flex min-w-0 flex-col gap-4">
+        <WhatWeFound task={task} />
+        <HowToFix task={task} />
       </div>
       <TaskSidebar task={task} fix={fix} />
     </div>
@@ -113,7 +102,7 @@ export function TaskDetailView(): JSX.Element {
     <>
       {/* z-20: the cat-rise transform creates a stacking context, so without an
           explicit z-index the header's dropdowns paint under the body cards. */}
-      <div className="cat-rise relative z-20 shrink-0 border-b border-[var(--cat-border)] pb-3.5">
+      <div className="cat-rise relative z-20 shrink-0">
         {task ? <TaskDetailHeader task={task} /> : <BackToActions />}
       </div>
       <div className="-mx-3 mt-4 min-h-0 flex-1 overflow-y-auto px-3">

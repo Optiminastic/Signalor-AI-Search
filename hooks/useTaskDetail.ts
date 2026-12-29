@@ -2,6 +2,7 @@
 
 import { useQuery } from '@tanstack/react-query'
 
+import { plainTaskName } from '@/features/catalyst/task-plain-names'
 import { useActiveProject } from '@/hooks/useActiveProject'
 import { useAgentPlan } from '@/hooks/useAgentPlan'
 import type { AgentAction, AgentPlan } from '@/lib/api/agent'
@@ -77,11 +78,19 @@ interface BuildDetailInput {
   rec: Recommendation | undefined
 }
 
+/** The name shown for a task. The agent's own plan titles are already plain; an
+ *  analyzer rule's title is swapped for its plain name. */
+function detailTitle({ planAction, raw, rec }: Omit<BuildDetailInput, 'id'>): string {
+  if (planAction?.title) return planAction.title
+  const title = raw?.title || rec?.title || ''
+  return plainTaskName(raw?.finding_code, title) || raw?.action_type || 'Untitled task'
+}
+
 function buildDetail({ id, planAction, raw, rec }: BuildDetailInput): TaskDetail | undefined {
   if (!planAction && !raw) return undefined
   return {
     id,
-    title: planAction?.title || raw?.title || rec?.title || raw?.action_type || 'Untitled task',
+    title: detailTitle({ planAction, raw, rec }),
     description: planAction?.description || raw?.description || rec?.description || '',
     status: planAction?.status || raw?.status || 'pending',
     priority: planAction?.priority || rec?.priority || priorityOfPoints(raw?.points_value),

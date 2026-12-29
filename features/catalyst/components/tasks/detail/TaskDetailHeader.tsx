@@ -46,6 +46,30 @@ function capitalize(word: string): string {
 const CHIP =
   'inline-flex h-[26px] items-center gap-1.5 rounded-md border border-[var(--cat-border)] bg-[var(--cat-card)] px-2 text-[11.5px] font-medium text-[var(--cat-ink-2)]'
 
+/** How urgent it is and how long it takes: the two things you weigh before starting.
+ *  An unmeasured effort has no chip at all; a dash reads as broken data. */
+function urgencyChips(task: TaskDetail): JSX.Element[] {
+  const effort = formatEffort(task.effort)
+  const chips = [
+    <span
+      key="priority"
+      className={CHIP}
+      style={{ color: SEVERITY[task.priority], borderColor: SEVERITY[task.priority] }}
+      title="How much this finding is holding your AI visibility back"
+    >
+      {capitalize(task.priority)} priority
+    </span>,
+  ]
+  if (effort !== '—') {
+    chips.push(
+      <span key="effort" className={CHIP} title="Estimated hands-on time to do it yourself">
+        {capitalize(effort)}
+      </span>,
+    )
+  }
+  return chips
+}
+
 /**
  * The action's context as icon chips — the issue-page row that carries
  * IP / browser / OS / environment on Sentry. Same facts as the Highlights
@@ -78,6 +102,7 @@ function TaskChips({ task }: { task: TaskDetail }): JSX.Element | null {
       </span>,
     )
   }
+  chips.push(...urgencyChips(task))
   if (task.canAutoFix) {
     chips.push(
       <span key="autofix" className={`${CHIP} text-[#1e8a5c]`}>
@@ -114,47 +139,6 @@ function Breadcrumb({ task }: { task: TaskDetail }): JSX.Element {
         </span>
       </span>
     </nav>
-  )
-}
-
-/** The two numbers you weigh before starting: how urgent, how much work. */
-function HeaderStats({ task }: { task: TaskDetail }): JSX.Element | null {
-  const effort = formatEffort(task.effort)
-  const stats = [
-    {
-      label: 'Priority',
-      value: capitalize(task.priority),
-      hint: 'How much this finding is holding your AI visibility back',
-    },
-    // formatEffort falls back to a dash placeholder. A dash set at 22px reads as
-    // broken data, not as "unknown", so an unmeasured effort is simply not shown.
-    {
-      label: 'Effort',
-      value: effort === '—' ? '' : capitalize(effort),
-      hint: 'Estimated hands-on time to complete it yourself',
-    },
-  ].filter(stat => stat.value)
-  if (stats.length === 0) return null
-  return (
-    <div className="flex shrink-0 items-start gap-7">
-      {stats.map(stat => (
-        <div key={stat.label} className="text-right">
-          {/* The dotted underline is the universal "there is a definition here"
-              affordance, and there was nothing behind it. Either it explains
-              itself or the underline should go; "15m" in particular says nothing
-              about what it measures. */}
-          <div
-            title={stat.hint}
-            className="cursor-help text-[12.5px] text-[var(--cat-ink-2)] underline decoration-[var(--cat-border)] decoration-dotted underline-offset-4"
-          >
-            {stat.label}
-          </div>
-          <div className="mt-1.5 text-[22px] leading-none font-semibold text-[var(--cat-ink)]">
-            {stat.value}
-          </div>
-        </div>
-      ))}
-    </div>
   )
 }
 
@@ -258,13 +242,10 @@ function Headline({ task }: { task: TaskDetail }): JSX.Element {
  */
 export function TaskDetailHeader({ task }: { task: TaskDetail }): JSX.Element {
   return (
-    <div className="flex flex-col gap-2.5">
+    <div className="cat-card-edge flex flex-col gap-3 rounded-2xl border border-[var(--cat-card-border)] bg-[var(--cat-card)] p-5">
       <Breadcrumb task={task} />
 
-      <div className="flex flex-wrap items-start justify-between gap-x-8 gap-y-3">
-        <Headline task={task} />
-        <HeaderStats task={task} />
-      </div>
+      <Headline task={task} />
 
       <TaskChips task={task} />
 
