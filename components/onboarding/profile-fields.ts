@@ -1,11 +1,18 @@
 import type { BrandProfile, BrandProfileSections } from '@/lib/api/brand-profile'
 
 import { toMarket } from './markets'
+import {
+  fromProductRows,
+  parseProductRows,
+  serializeProductRows,
+  toProductRows,
+} from './product-rows'
 
 /** The brand profile as the onboarding form edits it: plain text per field. */
 export interface ProfileValues {
   summary: string
   category: string
+  /** One line per product with its link, see product-rows.ts. */
   products: string
   buyers: string
   markets: string
@@ -58,7 +65,7 @@ export function toValues(profile: BrandProfile): ProfileValues {
   return {
     summary: text(identity.short_description),
     category: text(positioning.category) || text(identity.industry),
-    products: list(facts.products).join('\n'),
+    products: serializeProductRows(toProductRows(list(facts.products), facts.product_links)),
     buyers: text(audience.primary_segment),
     markets: toMarket(list(audience.target_markets)[0] ?? ''),
     differentiators: list(positioning.differentiators).join('\n'),
@@ -87,7 +94,10 @@ export function toSections(values: ProfileValues, profile: BrandProfile): BrandP
       primary_segment: values.buyers.trim(),
       target_markets: values.markets.trim() ? [values.markets.trim()] : [],
     },
-    canonical_facts: { ...profile.canonical_facts, products: items(values.products) },
+    canonical_facts: {
+      ...profile.canonical_facts,
+      ...fromProductRows(parseProductRows(values.products)),
+    },
     competitors: competitors(values.competitors),
   }
 }

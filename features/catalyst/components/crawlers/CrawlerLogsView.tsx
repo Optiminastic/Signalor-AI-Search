@@ -2,6 +2,7 @@
 
 import { Card } from '@/features/catalyst/components/Card'
 import { CardHead } from '@/features/catalyst/components/CardHead'
+import { AiCitedPagesCard } from '@/features/catalyst/components/crawlers/AiCitedPagesCard'
 import { CrawlerActivityChart } from '@/features/catalyst/components/crawlers/CrawlerActivityChart'
 import {
   TopCrawlersCard,
@@ -77,6 +78,9 @@ export function CrawlerLogsView(): JSX.Element {
       <div className="-mx-3 mt-3 min-h-0 flex-1 overflow-y-auto px-3">
         <div className="cat-stagger mb-2">
           <GeoPillarsCard slug={slug} />
+        </div>
+        <div className="cat-stagger mb-2">
+          <AiCitedPagesCard />
         </div>
         {data && data.raw.total_hits > 0 && <VisitLogs data={data} />}
       </div>

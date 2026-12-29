@@ -5,9 +5,10 @@ import { cn } from '@/lib/utils'
 
 import { CompetitorList } from './competitor-list'
 import { MarketSelect } from './market-select'
+import { ProductList } from './product-list'
 import type { ProfileValues } from './profile-fields'
 
-type FieldKey = Exclude<keyof ProfileValues, 'competitors' | 'markets'>
+type FieldKey = Exclude<keyof ProfileValues, 'competitors' | 'markets' | 'products'>
 
 interface FieldSpec {
   key: FieldKey
@@ -28,8 +29,13 @@ const FIELDS: FieldSpec[] = [
   },
   { key: 'category', label: 'Category', hint: 'For example "IT services and consulting".' },
   { key: 'buyers', label: 'Who buys', hint: 'For example "CIOs at large banks".' },
-  { key: 'products', label: 'Products and services', hint: 'One per line.', rows: 3 },
-  { key: 'differentiators', label: 'What sets you apart', hint: 'One per line.', rows: 3 },
+  {
+    key: 'differentiators',
+    label: 'What sets you apart',
+    hint: 'One per line.',
+    rows: 3,
+    wide: true,
+  },
 ]
 
 const TEXTAREA_CLASS = 'h-auto py-2 leading-relaxed resize-none'
@@ -73,7 +79,7 @@ interface ProfileFormProps {
   suggesting?: boolean
 }
 
-/** Editable brand profile: the facts on the left, competitors with their logos on the right. */
+/** Editable brand profile: the facts, competitors with their logos, then products with their links. */
 export function ProfileForm({
   values,
   onChange,
@@ -104,6 +110,13 @@ export function ProfileForm({
           disabled={disabled || suggesting}
           loading={suggesting}
           onChange={competitors => onChange({ ...values, competitors })}
+        />
+      </div>
+      <div className="min-w-0 lg:col-span-5">
+        <ProductList
+          value={values.products}
+          disabled={disabled}
+          onChange={products => onChange({ ...values, products })}
         />
       </div>
     </div>
