@@ -35,7 +35,11 @@ describe('onboarding brand profile fields', () => {
   it('round-trips edits and keeps fields the form does not show', () => {
     const values = { ...toValues(PROFILE), products: 'Cloud\n\n Data ', markets: 'India' }
     const s = toSections(values, PROFILE)
-    expect(s.canonical_facts).toEqual({ products: ['Cloud', 'Data'], country: 'IN' })
+    expect(s.canonical_facts).toEqual({
+      products: ['Cloud', 'Data'],
+      product_links: {},
+      country: 'IN',
+    })
     expect(s.audience?.target_markets).toEqual(['India'])
     expect(s.positioning?.one_liner).toBe('keep me')
     expect(s.identity?.url).toBe('https://ltm.com')
