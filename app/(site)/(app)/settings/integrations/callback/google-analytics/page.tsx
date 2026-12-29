@@ -8,7 +8,7 @@ import { Suspense, useEffect, useRef, useState } from 'react'
 import { CallbackPanel } from '@/features/integrations/components/CallbackPanel'
 import { GAPropertyPicker } from '@/features/integrations/components/GAPropertyPicker'
 import { sendGACallback } from '@/lib/api/integrations'
-import { emailFromState } from '@/lib/oauth-state'
+import { emailFromState, orgIdFromState } from '@/lib/oauth-state'
 import { routes } from '@/lib/routes'
 
 /**
@@ -47,6 +47,8 @@ function GoogleAnalyticsCallback(): JSX.Element {
   // logged into the dashboard as one account and connect GA under another — and a
   // mismatch would point the picker at the wrong org, which has no integration.
   const email = emailFromState(oauthState)
+  // The brand too: without it the picker would list and save for the account's first brand.
+  const orgId = orgIdFromState(oauthState)
 
   const [state, setState] = useState<State>('connecting')
   // React 18 StrictMode double-invokes effects in dev; an OAuth code is
@@ -106,7 +108,7 @@ function GoogleAnalyticsCallback(): JSX.Element {
   if (state === 'choose' && email) {
     return (
       <CallbackPanel title="Choose a GA4 property">
-        <GAPropertyPicker email={email} onDone={() => setState('done')} />
+        <GAPropertyPicker email={email} orgId={orgId} onDone={() => setState('done')} />
       </CallbackPanel>
     )
   }

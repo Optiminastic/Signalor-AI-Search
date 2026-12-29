@@ -62,7 +62,7 @@ export default function SchemaValidatorLayout({ children }: { children: React.Re
         id="ld-schema-validator-breadcrumb"
         data={breadcrumbJsonLd([
           { name: 'Home', path: '/' },
-          { name: 'Free Tools', path: '/tools/schema-validator' },
+          { name: 'Free Tools', path: '/tools' },
           { name: 'Schema Validator', path: '/tools/schema-validator' },
         ])}
       />

@@ -6,6 +6,7 @@ import { BufferRow } from '@/features/catalyst/components/agent-page/tools/Buffe
 import { FinderRow } from '@/features/catalyst/components/agent-page/tools/FinderRow'
 import { GmailRow } from '@/features/catalyst/components/agent-page/tools/GmailRow'
 import { KeywordToolsGroup } from '@/features/catalyst/components/agent-page/tools/KeywordToolsGroup'
+import { MoreAppsGroup } from '@/features/catalyst/components/agent-page/tools/MoreAppsGroup'
 import { useContactFinders, type ContactFinders } from '@/hooks/useContactFinders'
 
 interface ConnectToolsPanelProps {
@@ -44,7 +45,7 @@ function FinderList({ tools, showKeyForms }: FinderListProps): JSX.Element {
 /**
  * Every tool the agent can use on the brand's behalf, in one place: Gmail for
  * sending, contact finders (Hunter, Apollo) for outreach, keyword data (built in,
- * Search Console, Semrush, Ahrefs), and Buffer for social posts.
+ * Search Console, Semrush, Ahrefs), Buffer for social posts, and more apps it can read from.
  */
 export function ConnectToolsPanel({ orgSlug }: ConnectToolsPanelProps): JSX.Element {
   const tools = useContactFinders(orgSlug)
@@ -77,6 +78,7 @@ export function ConnectToolsPanel({ orgSlug }: ConnectToolsPanelProps): JSX.Elem
       <ul className="-mx-2.5 flex flex-col gap-0.5">
         <BufferRow orgSlug={orgSlug} />
       </ul>
+      <MoreAppsGroup orgSlug={orgSlug} />
     </div>
   )
 }

@@ -1,15 +1,22 @@
 'use client'
 
 import { useQueryClient } from '@tanstack/react-query'
+import { KeyRound } from 'lucide-react'
 import { useState } from 'react'
 
+import {
+  ConnectOption,
+  ConnectSheet,
+} from '@/features/catalyst/components/integrations/ConnectSheet'
 import { PrimaryButton } from '@/features/catalyst/components/PrimaryButton'
 import { ApiError } from '@/lib/api/client'
 import { connectShopifyCustomApp, getShopifyAuthUrl } from '@/lib/api/integrations'
 import { useSession } from '@/lib/auth-client'
-import { ExternalLink, Loader2, X } from '@/lib/icons'
+import { ExternalLink, Loader2 } from '@/lib/icons'
 
 interface ShopifyConnectModalProps {
+  /** The brand the store is connected to. */
+  orgId?: number
   onClose: () => void
 }
 
@@ -48,27 +55,6 @@ function Field({
   )
 }
 
-function ModalHeader({ onClose }: { onClose: () => void }): JSX.Element {
-  return (
-    <div className="flex items-start justify-between">
-      <div>
-        <h2 className="text-[16px] font-semibold text-[var(--cat-ink)]">Connect Shopify</h2>
-        <p className="mt-0.5 text-[12px] text-[var(--cat-ink-3)]">
-          Install the app on your store to auto-fix SEO/GEO issues and sync your catalog.
-        </p>
-      </div>
-      <button
-        type="button"
-        onClick={onClose}
-        aria-label="Close"
-        className="grid h-7 w-7 place-items-center rounded-md text-[var(--cat-ink-3)] transition-colors hover:bg-[var(--cat-hover)] hover:text-[var(--cat-ink)]"
-      >
-        <X size={16} />
-      </button>
-    </div>
-  )
-}
-
 interface ConnectState {
   shop: string
   setShop: (v: string) => void
@@ -87,13 +73,20 @@ interface Setters {
   setError: (v: string) => void
 }
 
+interface InstallTarget {
+  email: string
+  shop: string
+  orgId?: number
+}
+
 /** Redirect to Shopify's OAuth consent screen; the backend callback returns. */
-async function runInstall(email: string, shop: string, set: Setters): Promise<void> {
+async function runInstall(target: InstallTarget, set: Setters): Promise<void> {
+  const { email, shop } = target
   if (!email || !shop.trim()) return
   set.setBusy(true)
   set.setError('')
   try {
-    window.location.href = await getShopifyAuthUrl(email, shop)
+    window.location.href = await getShopifyAuthUrl(target)
   } catch (err) {
     set.setError(errorMessage(err, 'Could not start the Shopify install. Try again.'))
     set.setBusy(false)
@@ -101,7 +94,7 @@ async function runInstall(email: string, shop: string, set: Setters): Promise<vo
 }
 
 /** OAuth install (primary) + custom-app token (fallback), kept out of the JSX. */
-function useShopifyConnect(onClose: () => void): ConnectState {
+function useShopifyConnect({ orgId, onClose }: ShopifyConnectModalProps): ConnectState {
   const { data: session } = useSession()
   const email = session?.user?.email ?? ''
   const queryClient = useQueryClient()
@@ -116,7 +109,7 @@ function useShopifyConnect(onClose: () => void): ConnectState {
     setBusy(true)
     setError('')
     try {
-      await connectShopifyCustomApp({ email, shopDomain: shop, accessToken: token })
+      await connectShopifyCustomApp({ email, shopDomain: shop, accessToken: token, orgId })
       await queryClient.invalidateQueries({ queryKey: ['catalyst', 'integrations'] })
       onClose()
     } catch (err) {
@@ -135,7 +128,7 @@ function useShopifyConnect(onClose: () => void): ConnectState {
     error,
     showToken,
     setShowToken,
-    install: () => void runInstall(email, shop, { setBusy, setError }),
+    install: () => void runInstall({ email, shop, orgId }, { setBusy, setError }),
     connectWithToken: () => void connectWithToken(),
   }
 }
@@ -150,12 +143,7 @@ function InstallButton({
   onClick: () => void
 }): JSX.Element {
   return (
-    <PrimaryButton
-      wrapperClassName="w-full"
-      className="w-full justify-center"
-      disabled={disabled}
-      onClick={onClick}
-    >
+    <PrimaryButton wrapperClassName="self-start" disabled={disabled} onClick={onClick}>
       {busy ? (
         <>
           <Loader2 size={14} className="animate-spin" /> Redirecting to Shopify…
@@ -171,7 +159,7 @@ function InstallButton({
 
 function TokenSection({ s }: { s: ConnectState }): JSX.Element {
   return (
-    <div className="mt-3 flex flex-col gap-3 border-t border-[var(--cat-border-soft)] pt-3">
+    <>
       <Field
         label="Admin API access token"
         hint="Shopify Admin → Settings → Apps → Develop apps → your app → API credentials."
@@ -179,52 +167,71 @@ function TokenSection({ s }: { s: ConnectState }): JSX.Element {
         placeholder="shpat_…"
         onChange={s.setToken}
       />
-      <button
-        type="button"
+      <PrimaryButton
+        wrapperClassName="self-start"
         disabled={s.busy || !s.shop.trim() || !s.token.trim()}
         onClick={s.connectWithToken}
-        className="inline-flex h-9 items-center justify-center rounded-md border border-[var(--cat-border)] text-[13px] font-medium text-[var(--cat-ink)] transition-colors hover:bg-[var(--cat-hover)] disabled:opacity-50"
       >
         {s.busy ? 'Connecting…' : 'Connect with token'}
-      </button>
-    </div>
+      </PrimaryButton>
+    </>
+  )
+}
+
+/** The two ways to connect a store, as cards, then what the chosen one needs. */
+function Ways({ s }: { s: ConnectState }): JSX.Element {
+  return (
+    <>
+      <ConnectOption
+        icon={ExternalLink}
+        title="Install the Signalor app"
+        description="Recommended. Approve the app on Shopify and you are sent back here, connected."
+        selected={!s.showToken}
+        onSelect={() => s.setShowToken(false)}
+      />
+      <ConnectOption
+        icon={KeyRound}
+        title="Use an access token"
+        description="For stores that prefer not to install an app. Paste a custom-app Admin API token."
+        selected={s.showToken}
+        onSelect={() => s.setShowToken(true)}
+      />
+    </>
   )
 }
 
 /**
- * Connect Shopify. Primary path is OAuth install (redirect to Shopify's consent
- * screen); a custom-app Admin API token is offered as a fallback for stores that
- * prefer not to install, or where OAuth env isn't configured.
+ * Connect Shopify, in the right-side panel. The store domain first, then one of
+ * two ways: install the app (a redirect to Shopify's consent screen), or paste a
+ * custom-app Admin API token.
  */
-export function ShopifyConnectModal({ onClose }: ShopifyConnectModalProps): JSX.Element {
-  const s = useShopifyConnect(onClose)
+export function ShopifyConnectModal(props: ShopifyConnectModalProps): JSX.Element {
+  const s = useShopifyConnect(props)
   return (
-    <div className="fixed inset-0 z-50 grid place-items-center bg-black/40 p-4">
-      <div className="w-full max-w-md rounded-2xl border border-[var(--cat-border-soft)] bg-[var(--cat-card)] p-5 shadow-xl">
-        <ModalHeader onClose={onClose} />
-        <div className="mt-4 flex flex-col gap-3">
-          <Field
-            label="Store domain"
-            hint="Your permanent *.myshopify.com domain."
-            value={s.shop}
-            placeholder="my-store.myshopify.com"
-            onChange={s.setShop}
-          />
-          <InstallButton busy={s.busy} disabled={s.busy || !s.shop.trim()} onClick={s.install} />
-          {s.error && <p className="text-[12px] text-[#E5484D]">{s.error}</p>}
-          {s.showToken ? (
-            <TokenSection s={s} />
-          ) : (
-            <button
-              type="button"
-              onClick={() => s.setShowToken(true)}
-              className="self-start text-[12px] font-medium text-[var(--cat-ink-3)] underline underline-offset-2 hover:text-[var(--cat-ink)]"
-            >
-              Use a custom-app token instead
-            </button>
-          )}
-        </div>
-      </div>
-    </div>
+    <ConnectSheet
+      title="Connect Shopify"
+      subtitle="Choose how to connect your store. Signalor reads your catalog and applies a fix only when you approve it."
+      logo="/logos/shopify.svg"
+      onClose={props.onClose}
+    >
+      <Field
+        label="Store domain"
+        hint="Your permanent *.myshopify.com domain."
+        value={s.shop}
+        placeholder="my-store.myshopify.com"
+        onChange={s.setShop}
+      />
+      <Ways s={s} />
+      {s.showToken ? (
+        <TokenSection s={s} />
+      ) : (
+        <InstallButton busy={s.busy} disabled={s.busy || !s.shop.trim()} onClick={s.install} />
+      )}
+      {s.error && (
+        <p role="alert" className="text-[12px] text-[#E5484D]">
+          {s.error}
+        </p>
+      )}
+    </ConnectSheet>
   )
 }

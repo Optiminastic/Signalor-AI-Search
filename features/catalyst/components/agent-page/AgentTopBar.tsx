@@ -1,58 +1,56 @@
-import Link from 'next/link'
-import { Suspense } from 'react'
+'use client'
 
-import { SignalorMark } from '@/components/SignalorMark'
-import { AgentChatHistory } from '@/features/catalyst/components/agent-page/AgentChatHistory'
-import { AgentMemoryMenu } from '@/features/catalyst/components/agent-page/AgentMemoryMenu'
-import { TOP_BAR_CHIP } from '@/features/catalyst/components/agent-page/top-bar-styles'
-import { WeeklyReportButton } from '@/features/catalyst/components/agent-page/WeeklyReportButton'
-import type { AgentChatSummary } from '@/lib/api/agent-mode-chat'
-import { ArrowLeft, Plus } from '@/lib/icons'
+import { PanelLeftOpen } from 'lucide-react'
+
+import { useAgentUi } from '@/features/catalyst/components/agent-page/AgentUiContext'
+import { BAR_GROUPS } from '@/features/catalyst/components/agent-page/BoardTabs'
+import { TabMenu } from '@/features/catalyst/components/agent-page/TabMenu'
+import { ThemeToggleButton } from '@/features/catalyst/components/ThemeToggleButton'
+import { useAgentApprovals } from '@/hooks/useAgentApprovals'
+import { useBoardBadges } from '@/hooks/useBoardBadges'
 
 interface AgentTopBarProps {
-  orgSlug: string
-  dashboardHref: string
-  agentHref: string
-  chats: AgentChatSummary[]
-  activeChatId: string | undefined
-  onReplayIntro: () => void
+  /** The sidebar's state: the person's choice, or null while the screen size decides. */
+  sidebarOpen: boolean | null
+  onShowSidebar: () => void
 }
 
-/** Slim header: Agent mode label, weekly report, memory, chat history, new chat and the way back to the site. */
-export function AgentTopBar(props: AgentTopBarProps): JSX.Element {
-  const { orgSlug, dashboardHref, agentHref, chats, activeChatId, onReplayIntro } = props
+/** The button that brings the sidebar back shows whenever the sidebar is away. */
+function showButtonClass(open: boolean | null): string {
+  if (open === null) return 'md:hidden'
+  return open ? 'hidden' : ''
+}
+
+/**
+ * The bar above the main area: the Content and Results pages as two dropdowns, the
+ * light/dark switch on the right and, while the sidebar is away, the button that brings it back.
+ */
+export function AgentTopBar({ sidebarOpen, onShowSidebar }: AgentTopBarProps): JSX.Element {
+  const { orgSlug, tab, setTab, panelOpen } = useAgentUi()
+  const badges = useBoardBadges(orgSlug, useAgentApprovals(orgSlug))
   return (
-    <header className="relative z-30 flex items-center justify-between px-5 py-4">
-      <Link href={agentHref} className="flex items-center gap-2">
-        <SignalorMark className="text-primary-ink h-6 w-6" />
-        <span className="text-[14px] font-semibold text-[var(--cat-ink)]">Agent mode</span>
-      </Link>
-      <div className="flex items-center gap-2">
-        <button
-          type="button"
-          onClick={onReplayIntro}
-          className="hover:text-primary-ink mr-2 text-[12px] text-[var(--cat-ink-3)]"
-        >
-          Replay intro
-        </button>
-        <Suspense fallback={null}>
-          <WeeklyReportButton orgSlug={orgSlug} />
-        </Suspense>
-        <AgentMemoryMenu orgSlug={orgSlug} />
-        <AgentChatHistory
-          chats={chats}
-          activeChatId={activeChatId}
-          chatHref={id => `${agentHref}/${id}`}
+    <div className="flex h-12 shrink-0 items-center gap-2 border-b border-[var(--cat-border)] px-3">
+      <button
+        type="button"
+        onClick={onShowSidebar}
+        aria-label="Show sidebar"
+        title="Show sidebar"
+        className={`grid size-8 place-items-center rounded-md text-[var(--cat-ink-2)] hover:bg-[var(--cat-hover)] hover:text-[var(--cat-ink)] focus-visible:ring-2 focus-visible:ring-[#e04a3d] focus-visible:outline-none ${showButtonClass(sidebarOpen)}`}
+      >
+        <PanelLeftOpen size={17} strokeWidth={1.7} />
+      </button>
+      {BAR_GROUPS.map(group => (
+        <TabMenu
+          key={group.label}
+          group={group}
+          value={panelOpen ? tab : null}
+          badges={badges}
+          onChange={setTab}
         />
-        {activeChatId && (
-          <Link href={agentHref} className={TOP_BAR_CHIP}>
-            <Plus size={15} /> New chat
-          </Link>
-        )}
-        <Link href={dashboardHref} className={TOP_BAR_CHIP}>
-          <ArrowLeft size={15} /> Back to site
-        </Link>
+      ))}
+      <div className="ml-auto">
+        <ThemeToggleButton />
       </div>
-    </header>
+    </div>
   )
 }

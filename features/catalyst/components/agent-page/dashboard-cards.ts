@@ -39,8 +39,3 @@ export function tileChange(tile: DashboardTile): TileChange | null {
   const sign = tile.change > 0 ? '+' : '-'
   return { text: `${sign}${ONE_DECIMAL.format(Math.abs(tile.change))}`, positive: tile.change > 0 }
 }
-
-/** Follow-up keys for the areas a reply read, e.g. `read_dashboard:prompts`. */
-export function cardToolKeys(cards: DashboardCard[]): string[] {
-  return cardsToShow(cards).map(card => `read_dashboard:${card.area}`)
-}

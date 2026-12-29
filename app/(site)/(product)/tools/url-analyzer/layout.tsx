@@ -61,7 +61,7 @@ export default function UrlAnalyzerLayout({ children }: { children: React.ReactN
         id="ld-url-analyzer-breadcrumb"
         data={breadcrumbJsonLd([
           { name: 'Home', path: '/' },
-          { name: 'Free Tools', path: '/tools/url-analyzer' },
+          { name: 'Free Tools', path: '/tools' },
           { name: 'URL Analyzer', path: '/tools/url-analyzer' },
         ])}
       />

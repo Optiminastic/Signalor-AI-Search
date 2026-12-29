@@ -84,7 +84,10 @@ describe('ListingCard', () => {
       />,
     )
     expect(html).toContain('Brand Store')
-    expect(html).toContain('4.6 stars · 12 reviews')
+    expect(html).toContain('4.6')
+    expect(html).toContain('out of 5 stars')
+    expect(html).toContain('>12<')
+    expect(html).toContain('67%')
     expect(html).toContain('href="https://www.google.com/maps?cid=42"')
   })
 })
@@ -97,6 +100,8 @@ describe('ListingForm', () => {
     expect(html).toContain('Logo')
     expect(html).toContain('Cover photo')
     expect(html).toContain('Draft it for me')
+    expect(html).toContain('33%')
+    expect(html).toContain('3 of 9 details filled in')
   })
 
   it('says when photo storage is not switched on', () => {

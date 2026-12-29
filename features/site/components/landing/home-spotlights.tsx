@@ -17,8 +17,6 @@ const ENGINE_LOGOS = [
   { name: 'Gemini', logo: '/logos/gemini.svg' },
   { name: 'Perplexity', logo: '/logos/perplexity.svg' },
   { name: 'Copilot', logo: '/logos/copilot.svg' },
-  { name: 'Grok', logo: '/logos/grok.svg' },
-  { name: 'DeepSeek', logo: '/logos/deepseek.svg' },
   { name: 'Google', logo: '/logos/google.svg' },
 ] as const
 

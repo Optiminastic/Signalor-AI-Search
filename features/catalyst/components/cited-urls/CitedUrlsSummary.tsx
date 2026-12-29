@@ -7,12 +7,12 @@ interface CitedUrlsSummaryProps {
 interface StatProps {
   label: string
   value: number
-  /** Share of all citations, whole percent. */
+  /** Share of all citations, to one decimal like the Overview's citation share. */
   pct?: number
 }
 
 const pct = (part: number, whole: number): number =>
-  whole > 0 ? Math.round((part / whole) * 100) : 0
+  whole > 0 ? Math.round((part / whole) * 1000) / 10 : 0
 
 const pages = (n: number): string => `${n.toLocaleString('en-US')} ${n === 1 ? 'page' : 'pages'}`
 

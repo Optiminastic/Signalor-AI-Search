@@ -20,8 +20,8 @@ describe('campaign facts', () => {
     expect(value(/pillars/i)).toBe('10')
   })
 
-  it('says 4 engines in the hero text and nowhere says 8', () => {
-    expect(HERO_TEXT).toContain('4 AI engines')
+  it('never says 8 engines, in the hero text or anywhere else on the pages', () => {
+    expect(HERO_TEXT).not.toMatch(/\b[0-9]+ AI engines/)
     const everything = JSON.stringify([HERO_TEXT, FACTS, SIGNAL_CARDS, TRY_STEPS])
     expect(everything).not.toMatch(/\b8 AI engines|\beight\b/i)
   })

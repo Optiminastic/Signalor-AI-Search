@@ -176,7 +176,7 @@ export default function CreatorDashboardPage({ params }: { params: Promise<PageP
   }, [code])
 
   return (
-    <MarketingShell>
+    <MarketingShell crumb="Creator invite">
       <section className="px-6 py-12 sm:py-14 lg:px-12">
         {loading ? (
           <div className="flex min-h-[260px] items-center justify-center">

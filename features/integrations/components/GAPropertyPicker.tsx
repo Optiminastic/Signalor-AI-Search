@@ -19,7 +19,7 @@ function PropertyOption({ property, checked, onSelect }: PropertyOptionProps): J
       className={`flex cursor-pointer items-center gap-3 rounded-md border px-3 py-2.5 text-left transition-all ${
         checked
           ? 'border-[#e04a3d] bg-[#e04a3d]/5 shadow-sm'
-          : 'border-neutral-200 hover:border-neutral-300 hover:bg-neutral-50'
+          : 'border-[var(--cat-border)] hover:bg-[var(--cat-hover)]'
       }`}
     >
       <input
@@ -33,18 +33,18 @@ function PropertyOption({ property, checked, onSelect }: PropertyOptionProps): J
       <span
         aria-hidden
         className={`grid h-4 w-4 shrink-0 place-items-center rounded-full border-2 transition-colors ${
-          checked ? 'border-[#e04a3d]' : 'border-neutral-300'
+          checked ? 'border-[#e04a3d]' : 'border-[var(--cat-ink-3)]'
         }`}
       >
         {checked && <span className="h-2 w-2 rounded-full bg-[#e04a3d]" />}
       </span>
       <span className="min-w-0 flex-1">
         <span
-          className={`block truncate text-[13px] font-medium ${checked ? 'text-[#b9382d]' : 'text-neutral-900'}`}
+          className={`block truncate text-[13px] font-medium ${checked ? 'text-primary-ink' : 'text-[var(--cat-ink)]'}`}
         >
           {property.display_name}
         </span>
-        <span className="block truncate text-[12px] text-neutral-500">
+        <span className="block truncate text-[12px] text-[var(--cat-ink-2)]">
           {property.account_name} · {property.property_id}
         </span>
       </span>
@@ -59,7 +59,7 @@ interface NoticeProps {
 }
 
 function Notice({ children, tone = 'muted' }: NoticeProps): JSX.Element {
-  const color = tone === 'error' ? 'text-[#E5484D]' : 'text-neutral-500'
+  const color = tone === 'error' ? 'text-[#E5484D]' : 'text-[var(--cat-ink-2)]'
   return <p className={`text-[13px] ${color}`}>{children}</p>
 }
 
@@ -84,12 +84,14 @@ function PropertyList({ properties, selected, onSelect }: PropertyListProps): JS
           value={filter}
           onChange={e => setFilter(e.target.value)}
           placeholder={`Search ${properties.length} properties…`}
-          className="h-9 rounded-md border border-neutral-200 px-3 text-[13px] text-neutral-900 placeholder:text-neutral-400 focus:border-[#e04a3d] focus:outline-none"
+          className="h-9 rounded-md border border-[var(--cat-border)] bg-transparent px-3 text-[13px] text-[var(--cat-ink)] placeholder:text-[var(--cat-ink-3)] focus:border-[#e04a3d] focus:outline-none"
         />
       )}
       <div className="flex max-h-64 flex-col gap-1.5 overflow-y-auto pr-0.5">
         {shown.length === 0 && (
-          <p className="py-3 text-center text-[12px] text-neutral-400">No properties match.</p>
+          <p className="py-3 text-center text-[12px] text-[var(--cat-ink-3)]">
+            No properties match.
+          </p>
         )}
         {shown.map(p => (
           <PropertyOption
@@ -104,6 +106,13 @@ function PropertyList({ properties, selected, onSelect }: PropertyListProps): JS
   )
 }
 
+interface GAPropertyPickerProps {
+  email: string
+  /** The brand this property is for. Left out, the account's first brand is used. */
+  orgId?: number
+  onDone: () => void
+}
+
 interface UseSelectPropertyResult {
   save: (property: GAProperty | undefined) => Promise<void>
   saving: boolean
@@ -111,7 +120,11 @@ interface UseSelectPropertyResult {
 }
 
 /** Bind the chosen property, then kick off the first sync. */
-function useSelectProperty(email: string, onDone: () => void): UseSelectPropertyResult {
+function useSelectProperty({
+  email,
+  orgId,
+  onDone,
+}: GAPropertyPickerProps): UseSelectPropertyResult {
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState('')
 
@@ -124,11 +137,12 @@ function useSelectProperty(email: string, onDone: () => void): UseSelectProperty
         email,
         propertyId: property.property_id,
         propertyName: property.display_name,
+        orgId,
       })
       // Best-effort: the binding is what matters, and the dashboard auto-syncs
       // stale data on read, so a failed kick-off must not read as a failed
       // connection.
-      await syncGA(email).catch(() => undefined)
+      await syncGA(email, orgId).catch(() => undefined)
       onDone()
     } catch {
       setError('Could not save that property. Please try again.')
@@ -140,30 +154,16 @@ function useSelectProperty(email: string, onDone: () => void): UseSelectProperty
   return { save, saving, error }
 }
 
-interface GAPropertyPickerProps {
-  email: string
-  onDone: () => void
+interface PickerStateProps {
+  isLoading: boolean
+  isError: boolean
 }
 
-/**
- * Choose which GA4 property this brand reads from.
- *
- * Required, not optional: OAuth stores tokens but binds no property, and every
- * downstream GA call fails without one ("No GA4 property selected").
- */
-export function GAPropertyPicker({ email, onDone }: GAPropertyPickerProps): JSX.Element {
-  const [selected, setSelected] = useState('')
-  const { save, saving, error } = useSelectProperty(email, onDone)
-
-  const { data, isLoading, isError } = useQuery({
-    queryKey: ['integrations', 'ga-properties', email],
-    enabled: Boolean(email),
-    queryFn: (): Promise<GAProperty[]> => getGAProperties(email),
-  })
-
+/** What the picker shows before there is a list: loading, a failed load, or no properties. */
+function PickerState({ isLoading, isError }: PickerStateProps): JSX.Element {
   if (isLoading) {
     return (
-      <div className="flex items-center gap-2 text-[13px] text-neutral-500">
+      <div className="flex items-center gap-2 text-[13px] text-[var(--cat-ink-2)]">
         <Loader2 className="h-4 w-4 animate-spin" />
         Loading your GA4 properties…
       </div>
@@ -172,12 +172,32 @@ export function GAPropertyPicker({ email, onDone }: GAPropertyPickerProps): JSX.
   if (isError) {
     return <Notice tone="error">Couldn’t load your GA4 properties. Try reconnecting.</Notice>
   }
-  if (!data || data.length === 0) {
-    return (
-      <Notice>
-        This Google account has no GA4 properties. Create one in Google Analytics, then reconnect.
-      </Notice>
-    )
+  return (
+    <Notice>
+      This Google account has no GA4 properties. Create one in Google Analytics, then reconnect.
+    </Notice>
+  )
+}
+
+/**
+ * Choose which GA4 property this brand reads from.
+ *
+ * Required, not optional: OAuth stores tokens but binds no property, and every
+ * downstream GA call fails without one ("No GA4 property selected").
+ */
+export function GAPropertyPicker(props: GAPropertyPickerProps): JSX.Element {
+  const { email, orgId } = props
+  const [selected, setSelected] = useState('')
+  const { save, saving, error } = useSelectProperty(props)
+
+  const { data, isLoading, isError } = useQuery({
+    queryKey: ['integrations', 'ga-properties', email, orgId ?? 0],
+    enabled: Boolean(email),
+    queryFn: (): Promise<GAProperty[]> => getGAProperties(email, orgId),
+  })
+
+  if (isLoading || isError || !data || data.length === 0) {
+    return <PickerState isLoading={isLoading} isError={isError} />
   }
 
   return (

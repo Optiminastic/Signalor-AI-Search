@@ -163,7 +163,7 @@ export function HomePromptCard(): JSX.Element {
       <p className="border-border text-muted-foreground flex items-center justify-between border-t px-4 py-2.5 text-[10.5px]">
         <span className="flex items-center gap-1.5">
           <span className="bg-success h-1.5 w-1.5 rounded-full" aria-hidden />
-          Re-checked daily across 7 engines
+          Re-checked daily across 4 engines
         </span>
         <span className="text-primary-ink inline-flex items-center gap-1 font-semibold">
           View all

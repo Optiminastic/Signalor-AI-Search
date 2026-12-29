@@ -1,6 +1,7 @@
 import Link from 'next/link'
 
 import { SignalorMark } from '@/components/SignalorMark'
+import { FooterEmail } from '@/features/site/components/footer-email'
 import { HOME_MEDIA } from '@/features/site/components/home/home-media'
 import { HOME_CONTAINER } from '@/features/site/components/home/home-styles'
 import { LoopVideo } from '@/features/site/components/home/LoopVideo'
@@ -22,6 +23,7 @@ function Brand(): JSX.Element {
       <p className="text-muted-foreground mt-3 text-[13.5px] leading-relaxed">
         Score, track and improve how ChatGPT, Claude, Gemini and Perplexity cite your brand.
       </p>
+      <FooterEmail />
       <ul className="mt-5 flex gap-1">
         {SOCIAL_LINKS.map(social => (
           <li key={social.href}>

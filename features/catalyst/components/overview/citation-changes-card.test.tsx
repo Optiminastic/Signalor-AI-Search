@@ -48,7 +48,7 @@ describe('CitationChangesCard', () => {
     const table = renderToStaticMarkup(
       <CitationChangesCard changes={{ rows: typed, hasPrevious: true, ...ready }} />,
     )
-    expect(table).toContain('Forums &amp; Q&amp;A')
+    expect(table).toContain('Community &amp; Q&amp;A Forums')
   })
 
   it('is read-only: a Domain coverage column, no next step and no links', () => {

@@ -1,55 +1,60 @@
-/** A product screenshot from public/, and what it shows. */
-export interface Shot {
-  src: string
-  alt: string
+import type { ComponentType } from 'react'
+
+import { AgentVisual } from '@/features/site/components/campaign/visuals/AgentVisual'
+import { AnswersVisual } from '@/features/site/components/campaign/visuals/AnswersVisual'
+import { FixesVisual } from '@/features/site/components/campaign/visuals/FixesVisual'
+import { PromptsVisual } from '@/features/site/components/campaign/visuals/PromptsVisual'
+import { SetupVisual } from '@/features/site/components/campaign/visuals/SetupVisual'
+import { SourcesVisual } from '@/features/site/components/campaign/visuals/SourcesVisual'
+import { AnswerPreview } from '@/features/site/components/home/AnswerPreview'
+
+/** A piece of the product drawn in code with example data, and what it shows. */
+export interface Visual {
+  Piece: ComponentType
+  label: string
 }
 
 export interface TryStep {
   title: string
   text: string
-  /** A photo from public/home that sits behind the screenshot. */
-  photo: string
-  shot: Shot
+  visual: Visual
 }
 
-/** The hero's product picture. */
-export const TRY_HERO_PHOTO = '/home/agency-roses.jpg'
-export const TRY_HERO_SHOT: Shot = {
-  src: '/hero.png',
-  alt: 'The Signalor overview: AI visibility, share of voice and priority actions',
+/** The Agent answering a visibility question. */
+export const TRY_HERO_VISUAL: Visual = {
+  Piece: AgentVisual,
+  label:
+    'The Signalor agent answering how visible an example brand is in AI search, with a drafted fix to approve',
 }
 
-/** One screenshot per signal card, in the order of SIGNAL_CARDS. */
-export const SIGNAL_SHOTS: readonly Shot[] = [
-  { src: '/PromptTracker.png', alt: 'Signalor prompt tracker listing the questions buyers ask AI' },
+/** The engines named under the /try headline, in this order. */
+export const TRY_HERO_ENGINES = ['ChatGPT', 'Perplexity', 'Claude', 'Gemini'] as const
+
+/** One piece per signal card, in the order of SIGNAL_CARDS. */
+export const SIGNAL_VISUALS: readonly Visual[] = [
   {
-    src: '/PromptSheet.png',
-    alt: 'Signalor answers from several AI engines with the brand highlighted',
+    Piece: PromptsVisual,
+    label: 'The questions buyers ask AI, with how often each names the brand',
   },
-  { src: '/carousel1.png', alt: 'Signalor GEO score and citation analysis for a brand' },
+  { Piece: AnswersVisual, label: 'Which AI engines name the example brand for one question' },
+  { Piece: SourcesVisual, label: 'The sites AI cites most, and whether each mentions the brand' },
 ]
 
 export const TRY_STEPS: readonly TryStep[] = [
   {
-    title: 'Paste your website',
-    text: 'Enter your domain and signalor.ai scans it in about 60 seconds. No account and no card.',
-    photo: '/home/answer-meadow.jpg',
-    shot: { src: '/carousel1.png', alt: 'A Signalor GEO score for a sample brand' },
+    title: 'Create your account and add your website',
+    text: 'Sign up, enter your domain, and signalor.ai starts checking how AI engines answer questions about your market.',
+    visual: { Piece: SetupVisual, label: 'A website being added and the AI engines being asked' },
   },
   {
-    title: 'See what 4 AI engines say about you',
-    text: 'Read the answers from ChatGPT, Perplexity, Claude and Gemini, with your brand highlighted wherever it is named.',
-    photo: '/home/agency-roses.jpg',
-    shot: {
-      src: '/PromptSheet.png',
-      alt: 'Answers from several AI engines, with the brand highlighted',
-    },
+    title: 'See what AI engines say about you',
+    text: 'Read the answers from ChatGPT, Claude, Gemini, Perplexity and more, with your brand highlighted wherever it is named.',
+    visual: { Piece: AnswerPreview, label: 'An AI answer with the example brand highlighted' },
   },
   {
-    title: 'Get the fix list, then sign up to run it',
-    text: 'Your free summary shows the ten GEO pillars and what to fix first. Sign up to re-check every prompt weekly and approve the fixes.',
-    photo: '/home/enterprise-doves.jpg',
-    shot: { src: '/hero.png', alt: 'The Signalor overview with priority actions to approve' },
+    title: 'Get the fix list and approve the fixes',
+    text: 'See the ten GEO pillars and what to fix first. signalor.ai re-checks every prompt weekly and drafts the fixes for you to approve.',
+    visual: { Piece: FixesVisual, label: 'The ten GEO pillar scores and two fixes to approve' },
   },
 ]
 
@@ -57,4 +62,4 @@ export const SIGNALS_HEADING = 'Your buyers ask AI before they ask you'
 export const SIGNALS_TEXT =
   'Every prompt, answer, source and sentiment for your brand, in one place.'
 export const STEPS_EYEBROW = 'How it works'
-export const STEPS_HEADING = 'From your URL to a fix list in three steps'
+export const STEPS_HEADING = 'From sign-up to a fix list in three steps'

@@ -16,11 +16,11 @@ describe('DomainAnalysisCard', () => {
     expect(html).toContain('data-arc="brand"')
     expect(html).toContain('stroke="var(--cat-src-brand)"')
     expect(html).toContain('>149<')
-    expect(html).toContain('Social media')
+    expect(html).toContain('Social Media')
   })
 
   it('lists each category under Type, Sites and Share of citations headers', () => {
-    expect(html).toContain('Blogs &amp; personal sites')
+    expect(html).toContain('Independent Blogs &amp; Listicles')
     for (const header of ['Type', 'Sites', 'Share of citations']) {
       expect(html).toMatch(new RegExp(`<th[^>]*>${header}</th>`))
     }
@@ -28,8 +28,18 @@ describe('DomainAnalysisCard', () => {
   })
 
   it('notes sites still being classified in the header', () => {
-    expect(html).toMatch(/>7<\/span> categories/)
+    expect(html).toMatch(/>9<\/span> categories/)
     expect(html).toMatch(/Classifying (<!-- -->)?1(<!-- -->)? (<!-- -->)?site/)
+  })
+
+  it('says so when the sites come from answers that do not name the brand', () => {
+    const all = renderToStaticMarkup(
+      <DomainAnalysisCard
+        view={{ data: domainAnalysis(DEMO_DOMAINS), fromAllAnswers: true, ...ready }}
+      />,
+    )
+    expect(all).toContain('No AI answer names you yet')
+    expect(html).not.toContain('No AI answer names you yet')
   })
 
   it('shows an empty state before any cited sites', () => {

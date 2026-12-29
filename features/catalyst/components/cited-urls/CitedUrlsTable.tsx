@@ -13,21 +13,27 @@ import { BrandFavicon } from '@/features/catalyst/components/competitors/BrandFa
 import { DraftPageButton } from '@/features/catalyst/components/DraftPageButton'
 import { EngineLogo } from '@/features/catalyst/components/EngineLogo'
 import { ChangeStatusBadge } from '@/features/catalyst/components/overview/ChangeStatusBadge'
+import { DomainTypeLabel } from '@/features/catalyst/components/overview/DomainTypeLabel'
 import { overviewColor } from '@/features/catalyst/constants'
+import type { DomainCategory } from '@/features/catalyst/domain-categories'
 import { topicForCitedPage } from '@/features/catalyst/draft-topics'
 import { engineLabel } from '@/features/catalyst/engine-logos'
+import { typeOf, type DomainTypes } from '@/features/catalyst/overview-citation-changes'
 import { useBrandPath } from '@/hooks/useBrandPath'
 import type { CitedUrl } from '@/lib/api/cited-urls'
 import { ChevronDown, ChevronRight, ExternalLink } from '@/lib/icons'
 
 interface CitedUrlsTableProps {
   rows: CitedUrl[]
+  /** What kind of site each domain is, for those already classified. */
+  types: DomainTypes
   /** False when there is nothing before the period to compare with. */
   compared: boolean
 }
 
 interface RowProps {
   row: CitedUrl
+  type?: DomainCategory
   compared: boolean
 }
 
@@ -50,9 +56,37 @@ function KindChip({ kind }: { kind: CitedUrl['kind'] }): JSX.Element {
   )
 }
 
-/** Logo, the page's title (or path) with whose page it is, and the domain + path. */
-function PageCell({ row }: { row: CitedUrl }): JSX.Element {
+/** The site's type, then the page's address as a link. */
+function AddressLine({ row, type }: Omit<RowProps, 'compared'>): JSX.Element {
   const path = pagePath(row.url)
+  return (
+    <span className="flex min-w-0 flex-wrap items-center gap-x-1.5 text-[11.5px] text-[var(--cat-ink-3)]">
+      {type && (
+        <>
+          <span className="shrink-0">
+            <DomainTypeLabel category={type} />
+          </span>
+          <span aria-hidden>·</span>
+        </>
+      )}
+      <a
+        href={row.url}
+        target="_blank"
+        rel="noopener noreferrer"
+        className="flex min-w-0 items-center gap-1 hover:text-[var(--cat-ink)]"
+      >
+        <span className="truncate">
+          {row.domain}
+          {path === '/' ? '' : path}
+        </span>
+        <ExternalLink size={11} className="shrink-0" aria-hidden />
+      </a>
+    </span>
+  )
+}
+
+/** Logo, the page's title (or path) with whose page it is, then the site's type and address. */
+function PageCell({ row, type }: Omit<RowProps, 'compared'>): JSX.Element {
   return (
     <span className="flex min-w-0 items-center gap-3">
       <BrandFavicon
@@ -63,28 +97,19 @@ function PageCell({ row }: { row: CitedUrl }): JSX.Element {
       />
       <span className="min-w-0">
         <span className="flex min-w-0 items-center gap-2">
-          <span className="truncate font-medium text-[var(--cat-ink)]">{row.title || path}</span>
+          <span className="truncate font-medium text-[var(--cat-ink)]">
+            {row.title || pagePath(row.url)}
+          </span>
           <KindChip kind={row.kind} />
         </span>
-        <a
-          href={row.url}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="flex min-w-0 items-center gap-1 text-[11.5px] text-[var(--cat-ink-3)] hover:text-[var(--cat-ink)]"
-        >
-          <span className="truncate">
-            {row.domain}
-            {path === '/' ? '' : path}
-          </span>
-          <ExternalLink size={11} className="shrink-0" aria-hidden />
-        </a>
+        <AddressLine row={row} type={type} />
       </span>
     </span>
   )
 }
 
 /** Citations in the period, with the previous period's count underneath. */
-function CitationsCell({ row, compared }: RowProps): JSX.Element {
+function CitationsCell({ row, compared }: Omit<RowProps, 'type'>): JSX.Element {
   return (
     <span className="flex flex-col items-end leading-tight tabular-nums">
       <span className="font-semibold text-[var(--cat-ink)]">{row.citations}</span>
@@ -139,7 +164,7 @@ function PromptsRow({ row }: { row: CitedUrl }): JSX.Element {
   )
 }
 
-function Row({ row, compared }: RowProps): JSX.Element {
+function Row({ row, type, compared }: RowProps): JSX.Element {
   const [open, setOpen] = useState(false)
   const Chevron = open ? ChevronDown : ChevronRight
   return (
@@ -157,7 +182,7 @@ function Row({ row, compared }: RowProps): JSX.Element {
           </button>
         </td>
         <td className={`${TD} max-w-0`}>
-          <PageCell row={row} />
+          <PageCell row={row} type={type} />
         </td>
         <td className={`${TD} text-right`}>
           <CitationsCell row={row} compared={compared} />
@@ -165,9 +190,11 @@ function Row({ row, compared }: RowProps): JSX.Element {
         <td className={TD}>
           <EnginesCell engines={row.engines} />
         </td>
-        <td className={TD}>
-          {row.status && <ChangeStatusBadge status={badgeStatus(row.status)} />}
-        </td>
+        {compared && (
+          <td className={TD}>
+            {row.status && <ChangeStatusBadge status={badgeStatus(row.status)} />}
+          </td>
+        )}
         <td className={`${TD} text-right`}>
           <ActionCell row={row} />
         </td>
@@ -178,9 +205,9 @@ function Row({ row, compared }: RowProps): JSX.Element {
 }
 
 /** Cited pages: page, citations then and now, engines, status and the next step. */
-export function CitedUrlsTable({ rows, compared }: CitedUrlsTableProps): JSX.Element {
+export function CitedUrlsTable({ rows, types, compared }: CitedUrlsTableProps): JSX.Element {
   return (
-    <table className="w-full min-w-[830px] table-fixed">
+    <table className={`w-full table-fixed ${compared ? 'min-w-[900px]' : 'min-w-[780px]'}`}>
       <thead>
         <tr>
           <th className={`${TH} w-10`}>
@@ -189,13 +216,13 @@ export function CitedUrlsTable({ rows, compared }: CitedUrlsTableProps): JSX.Ele
           <th className={TH}>Cited page</th>
           <th className={`${TH} w-[90px] text-right`}>Citations</th>
           <th className={`${TH} w-[140px]`}>AI engines</th>
-          <th className={`${TH} w-[120px]`}>{compared ? 'Status' : ''}</th>
+          {compared && <th className={`${TH} w-[120px]`}>Status</th>}
           <th className={`${TH} w-[230px] text-right`}>Next step</th>
         </tr>
       </thead>
       <tbody>
         {rows.map(row => (
-          <Row key={row.url} row={row} compared={compared} />
+          <Row key={row.url} row={row} type={typeOf(types, row.domain)} compared={compared} />
         ))}
       </tbody>
     </table>

@@ -13,8 +13,6 @@ export const ENGINES: readonly Engine[] = [
   { name: 'Perplexity', logo: '/logos/perplexity.svg' },
   { name: 'Copilot', logo: '/logos/copilot.svg' },
   { name: 'Google AI', logo: '/logos/google.svg' },
-  { name: 'Grok', logo: '/logos/grok.svg', invertInDark: true },
-  { name: 'DeepSeek', logo: '/logos/deepseek.svg' },
 ]
 
 /** One engine by name (the sample cards use a few of them). */

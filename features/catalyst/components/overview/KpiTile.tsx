@@ -9,7 +9,7 @@ interface KpiTileProps {
   kpi: Kpi
   /** Where "Connect Google Analytics" goes, for the AI traffic tile. */
   integrationsHref: string
-  /** The page the number is counted from: the footer link and the number both go there. */
+  /** The page the number is counted from: the corner link and the number both go there. */
   source?: { href: string; label: string; cta: string }
 }
 
@@ -76,7 +76,7 @@ function SourcedValue(props: KpiTileProps): JSX.Element {
   const { kpi, source } = props
   if (!source || kpi.state !== 'ready') return <Value {...props} />
   return (
-    // The footer link is the one keyboard and screen-reader stop; the number is a mouse shortcut.
+    // The corner link is the one keyboard and screen-reader stop; the number is a mouse shortcut.
     <Link
       href={source.href}
       tabIndex={-1}
@@ -108,21 +108,23 @@ function Change({ kpi }: { kpi: Kpi }): JSX.Element {
   if (Math.abs(diff) < 0.05) return <span className={muted}>No change {kpi.comparedWith}</span>
   const Icon = diff > 0 ? ArrowUp : ArrowDown
   return (
-    <span className="flex items-center gap-1.5 text-[12.5px]">
+    <span className="flex max-w-full items-center gap-1.5 text-[12.5px] whitespace-nowrap">
       <span
-        className={`grid size-4 place-items-center rounded-[4px] bg-current/10 ${diff > 0 ? UP : DOWN}`}
+        className={`grid size-4 shrink-0 place-items-center rounded-[4px] bg-current/10 ${diff > 0 ? UP : DOWN}`}
       >
         <Icon size={11} strokeWidth={2.6} />
       </span>
       <span className="font-semibold text-[var(--cat-ink)] tabular-nums">
         {formatChange(diff, kpi.changeUnit)}
       </span>
-      <span className="text-[var(--cat-ink-3)]">{kpi.comparedWith}</span>
+      <span className="truncate text-[var(--cat-ink-3)]" title={kpi.comparedWith}>
+        {kpi.comparedWith}
+      </span>
     </span>
   )
 }
 
-/** The visible way to the page the number is counted from, even when there is no number yet. */
+/** The visible way to the page the number is counted from, in the tile's top right corner. */
 function SourceLink({
   kpi,
   source,
@@ -135,7 +137,7 @@ function SourceLink({
       href={source.href}
       title={source.label}
       aria-label={`${kpi.label}: ${source.label}`}
-      className="text-primary-ink ml-auto inline-flex shrink-0 items-center gap-1 rounded-sm text-[12.5px] font-medium hover:underline focus-visible:outline-2 focus-visible:outline-offset-2"
+      className="text-primary-ink ml-auto inline-flex shrink-0 items-center gap-1 rounded-sm text-[12.5px] font-medium whitespace-nowrap hover:underline focus-visible:outline-2 focus-visible:outline-offset-2"
     >
       {source.cta}
       <ArrowRight size={12} strokeWidth={2.4} aria-hidden />
@@ -143,19 +145,12 @@ function SourceLink({
   )
 }
 
-/** The change since the last analysis on the left, the link to the details on the right. */
-function Footer({ kpi, source }: Pick<KpiTileProps, 'kpi' | 'source'>): JSX.Element {
-  // Loading has nothing to explain yet; the traffic tile already carries its own Connect link.
-  const showLink = source && kpi.state !== 'loading' && kpi.state !== 'connect'
-  return (
-    <div className="flex w-full flex-wrap items-center justify-between gap-x-3 gap-y-1">
-      <Change kpi={kpi} />
-      {showLink && <SourceLink kpi={kpi} source={source} />}
-    </div>
-  )
+/** Loading has nothing to explain yet; the traffic tile already carries its own Connect link. */
+function showsSource(kpi: Kpi): boolean {
+  return kpi.state !== 'loading' && kpi.state !== 'connect'
 }
 
-/** One headline number: accent bar, label and info tip; value with % change; the absolute change below. */
+/** One headline number: label, info tip and the link to its details; value with % change; the absolute change below. */
 export function KpiTile({ kpi, integrationsHref, source }: KpiTileProps): JSX.Element {
   return (
     <div className="flex h-full flex-col bg-[var(--cat-card)]">
@@ -163,11 +158,14 @@ export function KpiTile({ kpi, integrationsHref, source }: KpiTileProps): JSX.El
         <div className="flex items-center gap-2">
           <span
             aria-hidden
-            className="h-3.5 w-[3px] rounded-full"
+            className="h-3.5 w-[3px] shrink-0 rounded-full"
             style={{ backgroundColor: kpi.color }}
           />
-          <span className="text-[13px] font-medium text-[var(--cat-ink-2)]">{kpi.label}</span>
+          <span className="truncate text-[13px] font-medium text-[var(--cat-ink-2)]">
+            {kpi.label}
+          </span>
           <InfoTip text={kpi.help} />
+          {source && showsSource(kpi) && <SourceLink kpi={kpi} source={source} />}
         </div>
         <div className="flex min-h-7 items-baseline gap-2">
           <SourcedValue kpi={kpi} integrationsHref={integrationsHref} source={source} />
@@ -178,7 +176,7 @@ export function KpiTile({ kpi, integrationsHref, source }: KpiTileProps): JSX.El
         )}
       </div>
       <div className="mt-auto flex min-h-10 items-center border-t border-[var(--cat-border)] px-4 py-2.5">
-        <Footer kpi={kpi} source={source} />
+        <Change kpi={kpi} />
       </div>
     </div>
   )

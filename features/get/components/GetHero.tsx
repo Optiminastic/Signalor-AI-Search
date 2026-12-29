@@ -1,4 +1,4 @@
-import { GET_HEADLINE_LINES, GET_SIGN_UP_HREF, GET_SUBLINE, GET_TRY_HREF } from '../constants'
+import { GET_HEADLINE_LINES, GET_PRICING_HREF, GET_SIGN_UP_HREF, GET_SUBLINE } from '../constants'
 
 import { GetButton } from './GetButton'
 import { GetHeroVideo } from './GetHeroVideo'
@@ -27,8 +27,8 @@ export function GetHero(): JSX.Element {
             <GetButton href={GET_SIGN_UP_HREF} variant="dark">
               Get signalor.ai
             </GetButton>
-            <GetButton href={GET_TRY_HREF} variant="soft">
-              Try for free
+            <GetButton href={GET_PRICING_HREF} variant="soft">
+              See pricing
             </GetButton>
           </div>
         </div>

@@ -10,6 +10,7 @@ export const FEATURE_PATHS = {
   citationGaps: '/features/citation-gap-analysis',
   searchVolume: '/features/ai-search-volume',
   factCheck: '/features/fact-check',
+  sitemapAudit: '/features/sitemap-audit',
 } as const
 
 const FEATURE_LINKS: Record<keyof typeof FEATURE_PATHS, ExploreLink> = {
@@ -33,12 +34,18 @@ const FEATURE_LINKS: Record<keyof typeof FEATURE_PATHS, ExploreLink> = {
     title: 'Fact check',
     description: 'Find and fix what AI gets wrong about your brand.',
   },
+  sitemapAudit: {
+    href: FEATURE_PATHS.sitemapAudit,
+    title: 'Sitemap audit',
+    description: 'Check that AI engines can find, open and read your pages.',
+  },
 }
 
 /** The other feature pages, for a feature page's Related row (three cards). */
 export function otherFeatures(current: keyof typeof FEATURE_PATHS): ExploreLink[] {
   return (Object.keys(FEATURE_LINKS) as Array<keyof typeof FEATURE_PATHS>)
     .filter(key => key !== current)
+    .slice(0, 3)
     .map(key => FEATURE_LINKS[key])
 }
 

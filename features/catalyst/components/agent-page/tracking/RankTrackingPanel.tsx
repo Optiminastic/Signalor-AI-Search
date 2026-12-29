@@ -2,7 +2,10 @@
 
 import { useState } from 'react'
 
+import { ChartCard } from '@/features/catalyst/components/agent-page/charts/ChartCard'
 import { BrandMentions } from '@/features/catalyst/components/agent-page/tracking/BrandMentions'
+import { SeoOverview } from '@/features/catalyst/components/agent-page/tracking/SeoOverview'
+import { StandingTiles } from '@/features/catalyst/components/agent-page/tracking/StandingTiles'
 import { TrackedKeywords } from '@/features/catalyst/components/agent-page/tracking/TrackedKeywords'
 import {
   colorOf,
@@ -117,6 +120,33 @@ function Legend({ tab, report }: { tab: TrackingTab; report: RankTracking }): JS
   )
 }
 
+/** The weekly lines for every player, or what to expect before the first week. */
+function Trend({ tab, report }: { tab: TrackingTab; report: RankTracking }): JSX.Element {
+  const meta = TABS.find(t => t.id === tab) ?? TABS[0]
+  const weeks = weeksFor(tab, report)
+  if (weeks.length === 0) {
+    return (
+      <>
+        <p className={MUTED}>{meta.explain}</p>
+        <p className={NOTE}>{meta.empty}</p>
+      </>
+    )
+  }
+  return (
+    <ChartCard title="Week by week" note={meta.explain}>
+      <MultiLineChart
+        series={seriesFor(tab, report)}
+        xLabels={weeks}
+        width={CHART_WIDTH}
+        height={CHART_HEIGHT}
+      />
+      <div className="mt-3">
+        <Legend tab={tab} report={report} />
+      </div>
+    </ChartCard>
+  )
+}
+
 function TabBody({
   tab,
   tracking,
@@ -125,24 +155,14 @@ function TabBody({
   tracking: RankTrackingState
 }): JSX.Element {
   const report = tracking.report as RankTracking // TabBody only renders once the report loaded
-  const meta = TABS.find(t => t.id === tab) ?? TABS[0]
-  const weeks = weeksFor(tab, report)
   return (
     <div className="flex flex-col gap-3">
-      <p className={MUTED}>{meta.explain}</p>
-      {weeks.length ? (
-        <>
-          <MultiLineChart
-            series={seriesFor(tab, report)}
-            xLabels={weeks}
-            width={CHART_WIDTH}
-            height={CHART_HEIGHT}
-          />
-          <Legend tab={tab} report={report} />
-        </>
+      {tab === 'seo' ? (
+        <SeoOverview report={report} />
       ) : (
-        <p className={NOTE}>{meta.empty}</p>
+        <StandingTiles tab={tab} report={report} />
       )}
+      <Trend tab={tab} report={report} />
       {tab === 'seo' && report.seo.latest.length > 0 && <SeoTable report={report} />}
       {tab === 'brand' && <BrandMentions report={report} />}
       {tab === 'seo' && (

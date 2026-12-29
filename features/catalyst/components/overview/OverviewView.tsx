@@ -2,7 +2,6 @@
 
 import { useState } from 'react'
 
-import { AnalyticsCard } from '@/features/catalyst/components/overview/AnalyticsCard'
 import { CitationChangesCard } from '@/features/catalyst/components/overview/CitationChangesCard'
 import { DomainAnalysisCard } from '@/features/catalyst/components/overview/DomainAnalysisCard'
 import { EngineVisibilityCard } from '@/features/catalyst/components/overview/EngineVisibilityCard'
@@ -26,8 +25,6 @@ import { useSiteErrors, type SiteErrorsState } from '@/hooks/useSiteErrors'
 import { CalendarDays } from '@/lib/icons'
 
 const DATE = new Intl.DateTimeFormat(undefined, { dateStyle: 'medium' })
-/** Analyses the competitor bar chart needs before it shows; the pillar rings stand in until then. */
-const MIN_CHART_ANALYSES = 7
 
 interface ToolbarProps {
   range: number
@@ -44,7 +41,7 @@ function Toolbar({ range, onRange, kpis, trend, brand }: ToolbarProps): JSX.Elem
         options={[...RANGE_OPTIONS]}
         value={range}
         onChange={onRange}
-        label="Time range shown in the chart"
+        label="Time range for the key numbers"
       />
       <div className="flex items-center gap-3">
         <span className="hidden items-center gap-1.5 text-[12.5px] text-[var(--cat-ink-3)] sm:inline-flex">
@@ -58,8 +55,8 @@ function Toolbar({ range, onRange, kpis, trend, brand }: ToolbarProps): JSX.Elem
   )
 }
 
-/** Holds the chart row's place while the Site Audit loads, so nothing jumps. */
-function ChartRowPlaceholder(): JSX.Element {
+/** Holds the row's place while the Site Audit loads, so nothing jumps. */
+function PillarsRowPlaceholder(): JSX.Element {
   return (
     <div
       aria-hidden
@@ -68,60 +65,34 @@ function ChartRowPlaceholder(): JSX.Element {
   )
 }
 
-interface ChartRowProps {
+interface PillarsRowProps {
+  /** False while the Site Audit loads: a placeholder keeps the row's place. */
+  ready: boolean
   slug: string | undefined
   trend: CompetitorTrend
   errors: SiteErrorsState
   pillars: PillarScore[]
 }
 
-/**
- * The competitor row. With MIN_CHART_ANALYSES analyses or more: the per-analysis chart
- * beside the leaderboard. Before that (too few bars for a trend), three cards: the GEO
- * pillars as rings, the leaderboard, and the site's issues. Runs without pillar scores
- * (made before the Site Audit) keep the chart.
- */
-function ChartRow({ slug, trend, errors, pillars }: ChartRowProps): JSX.Element {
-  const analyses = trend.labels.length
-  if (analyses >= MIN_CHART_ANALYSES || pillars.length === 0) {
-    return (
-      <div className="grid gap-4 xl:grid-cols-[minmax(0,65fr)_minmax(0,35fr)]">
-        <AnalyticsCard trend={trend} />
-        <LeaderboardCard trend={trend} />
-      </div>
-    )
-  }
+/** The GEO pillars as rings, the competitor leaderboard, and the site's issues. */
+function PillarsRow({ ready, slug, trend, errors, pillars }: PillarsRowProps): JSX.Element {
+  if (!ready) return <PillarsRowPlaceholder />
   return (
     <div className="grid gap-4 lg:grid-cols-2 xl:grid-cols-3">
-      <PillarRingsCard
-        pillars={pillars}
-        analysesToChart={MIN_CHART_ANALYSES - analyses}
-        slug={slug}
-      />
+      <PillarRingsCard pillars={pillars} slug={slug} />
       <LeaderboardCard trend={trend} />
       <ErrorsCard state={errors} />
     </div>
   )
 }
 
-/** Site errors sit last, full width, once the chart row no longer holds them. */
-function errorsGoLast(data: ReturnType<typeof useOverviewData>): boolean {
-  const charted = data.trend.labels.length >= MIN_CHART_ANALYSES || data.pillars.length === 0
-  return data.layoutReady && charted
-}
-
-/** The chart row once the Site Audit has loaded; its placeholder until then. */
-function ChartSection({ ready, row }: { ready: boolean; row: ChartRowProps }): JSX.Element {
-  return ready ? <ChartRow {...row} /> : <ChartRowPlaceholder />
-}
-
-/** The Overview: header and toolbar, the five numbers, and the competitor chart. */
+/** The Overview: header and toolbar, the key numbers, the GEO pillars, then the rest. */
 export function OverviewView(): JSX.Element {
   const [range, setRange] = useState<number>(DEFAULT_RANGE_DAYS)
   const { activeOrg, slug } = useActiveProject()
   const data = useOverviewData(range)
   const { kpis, trend, prompts, changes, sentiment, domains, pillars, lastAnalysed, isDemo } = data
-  const siteErrorsState = useSiteErrors()
+  const errors = useSiteErrors()
   const brand = activeOrg?.name ?? 'your brand'
   return (
     <>
@@ -134,10 +105,7 @@ export function OverviewView(): JSX.Element {
         }
       />
       <KpiStrip kpis={kpis} />
-      <ChartSection
-        ready={data.layoutReady}
-        row={{ slug, trend, pillars, errors: siteErrorsState }}
-      />
+      <PillarsRow ready={data.layoutReady} {...{ slug, trend, errors, pillars }} />
       {/* Engine 30% / sentiment 20% / prompts 50% on the widest screens; below that prompts goes full width. */}
       <div className="grid gap-4 xl:grid-cols-2 2xl:grid-cols-[minmax(0,3fr)_minmax(0,2fr)_minmax(0,5fr)]">
         <EngineVisibilityCard trend={trend} />
@@ -151,8 +119,6 @@ export function OverviewView(): JSX.Element {
         <CitationChangesCard changes={changes} />
         <DomainAnalysisCard view={domains} />
       </div>
-      {/* Site errors last, full width, once the chart row no longer holds them. */}
-      {errorsGoLast(data) && <ErrorsCard state={siteErrorsState} />}
     </>
   )
 }

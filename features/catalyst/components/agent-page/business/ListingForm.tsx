@@ -8,7 +8,9 @@ import {
   SECTION_TITLE,
 } from '@/features/catalyst/components/agent-page/approvals/approval-styles'
 import { EditField } from '@/features/catalyst/components/agent-page/approvals/EditField'
+import { draftChecklist } from '@/features/catalyst/components/agent-page/business/business-model'
 import { HoursEditor } from '@/features/catalyst/components/agent-page/business/HoursEditor'
+import { ListingCompleteness } from '@/features/catalyst/components/agent-page/business/ListingCompleteness'
 import { PhotoUploader } from '@/features/catalyst/components/agent-page/business/PhotoUploader'
 import { PrimaryButton } from '@/features/catalyst/components/PrimaryButton'
 import type { BusinessProfile } from '@/hooks/useBusinessProfile'
@@ -150,6 +152,26 @@ function DescriptionField({ draft, update, profile }: DescriptionProps): JSX.Ele
   )
 }
 
+interface SaveRowProps {
+  profile: BusinessProfile
+  onSave: () => void
+}
+
+function SaveRow({ profile, onSave }: SaveRowProps): JSX.Element {
+  return (
+    <div className="flex items-center gap-3">
+      <PrimaryButton type="button" disabled={profile.saving} onClick={onSave}>
+        {profile.saving ? 'Saving…' : 'Save details'}
+      </PrimaryButton>
+      {profile.saved && !profile.saving && (
+        <span role="status" className={MUTED}>
+          Saved
+        </span>
+      )}
+    </div>
+  )
+}
+
 /** The facts and photos for a new Google Business Profile, saved as a draft. */
 export function ListingForm({ profile, report }: ListingFormProps): JSX.Element {
   const [draft, setDraft] = useState<BusinessDraft>(report.draft)
@@ -162,6 +184,16 @@ export function ListingForm({ profile, report }: ListingFormProps): JSX.Element 
   }
   return (
     <div className="flex flex-col gap-6">
+      <ListingCompleteness
+        title="Listing details"
+        note="Fills in as you type; photos count once uploaded"
+        items={draftChecklist({
+          draft,
+          photos: report.photos,
+          photosEnabled: report.photosEnabled,
+        })}
+        missingWord="to add"
+      />
       <BusinessFields draft={draft} update={update} />
       <HoursEditor hours={draft.hours} onChange={hours => update({ hours })} />
       <DescriptionField draft={draft} update={update} profile={profile} />
@@ -170,16 +202,7 @@ export function ListingForm({ profile, report }: ListingFormProps): JSX.Element 
       ) : (
         <p className={MUTED}>Photo uploads aren’t switched on for your account yet.</p>
       )}
-      <div className="flex items-center gap-3">
-        <PrimaryButton type="button" disabled={profile.saving} onClick={save}>
-          {profile.saving ? 'Saving…' : 'Save details'}
-        </PrimaryButton>
-        {profile.saved && !profile.saving && (
-          <span role="status" className={MUTED}>
-            Saved
-          </span>
-        )}
-      </div>
+      <SaveRow profile={profile} onSave={save} />
       {problem && (
         <p role="alert" className="text-[12px] text-[#e04a3d]">
           {problem}

@@ -1,3 +1,6 @@
+'use client'
+
+import { OWNER_ONLY_NOTE, VIEWER_NOTE } from '@/features/catalyst/agent-access'
 import {
   canResolve,
   formatWhen,
@@ -5,6 +8,7 @@ import {
   stateMeta,
   type DecisionNotice,
 } from '@/features/catalyst/agent-approvals'
+import { useAgentAccess } from '@/features/catalyst/components/agent-page/AgentUiContext'
 import { ActionContentView } from '@/features/catalyst/components/agent-page/approvals/ActionContentView'
 import { ActionNotice } from '@/features/catalyst/components/agent-page/approvals/ActionNotice'
 import { ActionStateBadge } from '@/features/catalyst/components/agent-page/approvals/ActionStateBadge'
@@ -76,6 +80,15 @@ function Controls({ props }: { props: ActionReviewViewProps }): JSX.Element {
   const { review, onDecide, onResolve, onEdit } = props
   const action = review.action as AgentActionDetail
   const blocked = Boolean(review.notice) || review.deciding || review.refreshing
+  const access = useAgentAccess()
+  // Deciding on a draft is the owner's alone; everyone else reads it.
+  if (access !== 'owner') {
+    return (
+      <p className={`${MUTED_TEXT} rounded-md border border-[var(--cat-border)] px-3 py-2.5`}>
+        {access === 'viewer' ? VIEWER_NOTE : OWNER_ONLY_NOTE}
+      </p>
+    )
+  }
   if (canResolve(action)) return <ResolveBar disabled={blocked} onResolve={onResolve} />
   return (
     <DraftControls

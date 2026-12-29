@@ -1,6 +1,7 @@
 import Link from 'next/link'
 
 import { SECONDARY_BUTTON } from '@/features/catalyst/components/agent-page/approvals/approval-styles'
+import { ToolText } from '@/features/catalyst/components/agent-page/ToolText'
 import type { IndexingStatus } from '@/lib/api/agent-mode-indexing'
 
 interface IndexingSetupProps {
@@ -24,8 +25,12 @@ export function IndexingSetup({ orgSlug, status }: IndexingSetupProps): JSX.Elem
   const copy = COPY[status]
   return (
     <div className="flex flex-col gap-2 rounded-lg border border-[var(--cat-border)] p-4">
-      <p className="text-[14px] font-semibold text-[var(--cat-ink)]">{copy.title}</p>
-      <p className="text-[12.5px] text-[var(--cat-ink-2)]">{copy.body}</p>
+      <p className="text-[14px] font-semibold text-[var(--cat-ink)]">
+        <ToolText>{copy.title}</ToolText>
+      </p>
+      <p className="text-[12.5px] text-[var(--cat-ink-2)]">
+        <ToolText>{copy.body}</ToolText>
+      </p>
       <Link
         href={`/dashboard/${orgSlug}/integrations`}
         className={`${SECONDARY_BUTTON} self-start`}

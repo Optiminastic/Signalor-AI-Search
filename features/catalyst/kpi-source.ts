@@ -5,7 +5,7 @@ export interface KpiSource {
   path: string
   /** Where the link goes, in plain words (link title and screen-reader name). */
   label: string
-  /** The short link text shown on the tile; it sits beside the change text, so keep it brief. */
+  /** The short link text shown on the tile; it shares the top row with the tile's label, so keep it brief. */
   cta: string
 }
 
@@ -14,33 +14,33 @@ const SOURCES: Record<Kpi['key'], KpiSource> = {
   visibility: {
     path: 'visibility?tab=prompts',
     label: 'See the answers for each prompt',
-    cta: 'See answers',
+    cta: 'Answers',
   },
   // The Competitors leaderboard on the same page lists you and each competitor by share of voice.
   sov: {
     path: '#overview-leaderboard',
     label: 'See share of voice by brand in the Competitors leaderboard',
-    cta: 'See competitors leaderboard',
+    cta: 'Leaderboard',
   },
   citations: {
     path: 'visibility?tab=visibility&view=cited-urls',
     label: 'See the pages AI cites',
-    cta: 'See cited pages',
+    cta: 'Cited pages',
   },
   sentiment: {
     path: 'visibility?tab=prompts',
     label: 'See sentiment for each prompt',
-    cta: 'See prompts',
+    cta: 'Prompts',
   },
   readiness: {
     path: 'visibility?tab=website&view=crawlers',
     label: 'See the AI readiness checks',
-    cta: 'See checks',
+    cta: 'Checks',
   },
   traffic: {
     path: 'visibility?tab=brand&view=analytics',
     label: 'See AI traffic in Analytics',
-    cta: 'See analytics',
+    cta: 'Analytics',
   },
 }
 

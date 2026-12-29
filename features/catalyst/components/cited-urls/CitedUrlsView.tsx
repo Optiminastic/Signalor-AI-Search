@@ -5,18 +5,19 @@ import { useState } from 'react'
 import {
   filterRows,
   kindCounts,
+  searchRows,
   statusCounts,
   type KindFilter,
   type StatusFilter,
 } from '@/features/catalyst/components/cited-urls/cited-urls'
+import { CitedUrlsPages } from '@/features/catalyst/components/cited-urls/CitedUrlsPages'
+import { CitedUrlsSearch } from '@/features/catalyst/components/cited-urls/CitedUrlsSearch'
 import { CitedUrlsSummary } from '@/features/catalyst/components/cited-urls/CitedUrlsSummary'
-import { CitedUrlsTable } from '@/features/catalyst/components/cited-urls/CitedUrlsTable'
-import { CONTROL_CHIP } from '@/features/catalyst/components/control-styles'
 import { DataState } from '@/features/catalyst/components/DataState'
 import { InfoTip } from '@/features/catalyst/components/overview/InfoTip'
 import { Segmented } from '@/features/catalyst/components/overview/Segmented'
 import { useCitedUrls } from '@/hooks/useCitedUrls'
-import type { CitedUrls } from '@/lib/api/cited-urls'
+import type { CitedUrl, CitedUrls } from '@/lib/api/cited-urls'
 
 interface HeaderProps {
   data: CitedUrls | undefined
@@ -25,7 +26,9 @@ interface HeaderProps {
 }
 
 interface FiltersProps {
-  data: CitedUrls
+  /** The pages the counts are over: those matching the search. */
+  rows: CitedUrl[]
+  compared: boolean
   kind: KindFilter
   status: StatusFilter
   onKind: (kind: KindFilter) => void
@@ -36,8 +39,6 @@ const HELP =
   'Every page the AI engines linked to when answering your tracked prompts, compared with the period before. New: not cited before. Lost: cited before, not now.'
 const n = (value: number): string => value.toLocaleString('en-US')
 
-/** Rows shown before "Show all". */
-const FIRST_ROWS = 25
 const PERIODS = [
   { value: 7, label: '7 days' },
   { value: 30, label: '30 days' },
@@ -80,18 +81,18 @@ function Header({ data, days, onDays }: HeaderProps): JSX.Element {
   )
 }
 
-function Filters({ data, kind, status, onKind, onStatus }: FiltersProps): JSX.Element {
-  const kinds = kindCounts(data.urls)
-  const statuses = statusCounts(filterRows(data.urls, kind, 'all'))
+function Filters({ rows, compared, kind, status, onKind, onStatus }: FiltersProps): JSX.Element {
+  const kinds = kindCounts(rows)
+  const statuses = statusCounts(filterRows(rows, kind, 'all'))
   return (
-    <div className="flex flex-wrap items-center gap-2">
+    <>
       <Segmented
         options={KINDS.map(k => ({ ...k, count: kinds[k.value] }))}
         value={kind}
         onChange={onKind}
         label="Whose pages"
       />
-      {data.compared && (
+      {compared && (
         <Segmented
           options={STATUSES.map(s => ({ ...s, count: statuses[s.value] }))}
           value={status}
@@ -99,44 +100,42 @@ function Filters({ data, kind, status, onKind, onStatus }: FiltersProps): JSX.El
           label="Change"
         />
       )}
-    </div>
+    </>
   )
 }
 
-/** The summary, filters and table for one period's data. */
+/** The summary, search, filters and table for one period's data. */
 function Results({ data }: { data: CitedUrls }): JSX.Element {
+  const [query, setQuery] = useState('')
   const [kind, setKind] = useState<KindFilter>('all')
   const [status, setStatus] = useState<StatusFilter>('all')
-  const [showAll, setShowAll] = useState(false)
-  const rows = filterRows(data.urls, kind, status)
+  const found = searchRows(data.urls, query)
   return (
     <>
       <CitedUrlsSummary summary={data.summary} />
-      <Filters data={data} kind={kind} status={status} onKind={setKind} onStatus={setStatus} />
+      <div className="flex flex-wrap items-center gap-2">
+        <Filters
+          rows={found}
+          compared={data.compared}
+          kind={kind}
+          status={status}
+          onKind={setKind}
+          onStatus={setStatus}
+        />
+        <CitedUrlsSearch value={query} onChange={setQuery} />
+      </div>
       {data.total_rows > data.urls.length && (
         <p className="text-[12px] text-[var(--cat-ink-3)]">
-          Listing the {n(data.urls.length)} most cited of {n(data.total_rows)} pages; the filters
-          count these.
+          Listing the {n(data.urls.length)} most cited of {n(data.total_rows)} pages; the search and
+          filters cover these.
         </p>
       )}
-      <div className="overflow-x-auto">
-        <CitedUrlsTable
-          rows={showAll ? rows : rows.slice(0, FIRST_ROWS)}
-          compared={data.compared}
-        />
-      </div>
-      {rows.length === 0 && (
-        <p className="text-[12.5px] text-[var(--cat-ink-3)]">No pages match these filters.</p>
-      )}
-      {rows.length > FIRST_ROWS && (
-        <button
-          type="button"
-          className={`${CONTROL_CHIP} self-center`}
-          onClick={() => setShowAll(v => !v)}
-        >
-          {showAll ? `Show top ${FIRST_ROWS}` : `Show all ${rows.length}`}
-        </button>
-      )}
+      {/* The key starts a new search or filter on page 1. */}
+      <CitedUrlsPages
+        key={`${kind}|${status}|${query}`}
+        rows={filterRows(found, kind, status)}
+        compared={data.compared}
+      />
     </>
   )
 }

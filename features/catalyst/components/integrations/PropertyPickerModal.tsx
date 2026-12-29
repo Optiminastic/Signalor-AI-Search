@@ -1,58 +1,38 @@
 'use client'
 
+import { useQueryClient } from '@tanstack/react-query'
 import { useState } from 'react'
 
+import { ConnectSheet } from '@/features/catalyst/components/integrations/ConnectSheet'
 import { GAPropertyPicker } from '@/features/integrations/components/GAPropertyPicker'
 import { GscSitePicker } from '@/features/integrations/components/GscSitePicker'
-import { CheckCircle2, Loader2, X } from '@/lib/icons'
+import { CheckCircle2, Loader2 } from '@/lib/icons'
 
 /** Which Google provider's property is being chosen. */
 export type PickerProvider = 'google-analytics' | 'search-console'
 
-const COPY: Record<PickerProvider, { title: string; description: string; syncing: string }> = {
+const COPY: Record<
+  PickerProvider,
+  { title: string; description: string; syncing: string; logo: string }
+> = {
   'google-analytics': {
     title: 'Choose a GA4 property',
     description: 'Pick the property this brand reads its traffic from.',
     syncing: 'the analytics cards',
+    logo: '/logos/google-analytics.svg',
   },
   'search-console': {
     title: 'Choose a Search Console property',
     description: 'Pick the property this brand reads its search data from.',
     syncing: 'the Search Console cards',
+    logo: '/logos/search-console.svg',
   },
-}
-
-function ModalHeader({
-  title,
-  description,
-  onClose,
-}: {
-  title: string
-  description: string
-  onClose: () => void
-}): JSX.Element {
-  return (
-    <div className="flex items-start justify-between gap-3">
-      <div className="min-w-0">
-        <h2 className="text-[16px] font-semibold text-[var(--cat-ink)]">{title}</h2>
-        <p className="mt-0.5 text-[12px] text-[var(--cat-ink-3)]">{description}</p>
-      </div>
-      <button
-        type="button"
-        onClick={onClose}
-        aria-label="Close"
-        className="grid h-7 w-7 shrink-0 place-items-center rounded-md text-[var(--cat-ink-3)] transition-colors hover:bg-[var(--cat-hover)] hover:text-[var(--cat-ink)]"
-      >
-        <X size={16} />
-      </button>
-    </div>
-  )
 }
 
 /** Bound and syncing. Stays in the modal so the page behind it never changes. */
 function SavedNote({ syncing, onClose }: { syncing: string; onClose: () => void }): JSX.Element {
   return (
-    <div className="mt-4 flex flex-col items-start gap-2">
+    <div className="flex flex-col items-start gap-2">
       <p className="inline-flex items-center gap-1.5 text-[13px] font-medium text-[#1e8a5c]">
         <CheckCircle2 className="h-4 w-4" />
         Property connected
@@ -78,16 +58,16 @@ function SavedNote({ syncing, onClose }: { syncing: string; onClose: () => void 
 interface PropertyPickerModalProps {
   provider: PickerProvider
   email: string
+  /** The brand on screen: the property is listed with, and saved to, its own sign-in. */
+  orgId?: number
   onClose: () => void
 }
 
 /**
  * Property selection for GA4 and Search Console, on the Integrations page.
  *
- * Both pickers used to be full standalone routes outside the dashboard shell
- * (`/settings/integrations/.../property`), so choosing a property threw the user
- * onto a bare white page with no nav, no brand context and no way back except a
- * "Go to dashboard" button. The step belongs beside the card it configures.
+ * It opens in the same right-side panel as every other connect step, over the
+ * row it configures, so choosing a property never leaves the page.
  *
  * The pickers themselves are unchanged — they already took `email` + `onDone`,
  * so they drop straight in here and stay shared with the OAuth callback route
@@ -96,27 +76,40 @@ interface PropertyPickerModalProps {
 export function PropertyPickerModal({
   provider,
   email,
+  orgId,
   onClose,
 }: PropertyPickerModalProps): JSX.Element {
-  const [saved, setSaved] = useState(false)
+  const [saved, setSavedFlag] = useState(false)
+  const queryClient = useQueryClient()
   const copy = COPY[provider]
+  // The row behind the dialog shows which property is bound: read it again once saved.
+  const setSaved = (value: boolean): void => {
+    setSavedFlag(value)
+    void queryClient.invalidateQueries({ queryKey: ['catalyst', 'integrations'] })
+  }
 
   return (
-    <div className="fixed inset-0 z-50 grid place-items-center bg-black/40 p-4">
-      <div className="w-full max-w-md rounded-2xl border border-[var(--cat-border-soft)] bg-[var(--cat-card)] p-5 shadow-xl">
-        <ModalHeader title={copy.title} description={copy.description} onClose={onClose} />
-        {saved ? (
-          <SavedNote syncing={copy.syncing} onClose={onClose} />
-        ) : (
-          <div className="mt-4">
-            {provider === 'google-analytics' ? (
-              <GAPropertyPicker email={email} onDone={() => setSaved(true)} />
-            ) : (
-              <GscSitePicker email={email} onDone={() => setSaved(true)} />
-            )}
-          </div>
-        )}
-      </div>
-    </div>
+    <ConnectSheet title={copy.title} subtitle={copy.description} logo={copy.logo} onClose={onClose}>
+      {saved ? (
+        <SavedNote syncing={copy.syncing} onClose={onClose} />
+      ) : (
+        <Picker provider={provider} email={email} orgId={orgId} onDone={() => setSaved(true)} />
+      )}
+    </ConnectSheet>
+  )
+}
+
+interface PickerProps {
+  provider: PickerProvider
+  email: string
+  orgId?: number
+  onDone: () => void
+}
+
+function Picker({ provider, ...rest }: PickerProps): JSX.Element {
+  return provider === 'google-analytics' ? (
+    <GAPropertyPicker {...rest} />
+  ) : (
+    <GscSitePicker {...rest} />
   )
 }

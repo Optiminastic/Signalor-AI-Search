@@ -56,7 +56,7 @@ function Row({
 /** The catalogue: one row per site, price in credits, a Buy now button. */
 export function MarketplaceTable({ rows, onOrder }: MarketplaceTableProps): JSX.Element {
   return (
-    <div className="overflow-x-auto">
+    <div className="relative overflow-x-auto">
       <table className="w-full min-w-[720px] border-collapse">
         <thead>
           <tr>

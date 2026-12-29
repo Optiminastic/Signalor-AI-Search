@@ -2,7 +2,6 @@
 
 import { citationChanges, type ChangeRow } from '@/features/catalyst/overview-citation-changes'
 import { useCitations } from '@/hooks/useCitations'
-import type { RunSummary } from '@/lib/api/analyzer'
 
 export interface ChangesView {
   rows: ChangeRow[]
@@ -13,18 +12,15 @@ export interface ChangesView {
 }
 
 /**
- * Cited sources for the analysis shown (`slug`) compared with the one before it: the
- * second completed run when the shown one is the latest completed, else (the shown
- * one is still running) the latest completed.
+ * Cited sources for the analysis shown (`slug`) compared with the one before it. The
+ * backend picks that analysis, so the comparison stays until the next one.
  */
-export function useCitationChanges(slug: string | undefined, runs: RunSummary[]): ChangesView {
-  const current = useCitations(slug)
-  const previousSlug = runs[0]?.slug === slug ? runs[1]?.slug : runs[0]?.slug
-  const previous = useCitations(previousSlug)
+export function useCitationChanges(slug: string | undefined): ChangesView {
+  const { data, isLoading, isError } = useCitations(slug)
   return {
-    rows: current.data ? citationChanges(current.data, previous.data) : [],
-    hasPrevious: Boolean(previous.data),
-    isLoading: current.isLoading || (Boolean(previousSlug) && previous.isLoading),
-    isError: current.isError,
+    rows: data ? citationChanges(data, data.previous) : [],
+    hasPrevious: Boolean(data?.previous),
+    isLoading,
+    isError,
   }
 }

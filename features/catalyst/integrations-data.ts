@@ -4,6 +4,7 @@ export interface Integration {
   slug: string
   name: string
   group: IntegrationGroup
+  /** A logo path, or '' to show the name's initial on the accent colour. */
   logo: string
   description: string
   /** Brand accent used for the logo tint + hover accent line. */
@@ -40,8 +41,16 @@ export const INTEGRATIONS: Integration[] = [
     name: 'WordPress',
     group: 'Platforms',
     logo: '/logos/wordpress.svg',
-    description: 'Install the SignalorAI plugin to apply fixes and serve llms.txt.',
+    description: 'Connect your site with an application password to read posts and apply fixes.',
     accent: '#21759B',
+  },
+  {
+    slug: 'woocommerce',
+    name: 'WooCommerce',
+    group: 'Platforms',
+    logo: '',
+    description: 'Read your store’s products and orders with a read-only API key.',
+    accent: '#7F54B3',
   },
   {
     slug: 'webflow',
@@ -64,20 +73,20 @@ export const INTEGRATIONS: Integration[] = [
   // a per-framework catalog entry. See GithubIntegrationCard.
   // ── Analytics ──────────────────────────────────────────────
   {
-    slug: 'google-analytics',
-    name: 'Google Analytics',
-    group: 'Analytics',
-    logo: '/logos/google-analytics.svg',
-    description: 'Track AI-referral traffic from ChatGPT, Perplexity and more.',
-    accent: '#E8710A',
-  },
-  {
     slug: 'search-console',
     name: 'Search Console',
     group: 'Analytics',
     logo: '/logos/search-console.svg',
     description: 'Monitor indexing, impressions and search performance.',
     accent: '#458CF5',
+  },
+  {
+    slug: 'google-analytics',
+    name: 'Google Analytics',
+    group: 'Analytics',
+    logo: '/logos/google-analytics.svg',
+    description: 'Track AI-referral traffic from ChatGPT, Perplexity and more.',
+    accent: '#E8710A',
   },
   // ── Automation & alerts ────────────────────────────────────
   // Slack is NOT a catalog entry. It connects through the dedicated OAuth

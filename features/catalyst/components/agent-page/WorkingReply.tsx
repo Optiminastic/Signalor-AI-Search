@@ -1,35 +1,48 @@
-import { usedTools, workingOn } from '@/features/catalyst/components/agent-page/reply-meta'
+import { Steps, StepsContent, StepsTrigger } from '@/components/prompt-kit/steps'
+import { TextShimmer } from '@/components/prompt-kit/text-shimmer'
+import { workingOn, workSteps } from '@/features/catalyst/components/agent-page/reply-meta'
+import {
+  CONTENT,
+  KIT_COLOURS,
+  NO_BAR,
+  ToolStack,
+  TRIGGER,
+} from '@/features/catalyst/components/agent-page/ReplyHeader'
+import { ReplySteps } from '@/features/catalyst/components/agent-page/ReplySteps'
 import type { AgentChatMessage } from '@/lib/api/agent-mode-chat'
-import { DraftingCompass } from '@/lib/icons'
-
-const META_ROW = 'flex min-w-0 items-center gap-2 text-[12.5px] text-[var(--cat-ink-3)]'
 
 interface WorkingReplyProps {
   message: AgentChatMessage
 }
 
-/** A reply being written: what the agent is doing right now, updated as each tool runs. */
+/** One sweep of the shimmer, in seconds: quick enough to read as "working". */
+const SHIMMER_SECONDS = 2
+
+/**
+ * A reply being written, as prompt-kit's Steps with a shimmering trigger: that
+ * it is working, and each step listed under it as it finishes.
+ */
 export function WorkingReply({ message }: WorkingReplyProps): JSX.Element {
-  const steps = message.steps
-  return (
-    <div role="status" className="cat-agent-enter flex flex-col gap-1.5">
-      <p className={META_ROW}>
-        {/* One calm dot is the only motion: it says "working" without pulling the eye. */}
-        <span aria-hidden className="grid size-[14px] shrink-0 place-items-center">
-          <span className="cat-agent-pulse bg-primary size-1.5 rounded-full" />
-        </span>
-        <span className="font-medium text-[var(--cat-ink-2)]">
-          {steps.length ? 'Working' : 'Thinking'}
-        </span>
+  const steps = workSteps(message.steps)
+  const now = <TextShimmer duration={SHIMMER_SECONDS}>{workingOn(steps)}</TextShimmer>
+  if (steps.length === 0) {
+    return (
+      <p role="status" className={`cat-agent-enter text-[13px] ${KIT_COLOURS}`}>
+        {now}
       </p>
-      {steps.length > 0 && (
-        <p className={META_ROW}>
-          <DraftingCompass size={14} strokeWidth={1.8} aria-hidden className="shrink-0" />
-          <span className="truncate">
-            {usedTools(steps.length, message.stats)} · {workingOn(steps)}
-          </span>
-        </p>
-      )}
+    )
+  }
+  return (
+    <div role="status" className="cat-agent-enter">
+      <Steps defaultOpen className={KIT_COLOURS}>
+        <StepsTrigger className={TRIGGER}>
+          <ToolStack steps={steps} />
+          {now}
+        </StepsTrigger>
+        <StepsContent bar={NO_BAR} className={CONTENT}>
+          <ReplySteps steps={steps} />
+        </StepsContent>
+      </Steps>
     </div>
   )
 }

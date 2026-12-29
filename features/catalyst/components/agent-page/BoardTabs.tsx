@@ -1,22 +1,31 @@
+'use client'
+
+import { ChevronDown } from 'lucide-react'
+import { useState, type KeyboardEvent } from 'react'
+
+import { YELLOW } from '@/features/catalyst/constants'
 import {
-  Activity,
-  Building2,
-  CircleCheck,
+  BarChart3,
+  Blocks,
+  Bookmark,
+  CalendarDays,
+  CheckCircle2,
   FileText,
+  Gauge,
   Globe,
+  LayoutGrid,
+  Lightbulb,
+  MapPin,
   MessageSquareText,
   MessagesSquare,
   PenLine,
   Play,
-  Search,
-  TrendingUp,
+  Zap,
   type LucideIcon,
-} from 'lucide-react'
-import type { KeyboardEvent } from 'react'
-
-import { YELLOW } from '@/features/catalyst/constants'
+} from '@/lib/icons'
 
 export type BoardTab =
+  | 'overview'
   | 'activity'
   | 'articles'
   | 'guest'
@@ -28,6 +37,10 @@ export type BoardTab =
   | 'indexing'
   | 'tracking'
   | 'runs'
+  | 'brain'
+  | 'memory'
+  | 'report'
+  | 'integrations'
 
 export interface BoardBadges {
   awaiting: number
@@ -43,13 +56,15 @@ export interface BoardBadges {
 }
 
 interface BoardTabsProps {
-  value: BoardTab
+  /** The open tab; null while the chat is showing, so no tab is marked. */
+  value: BoardTab | null
   onChange: (tab: BoardTab) => void
   /** Drafts awaiting the owner, whether any send has an unknown outcome, and article drafts waiting. */
   badges: BoardBadges
 }
 
 const TABS: { id: BoardTab; label: string; className?: string }[] = [
+  { id: 'overview', label: 'Overview' },
   { id: 'activity', label: 'Activity' },
   { id: 'articles', label: 'Articles' },
   { id: 'guest', label: 'Guest posts' },
@@ -58,6 +73,10 @@ const TABS: { id: BoardTab; label: string; className?: string }[] = [
   { id: 'approvals', label: 'Approvals' },
   { id: 'indexing', label: 'Indexing' },
   { id: 'runs', label: 'Runs' },
+  { id: 'brain', label: 'Brain' },
+  { id: 'memory', label: 'Memory' },
+  { id: 'report', label: 'Weekly report' },
+  { id: 'integrations', label: 'Integrations' },
   { id: 'tracking', label: 'Tracking' },
 ]
 
@@ -143,32 +162,62 @@ function moveFocus(event: KeyboardEvent<HTMLDivElement>, onChange: (tab: BoardTa
   onChange(next.dataset.tab as BoardTab)
 }
 
-/** The menu's groups, most important first; a tab not listed here is not shown. */
-const GROUPS: { label: string; tabs: BoardTab[] }[] = [
-  { label: 'Needs you', tabs: ['approvals'] },
-  { label: 'Content', tabs: ['articles', 'guest', 'social', 'business'] },
-  { label: 'Results', tabs: ['prompts', 'indexing', 'tracking', 'keywords'] },
-  { label: 'Agent', tabs: ['activity', 'runs'] },
-]
+export interface TabGroup {
+  label: string | null
+  tabs: BoardTab[]
+  /** Where the group lives: the sidebar's list, or a dropdown in the bar above the page. */
+  place: 'sidebar' | 'bar'
+}
 
-const ICONS: Record<BoardTab, LucideIcon> = {
-  approvals: CircleCheck,
+/**
+ * Every group of pages, most important first; a tab not listed here is not shown.
+ * The first group has no heading: the two pages everyone opens sit at the top.
+ */
+const GROUPS: TabGroup[] = [
+  { label: null, tabs: ['overview', 'approvals'], place: 'sidebar' },
+  { label: 'Content', tabs: ['articles', 'guest', 'social', 'business'], place: 'bar' },
+  { label: 'Results', tabs: ['prompts', 'indexing', 'tracking', 'keywords'], place: 'bar' },
+  {
+    label: 'Agent',
+    tabs: ['activity', 'runs', 'brain', 'memory', 'report', 'integrations'],
+    place: 'sidebar',
+  },
+]
+const SIDEBAR_GROUPS = GROUPS.filter(group => group.place === 'sidebar')
+/** The groups shown as dropdowns in the bar above the page. */
+export const BAR_GROUPS = GROUPS.filter(group => group.place === 'bar')
+
+/** A group's pages that are on show, in the group's own order. */
+export function groupTabs(group: TabGroup): { id: BoardTab; label: string }[] {
+  return group.tabs
+    .filter(id => !HIDDEN_TABS.has(id))
+    .flatMap(id => TABS.filter(tab => tab.id === id))
+}
+
+/** The app's own filled icon set, the same family as the dashboard's sidebar. */
+export const TAB_ICONS: Record<BoardTab, LucideIcon> = {
+  overview: LayoutGrid,
+  approvals: CheckCircle2,
   articles: FileText,
   guest: PenLine,
   social: MessageSquareText,
-  tracking: TrendingUp,
+  business: MapPin,
   prompts: MessagesSquare,
   indexing: Globe,
-  keywords: Search,
-  activity: Activity,
+  tracking: BarChart3,
+  keywords: Gauge,
+  activity: Zap,
   runs: Play,
-  business: Building2,
+  brain: Lightbulb,
+  memory: Bookmark,
+  report: CalendarDays,
+  integrations: Blocks,
 }
 
 // The selected tab is a soft fill with an accent bar on its leading edge. Keyboard focus
 // is an inset ring, so a focused tab never looks like an outlined button.
 const TAB =
-  'relative flex h-8 shrink-0 items-center gap-2 rounded-md px-2.5 text-left text-[13px] whitespace-nowrap transition-colors focus-visible:ring-2 focus-visible:ring-[#e04a3d]/60 focus-visible:outline-none focus-visible:ring-inset md:w-full'
+  'relative flex h-8 shrink-0 items-center gap-2 rounded-md px-2.5 text-left text-[13px] whitespace-nowrap transition-colors focus-visible:ring-2 focus-visible:ring-[#e04a3d]/60 focus-visible:outline-none focus-visible:ring-inset w-full'
 const TAB_ON = 'bg-[var(--cat-hover)] font-semibold text-[var(--cat-ink)]'
 const TAB_OFF = 'text-[var(--cat-ink-2)] hover:bg-[var(--cat-hover)] hover:text-[var(--cat-ink)]'
 
@@ -183,8 +232,22 @@ const WAITING: Partial<Record<BoardTab, { count: CountKey; label: string }>> = {
   business: { count: 'business', label: 'business listing to create' },
 }
 
+/** How many things wait for the owner across a group's pages. */
+export function groupWaiting(group: TabGroup, badges: BoardBadges): number {
+  return groupTabs(group).reduce((sum, tab) => {
+    const waiting = WAITING[tab.id]
+    return sum + (waiting ? badges[waiting.count] : 0)
+  }, 0)
+}
+
 /** The count beside a tab, when that tab has something waiting. */
-function TabCounts({ id, badges }: { id: BoardTab; badges: BoardBadges }): JSX.Element | null {
+export function TabCounts({
+  id,
+  badges,
+}: {
+  id: BoardTab
+  badges: BoardBadges
+}): JSX.Element | null {
   if (id === 'approvals') return <TabBadges badges={badges} />
   const waiting = WAITING[id]
   return waiting ? <CountBadge count={badges[waiting.count]} label={waiting.label} /> : null
@@ -198,7 +261,7 @@ interface TabButtonProps {
 }
 
 function TabButton({ tab, selected, badges, onChange }: TabButtonProps): JSX.Element {
-  const Icon = ICONS[tab.id]
+  const Icon = TAB_ICONS[tab.id]
   return (
     <button
       type="button"
@@ -213,16 +276,12 @@ function TabButton({ tab, selected, badges, onChange }: TabButtonProps): JSX.Ele
       className={`${TAB} ${selected ? TAB_ON : TAB_OFF}`}
     >
       {selected && (
-        <span
-          aria-hidden
-          className="absolute inset-y-1.5 left-0 hidden w-0.5 rounded-full bg-[#e04a3d] md:block"
-        />
+        <span aria-hidden className="absolute inset-y-1.5 left-0 w-0.5 rounded-full bg-[#e04a3d]" />
       )}
       <Icon
-        size={15}
-        strokeWidth={selected ? 2 : 1.8}
+        size={16}
         aria-hidden="true"
-        className={`shrink-0 ${selected ? 'text-primary-ink' : ''}`}
+        className={`shrink-0 ${selected ? 'text-primary-ink' : 'text-[var(--cat-ink-3)]'}`}
       />
       <span className="flex-1">{tab.label}</span>
       <TabCounts id={tab.id} badges={badges} />
@@ -230,36 +289,79 @@ function TabButton({ tab, selected, badges, onChange }: TabButtonProps): JSX.Ele
   )
 }
 
-/** The board's menu: one grouped list with an icon per section, what needs the owner first. */
+interface GroupProps extends Pick<BoardTabsProps, 'value' | 'onChange' | 'badges'> {
+  group: TabGroup
+  open: boolean
+  onToggle: () => void
+}
+
+/** One section of the menu: its heading folds the pages under it away and back. */
+function Group({ group, open, onToggle, value, onChange, badges }: GroupProps): JSX.Element | null {
+  const tabs = groupTabs(group)
+  if (tabs.length === 0) return null
+  return (
+    <div role="presentation" className="flex flex-col gap-0.5">
+      {group.label && (
+        <button
+          type="button"
+          onClick={onToggle}
+          aria-expanded={open}
+          className="flex h-7 w-full items-center justify-between rounded-md px-2.5 text-[12px] text-[var(--cat-ink-3)] hover:text-[var(--cat-ink-2)] focus-visible:ring-2 focus-visible:ring-[#e04a3d]/60 focus-visible:outline-none focus-visible:ring-inset"
+        >
+          {group.label}
+          <ChevronDown
+            size={13}
+            aria-hidden="true"
+            className={`transition-transform duration-150 motion-reduce:transition-none ${open ? '' : '-rotate-90'}`}
+          />
+        </button>
+      )}
+      {open &&
+        tabs.map(tab => (
+          <TabButton
+            key={tab.id}
+            tab={tab}
+            selected={tab.id === value}
+            badges={badges}
+            onChange={onChange}
+          />
+        ))}
+    </div>
+  )
+}
+
+/** A group with no heading cannot be folded; the others are open unless folded. */
+function stays(group: TabGroup, folded: ReadonlySet<string>): boolean {
+  return group.label === null || !folded.has(group.label)
+}
+
+/** The sidebar's pages: what needs the owner first, then the Agent's own; each group folds. Content and Results live in the bar above the page. */
 export function BoardTabs({ value, onChange, badges }: BoardTabsProps): JSX.Element {
+  const [folded, setFolded] = useState<ReadonlySet<string>>(new Set())
+  const toggle = (label: string): void =>
+    setFolded(now => {
+      const next = new Set(now)
+      if (!next.delete(label)) next.add(label)
+      return next
+    })
   return (
     <div
       role="tablist"
-      aria-label="Agent board"
+      aria-label="Workspace"
       aria-orientation="vertical"
       onKeyDown={event => moveFocus(event, onChange)}
-      className="flex gap-1 overflow-x-auto pb-2 [scrollbar-width:none] md:flex-col md:gap-5 md:overflow-visible md:pb-0"
+      className="flex flex-col gap-3"
     >
-      {GROUPS.map(group => {
-        const tabs = TABS.filter(t => group.tabs.includes(t.id) && !HIDDEN_TABS.has(t.id))
-        if (tabs.length === 0) return null
-        return (
-          <div key={group.label} role="presentation" className="flex gap-1 md:flex-col md:gap-0.5">
-            <p className="hidden px-2.5 pb-1.5 text-[10.5px] font-semibold tracking-[0.08em] text-[var(--cat-ink-3)] uppercase md:block">
-              {group.label}
-            </p>
-            {tabs.map(tab => (
-              <TabButton
-                key={tab.id}
-                tab={tab}
-                selected={tab.id === value}
-                badges={badges}
-                onChange={onChange}
-              />
-            ))}
-          </div>
-        )
-      })}
+      {SIDEBAR_GROUPS.map(group => (
+        <Group
+          key={group.label ?? 'top'}
+          group={group}
+          // The group holding the open page never hides it.
+          open={stays(group, folded) || (value !== null && group.tabs.includes(value))}
+          onToggle={() => toggle(group.label ?? '')}
+          {...{ value, onChange, badges }}
+        />
+      ))}
     </div>
   )
 }

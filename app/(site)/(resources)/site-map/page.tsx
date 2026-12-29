@@ -22,6 +22,7 @@ const SITEMAP: SitemapGroup[] = [
     title: 'Platform',
     links: [
       { href: '/ai-visibility', label: 'AI visibility scoring' },
+      { href: '/features/sitemap-audit', label: 'Sitemap audit' },
       { href: '/recommendations', label: 'GEO fix recommendations' },
       { href: '/prompt-tracking', label: 'Prompt tracking' },
       { href: '/integration', label: 'Integrations' },

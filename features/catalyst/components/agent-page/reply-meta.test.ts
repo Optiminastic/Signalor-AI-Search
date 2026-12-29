@@ -4,6 +4,7 @@ import {
   thoughtFor,
   usedTools,
   workingOn,
+  workSteps,
 } from '@/features/catalyst/components/agent-page/reply-meta'
 
 describe('reply meta', () => {
@@ -23,8 +24,13 @@ describe('reply meta', () => {
 
   it('says what the agent is doing right now', () => {
     expect(workingOn([])).toBe('Thinking…')
-    expect(workingOn([{ tool: 'get_plan' }, { tool: 'get_positioning' }])).toBe(
-      'Read the positioning report…',
-    )
+    expect(workingOn([{ tool: 'get_plan' }])).toBe('Working…')
+  })
+})
+
+describe('workSteps', () => {
+  it('leaves out what the owner already sees as a card', () => {
+    const steps = [{ tool: 'get_plan' }, { tool: 'show_shortcut' }, { tool: 'offer_connect' }]
+    expect(workSteps(steps)).toEqual([{ tool: 'get_plan' }])
   })
 })

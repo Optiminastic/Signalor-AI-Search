@@ -38,7 +38,7 @@ export function HomePanel({ title, icon: Icon, link, children }: HomePanelProps)
   return (
     <section className="flex flex-col overflow-hidden rounded-xl border border-[var(--cat-border)] bg-[var(--cat-card)]">
       <header className="flex items-center gap-2 border-b border-[var(--cat-border)] px-4 py-3">
-        <Icon size={15} strokeWidth={1.9} aria-hidden="true" className="text-[var(--cat-ink-2)]" />
+        <Icon size={15} aria-hidden="true" className="text-primary" />
         <h2 className="flex-1 text-[13.5px] font-semibold text-[var(--cat-ink)]">{title}</h2>
         <PanelLink link={link} />
       </header>

@@ -11,8 +11,9 @@ function hrefOf(html: string, label: string): string | undefined {
 describe('GetHero links', () => {
   const html = renderToStaticMarkup(<GetHero />)
 
-  it('sends "Try for free" to the /try page, where signing up comes next', () => {
-    expect(hrefOf(html, 'Try for free')).toBe('/try')
+  it('offers pricing beside sign-up, and no free-score page', () => {
+    expect(hrefOf(html, 'See pricing')).toBe('/pricing')
+    expect(html).not.toContain('href="/try"')
   })
 
   it('still sends "Get signalor.ai" straight to sign up', () => {

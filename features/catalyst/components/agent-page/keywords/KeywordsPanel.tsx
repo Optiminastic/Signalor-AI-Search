@@ -9,6 +9,7 @@ import {
   GapList,
   QueryList,
 } from '@/features/catalyst/components/agent-page/keywords/KeywordTables'
+import { ToolText } from '@/features/catalyst/components/agent-page/ToolText'
 import { useKeywords, type Keywords } from '@/hooks/useKeywords'
 
 interface KeywordsPanelProps {
@@ -40,7 +41,9 @@ function SearchConsole({ keywords }: PartProps): JSX.Element | null {
   if (!queries.length) return null
   return (
     <section className="flex flex-col gap-2">
-      <h3 className={SECTION_TITLE}>Your top Google searches (Search Console)</h3>
+      <h3 className={SECTION_TITLE}>
+        <ToolText>Your top Google searches (Search Console)</ToolText>
+      </h3>
       <QueryList queries={queries} />
     </section>
   )

@@ -165,3 +165,26 @@ export function taskSubline(lead: string, channelLabel: string, typeLabel: strin
   const repeats = typeLabel.toLowerCase().startsWith(channelLabel.toLowerCase())
   return repeats ? '' : channelLabel
 }
+
+/** How the Agent's actions went, for the home chart's three figures. */
+export interface OutcomeCounts {
+  all: number
+  succeeded: number
+  /** Failed, or stopped by a safety rule: worth a look. */
+  troubled: number
+}
+
+const TROUBLED = new Set(['failed', 'blocked'])
+
+/** Counts the actions on or after `since` (an ISO day) by how they went. */
+export function outcomeCounts(
+  entries: { createdAt: string; outcome: string }[],
+  since: string,
+): OutcomeCounts {
+  const recent = entries.filter(entry => entry.createdAt.slice(0, 10) >= since)
+  return {
+    all: recent.length,
+    succeeded: recent.filter(entry => entry.outcome === 'succeeded').length,
+    troubled: recent.filter(entry => TROUBLED.has(entry.outcome)).length,
+  }
+}

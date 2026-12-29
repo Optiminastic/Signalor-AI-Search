@@ -2,6 +2,7 @@
 
 import Link from 'next/link'
 
+import { DataState } from '@/features/catalyst/components/DataState'
 import { AiReadinessSection } from '@/features/catalyst/components/overview/AiReadinessSection'
 import { rings, type Ring } from '@/features/catalyst/components/overview/visibility-rings'
 import { overviewColor } from '@/features/catalyst/constants'
@@ -10,8 +11,6 @@ import { useBrandPath } from '@/hooks/useBrandPath'
 
 interface PillarRingsCardProps {
   pillars: PillarScore[]
-  /** Analyses still needed before the per-analysis competitor chart takes this place. */
-  analysesToChart: number
   /** For AI readiness under the rings. */
   slug?: string
 }
@@ -52,7 +51,7 @@ function RingArc({ ring }: { ring: Ring }): JSX.Element {
   )
 }
 
-function Heading({ analysesToChart }: { analysesToChart: number }): JSX.Element {
+function Heading(): JSX.Element {
   const brandPath = useBrandPath()
   return (
     <div className="flex items-start justify-between gap-3">
@@ -64,9 +63,7 @@ function Heading({ analysesToChart }: { analysesToChart: number }): JSX.Element 
           GEO pillars
         </h2>
         <p className="mt-0.5 text-[12.5px] text-[var(--cat-ink-3)]">
-          How your site scores on each pillar, 0 to 100, in your latest analysis. The competitor
-          trend appears after {analysesToChart} more{' '}
-          {analysesToChart === 1 ? 'analysis' : 'analyses'}.
+          How your site scores on each pillar, 0 to 100, in your latest analysis.
         </p>
       </div>
       <Link
@@ -80,11 +77,7 @@ function Heading({ analysesToChart }: { analysesToChart: number }): JSX.Element 
 }
 
 /** The GEO pillars from the latest analysis, each a ring filled to its 0-100 score. */
-export function PillarRingsCard({
-  pillars,
-  analysesToChart,
-  slug,
-}: PillarRingsCardProps): JSX.Element {
+export function PillarRingsCard({ pillars, slug }: PillarRingsCardProps): JSX.Element {
   const drawn = rings(
     pillars.map((p, i) => ({
       key: p.key,
@@ -99,17 +92,25 @@ export function PillarRingsCard({
       aria-labelledby="overview-pillars-heading"
       className="flex min-w-0 flex-col gap-4 rounded-2xl border border-[var(--cat-card-border)] bg-[var(--cat-card)] p-5"
     >
-      <Heading analysesToChart={analysesToChart} />
-      <svg
-        viewBox={`${-LABEL_MARGIN} 0 ${SIZE + LABEL_MARGIN} ${SIZE}`}
-        role="img"
-        aria-label="GEO pillar scores as rings"
-        className="mx-auto w-full max-w-[260px]"
+      <Heading />
+      <DataState
+        isLoading={false}
+        isError={false}
+        isEmpty={pillars.length === 0}
+        emptyTitle="No pillar scores yet"
+        emptyHint="They come from the Site Audit. Re-analyze this brand to get them."
       >
-        {drawn.map(r => (
-          <RingArc key={r.key} ring={r} />
-        ))}
-      </svg>
+        <svg
+          viewBox={`${-LABEL_MARGIN} 0 ${SIZE + LABEL_MARGIN} ${SIZE}`}
+          role="img"
+          aria-label="GEO pillar scores as rings"
+          className="mx-auto w-full max-w-[260px]"
+        >
+          {drawn.map(r => (
+            <RingArc key={r.key} ring={r} />
+          ))}
+        </svg>
+      </DataState>
       <AiReadinessSection slug={slug} />
     </section>
   )

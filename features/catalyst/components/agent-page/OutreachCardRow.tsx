@@ -15,6 +15,8 @@ const QUIET = 'shrink-0 text-[12px] text-[var(--cat-ink-3)]'
 interface OutreachCardRowProps {
   card: OutreachCard
   onOpenApprovals: () => void
+  /** Opens one draft for review over the chat. */
+  onReview: (actionId: string) => void
 }
 
 interface StateMarkProps {
@@ -49,11 +51,13 @@ function StateMark({ state, hasLead }: StateMarkProps): JSX.Element {
   )
 }
 
-function CardAction({ card, onOpenApprovals }: OutreachCardRowProps): JSX.Element {
+function CardAction({ card, onOpenApprovals, onReview }: OutreachCardRowProps): JSX.Element {
   if (card.state === 'drafted') {
+    const { actionId } = card
+    const open = actionId ? () => onReview(actionId) : onOpenApprovals
     return (
-      <button type="button" onClick={onOpenApprovals} className={PILL}>
-        Created Draft
+      <button type="button" onClick={open} className={PILL}>
+        Review draft
         <Image src="/logos/gmail.svg" alt="" width={LOGO_PX} height={LOGO_PX} />
       </button>
     )
@@ -88,7 +92,8 @@ function CardAction({ card, onOpenApprovals }: OutreachCardRowProps): JSX.Elemen
  * One site: its name and what the owner can do on the first line, and the email's
  * subject (or the page, until the email exists) on its own line so it is never cut short.
  */
-export function OutreachCardRow({ card, onOpenApprovals }: OutreachCardRowProps): JSX.Element {
+export function OutreachCardRow(props: OutreachCardRowProps): JSX.Element {
+  const { card } = props
   return (
     <li className="flex gap-2.5 px-3 py-2.5">
       <span className="mt-[5px]">
@@ -99,7 +104,7 @@ export function OutreachCardRow({ card, onOpenApprovals }: OutreachCardRowProps)
           <span className="truncate text-[13px] font-medium text-[var(--cat-ink)]">
             {card.site}
           </span>
-          <CardAction card={card} onOpenApprovals={onOpenApprovals} />
+          <CardAction {...props} />
         </span>
         <span className="line-clamp-2 text-[12.5px] leading-snug text-[var(--cat-ink-2)]">
           {card.subtitle}

@@ -20,6 +20,22 @@ const LOGOS: Record<string, string> = {
   github: '/github-logo-icon.jpg',
 }
 
+/** Apps connected through the integration service; their logos come from its logo host. */
+const APP_LOGO_HOST = 'https://logos.composio.dev/api'
+const APPS = new Set([
+  'webflow',
+  'notion',
+  'googledocs',
+  'googlesheets',
+  'hubspot',
+  'linkedin',
+  'airtable',
+  'googleanalytics',
+  'shopify',
+])
+
+/** The logo for a connection: one of ours, an app's from the logo host, or none. */
 export function logoFor(key: string): string | null {
-  return LOGOS[key] ?? null
+  if (LOGOS[key]) return LOGOS[key]
+  return APPS.has(key) ? `${APP_LOGO_HOST}/${key}` : null
 }

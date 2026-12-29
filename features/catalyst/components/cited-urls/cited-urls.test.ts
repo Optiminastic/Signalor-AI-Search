@@ -8,6 +8,7 @@ import {
   kindCounts,
   pageAction,
   pagePath,
+  searchRows,
   statusCounts,
 } from './cited-urls'
 
@@ -28,11 +29,42 @@ function row(over: Partial<CitedUrl>): CitedUrl {
 }
 
 const ROWS: CitedUrl[] = [
-  row({ url: 'https://brand.in/', kind: 'owned', status: 'increased' }),
-  row({ url: 'https://rival.in/a', kind: 'competitor', status: 'lost', citations: 0 }),
-  row({ url: 'https://blog.com/a', status: 'new' }),
-  row({ url: 'https://blog.com/b', status: 'steady' }),
+  row({ url: 'https://brand.in/', domain: 'brand.in', kind: 'owned', status: 'increased' }),
+  row({
+    url: 'https://rival.in/a',
+    domain: 'rival.in',
+    kind: 'competitor',
+    status: 'lost',
+    citations: 0,
+  }),
+  row({ url: 'https://blog.com/a', domain: 'blog.com', status: 'new' }),
+  row({ url: 'https://blog.com/b', domain: 'blog.com', status: 'steady' }),
 ]
+
+describe('searchRows', () => {
+  const found = (query: string): string[] => searchRows(ROWS, query).map(r => r.url)
+
+  it('finds pages by domain, whatever the case', () => {
+    expect(found('Blog.com')).toEqual(['https://blog.com/a', 'https://blog.com/b'])
+  })
+
+  it('finds a page by its title or address', () => {
+    const titled = [
+      ...ROWS,
+      row({ url: 'https://news.com/x', domain: 'news.com', title: 'Top 10 Printers' }),
+    ]
+    expect(searchRows(titled, 'printers').map(r => r.url)).toEqual(['https://news.com/x'])
+    expect(found('blog.com/b')).toEqual(['https://blog.com/b'])
+  })
+
+  it('takes a pasted link', () => {
+    expect(found(' https://www.brand.in/ ')).toEqual(['https://brand.in/'])
+  })
+
+  it('keeps everything when empty', () => {
+    expect(found('  ')).toHaveLength(4)
+  })
+})
 
 describe('filterRows', () => {
   it('keeps everything for all / all', () => {

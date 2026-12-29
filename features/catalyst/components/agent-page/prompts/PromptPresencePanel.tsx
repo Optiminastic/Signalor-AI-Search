@@ -9,6 +9,7 @@ import {
 } from '@/features/catalyst/components/agent-page/prompts/PlatformFilter'
 import { PLATFORM_ORDER } from '@/features/catalyst/components/agent-page/prompts/platforms'
 import { PromptCard } from '@/features/catalyst/components/agent-page/prompts/PromptCard'
+import { PromptSummary } from '@/features/catalyst/components/agent-page/prompts/PromptSummary'
 import { usePromptPresence, type PromptPresenceState } from '@/hooks/usePromptPresence'
 import type { Platform, PromptPresenceReport } from '@/lib/api/agent-mode-prompt-presence'
 
@@ -103,6 +104,7 @@ export function PromptPresencePanel({ orgSlug }: { orgSlug: string }): JSX.Eleme
       {state.isLoading && <p className={NOTE}>Loading…</p>}
       {state.loadError && <p className={NOTE}>{state.loadError}</p>}
       {report && <Header report={report} state={state} />}
+      {report && <PromptSummary report={report} />}
       {report && <Body report={report} />}
       {state.checkError && (
         <p role="alert" className="text-primary-ink text-[12px]">

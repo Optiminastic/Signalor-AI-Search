@@ -1,4 +1,4 @@
-import { toolLabel } from '@/features/catalyst/agent-tool-labels'
+import { toolFamily } from '@/features/catalyst/agent-tool-labels'
 
 /** The words above an agent reply: how long it thought, and what it used. Pure. */
 
@@ -19,8 +19,15 @@ export function usedTools(count: number, stats: string[] = []): string {
   return stats[0] ? `${used} · ${stats[0]}` : used
 }
 
-/** What the agent is doing right now, from its latest step. */
+/**
+ * The steps worth listing. Asking a question or adding a button is left out: the owner
+ * already sees that card under the reply.
+ */
+export function workSteps<T extends { tool: string }>(steps: T[]): T[] {
+  return steps.filter(step => toolFamily(step.tool) !== 'ask')
+}
+
+/** The words while a reply is being made. The steps under them are already finished. */
 export function workingOn(steps: { tool: string }[]): string {
-  const last = steps[steps.length - 1]
-  return last ? `${toolLabel(last.tool)}…` : 'Thinking…'
+  return steps.length === 0 ? 'Thinking…' : 'Working…'
 }

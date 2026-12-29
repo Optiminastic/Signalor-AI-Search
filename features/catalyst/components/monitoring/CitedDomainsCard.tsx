@@ -27,8 +27,12 @@ function TypeChip({ row }: { row: MarketCitationRow }): JSX.Element {
   }
   const type = DOMAIN_CATEGORIES[row.category]
   return (
-    <span className="inline-flex items-center gap-1.5 text-[12px] whitespace-nowrap text-[var(--cat-ink-2)]">
-      <span aria-hidden className="size-2 rounded-[2px]" style={{ background: type.color }} />
+    <span className="inline-flex items-center gap-1.5 text-[12px] leading-tight text-[var(--cat-ink-2)]">
+      <span
+        aria-hidden
+        className="size-2 shrink-0 rounded-[2px]"
+        style={{ background: type.color }}
+      />
       {type.label}
     </span>
   )
@@ -40,12 +44,18 @@ function Row({ row }: { row: MarketCitationRow }): JSX.Element {
       <td className="py-2.5 pr-3">
         <span className="flex min-w-0 items-center gap-2.5">
           <BrandFavicon domain={row.domain} name={row.domain} color="#a1a1aa" size={LOGO} />
-          <span className="truncate text-[13px] font-medium text-[var(--cat-ink)]">
-            {row.domain}
+          <span className="min-w-0">
+            <span className="block truncate text-[13px] font-medium text-[var(--cat-ink)]">
+              {row.domain}
+            </span>
+            {/* Narrow cards have no Type column: the type sits under the domain. */}
+            <span className="@lg:hidden">
+              <TypeChip row={row} />
+            </span>
           </span>
         </span>
       </td>
-      <td className="py-2.5 pr-3">
+      <td className="hidden py-2.5 pr-3 @lg:table-cell">
         <TypeChip row={row} />
       </td>
       <td className="py-2.5 pr-3 text-right text-[13px] font-semibold text-[var(--cat-ink)] tabular-nums">
@@ -54,9 +64,11 @@ function Row({ row }: { row: MarketCitationRow }): JSX.Element {
       <td className="py-2.5 pr-3 text-right text-[13px] text-[var(--cat-ink-2)] tabular-nums">
         {row.naming}
       </td>
-      <td className="hidden py-2.5 sm:table-cell">
+      <td className="hidden py-2.5 @2xl:table-cell">
         <span className="flex items-center gap-2">
-          <TickBar value={row.share} ticks={SHARE_TICKS} showValue={false} />
+          <span className="hidden @4xl:block">
+            <TickBar value={row.share} ticks={SHARE_TICKS} showValue={false} />
+          </span>
           <span className="text-[12px] text-[var(--cat-ink-2)] tabular-nums">{row.share}%</span>
         </span>
       </td>
@@ -71,19 +83,19 @@ function CitationsTable({ rows }: { rows: MarketCitationRow[] }): JSX.Element {
     <table className="w-full table-fixed border-collapse">
       <thead>
         <tr>
-          <th scope="col" className={`${HEAD} w-[38%] text-left`}>
+          <th scope="col" className={`${HEAD} text-left @2xl:w-[34%]`}>
             Domain
           </th>
-          <th scope="col" className={`${HEAD} w-[24%] text-left`}>
+          <th scope="col" className={`${HEAD} hidden w-[28%] text-left @lg:table-cell`}>
             Type
           </th>
-          <th scope="col" className={`${HEAD} w-[12%] pr-3 text-right`}>
+          <th scope="col" className={`${HEAD} w-[76px] pr-3 text-right`}>
             Citations
           </th>
-          <th scope="col" className={`${HEAD} w-[12%] pr-3 text-right`}>
+          <th scope="col" className={`${HEAD} w-[76px] pr-3 text-right`}>
             Naming you
           </th>
-          <th scope="col" className={`${HEAD} hidden text-left sm:table-cell`}>
+          <th scope="col" className={`${HEAD} hidden text-left @2xl:table-cell`}>
             Share
           </th>
         </tr>
@@ -99,7 +111,7 @@ function CitationsTable({ rows }: { rows: MarketCitationRow[] }): JSX.Element {
 
 function Header({ data }: { data: MarketCitations }): JSX.Element {
   return (
-    <div className="flex items-start justify-between gap-3">
+    <div className="flex flex-wrap items-start justify-between gap-x-3 gap-y-2">
       <div>
         <h2
           id="market-cited-domains-heading"
@@ -126,7 +138,7 @@ export function CitedDomainsCard(): JSX.Element {
   return (
     <section
       aria-labelledby="market-cited-domains-heading"
-      className="flex min-w-0 flex-col gap-4 rounded-2xl border border-[var(--cat-card-border)] bg-[var(--cat-card)] p-5"
+      className="@container flex min-w-0 flex-col gap-4 rounded-2xl border border-[var(--cat-card-border)] bg-[var(--cat-card)] p-5"
     >
       <Header data={data} />
       <DataState

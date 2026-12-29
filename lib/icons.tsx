@@ -14,9 +14,11 @@ import {
   IconAppsFilled,
   IconBellFilled,
   IconBoltFilled,
+  IconBookmarkFilled,
   IconBulbFilled,
   IconBrandFacebookFilled,
   IconBrandGithubFilled,
+  IconBrandInstagramFilled,
   IconBrandLinkedinFilled,
   IconBrandXFilled,
   IconCalendarFilled,
@@ -41,6 +43,7 @@ import {
   IconLayoutGridFilled,
   IconLinkFilled,
   IconLockFilled,
+  IconHomeFilled,
   IconMailFilled,
   IconMessageCircleFilled,
   IconMessageFilled,
@@ -59,6 +62,8 @@ import {
   IconSunFilled,
   IconTrashFilled,
   IconUserFilled,
+  IconMapPinFilled,
+  IconMessagesFilled,
   IconWorldFilled,
 } from '@tabler/icons-react'
 import type { LucideIcon } from 'lucide-react'
@@ -69,6 +74,7 @@ const f = (c: unknown): LucideIcon => c as unknown as LucideIcon
 
 // Filled (Tabler)
 export const AlertTriangle = f(IconAlertTriangleFilled)
+export const Bookmark = f(IconBookmarkFilled)
 export const Calendar = f(IconCalendarFilled)
 export const FileCode2 = f(IconFileFilled)
 export const Lightbulb = f(IconBulbFilled)
@@ -104,14 +110,18 @@ export const Layers = f(IconStackFilled)
 export const Layout = f(IconLayoutFilled)
 export const LayoutGrid = f(IconLayoutGridFilled)
 export const Link2 = f(IconLinkFilled)
+export const InstagramFilled = f(IconBrandInstagramFilled)
 export const Linkedin = f(IconBrandLinkedinFilled)
 export const ListChecks = f(IconSquareRoundedCheckFilled)
 export const ListTodo = f(IconSquareRoundedCheckFilled)
 export const Lock = f(IconLockFilled)
+export const Home = f(IconHomeFilled)
 export const Mail = f(IconMailFilled)
 export const MessageCircle = f(IconMessageCircleFilled)
 export const MessageSquare = f(IconMessageFilled)
+export const MapPin = f(IconMapPinFilled)
 export const MessageSquareText = f(IconMessageFilled)
+export const MessagesSquare = f(IconMessagesFilled)
 export const Moon = f(IconMoonFilled)
 export const PenLine = f(IconPencilFilled)
 export const Pencil = f(IconPencilFilled)
@@ -195,4 +205,35 @@ export {
   Users,
   Wrench,
   X,
+} from 'lucide-react'
+
+/**
+ * Light outline versions, for quiet lists (the Agent's steps) where a column of
+ * filled shapes is too heavy. Named "...Line" so they are never mixed up.
+ */
+export {
+  Activity as ActivityLine,
+  Bell as BellLine,
+  Blocks as BlocksLine,
+  Bookmark as BookmarkLine,
+  BookOpen as BookOpenLine,
+  Calendar as CalendarLine,
+  FileSearch as FileSearchLine,
+  FileText as FileTextLine,
+  Gauge as GaugeLine,
+  Globe as GlobeLine,
+  Hash as HashLine,
+  HeartPulse as HeartPulseLine,
+  LayoutDashboard as LayoutLine,
+  Mail as MailLine,
+  MessageSquare as MessageLine,
+  PenLine as PenLineOutline,
+  Plug as PlugLine,
+  Repeat as RepeatLine,
+  Settings2 as SettingsLine,
+  Share2 as ShareLine,
+  ShieldCheck as ShieldCheckLine,
+  ShoppingBag as ShoppingBagLine,
+  Target as TargetLine,
+  Users as UsersLine,
 } from 'lucide-react'

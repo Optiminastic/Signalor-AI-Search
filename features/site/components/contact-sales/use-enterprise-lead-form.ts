@@ -1,5 +1,6 @@
 'use client'
 
+import { useRouter } from 'next/navigation'
 import { useEffect, useRef, useState } from 'react'
 
 import { submitEnterpriseLead } from '@/features/site/lib/api/enterprise'
@@ -30,6 +31,7 @@ const INITIAL_FORM: LeadForm = {
   team_size: '',
 }
 
+const THANK_YOU_PATH = '/thank-you'
 const SUBMIT_ERROR = 'Something went wrong. Please try again, or email hello@signalor.ai.'
 const TOO_FAST_ERROR = 'Please take a moment to check your details, then send again.'
 
@@ -38,7 +40,6 @@ export interface EnterpriseLeadFormState {
   engines: string[]
   errors: LeadErrors
   submitting: boolean
-  done: boolean
   error: string
   update: (key: LeadFormKey, value: string) => void
   toggleEngine: (value: string) => void
@@ -115,9 +116,9 @@ export function useEnterpriseLeadForm(): EnterpriseLeadFormState {
   const [engines, setEngines] = useState<string[]>([])
   const { errors, setErrors, clearError } = useLeadErrors()
   const [submitting, setSubmitting] = useState(false)
-  const [done, setDone] = useState(false)
   const [error, setError] = useState('')
   const elapsedMs = useElapsedMs()
+  const router = useRouter()
 
   function update(key: LeadFormKey, value: string): void {
     setForm(f => ({ ...f, [key]: value }))
@@ -129,10 +130,10 @@ export function useEnterpriseLeadForm(): EnterpriseLeadFormState {
     setError('')
     try {
       await submitEnterpriseLead(buildPayload({ form, engines, elapsedMs: elapsedMs(), honeypot }))
-      setDone(true)
+      // The button stays busy until the thank-you page is there, so nothing is sent twice.
+      router.push(THANK_YOU_PATH)
     } catch {
       setError(SUBMIT_ERROR)
-    } finally {
       setSubmitting(false)
     }
   }
@@ -148,5 +149,5 @@ export function useEnterpriseLeadForm(): EnterpriseLeadFormState {
   }
 
   const toggleEngine = (value: string): void => setEngines(cur => toggleIn(cur, value))
-  return { form, engines, errors, submitting, done, error, update, toggleEngine, handleSubmit }
+  return { form, engines, errors, submitting, error, update, toggleEngine, handleSubmit }
 }

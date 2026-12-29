@@ -38,6 +38,7 @@ import { ApprovalFilters } from '@/features/catalyst/components/agent-page/appro
 import { ApprovalRow } from '@/features/catalyst/components/agent-page/approvals/ApprovalRow'
 import { ApprovalsEmpty } from '@/features/catalyst/components/agent-page/approvals/ApprovalsEmpty'
 import { ApprovalsHeader } from '@/features/catalyst/components/agent-page/approvals/ApprovalsHeader'
+import { ApprovalsOverview } from '@/features/catalyst/components/agent-page/approvals/ApprovalsOverview'
 import { ApprovalSummary } from '@/features/catalyst/components/agent-page/approvals/ApprovalSummary'
 import { NeedsContactRow } from '@/features/catalyst/components/agent-page/approvals/NeedsContactRow'
 import type { ContactChoice } from '@/lib/api/agent-mode-activity'
@@ -125,6 +126,11 @@ function LoadError({ message, onReload }: { message: string; onReload: () => voi
   )
 }
 
+/** The social platform a draft posts to, when it is a post. */
+function platformOf(action: AgentAction): string | undefined {
+  return action.content?.type === 'social' ? action.content.platform : undefined
+}
+
 function DraftRows({
   actions,
   onOpen,
@@ -137,7 +143,12 @@ function DraftRows({
       {actions.map(action => (
         <ApprovalRow
           key={action.id}
-          row={{ ...action, title: action.task.title, note: pendingNote(action) }}
+          row={{
+            ...action,
+            title: action.task.title,
+            note: pendingNote(action),
+            platform: platformOf(action),
+          }}
           onOpen={onOpen}
         />
       ))}
@@ -309,6 +320,7 @@ function ListBody(props: ApprovalListViewProps): JSX.Element {
   if (isEmpty(props.data)) return <ApprovalsEmpty />
   return (
     <>
+      <ApprovalsOverview pending={props.data.pending} results={props.data.results} />
       <ApprovalFilters
         options={filterOptions(kindsOf(props.data))}
         value={filter}

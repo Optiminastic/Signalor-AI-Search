@@ -57,7 +57,8 @@ export function useMoreApps(
     retry: false,
     onSettled: () => void queryClient.invalidateQueries({ queryKey: key }),
   })
-  const failed = connect.error ?? disconnect.error
+  // A list that could not be read is told apart from one that is simply not switched on.
+  const failed = connect.error ?? disconnect.error ?? list.error
   const busy = connect.isPending
     ? connect.variables
     : disconnect.isPending

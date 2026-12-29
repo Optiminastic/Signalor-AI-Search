@@ -1,6 +1,7 @@
 import { useAgentUi } from '@/features/catalyst/components/agent-page/AgentUiContext'
 import { SECONDARY_BUTTON } from '@/features/catalyst/components/agent-page/approvals/approval-styles'
 import { SiteFavicon } from '@/features/catalyst/components/agent-page/guest-posts/SiteFavicon'
+import { ToolText } from '@/features/catalyst/components/agent-page/ToolText'
 import type { PlanTaskChoice } from '@/lib/api/agent-mode-approvals'
 import type { GuestSite, GuestStage } from '@/lib/api/agent-mode-guest-posts'
 
@@ -108,7 +109,9 @@ export function GuestSiteRow({ site, onStatus }: GuestSiteRowProps): JSX.Element
             <span className={CITED_CHIP}>Covers your competitors</span>
           )}
         </p>
-        <p className="text-[12.5px] text-[var(--cat-ink-2)]">{site.reason}</p>
+        <p className="text-[12.5px] text-[var(--cat-ink-2)]">
+          <ToolText>{site.reason}</ToolText>
+        </p>
         <StageLine site={site} />
       </div>
       <StatusAction site={site} onStatus={onStatus} />

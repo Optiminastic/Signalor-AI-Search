@@ -20,7 +20,7 @@ import { JsonLd } from '@/features/site/components/seo/json-ld'
 import { buildMetadata, faqJsonLd } from '@/features/site/lib/seo'
 
 export const metadata: Metadata = buildMetadata({
-  title: 'How signalor.ai works: your GEO agent for AI search',
+  title: 'Rank your brand No. 1 on the internet',
   description:
     'See what AI engines say about your brand, approve the fixes your GEO agent drafts, and follow a 30-60-90 day plan.',
   path: '/use',
@@ -55,7 +55,7 @@ export default function UsePage(): JSX.Element {
         cards={STACK_CARDS}
       />
       <FaqSection title="Frequently asked questions" items={FAQ} />
-      <CtaPanel />
+      <CtaPanel variant="signUp" />
     </LandingShell>
   )
 }

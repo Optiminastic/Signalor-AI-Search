@@ -41,3 +41,36 @@ export type DashboardTile = z.infer<typeof tileSchema>
 export type DashboardRow = z.infer<typeof rowSchema>
 export type MetricsCard = Extract<DashboardCard, { kind: 'metrics' }>
 export type ListCard = Extract<DashboardCard, { kind: 'list' }>
+
+/**
+ * Something under a reply the owner can act on: a connect button, a question with
+ * choices, or a shortcut to one screen. Built by
+ * be/apps/growth_agent/services/agent/owner_prompts.py from fixed tables.
+ */
+export const ownerPromptSchema = z.discriminatedUnion('kind', [
+  z.object({
+    kind: z.literal('connect'),
+    tool: z.string(),
+    name: z.string(),
+    /** Where it is connected: one app's own sign-in, the Agent's Integrations screen, or the dashboard's. */
+    via: z.enum(['app', 'integrations', 'dashboard']),
+    text: z.string().catch(''),
+  }),
+  z.object({
+    kind: z.literal('question'),
+    text: z.string(),
+    options: z.array(z.string()).min(2).max(4),
+  }),
+  z.object({
+    kind: z.literal('shortcut'),
+    label: z.string(),
+    target: z.enum(['tab', 'page']),
+    key: z.string(),
+    text: z.string().catch(''),
+  }),
+])
+
+export type OwnerPrompt = z.infer<typeof ownerPromptSchema>
+export type ConnectPrompt = Extract<OwnerPrompt, { kind: 'connect' }>
+export type QuestionPrompt = Extract<OwnerPrompt, { kind: 'question' }>
+export type ShortcutPrompt = Extract<OwnerPrompt, { kind: 'shortcut' }>

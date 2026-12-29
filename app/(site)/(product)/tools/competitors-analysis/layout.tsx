@@ -60,7 +60,7 @@ export default function CompetitorsAnalysisLayout({ children }: { children: Reac
         id="ld-competitors-breadcrumb"
         data={breadcrumbJsonLd([
           { name: 'Home', path: '/' },
-          { name: 'Free Tools', path: '/tools/competitors-analysis' },
+          { name: 'Free Tools', path: '/tools' },
           { name: 'Competitor Analysis', path: '/tools/competitors-analysis' },
         ])}
       />
