@@ -4,7 +4,7 @@ import Link from 'next/link'
 
 import { TAB_FOCUS } from '@/features/catalyst/components/tab-focus'
 import { BRAND } from '@/features/catalyst/constants'
-import { BarChart3, FileText, Globe, Link2, Quote, Store } from '@/lib/icons'
+import { BarChart3, FileText, Gift, Globe, Link2, Quote, Store } from '@/lib/icons'
 import type { LucideIcon } from '@/lib/icons'
 
 import type { BacklinkTab } from './explorer/backlink-nav'
@@ -20,6 +20,7 @@ const TABS: { value: BacklinkTab; label: string; icon: LucideIcon }[] = [
   { value: 'domains', label: 'Referring domains', icon: Globe },
   { value: 'pages', label: 'Indexed pages', icon: FileText },
   { value: 'gaps', label: 'Citation Gaps', icon: Link2 },
+  { value: 'free-kit', label: 'Free kit', icon: Gift },
 ]
 
 /** The Backlinks tabs, as links: switching tab keeps the chosen domain, drops filters. */

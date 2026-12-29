@@ -13,6 +13,7 @@ export const BACKLINK_TABS = [
   'pages',
   'gaps',
   'marketplace',
+  'free-kit',
 ] as const
 export type BacklinkTab = (typeof BACKLINK_TABS)[number]
 
