@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
-import { suggestPrompts } from '@/services/onboarding.service'
+import { subscriptionGate, suggestPrompts } from '@/services/onboarding.service'
 
 // A plain function rather than vi.fn: the test runner reports an error thrown
 // inside a vi.fn as a test failure even when the caller catches it.
@@ -12,6 +12,17 @@ vi.mock('@/lib/api/analyzer', () => ({
     return generation.prompts
   },
   startAnalysis: async (): Promise<void> => undefined,
+}))
+const subscription = vi.hoisted(() => ({
+  status: { is_active: false, free_grant_days: 0 } as Record<string, unknown>,
+  fail: false,
+}))
+
+vi.mock('@/lib/api/payments', () => ({
+  getSubscriptionStatus: async (): Promise<Record<string, unknown>> => {
+    if (subscription.fail) throw new Error('down')
+    return subscription.status
+  },
 }))
 vi.mock('@/lib/api/onboarding', () => ({ fetchOnboardingToken: async () => 't' }))
 vi.mock('@/lib/auth-client', () => ({ authClient: {}, signIn: {} }))
@@ -36,5 +47,31 @@ describe('suggestPrompts', () => {
   it('returns no prompts when generation fails', async () => {
     generation.fail = true
     await expect(suggestPrompts(INPUT)).resolves.toEqual([])
+  })
+})
+
+describe('subscriptionGate', () => {
+  beforeEach(() => {
+    subscription.status = { is_active: false, free_grant_days: 0 }
+    subscription.fail = false
+  })
+
+  it('stops an account with no plan and no free months', async () => {
+    await expect(subscriptionGate('a@b.co')).resolves.toMatchObject({ active: false, freeDays: 0 })
+  })
+
+  it('lets a new account through when its first analysis unlocks free months', async () => {
+    subscription.status = { is_active: false, free_grant_days: 90 }
+    await expect(subscriptionGate('a@b.co')).resolves.toMatchObject({ active: true, freeDays: 90 })
+  })
+
+  it('lets a subscriber through', async () => {
+    subscription.status = { is_active: true, free_grant_days: 0 }
+    await expect(subscriptionGate('a@b.co')).resolves.toMatchObject({ active: true })
+  })
+
+  it('does not block launch when the status check fails', async () => {
+    subscription.fail = true
+    await expect(subscriptionGate('a@b.co')).resolves.toMatchObject({ active: true, freeDays: 0 })
   })
 })

@@ -100,6 +100,7 @@ describe('plan words', () => {
   it('shows what was really charged, else the list price', () => {
     expect(planPrice(sub(), [invoice({ status: 'failed' }), invoice()])).toBe('₹14,999 / month')
     expect(planPrice(sub(), [])).toBe('£149 / month')
+    expect(planPrice(sub({ is_free_grant: true }), [])).toBe('Free')
   })
 
   it('says what happens next for each kind of plan', () => {
@@ -110,11 +111,16 @@ describe('plan words', () => {
     expect(nextDate(sub({ cancel_at_period_end: true }), NOW).label).toBe('Access ends')
     expect(nextDate(sub({ status: 'trialing' }), NOW).label).toBe('First payment')
     expect(nextDate(sub({ is_active: false }), NOW).value).toBe('None')
+    expect(nextDate(sub({ status: 'trialing', is_free_grant: true }), NOW).label).toBe(
+      'Free access ends',
+    )
   })
 
   it('names the status', () => {
     expect(planStatus(sub({ cancel_at_period_end: true })).text).toBe('Cancelled')
     expect(planStatus(sub({ is_active: false, status: 'none' })).text).toBe('No plan')
+    expect(planStatus(sub({ status: 'trialing', is_free_grant: true })).text).toBe('Free access')
+    expect(planStatus(sub({ is_active: false, is_free_grant: true })).text).not.toBe('Free access')
   })
 
   it('counts and dates in words', () => {

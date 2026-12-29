@@ -240,8 +240,11 @@ export async function saveKeywords(orgId: number, keywords: string[]): Promise<b
 }
 
 export interface SubscriptionGate {
+  /** Can start an analysis now: subscribed, or the free months are about to be given. */
   active: boolean
   accountType: AccountType
+  /** Days of free access the first analysis unlocks, 0 when none. */
+  freeDays: number
 }
 
 /**
@@ -255,13 +258,18 @@ export interface SubscriptionGate {
 export async function subscriptionGate(email: string): Promise<SubscriptionGate> {
   if (USE_STUBS) {
     await delay(STUB_DELAY_MS)
-    return { active: true, accountType: 'individual' }
+    return { active: true, accountType: 'individual', freeDays: 0 }
   }
   try {
     const status = await getSubscriptionStatus(email)
-    return { active: status.is_active, accountType: status.account_type ?? 'individual' }
+    const freeDays = status.free_grant_days ?? 0
+    return {
+      active: status.is_active || freeDays > 0,
+      accountType: status.account_type ?? 'individual',
+      freeDays,
+    }
   } catch {
-    return { active: true, accountType: 'individual' }
+    return { active: true, accountType: 'individual', freeDays: 0 }
   }
 }
 
