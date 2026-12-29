@@ -41,7 +41,7 @@ const PAGE_ITEMS: SearchItem[] = [
     type: 'Page',
     label: 'Brands',
     sublabel: 'Your tracked brands',
-    href: '/dashboard/brands',
+    href: '/settings/brands',
     icon: Building2,
   },
   {
@@ -102,9 +102,9 @@ const PAGE_ITEMS: SearchItem[] = [
   },
   {
     type: 'Account',
-    label: 'Profile & billing',
-    sublabel: 'Manage your account',
-    href: '/profile',
+    label: 'Settings',
+    sublabel: 'Account, plan, billing, credits and brands',
+    href: '/settings/usage',
     icon: User,
   },
 ]

@@ -26,7 +26,7 @@ export function DeleteBrandAction({ brand }: { brand: Brand }): JSX.Element {
     await deleteOrganization(brand.id, code)
     // Every cached view of the workspace (brand list, switcher, runs) is stale now.
     await queryClient.invalidateQueries()
-    router.push('/dashboard/brands')
+    router.push('/settings/brands')
   }
 
   return (

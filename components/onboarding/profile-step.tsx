@@ -21,9 +21,9 @@ import { useMarketCompetitors } from './use-market-competitors'
 import { useProfileDraft } from './use-profile-draft'
 
 const BACK_CLASS =
-  'shadow-input text-foreground flex h-10 flex-1 items-center justify-center gap-1.5 rounded-md border border-neutral-200 bg-white text-[13px] font-medium transition hover:bg-neutral-50'
+  'shadow-input text-foreground flex h-10 flex-1 sm:w-28 sm:flex-none items-center justify-center gap-1.5 rounded-md border border-neutral-200 bg-white text-[13px] font-medium transition hover:bg-neutral-50'
 const NEXT_CLASS =
-  'auth-cta-btn flex h-10 flex-[2] items-center justify-center gap-1.5 rounded-md text-[15px] font-medium text-white disabled:cursor-not-allowed disabled:opacity-50'
+  'auth-cta-btn flex h-10 flex-[2] sm:w-52 sm:flex-none items-center justify-center gap-1.5 rounded-md text-[15px] font-medium text-white disabled:cursor-not-allowed disabled:opacity-50'
 
 function Reading({ site }: { site: string }): JSX.Element {
   return (
@@ -54,7 +54,7 @@ function StepActions({
   onSkip,
 }: StepActionsProps): JSX.Element {
   return (
-    <div className="flex gap-2 lg:w-[360px]">
+    <div className="flex gap-2 sm:justify-between">
       <button type="button" onClick={onBack} className={BACK_CLASS}>
         <ArrowLeft className="h-4 w-4" />
         Back
@@ -81,21 +81,19 @@ interface ReadyProfileProps {
   error: string
 }
 
-/** Desktop: brand header with the actions beside it, the form below. Mobile: actions last. */
+/** Brand header, the form, then the buttons in a bar across the bottom. */
 function ReadyProfile({ header, actions, form, error }: ReadyProfileProps): JSX.Element {
   return (
-    <div className="flex flex-col gap-3 lg:grid lg:grid-cols-[1fr_auto] lg:items-center">
+    <div className="space-y-3">
       {header}
-      <div className="order-last lg:order-none">{actions}</div>
-      <div className="space-y-2 lg:col-span-2">
-        {form}
-        {error && <p className="text-destructive text-xs font-medium">{error}</p>}
-      </div>
+      {form}
+      {error && <p className="text-destructive text-xs font-medium">{error}</p>}
+      <div className="border-t border-neutral-200 pt-4">{actions}</div>
     </div>
   )
 }
 
-/** Step 4: the brand profile, drafted from the site and Google, checked by the owner. */
+/** Step 3: the brand profile, drafted from the site and Google, checked by the owner. */
 export function ProfileStep(): JSX.Element {
   const { orgId, siteUrl, companyName, setStep, setPrompts } = useOnboardingWizardStore()
   const { data: session } = useSession()
@@ -118,7 +116,7 @@ export function ProfileStep(): JSX.Element {
       await updateBrandProfile(draft.slug, email, toSections(values, draft.profile))
       await reviewBrandProfile(draft.slug, email, 'approve')
       setPrompts([]) // prompts are written again from the approved profile
-      setStep('install')
+      setStep('prompts')
     } catch {
       setError("Couldn't save the profile. Try again.")
     } finally {
@@ -133,7 +131,7 @@ export function ProfileStep(): JSX.Element {
       saving={saving || market.suggesting}
       onBack={() => setStep('url')}
       onSave={save}
-      onSkip={() => setStep('install')}
+      onSkip={() => setStep('prompts')}
     />
   )
 

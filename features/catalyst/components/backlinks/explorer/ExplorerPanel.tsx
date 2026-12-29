@@ -4,6 +4,7 @@ import type { ReactNode } from 'react'
 
 import { Card } from '@/features/catalyst/components/Card'
 import { DataState } from '@/features/catalyst/components/DataState'
+import { SkeletonTable } from '@/features/catalyst/components/skeletons/SkeletonTable'
 import { NEG } from '@/features/catalyst/constants'
 import { explorerErrorMessage, useExplorerPage } from '@/hooks/useBacklinkExplorer'
 import type { ExplorerPage, ExplorerSection } from '@/lib/api/backlinkExplorer'
@@ -91,6 +92,7 @@ function Results<Row>(props: ResultsProps<Row>): JSX.Element {
     <>
       <DataState
         isLoading={props.isLoading}
+        skeleton={<SkeletonTable rows={12} columns={['w-24', 'w-14', 'w-16', 'w-20']} />}
         isEmpty={rows.length === 0}
         emptyTitle="Nothing to show"
         emptyHint={props.emptyHint}

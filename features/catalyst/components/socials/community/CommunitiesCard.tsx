@@ -14,7 +14,7 @@ const MAX_ROWS = 8
 export function CommunitiesCard({ title, groups }: CommunitiesCardProps): JSX.Element {
   const top = Math.max(1, ...groups.map(g => g.threads))
   return (
-    <Card>
+    <Card draw="communities">
       <CardHead title={title} />
       {groups.length === 0 ? (
         <p className="py-3 text-[12.5px] text-[var(--cat-ink-3)]">No communities found yet.</p>

@@ -1,13 +1,13 @@
 /**
- * Geometry of the radial ring chart (one ring per brand, filled to its visibility).
+ * Geometry of the radial ring chart (one ring per pillar, filled to its score).
  * Pure: no React. Each ring is a circle stroked with a dash: the track covers a fixed
  * sweep (three quarters of the circle, starting at the top), the value covers its share.
  */
 
 /** Share of the circle each ring's track covers: from 12 o'clock round to 9 o'clock. */
 export const SWEEP = 0.75
-/** Most rings drawn; the rest of the leaderboard stays in the leaderboard card. */
-export const MAX_RINGS = 6
+/** Most rings drawn: the ten GEO pillars. */
+export const MAX_RINGS = 10
 
 export interface RingInput {
   key: string

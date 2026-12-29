@@ -24,8 +24,7 @@ export function trendState(
   if (seriesCount === 0 || weekCount === 0) return 'empty'
   // One reading is a reading, not a trend. Two points are the fewest a line can
   // honestly join, so a single week states its value in the legend and says why
-  // there is no line yet. PromptHistoryTab already draws this same distinction
-  // for per-prompt runs ("Only one run so far").
+  // there is no line yet.
   if (weekCount === 1) return 'single'
   return 'ready'
 }

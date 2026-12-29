@@ -92,7 +92,37 @@ export function toSections(values: ProfileValues, profile: BrandProfile): BrandP
   }
 }
 
-/** Pages the profile was drafted from. */
-export function profileSources(profile: BrandProfile): string[] {
-  return list((profile.sources as Record<string, unknown>).onboarding)
+/** Where a draft came from. Counts are null on drafts saved before they were kept apart. */
+export interface ProfileSources {
+  urls: string[]
+  websitePages: number | null
+  searchResults: number | null
+}
+
+export function profileSources(profile: BrandProfile): ProfileSources {
+  const { onboarding, website_pages: pages, search_results: results } = profile.sources
+  return {
+    urls: list(onboarding),
+    websitePages: typeof pages === 'number' ? pages : null,
+    searchResults: typeof results === 'number' ? results : null,
+  }
+}
+
+function count(n: number, noun: string): string {
+  return `${n} ${noun}${n === 1 ? '' : 's'}`
+}
+
+/** What the profile was read from, saying so when the website itself wasn't. */
+export function sourcesLabel(sources: ProfileSources): { text: string; siteRead: boolean } {
+  const { urls, websitePages, searchResults } = sources
+  if (urls.length === 0) return { text: "Couldn't read your website", siteRead: false }
+  if (websitePages === null || searchResults === null) {
+    return { text: `Read from ${count(urls.length, 'source')}`, siteRead: true }
+  }
+  const google = count(searchResults, 'Google result')
+  if (websitePages === 0) {
+    return { text: `Couldn't read your website. Filled from ${google}`, siteRead: false }
+  }
+  const site = `Read ${count(websitePages, 'website page')}`
+  return { text: searchResults > 0 ? `${site} and ${google}` : site, siteRead: true }
 }

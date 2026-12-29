@@ -1,4 +1,5 @@
 import { TickBar } from '@/features/catalyst/components/brands/BrandBits'
+import { Draw } from '@/features/catalyst/components/Draw'
 import { PLAN_CARD } from '@/features/catalyst/components/plan/plan-styles'
 import { ratingText, sourceLabel, starRows } from '@/features/catalyst/signals/reviews-view-model'
 import type { ReviewSnapshotData, ReviewSourceData, ReviewSourceKind } from '@/lib/api/reviews'
@@ -98,7 +99,9 @@ export function SourceCard({ kind, source, missing }: SourceCardProps): JSX.Elem
             / 5{latest.total_reviews ? ` · ${latest.total_reviews} reviews` : ''}
             {latest.recent_avg !== null ? ` · last 90 days ${latest.recent_avg.toFixed(1)}` : ''}
           </p>
-          <Stars latest={latest} />
+          <Draw name={`stars-${kind}`}>
+            <Stars latest={latest} />
+          </Draw>
           <Highlights latest={latest} />
         </>
       ) : (

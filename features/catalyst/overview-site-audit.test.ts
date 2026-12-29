@@ -7,7 +7,6 @@ import {
   siteAuditErrors,
   siteAuditKpis,
   siteAuditLeaders,
-  siteAuditPillars,
   siteAuditPrompts,
   siteAuditSeries,
   siteAuditYMax,
@@ -118,18 +117,6 @@ describe('overview-site-audit', () => {
     expect(siteAuditLeaders(OV, [], none)[0]).toMatchObject({ name: 'Rival', value: 40 })
   })
 
-  it('leaves AI visibility out of the pillar rings', () => {
-    const ov = siteAuditOverviewSchema.parse({
-      signalor: {
-        pillars: [
-          { key: 'content', label: 'Content', score: 87, weight: 0.25 },
-          { key: 'ai_visibility', label: 'AI visibility', score: 8, weight: 0.1 },
-        ],
-      },
-    })
-    expect(siteAuditPillars(ov).map(p => p.key)).toEqual(['content'])
-  })
-
   it('draws the brand first and colours leaders like their chart series', () => {
     const series = siteAuditSeries([{ date: '2026-12-07', overview: OV }])
     expect(series.map(s => [s.label, s.isBrand, s.points])).toEqual([
@@ -166,19 +153,6 @@ describe('overview-site-audit', () => {
     // Rival was not on the earlier leaderboard, so it is left out rather than drawn as 0.
     expect(series.map(s => [s.label, s.points])).toEqual([['Acme', [10, 12.5]]])
     expect(siteAuditYMax(series)).toBe(20)
-  })
-
-  it('lists the scored GEO pillars and leaves unmeasured ones out', () => {
-    const ov = siteAuditOverviewSchema.parse({
-      signalor: {
-        pillars: [
-          { key: 'content', label: 'Content', score: 87, weight: 0.25 },
-          { key: 'ai_visibility', label: 'AI visibility', score: null, weight: 0.1 },
-        ],
-      },
-    })
-    expect(siteAuditPillars(ov)).toEqual([{ key: 'content', label: 'Content', value: 87 }])
-    expect(siteAuditPillars(siteAuditOverviewSchema.parse({}))).toEqual([])
   })
 
   it('uses the lowercase engine keys the logos expect', () => {

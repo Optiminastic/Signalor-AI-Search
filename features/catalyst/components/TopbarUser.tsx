@@ -15,7 +15,7 @@ export function TopbarUser(): JSX.Element {
   const name = session?.user?.name?.trim() || 'Your account'
   return (
     <Link
-      href="/profile"
+      href="/settings/account"
       aria-label={`${initials(name)}, your account`}
       title={name}
       className="bg-primary-strong grid h-[34px] w-[34px] shrink-0 place-items-center rounded-full text-[12px] font-semibold text-white"

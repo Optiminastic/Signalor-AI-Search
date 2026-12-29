@@ -6,8 +6,14 @@ import { useState } from 'react'
 import { cancelSubscription, type SubscriptionStatus } from '@/features/site/lib/api/payments'
 import { cancelPrompt } from '@/features/site/lib/trial-copy'
 
+/** The parts of a subscription that decide whether and how it can be cancelled. */
+type CancellableSubscription = Pick<
+  SubscriptionStatus,
+  'status' | 'cancel_at_period_end' | 'current_period_end'
+>
+
 interface CancelPlanButtonProps {
-  sub: SubscriptionStatus
+  sub: CancellableSubscription
   /** Formatted date access ends, or null when the period end is unknown. */
   endDate: string | null
 }
@@ -18,7 +24,7 @@ const SECONDARY_BUTTON =
   'border-border text-foreground hover:bg-muted/60 inline-flex items-center rounded-md border px-4 py-2 text-xs font-semibold disabled:opacity-60'
 
 /** Only Dodo-managed subscriptions that are running and not already cancelled. */
-function canCancel(sub: SubscriptionStatus): boolean {
+function canCancel(sub: CancellableSubscription): boolean {
   const running = sub.status === 'active' || sub.status === 'trialing'
   return running && !sub.cancel_at_period_end && Boolean(sub.current_period_end)
 }

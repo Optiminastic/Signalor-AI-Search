@@ -1,6 +1,7 @@
 'use client'
 
 import { DataState } from '@/features/catalyst/components/DataState'
+import { SocialSkeleton } from '@/features/catalyst/components/skeletons/SocialSkeleton'
 import { CommunitiesCard } from '@/features/catalyst/components/socials/community/CommunitiesCard'
 import { CommunityHeader } from '@/features/catalyst/components/socials/community/CommunityHeader'
 import { CommunityStats } from '@/features/catalyst/components/socials/community/CommunityStats'
@@ -94,6 +95,7 @@ export function CommunityInsights({ platform }: CommunityInsightsProps): JSX.Ele
       <div className="-mx-3 mt-3 min-h-0 flex-1 overflow-y-auto px-3">
         <DataState
           isLoading={isLoading}
+          skeleton={<SocialSkeleton />}
           isError={Boolean(loadError) || (!isLoading && !report)}
           isEmpty={report?.trackedPrompts === 0}
           emptyTitle="No tracked prompts yet"

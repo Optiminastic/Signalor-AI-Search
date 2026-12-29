@@ -2,16 +2,11 @@ import type { CSSProperties } from 'react'
 
 import { rings } from '@/features/catalyst/components/overview/visibility-rings'
 import { overviewColor } from '@/features/catalyst/constants'
+import { MAIN_PILLARS } from '@/features/catalyst/pillar-groups'
 
-/** The six GEO pillars. Fill levels are illustrative only: no numbers are shown. */
-const PILLARS = [
-  { key: 'content', label: 'Content', value: 78 },
-  { key: 'schema', label: 'Schema', value: 62 },
-  { key: 'eeat', label: 'E-E-A-T', value: 70 },
-  { key: 'technical', label: 'Technical', value: 85 },
-  { key: 'entity', label: 'Entity', value: 55 },
-  { key: 'ai_visibility', label: 'AI visibility', value: 66 },
-]
+/** Fill levels are illustrative only: no numbers are shown. */
+const FILLS = [78, 62, 85, 55, 70, 66]
+const PILLARS = MAIN_PILLARS.map((p, i) => ({ ...p, value: FILLS[i] ?? 60 }))
 const SIZE = 160
 const CENTER = SIZE / 2
 const FRAME = { outer: 74, width: 8, gap: 3 }

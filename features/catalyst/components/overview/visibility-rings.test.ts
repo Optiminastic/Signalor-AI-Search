@@ -27,8 +27,8 @@ describe('visibility rings', () => {
     expect(r?.arc[0]).toBeCloseTo(circumference * SWEEP * 0.5)
   })
 
-  it('clamps values to 0-100 and draws at most six rings', () => {
-    const many = Array.from({ length: 9 }, (_, i) => input(i === 0 ? 140 : -5, i))
+  it('clamps values to 0-100 and draws at most ten rings', () => {
+    const many = Array.from({ length: 12 }, (_, i) => input(i === 0 ? 140 : -5, i))
     const out = rings(many, FRAME)
     expect(out).toHaveLength(MAX_RINGS)
     expect(out[0]?.arc[0]).toBeCloseTo(out[0]?.track[0] ?? 0)

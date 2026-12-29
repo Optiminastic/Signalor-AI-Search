@@ -222,26 +222,6 @@ export function siteAuditErrors(ov: SiteAuditOverview): SiteErrors | null {
   }
 }
 
-export interface PillarScore {
-  key: string
-  label: string
-  /** 0-100. */
-  value: number
-}
-
-/**
- * AI visibility is left out of the rings: it is the headline KPI tile already, and its
- * tiny value next to the site pillars read as a broken ring.
- */
-const LEFT_OUT = new Set(['ai_visibility'])
-
-/** The site's GEO pillars the Site Audit scored (pillars it could not measure are left out). */
-export function siteAuditPillars(ov: SiteAuditOverview): PillarScore[] {
-  return ov.signalor.pillars
-    .filter((p): p is typeof p & { score: number } => p.score !== null && !LEFT_OUT.has(p.key))
-    .map(p => ({ key: p.key, label: p.label, value: p.score }))
-}
-
 interface PromptsSource {
   data: PromptPerformance
   isLoading: boolean

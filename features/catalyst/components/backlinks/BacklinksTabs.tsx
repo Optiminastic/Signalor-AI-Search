@@ -2,6 +2,7 @@
 
 import Link from 'next/link'
 
+import { TAB_FOCUS } from '@/features/catalyst/components/tab-focus'
 import { BRAND } from '@/features/catalyst/constants'
 import { BarChart3, FileText, Globe, Link2, Quote, Store } from '@/lib/icons'
 import type { LucideIcon } from '@/lib/icons'
@@ -36,7 +37,7 @@ export function BacklinksTabs({ nav }: { nav: BacklinkNav }): JSX.Element {
             href={nav.href({ tab: value, filters: {} })}
             scroll={false}
             aria-current={selected ? 'page' : undefined}
-            className={`flex shrink-0 items-center gap-2 border-b-2 pb-3 text-[14px] whitespace-nowrap transition-colors ${
+            className={`flex shrink-0 items-center gap-2 ${TAB_FOCUS} border-b-2 pb-3 text-[14px] whitespace-nowrap transition-colors ${
               selected
                 ? 'font-semibold text-[var(--cat-ink)]'
                 : 'border-transparent font-medium text-[var(--cat-ink-3)] hover:text-[var(--cat-ink)]'

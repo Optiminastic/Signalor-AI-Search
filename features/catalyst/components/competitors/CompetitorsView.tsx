@@ -1,56 +1,61 @@
 'use client'
 
-import { useMemo, useState } from 'react'
-
-import {
-  DEFAULT_FILTERS,
-  filterCompetitors,
-} from '@/features/catalyst/components/competitors/competitor-filters'
-import { CompetitorsGrid } from '@/features/catalyst/components/competitors/CompetitorsGrid'
-import { CompetitorsToolbar } from '@/features/catalyst/components/competitors/CompetitorsToolbar'
+import { basedOnLine } from '@/features/catalyst/competitor-analysis'
+import { OwnBrandCard } from '@/features/catalyst/components/competitors/OwnBrandCard'
+import { RivalCard } from '@/features/catalyst/components/competitors/RivalCard'
 import { DataState } from '@/features/catalyst/components/DataState'
+import { Draw } from '@/features/catalyst/components/Draw'
+import { CompetitorsSkeleton } from '@/features/catalyst/components/skeletons/CompetitorsSkeleton'
 import { useActiveProject } from '@/hooks/useActiveProject'
-import { useCompetitors, type MineBrand } from '@/hooks/useCompetitors'
-import { useOverviewKpis } from '@/hooks/useOverviewKpis'
+import { useCompetitorSummary } from '@/hooks/useCompetitorAnalysis'
+import { KPI_DAYS } from '@/hooks/useOverviewKpis'
+import type { CompetitorSummary } from '@/lib/api/competitor-analysis'
 
+function PageHead({ data }: { data: CompetitorSummary | undefined }): JSX.Element {
+  return (
+    <div className="cat-rise flex shrink-0 flex-wrap items-end justify-between gap-x-6 gap-y-1 border-b border-[var(--cat-border)] pb-4">
+      <div className="min-w-0">
+        <h1 className="text-[19px] font-bold tracking-tight text-[var(--cat-ink)]">Competitors</h1>
+        <p className="text-[13px] text-[var(--cat-ink-2)]">
+          How often AI names you and your competitors, out of the same answers.
+        </p>
+      </div>
+      {data && (
+        <p className="text-[12.5px] text-[var(--cat-ink-3)] tabular-nums">
+          {basedOnLine(data.based_on)}
+        </p>
+      )}
+    </div>
+  )
+}
+
+/** Your brand and every competitor you track, counted over the Overview's answers. */
 export function CompetitorsView(): JSX.Element {
-  const { slug, activeOrg, isLoading: projectLoading } = useActiveProject()
-  // Scores are AI visibility over the same answers as the Overview, so the brand and
-  // its rivals are measured alike (the retired composite score always read 0).
-  const { leaderboard, isLoading: kpisLoading } = useOverviewKpis()
-
-  const mine = useMemo<MineBrand | undefined>(() => {
-    if (!activeOrg) return undefined
-    return { name: activeOrg.name, url: activeOrg.url }
-  }, [activeOrg])
-
-  const { data, isLoading, isError } = useCompetitors({ slug, mine, leaderboard })
-  const [filters, setFilters] = useState(DEFAULT_FILTERS)
-  const shown = data && filterCompetitors(data, filters)
-
+  const { slug, isLoading: projectLoading } = useActiveProject()
+  const { data, isLoading, isError } = useCompetitorSummary(slug, KPI_DAYS)
   return (
     <>
-      {/* z-20 keeps the add-competitor form above the cards (cat-rise makes its own layer). */}
-      <div className="cat-rise relative z-20 flex shrink-0 flex-wrap items-center gap-3 border-b border-[var(--cat-border)] pb-4">
-        <div className="min-w-0">
-          <h1 className="text-[19px] font-bold tracking-tight text-[var(--cat-ink)]">
-            Competitors
-          </h1>
-          <p className="text-[13px] text-[var(--cat-ink-2)]">
-            Benchmark rival brands across AI surfaces.
-          </p>
-        </div>
-        <CompetitorsToolbar filters={filters} onChange={setFilters} />
-      </div>
-      <div className="-mx-3 mt-3 flex min-h-0 flex-1 flex-col overflow-y-auto px-3">
+      <PageHead data={data} />
+      <div className="@container mt-3 flex flex-1 flex-col">
         <DataState
-          isLoading={projectLoading || isLoading || kpisLoading}
+          isLoading={projectLoading || isLoading}
+          skeleton={<CompetitorsSkeleton />}
           isError={isError}
-          isEmpty={!slug || !data || data.length === 0}
+          isEmpty={!slug || !data || data.competitors.length === 0}
           emptyTitle="No competitors yet"
-          emptyHint="Run an analysis for this project to discover and benchmark rival brands."
+          emptyHint="Add the brands you compete with to your brand profile in Settings. They are measured with your next analysis."
         >
-          {shown && <CompetitorsGrid competitors={shown} />}
+          {data && (
+            <Draw
+              name="competitors"
+              className="cat-stagger grid grid-cols-[minmax(0,1fr)] gap-3 @2xl:grid-cols-2 @5xl:grid-cols-3"
+            >
+              <OwnBrandCard data={data} />
+              {data.competitors.map(brand => (
+                <RivalCard key={brand.id} brand={brand} data={data} />
+              ))}
+            </Draw>
+          )}
         </DataState>
       </div>
     </>

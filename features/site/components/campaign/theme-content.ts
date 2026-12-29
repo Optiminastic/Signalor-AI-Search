@@ -61,7 +61,7 @@ const AI_SEO: LandingTheme = {
     {
       eyebrow: 'Audit',
       title: 'AEO audit tool',
-      text: 'An audit scores your pages on five GEO pillars from 0 to 100 and lists what to fix first.',
+      text: 'An audit scores your pages on ten GEO pillars from 0 to 100 and lists what to fix first.',
     },
     {
       eyebrow: 'Crawlers',
@@ -103,7 +103,7 @@ const AI_SEO: LandingTheme = {
     {
       question: 'What does the AEO audit tool check?',
       answer:
-        'It checks your content, structured data and technical setup, scores them on five GEO pillars, and gives you a fix list in priority order.',
+        'It checks your content, structured data and technical setup, scores them on ten GEO pillars, and gives you a fix list in priority order.',
     },
     {
       question: 'Can I check whether AI bots can access my site?',

@@ -4,6 +4,7 @@ import Link from 'next/link'
 
 import { DataState } from '@/features/catalyst/components/DataState'
 import { InfoTip } from '@/features/catalyst/components/overview/InfoTip'
+import { ErrorsSkeleton } from '@/features/catalyst/components/overview/skeletons/ErrorsSkeleton'
 import type { ErrorSeverity, SiteError, SiteErrors } from '@/features/catalyst/overview-errors'
 import { useBrandPath } from '@/hooks/useBrandPath'
 import type { SiteErrorsState } from '@/hooks/useSiteErrors'
@@ -80,6 +81,23 @@ function Footer({ errors, href }: { errors: SiteErrors; href: string }): JSX.Ele
   )
 }
 
+function Heading({ errors }: { errors: SiteErrors | null }): JSX.Element {
+  return (
+    <div>
+      <h2
+        id="site-errors-title"
+        className="inline-flex items-center gap-1.5 text-[15px] font-semibold text-[var(--cat-ink)]"
+      >
+        Site errors
+        <InfoTip text={HELP} align="end" />
+      </h2>
+      <p className="mt-0.5 text-[12.5px] text-[var(--cat-ink-3)]">
+        {errors ? `${errors.pagesCrawled} pages crawled` : 'From the latest crawl of your site'}
+      </p>
+    </div>
+  )
+}
+
 /** Site errors from the latest crawl: counts by severity, the worst findings, and link counts. */
 export function ErrorsCard({ state }: { state: SiteErrorsState }): JSX.Element {
   const brandPath = useBrandPath()
@@ -89,20 +107,10 @@ export function ErrorsCard({ state }: { state: SiteErrorsState }): JSX.Element {
       aria-labelledby="site-errors-title"
       className="@container flex min-w-0 flex-col gap-4 rounded-2xl border border-[var(--cat-card-border)] bg-[var(--cat-card)] p-5"
     >
-      <div>
-        <h2
-          id="site-errors-title"
-          className="inline-flex items-center gap-1.5 text-[15px] font-semibold text-[var(--cat-ink)]"
-        >
-          Site errors
-          <InfoTip text={HELP} align="end" />
-        </h2>
-        <p className="mt-0.5 text-[12.5px] text-[var(--cat-ink-3)]">
-          {errors ? `${errors.pagesCrawled} pages crawled` : 'From the latest crawl of your site'}
-        </p>
-      </div>
+      <Heading errors={errors} />
       <DataState
         isLoading={state.isLoading}
+        skeleton={<ErrorsSkeleton />}
         isError={state.isError}
         isEmpty={!errors}
         emptyTitle="No crawl yet"
@@ -114,7 +122,7 @@ export function ErrorsCard({ state }: { state: SiteErrorsState }): JSX.Element {
               <Counts errors={errors} />
               <ErrorList items={errors.top} />
             </div>
-            <Footer errors={errors} href={`${brandPath('visibility')}?tab=website&view=siteone`} />
+            <Footer errors={errors} href={brandPath('actions')} />
           </>
         )}
       </DataState>

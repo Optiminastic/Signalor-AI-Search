@@ -3,33 +3,26 @@
 import { useState, type FormEvent } from 'react'
 
 import { SiteFavicon } from '@/components/onboarding/site-favicon'
+import { SiteStackLabel } from '@/components/onboarding/site-stack-label'
 import { hasSiteHost, joinSiteUrl, parseSiteUrlInput } from '@/components/onboarding/site-url-input'
 import { useResumeBrand } from '@/components/onboarding/use-resume-brand'
+import { useSiteStack } from '@/components/onboarding/use-site-stack'
 import { useSession } from '@/lib/auth-client'
 import { ArrowLeft, ArrowRight, Loader2 } from '@/lib/icons'
 import { createOrganization } from '@/services/onboarding.service'
 import { useOnboardingWizardStore } from '@/stores/useOnboardingWizardStore'
 
-// Per-platform input placeholder (title/subtitle come from the wizard header).
-const PLATFORM_PLACEHOLDER: Record<string, string> = {
-  shopify: 'your-store.myshopify.com',
-  wordpress: 'yoursite.com',
-  webflow: 'yoursite.com',
-  framer: 'yoursite.com',
-  nextjs: 'yoursite.com',
-}
-const DEFAULT_PLACEHOLDER = 'yoursite.com'
-
-// The field is a bordered box holding the fixed scheme label and the borderless input.
+// The bordered address box.
+const BOX_CLASS =
+  'shadow-input overflow-hidden rounded-lg border border-neutral-200 bg-white transition ' +
+  'focus-within:border-neutral-400'
+// The fixed scheme label and the borderless input.
 const FIELD_CLASS =
-  'shadow-input flex h-[38px] w-full cursor-text items-center rounded-md border border-neutral-200 ' +
-  'bg-white pr-3 pl-9 text-[13px] transition focus-within:border-primary ' +
-  'focus-within:ring-[3px] focus-within:ring-primary/20 has-disabled:opacity-60'
+  'flex h-11 w-full cursor-text items-center gap-2.5 px-3 text-sm has-disabled:opacity-60'
 
-/** Step 3: capture the site URL and create the organization. */
+/** Step 2: capture the site URL and create the organization. */
 export function UrlStep(): JSX.Element {
-  const { platform, siteUrl, setSiteUrl, setOrgId, setStep, companyName } =
-    useOnboardingWizardStore()
+  const { siteUrl, setSiteUrl, setOrgId, setStep, companyName } = useOnboardingWizardStore()
   const { data: session } = useSession()
   const [parts, setParts] = useState(() => parseSiteUrlInput(siteUrl))
   const [loading, setLoading] = useState(false)
@@ -38,7 +31,7 @@ export function UrlStep(): JSX.Element {
   // Still the brand they started (not edited): reuse it, do not create it again.
   const resuming = resume !== null && joinSiteUrl(parts) === resume.url
 
-  const placeholder = PLATFORM_PLACEHOLDER[platform] ?? DEFAULT_PLACEHOLDER
+  const built = useSiteStack(joinSiteUrl(parts))
 
   const handleSubmit = async (e: FormEvent): Promise<void> => {
     e.preventDefault()
@@ -75,27 +68,29 @@ export function UrlStep(): JSX.Element {
   return (
     <form onSubmit={handleSubmit} className="space-y-4">
       {/* The wizard header already shows the step title/subtitle — no inner heading. */}
-      <div className="relative">
-        <span className="pointer-events-none absolute top-1/2 left-3 z-10 -translate-y-1/2">
-          <SiteFavicon value={joinSiteUrl(parts)} />
-        </span>
+      <div className={BOX_CLASS}>
         {/* The scheme is a fixed label: it can't be edited or deleted, only replaced by pasting a full address. */}
         <label className={FIELD_CLASS}>
-          <span className="shrink-0 text-neutral-400 select-none">{parts.scheme}</span>
-          <input
-            autoFocus
-            inputMode="url"
-            autoCapitalize="none"
-            spellCheck={false}
-            aria-label="Your website address"
-            placeholder={placeholder}
-            value={parts.host}
-            onChange={e => setParts(parseSiteUrlInput(e.target.value, parts.scheme))}
-            disabled={loading}
-            className="text-foreground placeholder:text-muted-foreground/55 min-w-0 flex-1 bg-transparent outline-none"
-          />
+          <SiteFavicon value={joinSiteUrl(parts)} />
+          <span className="flex min-w-0 flex-1">
+            <span className="shrink-0 text-neutral-400 select-none">{parts.scheme}</span>
+            <input
+              autoFocus
+              inputMode="url"
+              autoCapitalize="none"
+              spellCheck={false}
+              aria-label="Your website address"
+              placeholder="yoursite.com"
+              value={parts.host}
+              onChange={e => setParts(parseSiteUrlInput(e.target.value, parts.scheme))}
+              disabled={loading}
+              className="text-foreground placeholder:text-muted-foreground/55 min-w-0 flex-1 bg-transparent outline-none"
+            />
+          </span>
         </label>
       </div>
+
+      <SiteStackLabel {...built} />
 
       {resuming && (
         <p className="text-xs font-light text-neutral-500">
@@ -112,7 +107,7 @@ export function UrlStep(): JSX.Element {
       <div className="flex gap-2">
         <button
           type="button"
-          onClick={() => setStep('platform')}
+          onClick={() => setStep('company')}
           className="shadow-input text-foreground flex h-10 flex-1 items-center justify-center gap-1.5 rounded-md border border-neutral-200 bg-white text-[13px] font-medium transition hover:bg-neutral-50"
         >
           <ArrowLeft className="h-4 w-4" />

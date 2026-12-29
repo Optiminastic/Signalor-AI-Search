@@ -14,12 +14,13 @@ vi.hoisted(() => {
 
 import {
   clearWizardProgress,
+  currentStep,
   hasWizardProgress,
   promptsMatchSite,
   siteKey,
   useOnboardingWizardStore,
-  WIZARD_STEP_ORDER,
   WIZARD_STORAGE_KEY,
+  wizardSteps,
 } from '@/stores/useOnboardingWizardStore'
 
 describe('onboarding wizard progress', () => {
@@ -82,14 +83,30 @@ describe('prompts belong to one website', () => {
   })
 })
 
-describe('wizard step order', () => {
-  it('offers the optional apps step after analytics and before launch', () => {
-    const order = WIZARD_STEP_ORDER
-    expect(order.indexOf('apps')).toBe(order.indexOf('analytics') + 1)
-    expect(order.indexOf('launch')).toBe(order.indexOf('apps') + 1)
+describe('wizard steps', () => {
+  it('asks only agencies to connect Google Analytics', () => {
+    expect(wizardSteps(false)).toEqual(['company', 'url', 'profile', 'prompts', 'launch'])
+    expect(wizardSteps(true)).toEqual([
+      'company',
+      'url',
+      'profile',
+      'prompts',
+      'analytics',
+      'launch',
+    ])
   })
 
-  it('lists every step once', () => {
-    expect(new Set(WIZARD_STEP_ORDER).size).toBe(WIZARD_STEP_ORDER.length)
+  it('moves a tab saved on a removed step to the next one', async () => {
+    expect(currentStep('platform')).toBe('url')
+    expect(currentStep('install')).toBe('prompts')
+    expect(currentStep('something else')).toBe('company')
+    sessionStorage.setItem(
+      WIZARD_STORAGE_KEY,
+      JSON.stringify({ state: { step: 'apps', companyName: 'Moonly' }, version: 0 }),
+    )
+    await useOnboardingWizardStore.persist.rehydrate()
+    expect(useOnboardingWizardStore.getState().step).toBe('launch')
+    expect(useOnboardingWizardStore.getState().companyName).toBe('Moonly')
+    sessionStorage.clear()
   })
 })

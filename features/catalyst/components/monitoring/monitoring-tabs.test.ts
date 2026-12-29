@@ -24,6 +24,11 @@ describe('Signals tab resolution', () => {
     expect(picked('visibility', 'intel')).toBe('visibility/cited-urls')
   })
 
+  it('sends old Health links to AI readiness', () => {
+    expect(picked('website', 'siteone')).toBe('website/crawlers')
+    expect(picked('siteone', null)).toBe('website/crawlers')
+  })
+
   it('still resolves old one-level links and unknown tabs', () => {
     expect(picked('insights', null)).toBe('visibility/insights')
     expect(picked('nope', null)).toBe('prompts/prompts')

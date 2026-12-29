@@ -16,7 +16,11 @@ export function Sparkline({ points, color, className = 'h-10' }: SparklineProps)
   })
   const id = `spark-${color.replace(/[^a-z0-9]/gi, '')}`
   return (
-    <svg viewBox="0 0 100 100" preserveAspectRatio="none" className={`w-full ${className}`}>
+    <svg
+      viewBox="0 0 100 100"
+      preserveAspectRatio="none"
+      className={`cat-fill w-full ${className}`}
+    >
       <defs>
         <linearGradient id={id} x1="0" y1="0" x2="0" y2="1">
           <stop offset="0" stopColor={color} stopOpacity="0.2" />

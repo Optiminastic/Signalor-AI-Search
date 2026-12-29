@@ -3,10 +3,12 @@ import { BrandFavicon } from '@/features/catalyst/components/competitors/BrandFa
 import { DataState } from '@/features/catalyst/components/DataState'
 import { InfoTip } from '@/features/catalyst/components/overview/InfoTip'
 import { ManageCompetitorsLink } from '@/features/catalyst/components/overview/ManageCompetitorsLink'
+import { LeaderboardSkeleton } from '@/features/catalyst/components/overview/skeletons/LeaderboardSkeleton'
 import { rankLeaders, type RankedLeader } from '@/features/catalyst/leaderboard-rank'
 import { sharesOfHundred } from '@/features/catalyst/leaderboard-shares'
 import type { LeaderEntry } from '@/features/catalyst/overview-metrics'
 import type { CompetitorTrend } from '@/hooks/useCompetitorTrend'
+import { useReveal } from '@/hooks/useReveal'
 
 /** The Leaderboard's anchor: the Share of voice KPI scrolls here. */
 export const LEADERBOARD_ID = 'overview-leaderboard'
@@ -127,9 +129,11 @@ export function LeaderboardCard({ trend }: { trend: CompetitorTrend }): JSX.Elem
   // Ranked by visibility alone; share of voice is worked out from the same rows.
   const shown = rankLeaders(trend.leaders).slice(0, SHOWN)
   const top = shown[0]?.entry.value ?? 0
+  const reveal = useReveal<HTMLElement>('leaderboard', !trend.isLoading && shown.length > 0)
   const percents = sharesOfHundred(shown.map(r => r.entry.named ?? r.entry.value))
   return (
     <section
+      {...reveal}
       id={LEADERBOARD_ID}
       aria-labelledby="overview-leaderboard-heading"
       className="@container flex min-w-0 scroll-mt-24 flex-col gap-4 rounded-2xl border border-[var(--cat-card-border)] bg-[var(--cat-card)] p-5 transition-shadow duration-500 target:ring-2 target:ring-[var(--primary)]"
@@ -137,6 +141,7 @@ export function LeaderboardCard({ trend }: { trend: CompetitorTrend }): JSX.Elem
       <LeaderboardHeading />
       <DataState
         isLoading={trend.isLoading}
+        skeleton={<LeaderboardSkeleton />}
         isError={trend.isError}
         isEmpty={trend.leaders.length === 0}
         emptyTitle="No ranking yet"

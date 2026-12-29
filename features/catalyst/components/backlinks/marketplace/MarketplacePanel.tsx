@@ -1,5 +1,6 @@
 'use client'
 
+import { useSearchParams } from 'next/navigation'
 import { useState } from 'react'
 
 import { Segmented } from '@/features/catalyst/components/backlinks/profile/Segmented'
@@ -39,10 +40,16 @@ function PanelHeader({ view, onView, count, balance }: PanelHeaderProps): JSX.El
   )
 }
 
+/** Settings > Credits links straight to the orders behind each credit change. */
+function useMarketView(): [View, (view: View) => void] {
+  const asked = useSearchParams()?.get('view') === 'orders'
+  return useState<View>(asked ? 'orders' : 'browse')
+}
+
 /** Backlinks > Marketplace: browse sites to be placed on, and track orders. */
 export function MarketplacePanel(): JSX.Element {
   const { slug, brandUrl, brandHost } = useBrandSite()
-  const [view, setView] = useState<View>('browse')
+  const [view, setView] = useMarketView()
   const [ordering, setOrdering] = useState<Listing | null>(null)
   const orders = useMarketplaceOrders(slug)
 

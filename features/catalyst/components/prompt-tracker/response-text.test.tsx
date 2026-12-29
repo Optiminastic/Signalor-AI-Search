@@ -43,4 +43,11 @@ describe('ResponseText', () => {
     expect(html).toContain('<mark')
     expect(html).toContain('href="https://3dprintshop.in/"')
   })
+
+  it('leaves out markdown divider lines but keeps bullets', () => {
+    const html = renderToStaticMarkup(<ResponseText text={'First\n\n---\n\n- Second'} />)
+    expect(html).not.toContain('---')
+    expect(html).toContain('First')
+    expect(html).toContain('Second')
+  })
 })

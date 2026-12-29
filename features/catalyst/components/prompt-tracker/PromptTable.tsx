@@ -3,6 +3,7 @@
 import { useMemo, useState } from 'react'
 
 import { DraftPageButton } from '@/features/catalyst/components/DraftPageButton'
+import { Draw } from '@/features/catalyst/components/Draw'
 import { BrandsCitedCell } from '@/features/catalyst/components/prompt-tracker/BrandsCitedCell'
 import { needsDraftPage } from '@/features/catalyst/components/prompt-tracker/draft-page-cta'
 import { MentionsMeter } from '@/features/catalyst/components/prompt-tracker/MentionsMeter'
@@ -269,7 +270,7 @@ export function PromptTable({
   )
 
   return (
-    <div className="cat-rise overflow-x-auto">
+    <Draw name="table" className="cat-rise overflow-x-auto">
       <table className="w-full min-w-[980px] border-collapse">
         <TableHead sort={sort} asc={asc} onSort={onSort} />
         <tbody>
@@ -287,6 +288,6 @@ export function PromptTable({
         </tbody>
         <PromptTotalsRow prompts={prompts} />
       </table>
-    </div>
+    </Draw>
   )
 }

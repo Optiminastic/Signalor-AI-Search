@@ -1,14 +1,14 @@
 'use client'
 
 import { TransitionLink } from '@/components/TransitionLink'
-import { useBrandPath } from '@/hooks/useBrandPath'
+import { useActiveProject } from '@/hooks/useActiveProject'
 
-/** Opens the Competitors page, where the brand adds or removes its competitors. */
+/** Opens the brand's profile in Settings, where its competitors are listed. */
 export function ManageCompetitorsLink(): JSX.Element {
-  const brandPath = useBrandPath()
+  const { orgSlug } = useActiveProject()
   return (
     <TransitionLink
-      href={brandPath('competitors')}
+      href={orgSlug ? `/settings/brands/${orgSlug}` : '/settings/brands'}
       className="shrink-0 rounded-md px-2 py-1 text-[12px] font-medium text-[var(--cat-ink-2)] transition-colors hover:bg-[var(--cat-hover)] hover:text-[var(--cat-ink)]"
     >
       Manage competitors

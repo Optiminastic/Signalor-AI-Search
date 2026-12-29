@@ -53,8 +53,8 @@ export const TRY_STEPS: readonly TryStep[] = [
   },
   {
     title: 'Get the fix list and approve the fixes',
-    text: 'See the five GEO pillars and what to fix first. signalor.ai re-checks every prompt weekly and drafts the fixes for you to approve.',
-    visual: { Piece: FixesVisual, label: 'The five GEO pillar scores and two fixes to approve' },
+    text: 'See the ten GEO pillars and what to fix first. signalor.ai re-checks every prompt weekly and drafts the fixes for you to approve.',
+    visual: { Piece: FixesVisual, label: 'The ten GEO pillar scores and two fixes to approve' },
   },
 ]
 

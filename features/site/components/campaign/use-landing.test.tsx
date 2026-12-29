@@ -6,8 +6,9 @@ import { FannedShots } from '@/features/site/components/campaign/FannedShots'
 import { ProductTour } from '@/features/site/components/campaign/ProductTour'
 import { UseHero } from '@/features/site/components/campaign/UseHero'
 import { TOUR_STEPS } from '@/features/site/components/campaign/tour-content'
+import { CAMPAIGN_ENGINES } from '@/features/site/components/campaign/content'
 import { USE_FAN_HEADING } from '@/features/site/components/campaign/use-content'
-import { ENGINES } from '@/features/site/components/home/engines'
+import { engineNamed } from '@/features/site/components/home/engines'
 
 /** The href of the link whose text is `label`. */
 function hrefOf(html: string, label: string): string | undefined {
@@ -42,16 +43,18 @@ describe('UseHero', () => {
 describe('EngineBand', () => {
   const html = renderToStaticMarkup(<EngineBand />)
 
-  it('names how many engines are tracked, from the real list', () => {
-    expect(html).toContain(`Tracks ${ENGINES.length} AI engines`)
+  it('says four engines are tracked', () => {
+    expect(html).toContain('Tracks 4 AI engines')
+    expect(html).not.toContain('Tracks 8')
   })
 
-  it('shows every engine logo with its name', () => {
-    for (const engine of ENGINES) {
-      expect(html).toContain(engine.name)
-      expect(html).toContain('<img')
+  it('shows the four engine logos with their names, and no others', () => {
+    for (const name of CAMPAIGN_ENGINES) {
+      expect(html).toContain(name)
+      expect(html).toContain(engineNamed(name)?.logo ?? 'missing-logo')
     }
-    expect((html.match(/<img/g) ?? []).length).toBe(ENGINES.length)
+    expect((html.match(/<img/g) ?? []).length).toBe(4)
+    expect(html).not.toContain('Grok')
   })
 })
 

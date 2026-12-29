@@ -38,7 +38,7 @@ function MenuFooter({ onClose }: { onClose: () => void }): JSX.Element {
   return (
     <>
       <div className="my-1 h-px bg-[var(--cat-border)]" />
-      <Link href="/dashboard/brands" className={item}>
+      <Link href="/settings/brands" className={item}>
         <Building2 size={15} className="text-[var(--cat-ink-3)]" />
         Manage brands
       </Link>
@@ -159,7 +159,7 @@ export function WorkspaceSwitcher({ collapsed }: { collapsed?: boolean }): JSX.E
   if (collapsed) {
     return (
       <Link
-        href="/dashboard/brands"
+        href="/settings/brands"
         title={active.name}
         className="mt-3 flex justify-center rounded-md py-1 transition-colors hover:bg-[var(--cat-hover)]"
       >

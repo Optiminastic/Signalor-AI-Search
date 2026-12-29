@@ -1,6 +1,5 @@
 'use client'
 
-import { TransitionLink } from '@/components/TransitionLink'
 import { DataState } from '@/features/catalyst/components/DataState'
 import { PillarCard } from '@/features/catalyst/components/pillars/PillarCard'
 import { PillarCompareCard } from '@/features/catalyst/components/pillars/PillarCompareCard'
@@ -8,7 +7,6 @@ import { PillarRadarCard } from '@/features/catalyst/components/pillars/PillarRa
 import { SiteOneCategoryCard } from '@/features/catalyst/components/siteone/SiteOneCategoryCard'
 import { SiteOneSummary } from '@/features/catalyst/components/siteone/SiteOneSummary'
 import { useActiveProject } from '@/hooks/useActiveProject'
-import { useBrandPath } from '@/hooks/useBrandPath'
 import { usePillarBreakdown, type PillarBreakdown } from '@/hooks/usePillarBreakdown'
 import { useSiteOne } from '@/hooks/useSiteOne'
 import type { SiteOneReport } from '@/lib/api/siteone'
@@ -30,7 +28,6 @@ interface CrawlSectionProps {
 
 /** Technical evidence from the SiteOne crawler, when it ran for this project. */
 function CrawlSection({ report, isLoading }: CrawlSectionProps): JSX.Element | null {
-  const brandPath = useBrandPath()
   if (isLoading) return null
   if (!report) {
     return (
@@ -50,12 +47,6 @@ function CrawlSection({ report, isLoading }: CrawlSectionProps): JSX.Element | n
           ))}
         </div>
       )}
-      <TransitionLink
-        href={`${brandPath('visibility')}?tab=siteone`}
-        className="text-primary-ink self-start text-[12px] font-medium underline decoration-[rgba(224,74,61,0.35)] underline-offset-2 hover:decoration-[#e04a3d]"
-      >
-        Open the full SiteOne report
-      </TransitionLink>
     </>
   )
 }

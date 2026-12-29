@@ -110,6 +110,6 @@ export function demoKpis(): Kpi[] {
     { value: 74, previous: 69, state: 'ready' },
     { value: 1284, previous: 1093, state: 'ready' },
   ])
-  const readiness = readinessKpi(null, false)
+  const readiness = readinessKpi(undefined, false)
   return withReadiness(measured, { ...readiness, value: 68, state: 'ready' })
 }

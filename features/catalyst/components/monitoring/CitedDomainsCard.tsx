@@ -6,8 +6,10 @@ import { TickBar } from '@/features/catalyst/components/brands/BrandBits'
 import { BrandFavicon } from '@/features/catalyst/components/competitors/BrandFavicon'
 import { CONTROL_CHIP } from '@/features/catalyst/components/control-styles'
 import { DataState } from '@/features/catalyst/components/DataState'
+import { Draw } from '@/features/catalyst/components/Draw'
 import { ClassifyingChip } from '@/features/catalyst/components/overview/DomainAnalysisCard'
 import { InfoTip } from '@/features/catalyst/components/overview/InfoTip'
+import { SkeletonTable } from '@/features/catalyst/components/skeletons/SkeletonTable'
 import { DOMAIN_CATEGORIES } from '@/features/catalyst/domain-categories'
 import type { MarketCitationRow, MarketCitations } from '@/features/catalyst/market-citations'
 import { useActiveProject } from '@/hooks/useActiveProject'
@@ -143,12 +145,15 @@ export function CitedDomainsCard(): JSX.Element {
       <Header data={data} />
       <DataState
         isLoading={isLoading}
+        skeleton={<SkeletonTable rows={10} columns={['w-28', 'w-16', 'w-12']} logo />}
         isError={isError}
         isEmpty={data.rows.length === 0}
         emptyTitle="No cited sites yet"
         emptyHint="Sites appear once the AI engines answer your tracked prompts and cite their sources."
       >
-        <CitationsTable rows={rows} />
+        <Draw name="cited-domains">
+          <CitationsTable rows={rows} />
+        </Draw>
         {data.rows.length > FIRST_ROWS && (
           <button
             type="button"

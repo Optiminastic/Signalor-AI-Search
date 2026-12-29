@@ -1,13 +1,23 @@
 'use client'
 
 import { usePathname, useRouter } from 'next/navigation'
-import { useEffect, type ReactNode } from 'react'
+import { Suspense, useEffect, type ReactNode } from 'react'
 
+import { PageLoading } from '@/features/catalyst/components/PageLoading'
 import { VercelSpinner } from '@/features/catalyst/components/VercelSpinner'
 import { guardTarget, isDemoAccount } from '@/features/catalyst/dashboard-guard-model'
 import { useActiveProject } from '@/hooks/useActiveProject'
 import { usePlatformBrands } from '@/hooks/usePlatformViewer'
 import { useSession } from '@/lib/auth-client'
+
+/** What shows until we know the brand: the page's own outline. */
+function Waiting({ pathname }: { pathname: string }): JSX.Element {
+  return (
+    <Suspense fallback={<GuardSpinner />}>
+      <PageLoading pathname={pathname} />
+    </Suspense>
+  )
+}
 
 function GuardSpinner(): JSX.Element {
   return (
@@ -60,9 +70,10 @@ export function DashboardProjectGuard({
   }, [target, router])
 
   // Middleware guards auth; if we somehow have no email, defer to the page.
-  if (!project.email) return isPending ? <GuardSpinner /> : <>{children}</>
+  if (!project.email) return isPending ? <Waiting pathname={pathname} /> : <>{children}</>
   // Hold the dashboard back until we know a launched project exists (or redirect),
   // and until we know whether this is a staff account (so staff never bounce).
-  if (project.isLoading || platform.isLoading || target) return <GuardSpinner />
+  if (target) return <GuardSpinner />
+  if (project.isLoading || platform.isLoading) return <Waiting pathname={pathname} />
   return <>{children}</>
 }

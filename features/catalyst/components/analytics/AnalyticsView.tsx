@@ -10,12 +10,13 @@ import { Card } from '@/features/catalyst/components/Card'
 import { CardHead } from '@/features/catalyst/components/CardHead'
 import { GeoTrendLine } from '@/features/catalyst/components/cards/GeoTrendLine'
 import { DashHeader, type DashStatData } from '@/features/catalyst/components/dash/DashStat'
+import { AnalyticsSkeleton } from '@/features/catalyst/components/skeletons/AnalyticsSkeleton'
 import { useBrandPath } from '@/hooks/useBrandPath'
 import { useGaData } from '@/hooks/useGaData'
 import { useGscData } from '@/hooks/useGscData'
 import { useIntegrations } from '@/hooks/useIntegrations'
 import type { GAData, GscData, GscRow } from '@/lib/api/integrations'
-import { BarChart3, Loader2, Search, Settings2 } from '@/lib/icons'
+import { BarChart3, Search, Settings2 } from '@/lib/icons'
 
 // Property selection lives on Integrations now, opened by this query rather than
 // on its own bare route outside the dashboard shell.
@@ -73,14 +74,6 @@ function EmptyState({ icon, title, body, href, cta }: EmptyStateProps): JSX.Elem
   )
 }
 
-function Spinner(): JSX.Element {
-  return (
-    <Centered>
-      <Loader2 className="h-5 w-5 animate-spin text-[var(--cat-ink-3)]" />
-    </Centered>
-  )
-}
-
 /* ───────────────────────────────────────────────────────── Google Analytics */
 
 function formatDuration(seconds: number): string {
@@ -125,7 +118,7 @@ function StatRow({ stats }: { stats: DashStatData[] }): JSX.Element {
 /** A titled content card — the Overview `Card` + `CardHead` treatment. */
 function Panel({ label, children }: { label: string; children: React.ReactNode }): JSX.Element {
   return (
-    <Card>
+    <Card draw={label}>
       <CardHead title={label} />
       {children}
     </Card>
@@ -169,7 +162,7 @@ function GaSection({ days }: { days?: number }): JSX.Element {
   const gaConnected = connected.has('google-analytics')
 
   let body: JSX.Element
-  if (statusLoading || (gaConnected && isLoading)) body = <Spinner />
+  if (statusLoading || (gaConnected && isLoading)) body = <AnalyticsSkeleton />
   else if (!gaConnected) {
     body = (
       <EmptyState
@@ -271,7 +264,7 @@ function GscSection({ days }: { days?: number }): JSX.Element {
   const gscConnected = connected.has('search-console')
 
   let body: JSX.Element
-  if (statusLoading || (gscConnected && isLoading)) body = <Spinner />
+  if (statusLoading || (gscConnected && isLoading)) body = <AnalyticsSkeleton />
   else if (!gscConnected) {
     body = (
       <EmptyState

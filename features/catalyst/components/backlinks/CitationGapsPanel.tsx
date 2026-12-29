@@ -5,6 +5,7 @@ import { useState } from 'react'
 import { Card } from '@/features/catalyst/components/Card'
 import { CardHead } from '@/features/catalyst/components/CardHead'
 import { DataState } from '@/features/catalyst/components/DataState'
+import { SitesSkeleton } from '@/features/catalyst/components/skeletons/SitesSkeleton'
 import { GREEN, NEG } from '@/features/catalyst/constants'
 import { useActiveProject } from '@/hooks/useActiveProject'
 import { useCitationGaps, useSetGapStatus } from '@/hooks/useCitationGaps'
@@ -90,6 +91,7 @@ export function CitationGapsPanel(): JSX.Element {
       <CardHead title="Citation gaps" />
       <DataState
         isLoading={projectLoading || isLoading}
+        skeleton={<SitesSkeleton />}
         isError={isError}
         isEmpty={!data || data.targets.length === 0}
         emptyTitle="No citation gaps found"

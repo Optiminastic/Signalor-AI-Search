@@ -63,3 +63,44 @@ export async function suggestCompetitors({
   )
   return suggestedSchema.parse(raw).competitors
 }
+
+const volumesSchema = z.object({
+  market: z.string(),
+  volumes: z.array(
+    z.object({ prompt: z.string(), volume: z.number().nullable(), keyword: z.string() }),
+  ),
+})
+
+/** Monthly Google searches for a prompt; `keyword` is the search term that was measured. */
+export type PromptVolumeRow = z.infer<typeof volumesSchema>['volumes'][number]
+
+/** POST /api/analyzer/onboarding/prompt-volume/: Google searches in the brand's main market. */
+export async function fetchPromptVolumes(
+  orgId: number,
+  prompts: string[],
+): Promise<z.infer<typeof volumesSchema>> {
+  const raw = await apiPost<unknown>(
+    '/api/analyzer/onboarding/prompt-volume/',
+    { org_id: orgId, prompts },
+    { headers: await authHeaders(), signal: AbortSignal.timeout(DRAFT_TIMEOUT_MS) },
+  )
+  return volumesSchema.parse(raw)
+}
+
+const stackSchema = z.object({
+  /** What the site is built with, '' when we aren't sure. */
+  stack: z.string(),
+  /** A website answered at this address. */
+  found: z.boolean().default(false),
+})
+export type SiteStackFacts = z.infer<typeof stackSchema>
+
+/** POST /api/analyzer/onboarding/site-stack/: whether a website is there and what it is built with. */
+export async function fetchSiteStack(url: string): Promise<SiteStackFacts> {
+  const raw = await apiPost<unknown>(
+    '/api/analyzer/onboarding/site-stack/',
+    { url },
+    { headers: await authHeaders() },
+  )
+  return stackSchema.parse(raw)
+}
