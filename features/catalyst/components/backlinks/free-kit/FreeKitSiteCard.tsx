@@ -53,8 +53,8 @@ export function FreeKitSiteCard({ site, ticks, onToggle }: FreeKitSiteCardProps)
       </div>
       <p className="text-[13px] text-[var(--cat-ink-2)]">{site.why}</p>
       <ul className="border-t border-[var(--cat-border-soft)] pt-2">
-        {site.steps.map((_, step) => (
-          <StepRow key={step} site={site} step={step} ticks={ticks} onToggle={onToggle} />
+        {site.steps.map((text, step) => (
+          <StepRow key={text} site={site} step={step} ticks={ticks} onToggle={onToggle} />
         ))}
       </ul>
       <a
