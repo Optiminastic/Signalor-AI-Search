@@ -9,9 +9,9 @@ import { breadcrumbJsonLd, buildMetadata } from '@/features/site/lib/seo'
 import { Stagger, StaggerItem } from '@/features/site/components/motion/stagger'
 
 export const metadata: Metadata = buildMetadata({
-  title: 'Sitemap | All signalor.ai Pages',
+  title: 'Sitemap | All Signalor.ai Pages',
   description:
-    'Browse every signalor.ai page: AI visibility and GEO features, free tools, solutions, integrations, and resources.',
+    'Browse every Signalor.ai page: AI visibility and GEO features, free tools, solutions, integrations, and resources.',
   path: '/site-map',
 })
 
@@ -71,7 +71,7 @@ const SITEMAP: SitemapGroup[] = [
   {
     title: 'Company',
     links: [
-      { href: '/about-us', label: 'About signalor.ai' },
+      { href: '/about-us', label: 'About Signalor.ai' },
       { href: '/creators-program', label: 'Creators program' },
       { href: '/blog', label: 'Blog & resources' },
     ],
@@ -99,10 +99,10 @@ export default function SitemapPage() {
         <section className="px-6 py-16 sm:py-20 lg:px-12">
           <div>
             <h1 className="site-hero-enter text-foreground text-3xl font-semibold tracking-tight sm:text-4xl">
-              All signalor.ai pages
+              All Signalor.ai pages
             </h1>
             <p className="mt-3 max-w-2xl text-[15px] leading-relaxed text-neutral-600">
-              Every public page on signalor.ai, grouped by area. Looking for the machine-readable
+              Every public page on Signalor.ai, grouped by area. Looking for the machine-readable
               version? It&apos;s at{' '}
               <a href="/sitemap.xml" className="text-primary-ink font-medium hover:underline">
                 /sitemap.xml

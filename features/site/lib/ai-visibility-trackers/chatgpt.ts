@@ -74,7 +74,7 @@ export const CHATGPT: TrackerEngine = {
   },
   how: [
     'ChatGPT can answer from what its model learned in training, or search the web and use what it finds. When it searches, it shows the sources it used. That is why the same question can name different brands on different days.',
-    "signalor.ai asks ChatGPT's model your questions with web search on, the way a buyer's question is usually answered, and repeats them on a schedule. One manual check tells you little; the same prompts tracked over weeks show whether you are gaining or losing ground.",
+    "Signalor.ai asks ChatGPT's model your questions with web search on, the way a buyer's question is usually answered, and repeats them on a schedule. One manual check tells you little; the same prompts tracked over weeks show whether you are gaining or losing ground.",
   ],
   table: {
     title: 'What we track in ChatGPT',
@@ -129,7 +129,7 @@ export const CHATGPT: TrackerEngine = {
     {
       question: 'How do I check if ChatGPT mentions my brand?',
       answer:
-        'Add the questions your buyers ask to signalor.ai. It runs them, records whether your brand appears and shows who was named instead.',
+        'Add the questions your buyers ask to Signalor.ai. It runs them, records whether your brand appears and shows who was named instead.',
     },
     {
       question: 'Do GPTBot and OAI-SearchBot do the same thing?',
