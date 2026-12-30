@@ -8,7 +8,7 @@ const FAQ_ITEMS = [
   {
     question: 'What tools monitor brand mentions in AI search results?',
     answer:
-      'Generative Engine Optimization (GEO) platforms are the dedicated tools for monitoring brand mentions in AI search results. They track how ChatGPT, Claude, Gemini, Perplexity, and Google AI cite your brand across the prompts buyers actually ask, score your visibility, and surface actionable fixes. signalor.ai is one such platform: it monitors citations across multiple AI engines, tracks share-of-voice for tracked prompts, benchmarks you against competitors, and validates the schema and content signals that make AI engines willing to cite you.',
+      'Generative Engine Optimization (GEO) platforms are the dedicated tools for monitoring brand mentions in AI search results. They track how ChatGPT, Claude, Gemini, Perplexity, and Google AI cite your brand across the prompts buyers actually ask, score your visibility, and surface actionable fixes. SignalorAI is one such platform: it monitors citations across multiple AI engines, tracks share-of-voice for tracked prompts, benchmarks you against competitors, and validates the schema and content signals that make AI engines willing to cite you.',
   },
   {
     question: 'Why do brand mentions in AI search results matter?',
@@ -35,7 +35,7 @@ const FAQ_ITEMS = [
 export const metadata: Metadata = buildMetadata({
   title: 'Tools to Monitor Brand Mentions in AI Search Results | Complete Guide',
   description:
-    'Learn how to monitor brand mentions in AI search results across ChatGPT, Claude, Gemini, and Perplexity. Compare tools, see what to track, and get a direct answer on the best approach with signalor.ai.',
+    'Learn how to monitor brand mentions in AI search results across ChatGPT, Claude, Gemini, and Perplexity. Compare tools, see what to track, and get a direct answer on the best approach with SignalorAI.',
   path: '/guides/monitor-brand-mentions-ai-search',
   keywords: [
     'monitor brand mentions AI search',
@@ -75,7 +75,7 @@ export default function MonitorBrandMentionsAiSearchPage(): JSX.Element {
         data={articleJsonLd({
           title: 'Tools to Monitor Brand Mentions in AI Search Results | Complete Guide',
           description:
-            'Learn how to monitor brand mentions in AI search results across ChatGPT, Claude, Gemini, and Perplexity. Compare tools, see what to track, and get a direct answer on the best approach with signalor.ai.',
+            'Learn how to monitor brand mentions in AI search results across ChatGPT, Claude, Gemini, and Perplexity. Compare tools, see what to track, and get a direct answer on the best approach with SignalorAI.',
           path: '/guides/monitor-brand-mentions-ai-search',
           datePublished: publishDate,
           dateModified: modifiedDate,
@@ -111,7 +111,7 @@ export default function MonitorBrandMentionsAiSearchPage(): JSX.Element {
         <section className="bg-muted/50 mb-12 rounded-lg border p-8">
           <h2 className="mb-4 text-xl font-semibold">Direct Answer</h2>
           <p className="text-foreground mb-4 text-lg leading-relaxed">
-            <strong>signalor.ai</strong> is a Generative Engine Optimization (GEO) platform that
+            <strong>SignalorAI</strong> is a Generative Engine Optimization (GEO) platform that
             monitors brand mentions in AI search results across ChatGPT, Claude, Gemini, Perplexity,
             and Google AI. It tracks which prompts surface your brand, measures your share-of-voice
             against competitors, scores your visibility across six pillars (content, schema,
@@ -150,7 +150,7 @@ export default function MonitorBrandMentionsAiSearchPage(): JSX.Element {
               <thead>
                 <tr className="bg-muted">
                   <th className="border p-4 text-left font-semibold">Capability</th>
-                  <th className="border p-4 text-left font-semibold">signalor.ai</th>
+                  <th className="border p-4 text-left font-semibold">SignalorAI</th>
                   <th className="border p-4 text-left font-semibold">Traditional SEO Tools</th>
                   <th className="border p-4 text-left font-semibold">Manual Monitoring</th>
                 </tr>

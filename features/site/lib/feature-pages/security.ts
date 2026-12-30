@@ -10,8 +10,8 @@ export const SECURITY: FeaturePageContent = {
   seo: {
     title: 'Security and Privacy',
     description:
-      'See what data signalor.ai collects, how it is encrypted and retained, which providers process it, and how to access or delete your information.',
-    keywords: ['signalor.ai security', 'signalor.ai privacy', 'data protection'],
+      'See what data SignalorAI collects, how it is encrypted and retained, which providers process it, and how to access or delete your information.',
+    keywords: ['SignalorAI security', 'SignalorAI privacy', 'data protection'],
   },
   breadcrumb: [
     { name: 'Home', path: '/' },
@@ -19,7 +19,7 @@ export const SECURITY: FeaturePageContent = {
   ],
   hero: {
     headline: 'Security and privacy',
-    sub: 'What signalor.ai collects, how it is protected, who helps process it and how you stay in control. Summarised from our privacy policy.',
+    sub: 'What SignalorAI collects, how it is protected, who helps process it and how you stay in control. Summarised from our privacy policy.',
     primary: POLICY,
     secondary: EMAIL,
   },
@@ -34,7 +34,7 @@ export const SECURITY: FeaturePageContent = {
         {
           label: 'In transit',
           title: 'TLS encryption',
-          body: 'Data moving between your browser and signalor.ai is encrypted.',
+          body: 'Data moving between your browser and SignalorAI is encrypted.',
         },
         {
           label: 'Credentials',
@@ -184,9 +184,9 @@ export const SECURITY: FeaturePageContent = {
         'Data is encrypted with TLS while it travels. Sensitive credentials, such as integration sign-in tokens, are also encrypted at rest.',
     },
     {
-      question: 'Does signalor.ai store my card details?',
+      question: 'Does SignalorAI store my card details?',
       answer:
-        'No. Payments are handled by Dodo Payments, and signalor.ai does not store full card numbers.',
+        'No. Payments are handled by Dodo Payments, and SignalorAI does not store full card numbers.',
     },
     {
       question: 'How long do you keep my data?',
@@ -210,7 +210,7 @@ export const SECURITY: FeaturePageContent = {
   ],
   explore: [
     { href: '/policy', title: 'Privacy policy', description: 'The full legal text.' },
-    { href: '/terms', title: 'Terms of service', description: 'The rules for using signalor.ai.' },
+    { href: '/terms', title: 'Terms of service', description: 'The rules for using SignalorAI.' },
     {
       href: '/integration',
       title: 'Integrations',

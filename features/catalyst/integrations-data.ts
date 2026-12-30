@@ -65,7 +65,7 @@ export const INTEGRATIONS: Integration[] = [
     name: 'Framer',
     group: 'Platforms',
     logo: '/logos/framer.svg',
-    description: 'Connect your Framer site via the signalor.ai plugin.',
+    description: 'Connect your Framer site via the SignalorAI plugin.',
     accent: '#0055FF',
   },
   // Code repos (Next.js, Astro, any framework) connect once through the dedicated
@@ -99,7 +99,7 @@ export const INTEGRATIONS: Integration[] = [
     name: 'Zapier',
     group: 'Automation & alerts',
     logo: '/logos/zapier.svg',
-    description: 'Pipe signalor.ai events into 6,000+ apps and workflows.',
+    description: 'Pipe SignalorAI events into 6,000+ apps and workflows.',
     accent: '#FF4A00',
   },
 ]

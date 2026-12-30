@@ -135,7 +135,7 @@ export const PERPLEXITY: TrackerEngine = {
         'A mention names your brand in the answer. A citation links to a page as a source. You can have one without the other.',
     },
     {
-      question: 'Can signalor.ai show competitor citations?',
+      question: 'Can SignalorAI show competitor citations?',
       answer:
         'Yes. It shows the sources cited for your tracked prompts, including pages from competitors and third parties.',
     },
