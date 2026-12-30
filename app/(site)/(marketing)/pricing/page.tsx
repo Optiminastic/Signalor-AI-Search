@@ -28,6 +28,7 @@ import { cn } from '@/features/site/lib/utils'
 const NOTES: Record<PricingAudience, string> = {
   individual:
     'Prices are in rupees a month. Paid plans are coming soon. Start free to see your score today.',
+  brand: 'Prices are in rupees a month. Brand plans need a work email address and are coming soon.',
   agency:
     'Prices are in rupees a month. Agency plans need a work email address and are coming soon.',
 }
@@ -42,6 +43,12 @@ function PricingPageFallback(): JSX.Element {
   )
 }
 
+const AUDIENCES: readonly PricingAudience[] = ['individual', 'brand', 'agency']
+
+function asAudience(value: string | null): PricingAudience | null {
+  return AUDIENCES.find(audience => audience === value) ?? null
+}
+
 /** The audience toggle: ?audience= wins, else the account's stored type, else a single brand. */
 function usePricingAudience(): {
   audience: PricingAudience
@@ -49,8 +56,7 @@ function usePricingAudience(): {
   isPending: boolean
 } {
   const param = useSearchParams().get('audience')
-  const explicit: PricingAudience | null =
-    param === 'agency' || param === 'individual' ? param : null
+  const explicit = asAudience(param)
   const { data: session, isPending } = useSession()
   const email = session?.user?.email
   const [audience, setAudience] = useState<PricingAudience>(explicit ?? 'individual')
@@ -70,7 +76,9 @@ function usePricingAudience(): {
     (value: PricingAudience): void => {
       setAudience(value)
       // Best effort: a signed-in visitor can switch their account type from the toggle.
-      if (email) persistAccountType(email, value).catch(() => {})
+      // A brand is an individual-type account that signs up with a work email.
+      const type = value === 'agency' ? 'agency' : 'individual'
+      if (email) persistAccountType(email, type).catch(() => {})
     },
     [email],
   )

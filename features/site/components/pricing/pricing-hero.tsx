@@ -17,9 +17,14 @@ interface PricingHeroProps {
 /** What the page says depends on who is reading it. */
 const COPY: Record<PricingAudience, { title: string; blurb: string }> = {
   individual: {
+    title: 'Pricing for individuals',
+    blurb:
+      'See whether ChatGPT, Gemini, Perplexity and Claude recommend you when buyers ask, and exactly what to fix so they do.',
+  },
+  brand: {
     title: 'Pricing for brands',
     blurb:
-      'See whether ChatGPT, Gemini, Perplexity and Claude recommend you when buyers ask — and exactly what to fix so they do.',
+      'The same plans for a company brand, signed up with a work email address, so your team can run it together.',
   },
   agency: {
     title: 'Pricing for agencies',

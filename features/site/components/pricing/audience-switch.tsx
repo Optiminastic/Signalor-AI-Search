@@ -3,11 +3,12 @@
 import { cn } from '@/features/site/lib/utils'
 
 /** Which pricing model the visitor is looking at. */
-export type PricingAudience = 'individual' | 'agency'
+export type PricingAudience = 'individual' | 'brand' | 'agency'
 
 const OPTIONS: { value: PricingAudience; label: string; sub: string }[] = [
-  { value: 'individual', label: 'For a brand', sub: 'One brand, run by you or with us.' },
-  { value: 'agency', label: 'For an agency', sub: 'Several client brands in one workspace.' },
+  { value: 'individual', label: 'Individual', sub: 'Just you, with any email address.' },
+  { value: 'brand', label: 'Brand', sub: 'One brand, with a work email address.' },
+  { value: 'agency', label: 'Agency', sub: 'Several client brands, with a work email address.' },
 ]
 
 interface AudienceSwitchProps {
@@ -39,10 +40,10 @@ export function AudienceSwitch({
     <div className={cn('flex flex-col items-center gap-2', className)}>
       <div
         className={cn(
-          'bg-muted/70 ring-border grid grid-cols-2 gap-1 rounded-full p-1 ring-1 sm:inline-grid',
+          'bg-muted/70 ring-border grid grid-cols-3 gap-1 rounded-full p-1 ring-1 sm:inline-grid',
         )}
         role="group"
-        aria-label="Choose pricing for a single brand or an agency"
+        aria-label="Choose pricing for an individual, a brand or an agency"
       >
         {OPTIONS.map(opt => {
           const active = audience === opt.value
