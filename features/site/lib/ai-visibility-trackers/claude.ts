@@ -127,7 +127,7 @@ export const CLAUDE: TrackerEngine = {
     {
       question: 'How can I see what Claude says about my brand?',
       answer:
-        'Track your buyer questions in SignalorAI to see the answers, mentions and sentiment over time.',
+        'Track your buyer questions in signalor.ai to see the answers, mentions and sentiment over time.',
     },
     {
       question: 'Which robots.txt rules affect Claude?',

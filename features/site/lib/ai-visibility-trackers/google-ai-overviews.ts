@@ -72,7 +72,7 @@ export const GOOGLE_AI_OVERVIEWS: TrackerEngine = {
   },
   how: [
     'AI Overviews are short summaries Google shows above the results for some searches, with links to the pages that support them. Not every search gets one, and whether one appears can change over time.',
-    'SignalorAI finds the Google searches where an AI Overview mentions your brand or links your site, and does the same for your competitors, so you can see where they are named and you are not.',
+    'signalor.ai finds the Google searches where an AI Overview mentions your brand or links your site, and does the same for your competitors, so you can see where they are named and you are not.',
   ],
   table: {
     title: 'What we track in Google AI Overviews',
@@ -95,7 +95,7 @@ export const GOOGLE_AI_OVERVIEWS: TrackerEngine = {
     },
     {
       title: 'See the Overviews',
-      body: 'SignalorAI finds the Google searches where AI Overviews mention or link you and them.',
+      body: 'signalor.ai finds the Google searches where AI Overviews mention or link you and them.',
     },
     {
       title: 'Fix the gaps',
@@ -140,7 +140,7 @@ export const GOOGLE_AI_OVERVIEWS: TrackerEngine = {
     {
       question: 'How do I know if my site appears in AI Overviews?',
       answer:
-        'Add your site to SignalorAI. It finds the Google searches where an AI Overview mentions your brand or links a page from your site.',
+        'Add your site to signalor.ai. It finds the Google searches where an AI Overview mentions your brand or links a page from your site.',
     },
     {
       question: 'Does ranking first guarantee a citation?',
