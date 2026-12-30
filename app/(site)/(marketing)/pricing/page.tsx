@@ -1,6 +1,5 @@
 'use client'
 
-import Link from 'next/link'
 import { useSearchParams } from 'next/navigation'
 import { Suspense, useCallback, useEffect, useState } from 'react'
 
@@ -130,17 +129,6 @@ function PlanGrid({ plans }: { plans: PlanConfig[] }): JSX.Element {
   )
 }
 
-function StartFreeLink(): JSX.Element {
-  return (
-    <p className="text-muted-foreground mt-3 text-center text-[13px]">
-      Want to see your score first?{' '}
-      <Link href="/sign-up" className="text-foreground font-medium hover:underline">
-        Start free
-      </Link>
-    </p>
-  )
-}
-
 function PricingPageInner(): JSX.Element {
   const { audience, select, isPending } = usePricingAudience()
   const { region, select: selectRegion } = usePricingRegion()
@@ -166,7 +154,6 @@ function PricingPageInner(): JSX.Element {
             <p className="text-muted-foreground mt-10 text-center text-[11px] font-medium">
               {priceNote(region, audience)}
             </p>
-            {region === 'IN' ? null : <StartFreeLink />}
           </div>
         </div>
       </section>

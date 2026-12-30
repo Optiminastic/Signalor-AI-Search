@@ -1,6 +1,10 @@
 import { describe, expect, it } from 'vitest'
 
-import { planAction, planPriceLabel } from '@/features/site/components/home/plan-price'
+import {
+  planAction,
+  planListPriceLabel,
+  planPriceLabel,
+} from '@/features/site/components/home/plan-price'
 import { AGENCY_PLANS, PLANS } from '@/features/site/components/pricing/plans'
 
 import { entryPlanFor, plansFor, REGIONAL_PLANS } from './regional-plans'
@@ -32,36 +36,50 @@ describe('plansFor', () => {
     expect(plansFor('IN', 'agency')).toBe(AGENCY_PLANS)
   })
 
-  it('shows the UK the sheet prices in pounds', () => {
-    const labels = (['brand', 'agency'] as const).map(a => planPriceLabel(plansFor('GB', a)[0]))
-    expect(labels).toEqual(['£79.99', '£67.99'])
+  it('shows every country the same plans, in the same order', () => {
+    const ids = (region: 'IN' | 'GB' | 'GLOBAL', audience: 'brand' | 'agency'): string[] =>
+      plansFor(region, audience).map(plan => plan.id)
+    for (const region of ['GB', 'GLOBAL'] as const) {
+      expect(ids(region, 'brand')).toEqual(['free', 'basic', 'plus', 'max'])
+      expect(ids(region, 'agency')).toEqual(['agency-basic', 'agency-plus', 'agency-custom'])
+    }
   })
 
-  it('shows everyone else the sheet prices in dollars', () => {
-    const labels = (['individual', 'brand', 'agency'] as const).map(a =>
-      planPriceLabel(plansFor('GLOBAL', a)[0]),
-    )
-    expect(labels).toEqual(['$29', '$99', '$84'])
+  it('prices the ladder in pounds for the UK and dollars everywhere else', () => {
+    const labels = (region: 'GB' | 'GLOBAL'): string[] =>
+      plansFor(region, 'brand').map(plan => planPriceLabel(plan))
+    expect(labels('GB')).toEqual(['Free', '£23', '£92', '£2,320'])
+    expect(labels('GLOBAL')).toEqual(['Free', '$29', '$115', '$2,900'])
   })
 
-  it('has no UK price for Base in the sheet, so the UK sees the dollar price', () => {
-    expect(planPriceLabel(plansFor('GB', 'individual')[0])).toBe('$29')
+  it('keeps the struck-through prices for Plus and Max', () => {
+    const struck = plansFor('GLOBAL', 'brand').map(plan => planListPriceLabel(plan))
+    expect(struck).toEqual([null, null, '$145', '$5,800'])
+  })
+
+  it('prices the agency plans per country and leaves Custom without a price', () => {
+    const labels = plansFor('GB', 'agency').map(plan => planPriceLabel(plan))
+    expect(labels).toEqual(['£92', '£232', 'Custom'])
   })
 })
 
 describe('entryPlanFor', () => {
   it('is the cheapest paid plan for the audience', () => {
     expect(entryPlanFor('IN', 'brand').id).toBe('basic')
-    expect(entryPlanFor('IN', 'agency').id).toBe('agency-basic')
-    expect(entryPlanFor('GLOBAL', 'brand').id).toBe('brand')
+    expect(entryPlanFor('GLOBAL', 'brand').id).toBe('basic')
+    expect(entryPlanFor('GB', 'agency').id).toBe('agency-basic')
   })
 })
 
 describe('regional plans', () => {
-  it('are not for sale yet, so none has a buy link', () => {
+  it('keep the free plan on its sign-up link and every paid plan off sale', () => {
     for (const plan of REGIONAL_PLANS) {
-      expect(plan.comingSoon).toBe(true)
-      expect(planAction(plan).href).toBeUndefined()
+      const paid = plan.price !== null && plan.price > 0
+      expect(planAction(plan).href === undefined).toBe(paid)
     }
+  })
+
+  it('never show a rupee price outside India', () => {
+    expect(REGIONAL_PLANS.every(plan => plan.currency !== 'INR')).toBe(true)
   })
 })

@@ -32,7 +32,6 @@ function Rings(): JSX.Element {
             transform={`rotate(-90 ${CENTER.x} ${CENTER.y})`}
           />
           <rect
-            className="hidden @[330px]:inline"
             x={CENTER.x - LABEL_GAP - (LABELS[i] ?? 90)}
             y={CENTER.y - ring.radius - 4}
             width={LABELS[i] ?? 90}
@@ -46,20 +45,12 @@ function Rings(): JSX.Element {
   )
 }
 
-/** GEO pillars while they load: the rings, the names, the total and the AI bots. */
+/** GEO pillars while they load: the rings with a bar for each name, then the AI bots. */
 export function PillarsSkeleton(): JSX.Element {
   return (
     <>
-      <div className="@container">
+      <div>
         <Rings />
-        <div className="mt-3 flex flex-col @[330px]:hidden">
-          {LABELS.map((width, i) => (
-            <span key={i} className="flex h-[27px] items-center justify-between">
-              <Bone className="h-3" style={{ width }} />
-              <Bone className="h-3 w-6" />
-            </span>
-          ))}
-        </div>
       </div>
       <div className="flex flex-col gap-2.5">
         <Bone className="h-5 w-36" />
