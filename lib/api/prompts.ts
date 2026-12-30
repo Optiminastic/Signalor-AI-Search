@@ -281,8 +281,14 @@ export const citationGapSchema = z.object({
 })
 export type CitationGap = z.infer<typeof citationGapSchema>
 
+/** Drops the rows the server blanked out for an unpaid account; they hold no real values. */
+function withoutLocked(rows: unknown): unknown {
+  if (!Array.isArray(rows)) return rows
+  return rows.filter(row => (row as { locked?: boolean } | null)?.locked !== true)
+}
+
 export const citationGapsSchema = z.object({
-  targets: z.array(citationGapSchema).default([]),
+  targets: z.preprocess(withoutLocked, z.array(citationGapSchema).default([])),
   summary: z
     .object({
       total: z.number().default(0),
@@ -294,7 +300,7 @@ export const citationGapsSchema = z.object({
     })
     .default({ total: 0, prompts_lost: 0, live: 0, pitched: 0, pending_categories: 0 }),
   requests: requestAllowanceSchema.default({ limit: 0, used: 0 }),
-  similar_offers: z.array(listingSchema).default([]),
+  similar_offers: z.preprocess(withoutLocked, z.array(listingSchema).default([])),
   similar_basis: z.enum(['niche', 'popular']).default('popular'),
   balance: z.number().nullable().default(null),
 })

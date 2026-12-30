@@ -59,6 +59,15 @@ describe('topOffpageSites', () => {
   })
 })
 
+describe('citationGapsSchema', () => {
+  it('skips the rows blanked out for an unpaid account', () => {
+    const blank = { domain: 'xxxxxxxx', status: 'xxxxxxxx', match: 'xxxxxxxx', locked: true }
+    const data = citationGapsSchema.parse({ targets: [gap('real.com'), blank] })
+    expect(data.targets.map(t => t.domain)).toEqual(['real.com'])
+    expect(citationGapsSchema.parse({}).targets).toEqual([])
+  })
+})
+
 describe('withoutListedSites', () => {
   it('drops the plan\u2019s task for a site already listed, and keeps the rest', () => {
     const task = (title: string): AgentAction => ({ title }) as AgentAction
