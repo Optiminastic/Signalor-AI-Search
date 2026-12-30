@@ -1,13 +1,17 @@
+'use client'
+
 import Link from 'next/link'
 
 import { ArrowRight, Check } from '@/features/site/components/icons'
 import { LANDING_PRIMARY_CTA_CLASS } from '@/features/site/components/landing/constants'
 import { GridCornerHandles, GridHandle } from '@/features/site/components/landing/home-grid'
 import { PlanBadge } from '@/features/site/components/landing/plan-badge'
+import { planPriceLabel } from '@/features/site/components/home/plan-price'
+import { entryPlanFor } from '@/features/site/components/pricing/regional-plans'
+import { usePricingRegion } from '@/features/site/lib/hooks/use-pricing-region'
 import { cn } from '@/features/site/lib/utils'
 
-// Display-only agency pricing — mirrors the Agency flow on /pricing (no public
-// checkout exists for agency plans; every CTA routes to Contact Sales).
+// Display-only agency pricing, read from the same plan data as /pricing.
 type AgencyPlan = {
   id: string
   label: string
@@ -18,26 +22,6 @@ type AgencyPlan = {
   features: string[]
 }
 
-const AGENCY_PLANS: AgencyPlan[] = [
-  {
-    popular: true,
-    id: 'agency-brand-10',
-    label: 'Per Brand · 10 prompts',
-    price: '69.99',
-    priceNote: 'per brand',
-    tagline: 'Each client brand you onboard, billed per brand.',
-    features: [
-      '1 brand / domain per client',
-      '10 prompts to rank & track',
-      'AI visibility score',
-      'Prompt ranking across AI engines',
-      'Competitor visibility tracking',
-      'Recommendations & improvement guidance',
-      '15% agency discount applied',
-    ],
-  },
-]
-
 const AGENCY_ENTERPRISE_FEATURES = [
   'Custom prompt volume',
   'Multiple brands / domains',
@@ -47,19 +31,15 @@ const AGENCY_ENTERPRISE_FEATURES = [
   'White-label, exportable client reports',
 ]
 
-/** The /pricing card this plan buys — maps to the Dodo 'agency' plan key. */
-const CHECKOUT_CARD_ID = 'agency-brand-10'
-
 const CTA_SECONDARY =
   'bg-card text-foreground ring-border hover:bg-muted/60 inline-flex h-9 items-center justify-center gap-1.5 rounded-md px-5 text-sm font-semibold shadow-sm ring-1 shadow-black/5 transition-all'
 
 function PlanCta({ plan }: { plan: AgencyPlan }): JSX.Element {
-  // Hands off to /pricing, which owns the real flow: sign-in gating, currency
-  // detection, affiliate discounts and checkout errors.
+  // Hands off to /pricing, which shows every plan and where each one stands.
   if (plan.popular) {
     return (
-      <Link href={`/pricing?checkout=${CHECKOUT_CARD_ID}`} className={LANDING_PRIMARY_CTA_CLASS}>
-        Buy
+      <Link href="/pricing" className={LANDING_PRIMARY_CTA_CLASS}>
+        See plans
         <ArrowRight className="h-3.5 w-3.5" aria-hidden />
       </Link>
     )
@@ -90,7 +70,7 @@ function PlanCell({ plan }: { plan: AgencyPlan }): JSX.Element {
       </div>
       <div>
         <p className="text-foreground text-3xl font-semibold tracking-tight tabular-nums">
-          £{plan.price}
+          {plan.price}
         </p>
         <p className="text-muted-foreground mt-0.5 text-sm">
           Per month{plan.priceNote ? ` · ${plan.priceNote}` : ''}
@@ -152,7 +132,23 @@ function AgencyEnterpriseRow(): JSX.Element {
   )
 }
 
+/** The card's plan, in the currency of the visitor's country. */
+function useEntryPlan(): AgencyPlan {
+  const { region } = usePricingRegion()
+  const entry = entryPlanFor(region, 'agency')
+  return {
+    popular: true,
+    id: entry.id,
+    label: entry.label,
+    price: planPriceLabel(entry),
+    priceNote: entry.priceNote,
+    tagline: entry.description,
+    features: entry.features,
+  }
+}
+
 export function ForAgenciesPricing(): JSX.Element {
+  const plan = useEntryPlan()
   return (
     <section
       id="agency-pricing"
@@ -190,9 +186,7 @@ export function ForAgenciesPricing(): JSX.Element {
         <div className="border-border relative border-t">
           <GridCornerHandles top />
           <div className="mx-auto grid w-full max-w-md grid-cols-1">
-            {AGENCY_PLANS.map(plan => (
-              <PlanCell key={plan.id} plan={plan} />
-            ))}
+            <PlanCell plan={plan} />
           </div>
         </div>
         <AgencyEnterpriseRow />

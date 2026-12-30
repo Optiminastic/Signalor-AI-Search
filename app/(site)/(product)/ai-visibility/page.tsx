@@ -24,14 +24,14 @@ export default function ContentSignalsPage() {
   return (
     <MarketingShell backdrop>
       <p className="sr-only">
-        SignalorAI Visibility scoring audits how ChatGPT, Claude, Gemini, Perplexity, and Google AI
+        Signalor.ai Visibility scoring audits how ChatGPT, Claude, Gemini, Perplexity, and Google AI
         Overview see and cite your brand. The platform checks schema.org JSON-LD coverage across
         Organization, Product, Article, FAQ, HowTo, and BreadcrumbList types, detects missing or
         malformed structured data, and evaluates trust signals including authorship markers,
         citation authority, and credibility indicators that large language models weigh when
         deciding what to recommend. Every audit maps findings to a 0-100 GEO score pillar breakdown
         , Schema, E-E-A-T, Content, and Technical, so SEO teams, content managers, and developers
-        know exactly which fixes deliver the highest citation lift. SignalorAI Visibility is built
+        know exactly which fixes deliver the highest citation lift. Signalor.ai Visibility is built
         for brands optimizing for generative engine optimization (GEO) and answer engine
         optimization (AEO) across the AI search landscape.
       </p>

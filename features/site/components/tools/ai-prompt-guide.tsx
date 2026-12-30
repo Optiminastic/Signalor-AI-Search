@@ -108,7 +108,7 @@ const BLOCKS: Block[] = [
     title: 'From tracked prompt to action',
     intro:
       'Run the set, then review which prompts name you, which name only competitors, and which sources the answers cite.',
-    head: ['Step', 'What you look at', 'What SignalorAI shows'],
+    head: ['Step', 'What you look at', 'What Signalor.ai shows'],
     rows: [
       [
         'Find the gaps',
@@ -144,7 +144,7 @@ const BLOCKS: Block[] = [
     steps: [
       { title: 'Describe your business', body: 'Add your brand, category and customer.' },
       { title: 'Pick what matters', body: 'Keep prompts close to real buying decisions.' },
-      { title: 'Track them', body: 'Add your shortlist to SignalorAI and watch the answers.' },
+      { title: 'Track them', body: 'Add your shortlist to Signalor.ai and watch the answers.' },
     ],
   },
 ]

@@ -27,7 +27,7 @@ function HeroShowcase(): JSX.Element {
           <div className="relative overflow-hidden rounded-sm shadow-md shadow-black/15">
             <Image
               src="/hero.png"
-              alt="The SignalorAI dashboard showing LLM visibility score, share of voice across AI engines, and prioritised actions"
+              alt="The Signalor.ai dashboard showing LLM visibility score, share of voice across AI engines, and prioritised actions"
               width={2940}
               height={1402}
               priority

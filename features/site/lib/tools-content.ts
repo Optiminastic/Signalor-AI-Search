@@ -17,7 +17,7 @@ export const TOOLS_FAQ: FaqItem[] = [
   {
     question: 'How accurate are the results?',
     answer:
-      'Each tool runs on the same engine that powers the full SignalorAI platform, the same scoring, schema parsing, and AI-bot checks, so the free summary reflects the real audit.',
+      'Each tool runs on the same engine that powers the full Signalor.ai platform, the same scoring, schema parsing, and AI-bot checks, so the free summary reflects the real audit.',
   },
   {
     question: "What's the difference between the free tools and the full platform?",

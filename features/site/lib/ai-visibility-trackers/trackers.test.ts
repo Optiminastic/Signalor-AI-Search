@@ -46,7 +46,7 @@ describe('AI visibility tracker content', () => {
     expect(mode?.status).toBe('soon')
     expect(mode?.notice).toMatch(/coming/i)
     const copy = JSON.stringify(mode)
-    expect(copy).not.toMatch(/SignalorAI records/)
+    expect(copy).not.toMatch(/Signalor\.ai records/)
     expect(copy).not.toMatch(/What we track in/)
   })
 

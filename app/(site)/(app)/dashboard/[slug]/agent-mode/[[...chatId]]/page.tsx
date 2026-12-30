@@ -1,6 +1,11 @@
+import { AccessGate } from '@/features/catalyst/components/access/AccessGate'
 import { AgentModePage } from '@/features/catalyst/components/agent-page/AgentModePage'
 
-/** Full-page SignalorAI Agent (intro on first visit, then the chat). No dashboard shell. */
+/** Full-page Signalor.ai Agent (intro on first visit, then the chat). No dashboard shell. */
 export default function AgentModeRoute(): JSX.Element | null {
-  return <AgentModePage />
+  return (
+    <AccessGate section="agent" label="Agent">
+      <AgentModePage />
+    </AccessGate>
+  )
 }

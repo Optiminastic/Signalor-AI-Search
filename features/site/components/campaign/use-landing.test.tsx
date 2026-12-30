@@ -22,7 +22,7 @@ describe('UseHero', () => {
     expect(html).toContain('<h1')
     expect(html).toContain('Rank your brand No.\u00a01 on the internet')
     expect(html).toContain('Enroll in the world&#x27;s most powerful SEO agent.')
-    expect(html).toContain('SignalorAI Agent')
+    expect(html).toContain('Signalor.ai Agent')
     expect(html).not.toContain('/home/')
   })
 

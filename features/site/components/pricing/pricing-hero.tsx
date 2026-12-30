@@ -12,20 +12,23 @@ interface PricingHeroProps {
   audience: PricingAudience
   /** The audience toggle (and currency control) rendered under the headline. */
   children?: ReactNode
-  onboardingBanner?: boolean
 }
 
 /** What the page says depends on who is reading it. */
 const COPY: Record<PricingAudience, { title: string; blurb: string }> = {
   individual: {
+    title: 'Pricing for individuals',
+    blurb:
+      'See whether ChatGPT, Gemini, Perplexity and Claude recommend you when buyers ask, and exactly what to fix so they do.',
+  },
+  brand: {
     title: 'Pricing for brands',
     blurb:
-      'See whether ChatGPT, Gemini, Perplexity and Claude recommend you when buyers ask — and exactly what to fix so they do.',
+      'Built for a company brand, signed up with a work email address, so your team can run it together.',
   },
   agency: {
     title: 'Pricing for agencies',
-    blurb:
-      'Run AI visibility for every client from one workspace, with 15% off every brand you onboard.',
+    blurb: 'Run AI visibility for every client brand from one workspace.',
   },
 }
 
@@ -38,11 +41,7 @@ const COPY: Record<PricingAudience, { title: string; blurb: string }> = {
  * The eyebrow was dropped as redundant (the headline already says "Pricing"),
  * and the engine strip is one compact row rather than a labelled block.
  */
-export function PricingHero({
-  audience,
-  children,
-  onboardingBanner,
-}: PricingHeroProps): JSX.Element {
+export function PricingHero({ audience, children }: PricingHeroProps): JSX.Element {
   const copy = COPY[audience]
 
   return (
@@ -65,13 +64,6 @@ export function PricingHero({
           {children ? <div className="mt-7 flex justify-center">{children}</div> : null}
 
           <PricingEngineStrip />
-
-          {onboardingBanner ? (
-            <p className="border-success/30 bg-success/5 text-success mx-auto mt-6 max-w-lg rounded-md border px-4 py-3 text-sm leading-relaxed">
-              You&apos;ve finished setup — choose a plan below to launch GEO analysis from the final
-              step.
-            </p>
-          ) : null}
         </div>
       </div>
     </section>

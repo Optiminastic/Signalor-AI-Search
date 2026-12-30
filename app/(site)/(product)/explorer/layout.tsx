@@ -45,7 +45,7 @@ const explorerWebPageJsonLd = {
   },
   mainEntity: {
     '@type': 'SoftwareApplication',
-    name: 'SignalorAI Explorer',
+    name: 'Signalor.ai Explorer',
     applicationCategory: 'BusinessApplication',
     operatingSystem: 'Web',
     offers: {

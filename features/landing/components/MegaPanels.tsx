@@ -103,7 +103,7 @@ function FeaturedCard(): JSX.Element {
       <div className="px-4 pb-4">
         <p className="text-foreground text-[14px] font-medium">API &amp; MCP</p>
         <p className="text-muted-foreground mt-0.5 truncate text-[13px]">
-          Plug your AI stack into SignalorAI data
+          Plug your AI stack into Signalor.ai data
         </p>
       </div>
     </Link>

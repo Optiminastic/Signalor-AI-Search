@@ -9,7 +9,7 @@ type EngineRow = {
   name: string
   logo: string
   cited: boolean
-  /** Flips from "Missing" to "Cited" on hover — the win SignalorAI delivers. */
+  /** Flips from "Missing" to "Cited" on hover — the win Signalor.ai delivers. */
   flipsOnHover?: boolean
 }
 
@@ -125,7 +125,7 @@ export function HomeFeatureShowcase(): JSX.Element {
   return (
     <section aria-labelledby="home-showcase-heading">
       <h2 id="home-showcase-heading" className="sr-only">
-        How SignalorAI works under the hood
+        How Signalor.ai works under the hood
       </h2>
       <div className="border-border relative border-t">
         <GridCornerHandles top />

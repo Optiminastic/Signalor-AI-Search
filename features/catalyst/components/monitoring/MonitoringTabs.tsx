@@ -12,6 +12,7 @@ import Link from 'next/link'
 import { useSearchParams } from 'next/navigation'
 import type { ComponentType } from 'react'
 
+import { AccessGate } from '@/features/catalyst/components/access/AccessGate'
 import { AiMentionsView } from '@/features/catalyst/components/ai-mentions/AiMentionsView'
 import { CitedUrlsView } from '@/features/catalyst/components/cited-urls/CitedUrlsView'
 import { CompetitorsView } from '@/features/catalyst/components/competitors/CompetitorsView'
@@ -27,6 +28,8 @@ import { useBrandPath } from '@/hooks/useBrandPath'
 interface MonitoringView {
   key: string
   label: string
+  /** Its name in the server's access map: what an unpaid account may see of it. */
+  section: string
   View: ComponentType
 }
 
@@ -50,7 +53,7 @@ const GROUPS: MonitoringGroup[] = [
     key: 'prompts',
     label: 'Prompts',
     icon: IconMessageFilled,
-    views: [{ key: 'prompts', label: 'Prompts', View: PromptTrackerView }],
+    views: [{ key: 'prompts', label: 'Prompts', section: 'prompts', View: PromptTrackerView }],
   },
   {
     key: 'visibility',
@@ -59,8 +62,8 @@ const GROUPS: MonitoringGroup[] = [
     views: [
       // The pages AI cites, page by page (pre-launch audit #05). Old ?view=intel
       // links (the retired Market Intel view) land here.
-      { key: 'cited-urls', label: 'Cited URLs', View: CitedUrlsView },
-      { key: 'insights', label: 'Trends', View: InsightsView },
+      { key: 'cited-urls', label: 'Cited URLs', section: 'cited_urls', View: CitedUrlsView },
+      { key: 'insights', label: 'Trends', section: 'trends', View: InsightsView },
     ],
   },
   {
@@ -68,14 +71,18 @@ const GROUPS: MonitoringGroup[] = [
     label: 'Website',
     icon: IconBugFilled,
     // Key kept as 'crawlers' so existing links still open it.
-    views: [{ key: 'crawlers', label: 'AI readiness', View: CrawlerLogsView }],
+    views: [
+      { key: 'crawlers', label: 'AI readiness', section: 'ai_readiness', View: CrawlerLogsView },
+    ],
   },
   {
     // Its own tab (audit #06), no longer under Visibility.
     key: 'competitors',
     label: 'Competitors',
     icon: IconChessFilled,
-    views: [{ key: 'competitors', label: 'Competitors', View: CompetitorsView }],
+    views: [
+      { key: 'competitors', label: 'Competitors', section: 'competitors', View: CompetitorsView },
+    ],
   },
   {
     // What each action caused: the Signals epic (ranking-be/.planning/epics/signals.md).
@@ -83,9 +90,9 @@ const GROUPS: MonitoringGroup[] = [
     label: 'Outcomes',
     icon: IconCoinPoundFilled,
     views: [
-      { key: 'actions', label: 'Actions', View: OutcomesActionsView },
-      { key: 'backlinks', label: 'Backlinks', View: OutcomesBacklinksView },
-      { key: 'ai-mentions', label: 'AI mentions', View: AiMentionsView },
+      { key: 'actions', label: 'Actions', section: 'actions', View: OutcomesActionsView },
+      { key: 'backlinks', label: 'Backlinks', section: 'backlinks', View: OutcomesBacklinksView },
+      { key: 'ai-mentions', label: 'AI mentions', section: 'ai_mentions', View: AiMentionsView },
     ],
   },
 ]
@@ -196,7 +203,9 @@ export function MonitoringTabs(): JSX.Element {
       <GroupTabs active={group} />
       {group.views.length > 1 && <ViewTabs group={group} active={view} />}
       <div className="mt-3 flex min-h-0 flex-1 flex-col">
-        <ActiveView />
+        <AccessGate section={view.section} label={view.label}>
+          <ActiveView />
+        </AccessGate>
       </div>
     </div>
   )

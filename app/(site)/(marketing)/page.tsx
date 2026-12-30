@@ -75,12 +75,12 @@ const HOMEPAGE_FAQ = [
 export const metadata: Metadata = {
   ...buildMetadata({
     description:
-      'SignalorAI scores, monitors, and improves how ChatGPT, Claude, Gemini, Perplexity, and Google AI cite your brand. Free GEO + AEO audit, paste any URL to start.',
+      'Signalor.ai scores, monitors, and improves how ChatGPT, Claude, Gemini, Perplexity, and Google AI cite your brand. Free GEO + AEO audit, paste any URL to start.',
     path: '/',
   }),
-  // Absolute title bypasses the root "%s | SignalorAI" template so the brand
+  // Absolute title bypasses the root "%s | Signalor.ai" template so the brand
   // leads the SERP (helps the brand-term ranking) without a redundant suffix.
-  title: { absolute: 'SignalorAI | AI Visibility & GEO Platform for AI Search' },
+  title: { absolute: 'Signalor.ai | AI Visibility & GEO Platform for AI Search' },
 }
 
 const homeProductJsonLd = {
@@ -89,15 +89,15 @@ const homeProductJsonLd = {
   name: SITE_BRAND,
   description:
     'GEO and AEO platform that scores how AI engines cite your brand and ships prioritized fixes.',
-  brand: { '@type': 'Brand', name: 'SignalorAI' },
+  brand: { '@type': 'Brand', name: 'Signalor.ai' },
   url: SITE_URL,
   image: `${SITE_URL}/icon.svg`,
   offers: {
     '@type': 'AggregateOffer',
-    priceCurrency: 'GBP',
+    priceCurrency: 'INR',
     lowPrice: '0',
-    highPrice: '79.99',
-    offerCount: 3,
+    highPrice: '250000',
+    offerCount: 4,
     url: `${SITE_URL}/pricing`,
   },
   aggregateRating: AGGREGATE_RATING,

@@ -13,7 +13,7 @@ import { breadcrumbJsonLd, buildMetadata, faqJsonLd, SITE_URL } from '@/features
 export const metadata: Metadata = buildMetadata({
   title: 'AI Search for Agencies | Track GEO Across Your Whole Client Roster',
   description:
-    'Run GEO audits, monitor AI share of voice, and ship prioritized fixes across every client from one SignalorAI workspace. Multi-brand projects, white-label reporting, and roster-wide fix planning built for agencies.',
+    'Run GEO audits, monitor AI share of voice, and ship prioritized fixes across every client from one Signalor.ai workspace. Multi-brand projects, white-label reporting, and roster-wide fix planning built for agencies.',
   path: '/for-agencies',
   keywords: [
     'AI search for agencies',
@@ -35,7 +35,7 @@ const forAgenciesWebPageJsonLd = {
   '@id': `${SITE_URL}/for-agencies`,
   name: 'AI Search for Agencies: Track GEO Across Your Whole Client Roster',
   description:
-    'Run GEO audits, monitor AI share of voice, and ship prioritized fixes across every client from one SignalorAI workspace, with multi-brand projects and white-label reporting built for agencies.',
+    'Run GEO audits, monitor AI share of voice, and ship prioritized fixes across every client from one Signalor.ai workspace, with multi-brand projects and white-label reporting built for agencies.',
   url: `${SITE_URL}/for-agencies`,
   breadcrumb: {
     '@type': 'BreadcrumbList',
@@ -46,7 +46,7 @@ const forAgenciesWebPageJsonLd = {
   },
   mainEntity: {
     '@type': 'SoftwareApplication',
-    name: 'SignalorAI for Agencies',
+    name: 'Signalor.ai for Agencies',
     applicationCategory: 'BusinessApplication',
     operatingSystem: 'Web',
     offers: {
@@ -70,17 +70,17 @@ export default function ForAgenciesPage(): JSX.Element {
   return (
     <MarketingShell>
       <p className="sr-only">
-        SignalorAI for Agencies lets marketing agencies, SEO consultants, and GEO specialists run AI
-        search visibility for an entire client roster from one workspace. Each client is a separate
-        project with its own GEO score, prompt library, competitor set, and run schedule, so account
-        managers report a clean 0-100 number while strategists focus on the schema, structure, and
-        trust-signal work that moves how ChatGPT, Claude, Gemini, Perplexity, Copilot, and Google AI
-        Overviews cite each brand. White-label reporting exports GEO scores and pillar breakdowns
-        for monthly reviews, prioritized fix queues turn every audit into a client-scoped task list
-        ranked by expected score lift, and roster-wide impact planning puts retainer hours where
-        they move scores most. Agency plans scale with your book of business, turning generative
-        engine optimization (GEO) and answer engine optimization (AEO) into repeatable, reportable
-        client delivery.
+        Signalor.ai for Agencies lets marketing agencies, SEO consultants, and GEO specialists run
+        AI search visibility for an entire client roster from one workspace. Each client is a
+        separate project with its own GEO score, prompt library, competitor set, and run schedule,
+        so account managers report a clean 0-100 number while strategists focus on the schema,
+        structure, and trust-signal work that moves how ChatGPT, Claude, Gemini, Perplexity,
+        Copilot, and Google AI Overviews cite each brand. White-label reporting exports GEO scores
+        and pillar breakdowns for monthly reviews, prioritized fix queues turn every audit into a
+        client-scoped task list ranked by expected score lift, and roster-wide impact planning puts
+        retainer hours where they move scores most. Agency plans scale with your book of business,
+        turning generative engine optimization (GEO) and answer engine optimization (AEO) into
+        repeatable, reportable client delivery.
       </p>
       <JsonLd
         id="ld-for-agencies-breadcrumb"

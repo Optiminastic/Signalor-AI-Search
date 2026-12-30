@@ -68,7 +68,7 @@ export const BLOG_POSTS: BlogPost[] = [
     slug: 'citation-source-attribution-shipped',
     title: 'New: Citation source attribution (Phase 1 + 2 shipped)',
     excerpt:
-      'Every SignalorAI project now captures which URLs AI engines cite, your pages, rival pages, and the domain roll-up. Pairs with auto-fix to close the content loop.',
+      'Every Signalor.ai project now captures which URLs AI engines cite, your pages, rival pages, and the domain roll-up. Pairs with auto-fix to close the content loop.',
     category: 'Product',
     readingMinutes: 4,
     publishedAt: '2026-04-21',
@@ -99,17 +99,17 @@ export const BLOG_FAQ: BlogFaqItem[] = [
   {
     question: 'How often do you publish new posts?',
     answer:
-      'We ship new playbooks, research, and guides most weeks. Everything is written by operators shipping SignalorAI, so posts land when we have something concrete and tested to share, not on a filler schedule.',
+      'We ship new playbooks, research, and guides most weeks. Everything is written by operators shipping Signalor.ai, so posts land when we have something concrete and tested to share, not on a filler schedule.',
   },
   {
-    question: 'What topics does the SignalorAI blog cover?',
+    question: 'What topics does the Signalor.ai blog cover?',
     answer:
       'Generative Engine Optimization (GEO), AI search visibility, citation source attribution, llms.txt, Schema.org and JSON-LD, and the tactics that actually move how ChatGPT, Claude, Gemini, and Perplexity cite your brand.',
   },
   {
-    question: 'Are the tactics here specific to SignalorAI, or general?',
+    question: 'Are the tactics here specific to Signalor.ai, or general?',
     answer:
-      'Most posts are tool-agnostic, you can apply them with any stack. Where a SignalorAI feature makes a workflow faster we say so plainly, rather than gating the insight behind the product.',
+      'Most posts are tool-agnostic, you can apply them with any stack. Where a Signalor.ai feature makes a workflow faster we say so plainly, rather than gating the insight behind the product.',
   },
   {
     question: 'Can I reference or share these articles?',

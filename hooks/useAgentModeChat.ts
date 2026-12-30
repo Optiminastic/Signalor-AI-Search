@@ -65,7 +65,7 @@ async function postMessage(
 }
 
 /**
- * One SignalorAI Agent chat for the brand in the URL. Polls while a reply is
+ * One Signalor.ai Agent chat for the brand in the URL. Polls while a reply is
  * being written and refreshes the Agent mode data when a reply changed the plan.
  */
 export function useAgentModeChat({

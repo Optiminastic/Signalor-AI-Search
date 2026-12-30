@@ -54,7 +54,7 @@ export function IntegrationMidSection() {
           </h2>
           <p className="text-muted-foreground mx-auto mt-4 max-w-2xl text-base leading-relaxed font-light">
             GEO scoring is only as honest as the content and commerce layer it reads. Connectors
-            keep SignalorAI aligned with the systems you already trust to publish and sell.
+            keep Signalor.ai aligned with the systems you already trust to publish and sell.
           </p>
         </Reveal>
         <Stagger as="ul" className="mx-auto mt-14 grid max-w-5xl gap-6 md:grid-cols-3">

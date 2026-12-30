@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react'
 
-/** The SignalorAI brand mark, the same one the customer dashboard uses (frontend/components/SignalorMark.tsx). */
+/** The Signalor.ai brand mark, the same one the customer dashboard uses (frontend/components/SignalorMark.tsx). */
 export function SignalorMark({ className }: { className?: string }): ReactNode {
   return (
     <svg viewBox="0 0 1080 1080" className={className} fill="currentColor" aria-hidden="true">

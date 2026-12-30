@@ -15,7 +15,7 @@ interface VsColumn {
 }
 
 const SIGNALOR_COLUMN: VsColumn = {
-  name: 'SignalorAI',
+  name: 'Signalor.ai',
   logo: '/icon.svg',
   items: [
     'Watches your brand across ChatGPT, Claude, Gemini, and Perplexity.',
@@ -161,7 +161,7 @@ export function HomeVsClaude(): JSX.Element {
           eyebrow="Signalor vs Claude"
           headingId="home-vs-claude-heading"
           title="Why not just ask Claude?"
-          description="Claude answers one question at a time. SignalorAI watches your brand across every major AI engine, every day."
+          description="Claude answers one question at a time. Signalor.ai watches your brand across every major AI engine, every day."
           size="lg"
           highlight="just ask Claude?"
         />

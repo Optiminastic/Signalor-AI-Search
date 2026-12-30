@@ -101,7 +101,7 @@ export function HomeFaq({ items }: HomeFaqProps): JSX.Element {
                   <p className="text-foreground text-sm font-semibold">Still have a question?</p>
                   <MailLink
                     user="hello"
-                    subject="Question about SignalorAI"
+                    subject="Question about Signalor.ai"
                     className="text-primary-ink hover:text-primary-ink/80 mt-0.5 inline-block text-sm font-medium transition-colors"
                   >
                     Contact our support team

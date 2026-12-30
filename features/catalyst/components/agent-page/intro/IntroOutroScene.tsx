@@ -32,7 +32,7 @@ export function IntroOutroScene({ brandName }: { brandName: string }): JSX.Eleme
         <div className="cat-intro-lockup flex items-center gap-3">
           <SignalorMark className="text-primary-ink h-12 w-12" />
           <span className="text-[36px] font-semibold tracking-tight text-[var(--cat-ink)] sm:text-[44px]">
-            SignalorAI Agent
+            Signalor.ai Agent
           </span>
         </div>
         <p className="cat-intro-tagline mt-3 text-[16px] text-[var(--cat-ink-2)]">

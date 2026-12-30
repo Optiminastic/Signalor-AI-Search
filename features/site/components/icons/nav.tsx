@@ -1,7 +1,7 @@
 import * as React from 'react'
 
 /**
- * Custom sidebar nav icon set for SignalorAI's dashboard navigation.
+ * Custom sidebar nav icon set for Signalor.ai's dashboard navigation.
  *
  * Style rules, keep these consistent so the set reads as a designed family:
  *   - 24×24 viewBox, fill=none, currentColor stroke

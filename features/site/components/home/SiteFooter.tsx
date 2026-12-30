@@ -18,7 +18,9 @@ function Brand(): JSX.Element {
     <div className="max-w-xs">
       <Link href="/" className="flex items-center gap-2">
         <SignalorMark className="text-primary-ink h-6 w-6" />
-        <span className="text-foreground text-[17px] font-semibold tracking-tight">SignalorAI</span>
+        <span className="text-foreground text-[17px] font-semibold tracking-tight">
+          Signalor.ai
+        </span>
       </Link>
       <p className="text-muted-foreground mt-3 text-[13.5px] leading-relaxed">
         Score, track and improve how ChatGPT, Claude, Gemini and Perplexity cite your brand.
@@ -96,7 +98,7 @@ export function SiteFooter(): JSX.Element {
           <LinkColumns />
         </div>
         <div className="border-border text-muted-foreground mt-12 flex flex-col gap-3 border-t pt-6 text-[13px] sm:flex-row sm:items-center sm:justify-between">
-          <p>© {new Date().getFullYear()} SignalorAI. All rights reserved.</p>
+          <p>© {new Date().getFullYear()} Signalor.ai. All rights reserved.</p>
           <ul className="flex flex-wrap gap-x-5 gap-y-2">
             {LEGAL_LINKS.map(link => (
               <li key={link.href}>

@@ -1,5 +1,7 @@
 import type { Metadata } from 'next'
 
+import { AGENCY_PLANS, PLANS, type PlanConfig } from '@/features/site/components/pricing/plans'
+import { REGIONAL_PLANS } from '@/features/site/components/pricing/regional-plans'
 import { JsonLd } from '@/features/site/components/seo/json-ld'
 import { PRICING_FAQ_ITEMS } from '@/features/site/lib/pricing-marketing-content'
 import {
@@ -13,45 +15,34 @@ import {
 export const metadata: Metadata = buildMetadata({
   title: 'Pricing, GEO + AEO platform plans',
   description:
-    'SignalorAI pricing for AI visibility and GEO. GBP plans: Self-Serve Brand (£79.99), Agency per brand (£69.99), and Enterprise (contact sales). Cancel anytime.',
+    'Signalor.ai pricing for AI visibility and GEO. Start free, then Basic, Plus or Max for a brand, or an agency plan for several client brands. Prices in rupees, pounds or US dollars a month by country.',
   path: '/pricing',
 })
+
+const AVAILABLE = 'https://schema.org/InStock'
+const NOT_YET_SOLD = 'https://schema.org/PreOrder'
+
+/** One schema.org offer per plan, from the same data the page shows. A custom plan has no price. */
+function offerFor(plan: PlanConfig): Record<string, string> {
+  return {
+    '@type': 'Offer',
+    name: plan.label,
+    ...(plan.price === null ? {} : { price: String(plan.price) }),
+    priceCurrency: plan.currency,
+    url: `${SITE_URL}/pricing`,
+    availability: plan.comingSoon ? NOT_YET_SOLD : AVAILABLE,
+    category: 'subscription',
+  }
+}
 
 const pricingProductJsonLd = {
   '@context': 'https://schema.org',
   '@type': 'Product',
   name: SITE_BRAND,
   description: 'Generative Engine Optimization and AI visibility platform for brands and agencies.',
-  brand: { '@type': 'Brand', name: 'SignalorAI' },
+  brand: { '@type': 'Brand', name: 'Signalor.ai' },
   url: `${SITE_URL}/pricing`,
-  offers: [
-    {
-      '@type': 'Offer',
-      name: 'Self-Serve Brand',
-      price: '79.99',
-      priceCurrency: 'GBP',
-      url: `${SITE_URL}/pricing`,
-      availability: 'https://schema.org/InStock',
-      category: 'subscription',
-    },
-    {
-      '@type': 'Offer',
-      name: 'Agency, per brand',
-      price: '69.99',
-      priceCurrency: 'GBP',
-      url: `${SITE_URL}/pricing`,
-      availability: 'https://schema.org/InStock',
-      category: 'subscription',
-    },
-    {
-      '@type': 'Offer',
-      name: 'Enterprise',
-      priceCurrency: 'GBP',
-      url: `${SITE_URL}/pricing`,
-      availability: 'https://schema.org/InStock',
-      category: 'subscription',
-    },
-  ],
+  offers: [...PLANS, ...AGENCY_PLANS, ...REGIONAL_PLANS].map(offerFor),
 }
 
 export default function PricingLayout({ children }: { children: React.ReactNode }) {

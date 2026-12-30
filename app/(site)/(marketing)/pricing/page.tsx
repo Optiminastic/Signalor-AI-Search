@@ -1,77 +1,48 @@
 'use client'
 
-import { useRouter, useSearchParams } from 'next/navigation'
-import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { useSearchParams } from 'next/navigation'
+import { Suspense, useCallback, useEffect, useState } from 'react'
 
 import { MarketingShell } from '@/features/landing/components/MarketingShell'
 
 import { track } from '@/features/site/amplitude'
+import { HomePlanCard } from '@/features/site/components/home/HomePlanCard'
+import { GridCornerHandles } from '@/features/site/components/landing/home-grid'
 import { LandingFaq } from '@/features/site/components/landing/landing-faq'
 import {
   AudienceSwitch,
   type PricingAudience,
 } from '@/features/site/components/pricing/audience-switch'
-import { PlanCard } from '@/features/site/components/pricing/plan-card'
-import { AGENCY_PLANS, PLANS } from '@/features/site/components/pricing/plans'
-import { PlanComparisonTable } from '@/features/site/components/pricing/plan-comparison-table'
-import { BRAND_COLUMNS, BRAND_COMPARISON } from '@/features/site/lib/pricing-comparison'
-import { CurrencyToggle } from '@/features/site/components/pricing/currency-toggle'
+import { AGENCY_PLANS, PLANS, type PlanConfig } from '@/features/site/components/pricing/plans'
+import { plansFor, REGIONAL_PLANS } from '@/features/site/components/pricing/regional-plans'
+import { RegionSwitch } from '@/features/site/components/pricing/region-switch'
+import {
+  REGION_CURRENCY_WORDS,
+  type PricingRegion,
+} from '@/features/site/components/pricing/regions'
 import { PricingHero } from '@/features/site/components/pricing/pricing-hero'
 import { PricingStatsSection } from '@/features/site/components/pricing/pricing-stats-section'
-import { GridCornerHandles } from '@/features/site/components/landing/home-grid'
-import { HomeSectionHeader } from '@/features/site/components/landing/home-section-header'
 import { SignalorLoader } from '@/features/site/components/ui/signalor-loader'
 import { setAccountType as persistAccountType } from '@/features/site/lib/api/account'
-import { pingCheckoutStarted, pingPricingViewed } from '@/features/site/lib/api/drip'
-import {
-  CheckoutSessionError,
-  createCheckoutSession,
-  getPlanPrices,
-  getSubscriptionStatus,
-  type DodoMode,
-  type DodoPlanPrice,
-} from '@/features/site/lib/api/payments'
+import { pingPricingViewed } from '@/features/site/lib/api/drip'
+import { getSubscriptionStatus } from '@/features/site/lib/api/payments'
 import { useSession } from '@/features/site/lib/auth-client'
-import { MIN_BRANDS, brandsLabel, clampBrands } from '@/features/site/lib/brand-quantity'
-import { routes } from '@/features/site/lib/config'
-import { useCurrency } from '@/features/site/lib/hooks/use-currency'
-import {
-  POST_CHECKOUT_REDIRECT_KEY,
-  safeInternalReturnPath,
-} from '@/features/site/lib/internal-nav'
 import { PRICING_FAQ_ITEMS } from '@/features/site/lib/pricing-marketing-content'
+import { usePricingRegion } from '@/features/site/lib/hooks/use-pricing-region'
 import { useOrgStore } from '@/features/site/lib/stores/org-store'
 import { cn } from '@/features/site/lib/utils'
 
-const CURRENCY_SYMBOLS: Record<string, string> = {
-  USD: '$',
-  EUR: '€',
-  GBP: '£',
-  INR: '₹',
-  AUD: 'A$',
-  CAD: 'C$',
-  JPY: '¥',
-  SGD: 'S$',
-  AED: 'AED ',
-  BRL: 'R$',
-  MXN: 'MX$',
-  ZAR: 'R',
+const AUDIENCE_NOTES: Record<PricingAudience, string> = {
+  individual: 'Paid plans are coming soon.',
+  brand: 'Brand plans need a work email address and are coming soon.',
+  agency: 'Agency plans need a work email address and are coming soon.',
 }
 
-// Card id → Dodo plan key. Only mapped ids may start a checkout; everything
-// else routes to Contact Sales.
-//
-// Exactly two plans are sold: the brand plan (£79.99, Dodo "Signalor Brand
-// Starter Plan") and the agency plan (£69.99, "Signalor Agency Starter Plan").
-// They are separate Dodo products, so the agency card no longer borrows the
-// individual product the way it did when agency pricing was a discount on it.
-const CHECKOUT_PLAN_KEY: Record<string, 'starter' | 'agency'> = {
-  starter: 'starter',
-  'agency-brand-10': 'agency',
+function priceNote(region: PricingRegion, audience: PricingAudience): string {
+  return `Prices are in ${REGION_CURRENCY_WORDS[region]} a month. ${AUDIENCE_NOTES[audience]}`
 }
-const CHECKOUTABLE = new Set(Object.keys(CHECKOUT_PLAN_KEY))
 
-function PricingPageFallback() {
+function PricingPageFallback(): JSX.Element {
   return (
     <MarketingShell>
       <div className="flex min-h-[50vh] items-center justify-center px-6 py-24">
@@ -81,246 +52,94 @@ function PricingPageFallback() {
   )
 }
 
-function PricingPageInner() {
+const AUDIENCES: readonly PricingAudience[] = ['individual', 'brand', 'agency']
+
+function asAudience(value: string | null): PricingAudience | null {
+  return AUDIENCES.find(audience => audience === value) ?? null
+}
+
+/** The audience toggle: ?audience= wins, else the account's stored type, else a single brand. */
+function usePricingAudience(): {
+  audience: PricingAudience
+  select: (value: PricingAudience) => void
+  isPending: boolean
+} {
+  const param = useSearchParams().get('audience')
+  const explicit = asAudience(param)
   const { data: session, isPending } = useSession()
-  const router = useRouter()
-  const searchParams = useSearchParams()
-  const returnTo = safeInternalReturnPath(searchParams.get('returnTo'))
-  const [loadingPlan, setLoadingPlan] = useState<string | null>(null)
-  const [error, setError] = useState('')
-  const [checkoutDodoMode, setCheckoutDodoMode] = useState<DodoMode | null>(null)
-  const [currentPlanId, setCurrentPlanId] = useState<string | null>(null)
-  // Free-trial days the backend offers this signed-in account (0 = no trial).
-  const [trialDays, setTrialDays] = useState(0)
-  // Brands an agency buys in one subscription; billed per brand.
-  const [brands, setBrands] = useState(MIN_BRANDS)
-  const [livePrices, setLivePrices] = useState<Record<string, DodoPlanPrice | null> | null>(null)
-  // The signup/onboarding flow passes ?audience= so the toggle opens on the
-  // account type the user picked at sign-up (no flash of the wrong plans).
-  // Without the param, the server-stored account type (fetched below) decides.
-  const audienceParam = searchParams.get('audience')
-  const explicitAudience: PricingAudience | null =
-    audienceParam === 'agency' || audienceParam === 'individual' ? audienceParam : null
-  const [audience, setAudience] = useState<PricingAudience>(explicitAudience ?? 'individual')
-  const { currency, ready: currencyReady, country: detectedCountry, selectCurrency } = useCurrency()
-
-  // Header prices for the comparison table. Derived from the same plan configs
-  // the cards use, so the two can never disagree; the table shows the static
-  // converted price rather than the live Dodo amount because a header is a
-  // reference point, not the thing being purchased.
-  const comparisonColumns = useMemo(() => {
-    const source = PLANS
-    const cols = BRAND_COLUMNS
-    const priceOf = (id: string): string => {
-      const plan = source.find(pl => pl.id === id)
-      if (!plan) return ''
-      if (plan.price === null) return 'Custom'
-      // `decimals` and `locale` already live on the Currency object — INR wants
-      // 0 and en-IN grouping, so deriving them here would just duplicate that.
-      const amount = plan.price * currency.rate
-      return `${currency.symbol}${amount.toLocaleString(currency.locale, {
-        minimumFractionDigits: currency.decimals,
-        maximumFractionDigits: currency.decimals,
-      })} /mo`
-    }
-    return cols.map(c => ({ id: c.id, label: c.label, price: priceOf(c.id) }))
-  }, [currency])
+  const email = session?.user?.email
+  const [audience, setAudience] = useState<PricingAudience>(explicit ?? 'individual')
 
   useEffect(() => {
-    getPlanPrices()
-      .then(res => {
-        if (res.source === 'dodo') {
-          setLivePrices({ starter: res.starter, pro: res.pro, business: res.business })
-        }
-      })
-      .catch(() => {
-        /* graceful: keep static fallback */
-      })
-  }, [])
-
-  // Amplitude: pricing_page_viewed. `geo_score` lives on the user (set during
-  // audit_completed); this marketing-tier page can't read it.
-  useEffect(() => {
-    const activeOrg = useOrgStore.getState().activeOrg
-    track('pricing_page_viewed', { domain: activeOrg?.url ?? undefined })
-
-    // Drip: enrol authenticated visitors. Anonymous marketing traffic skips
-    // this — the drip is for signed-in users who already have an audit.
-    const email = session?.user?.email
-    if (email) {
-      const fullName = session.user.name ?? ''
-      const firstName = fullName.trim().split(/\s+/)[0] ?? ''
-      void pingPricingViewed({
-        email,
-        amplitude_user_id: session.user.id,
-        first_name: firstName,
-        domain: activeOrg?.url ?? undefined,
-      }).catch(() => {
-        /* swallow — analytics pings never break UX */
-      })
-    }
-  }, [session?.user?.email, session?.user?.id, session?.user?.name])
-
-  useEffect(() => {
-    const email = session?.user?.email
-    if (isPending || !email) {
-      setCurrentPlanId(null)
-      setTrialDays(0)
-      return
-    }
+    if (isPending || !email || explicit) return
     getSubscriptionStatus(email)
-      .then(s => {
-        setTrialDays(s.trial_days ?? 0)
-        // Default the toggle to the user's stored account type so an agency
-        // lands on agency plans. An explicit ?audience= param wins — it is the
-        // flow's declared intent and arrives synchronously.
-        if (s.account_type && !explicitAudience) {
-          setAudience(s.account_type)
-        }
-        if (s.is_active) {
-          setCurrentPlanId(s.plan)
-          // Preserve onboarding/setup flows: if the user landed here with a
-          // returnTo, send them onward. Guarded with a session flag so we
-          // never re-redirect to the same path twice in the same tab — that
-          // prevented an /pricing ↔ /onboarding/company-info bounce loop for
-          // paid users at their project limit.
-          if (returnTo) {
-            const flagKey = `signalor:pricing-bounce:${returnTo}`
-            if (typeof window !== 'undefined' && sessionStorage.getItem(flagKey)) return
-            try {
-              sessionStorage.setItem(flagKey, '1')
-            } catch {
-              /* ignore */
-            }
-            router.replace(returnTo)
-          }
-        } else {
-          setCurrentPlanId(null)
-        }
+      .then(status => {
+        if (status.account_type) setAudience(status.account_type)
       })
       .catch(() => {
-        setCurrentPlanId(null)
-        setTrialDays(0)
+        /* keep the default */
       })
-  }, [isPending, session?.user?.email, router, returnTo, explicitAudience])
+  }, [isPending, email, explicit])
 
-  const handleSubscribe = useCallback(
-    async (planId: string) => {
-      if (loadingPlan) return
-      // Unmapped cards (Enterprise, Agency workspace) are a sales conversation.
-      const checkoutKey = CHECKOUT_PLAN_KEY[planId]
-      if (!checkoutKey) {
-        router.push(routes.contactSales)
-        return
-      }
-      // Amplitude: checkout_started — fire before the auth gate / API call so
-      // we capture intent even if checkout creation fails or the user is
-      // redirected to sign-in first.
-      const activeOrg = useOrgStore.getState().activeOrg
-      track('checkout_started', { plan: planId, domain: activeOrg?.url ?? undefined })
-      // Drip: permanently exclude this user from the drip sequence.
-      if (session?.user?.email) {
-        void pingCheckoutStarted(session.user.email).catch(() => {})
-      }
-      if (!session) {
-        router.push(`${routes.signIn}?returnTo=${encodeURIComponent('/pricing')}`)
-        return
-      }
-      setLoadingPlan(planId)
-      setError('')
-      setCheckoutDodoMode(null)
-      try {
-        if (returnTo) {
-          try {
-            sessionStorage.setItem(POST_CHECKOUT_REDIRECT_KEY, returnTo)
-          } catch {
-            /* ignore */
-          }
-        }
-        // Read partner code from localStorage (set by AffiliateCapture when
-        // the visitor lands with ?aff=CODE). Expired codes are ignored so a
-        // stale cookie never silently applies a discount.
-        let partnerCode: string | undefined
-        try {
-          const code = localStorage.getItem('signalor.partner.code')
-          const expires = Number(localStorage.getItem('signalor.partner.expiresAt') || 0)
-          if (code && (!expires || expires > Date.now())) partnerCode = code
-        } catch {
-          /* ignore */
-        }
-        const { checkout_url } = await createCheckoutSession(session.user.email, checkoutKey, {
-          country: detectedCountry ?? undefined,
-          currency: currency.code,
-          partnerCode,
-          brands: checkoutKey === 'agency' ? brands : undefined,
-        })
-        window.location.href = checkout_url
-      } catch (e) {
-        if (e instanceof CheckoutSessionError) {
-          setError(e.message)
-          setCheckoutDodoMode(e.dodoMode ?? null)
-        } else {
-          // Deliberately NOT `e.message`: an unexpected throw here carries a
-          // developer string, and this box is read by someone trying to pay.
-          setError('Something went wrong starting checkout. Please try again.')
-          setCheckoutDodoMode(null)
-        }
-        setLoadingPlan(null)
-      }
+  const select = useCallback(
+    (value: PricingAudience): void => {
+      setAudience(value)
+      // Best effort: a signed-in visitor can switch their account type from the toggle.
+      // A brand is an individual-type account that signs up with a work email.
+      const type = value === 'agency' ? 'agency' : 'individual'
+      if (email) persistAccountType(email, type).catch(() => {})
     },
-    [session, loadingPlan, router, returnTo, detectedCountry, currency.code, brands],
+    [email],
   )
+  return { audience, select, isPending }
+}
 
-  // Direct checkout from the landing pricing teaser: a ?checkout=<planId> param
-  // auto-starts checkout for that plan. Anonymous visitors are sent to sign-in
-  // with a returnTo that preserves the intent so checkout resumes afterwards.
-  const autoCheckoutDone = useRef(false)
+/** Amplitude, plus the drip enrolment for signed-in visitors. Neither may break the page. */
+function usePricingViewed(): void {
+  const { data: session } = useSession()
+  const user = session?.user
   useEffect(() => {
-    if (autoCheckoutDone.current || isPending) return
-    const planParam = searchParams.get('checkout')
-    // Only auto-start checkout for genuinely checkout-able plans. A stale
-    // ?checkout=business / agency / enterprise link must no-op, not 400.
-    if (!planParam || !CHECKOUTABLE.has(planParam)) return
-    autoCheckoutDone.current = true
-    if (!session) {
-      const back = `/pricing?checkout=${planParam}`
-      router.push(`${routes.signIn}?returnTo=${encodeURIComponent(back)}`)
-      return
-    }
-    void handleSubscribe(planParam)
-  }, [isPending, session, searchParams, router, handleSubscribe])
+    const domain = useOrgStore.getState().activeOrg?.url ?? undefined
+    track('pricing_page_viewed', { domain })
+    if (!user?.email) return
+    const firstName = (user.name ?? '').trim().split(/\s+/)[0] ?? ''
+    void pingPricingViewed({
+      email: user.email,
+      amplitude_user_id: user.id,
+      first_name: firstName,
+      domain,
+    }).catch(() => {})
+  }, [user?.email, user?.id, user?.name])
+}
 
-  if (isPending) {
-    return <PricingPageFallback />
-  }
+function PlanGrid({ plans }: { plans: PlanConfig[] }): JSX.Element {
+  return (
+    <ul
+      className={cn(
+        'mx-auto grid gap-4 md:grid-cols-2',
+        plans.length > 3 && 'xl:grid-cols-4',
+        plans.length === 3 && 'max-w-5xl lg:grid-cols-3',
+        plans.length === 1 && 'max-w-md md:grid-cols-1',
+      )}
+    >
+      {plans.map(plan => (
+        <HomePlanCard key={plan.id} plan={plan} showAllFeatures />
+      ))}
+    </ul>
+  )
+}
 
-  // Only render as many plan columns as there are plans, so the grid never
-  // leaves empty cells beside the cards (individual = 2, agency = 1).
-  const activePlans = audience === 'individual' ? PLANS : AGENCY_PLANS
-  const planGridCols =
-    activePlans.length === 1
-      ? 'mx-auto max-w-md md:grid-cols-1 xl:grid-cols-1'
-      : activePlans.length === 2
-        ? 'xl:grid-cols-2'
-        : 'xl:grid-cols-3'
-
+function PricingPageInner(): JSX.Element {
+  const { audience, select, isPending } = usePricingAudience()
+  const { region, select: selectRegion } = usePricingRegion()
+  usePricingViewed()
+  if (isPending) return <PricingPageFallback />
   return (
     <MarketingShell>
-      <PricingHero audience={audience} onboardingBanner={returnTo === routes.onboardingCompanyInfo}>
+      <PricingHero audience={audience}>
         <div className="flex flex-col items-center gap-4">
-          <AudienceSwitch
-            audience={audience}
-            onSelect={value => {
-              setAudience(value)
-              // Let a signed-in user switch their account type straight from
-              // the pricing toggle (best-effort; UI updates regardless).
-              const email = session?.user?.email
-              if (email) {
-                persistAccountType(email, value).catch(() => {})
-              }
-            }}
-          />
-          <CurrencyToggle currency={currency} onSelect={selectCurrency} />
+          <AudienceSwitch audience={audience} onSelect={select} />
+          <RegionSwitch region={region} onSelect={selectRegion} />
         </div>
       </PricingHero>
 
@@ -329,177 +148,15 @@ function PricingPageInner() {
           <h2 id="pricing-plans-heading" className="sr-only">
             Choose a plan
           </h2>
-          <p className="sr-only">
-            SignalorAI measures whether ChatGPT, Gemini, Perplexity, Claude, and other AI engines
-            recommend your brand. The Self-Serve Brand plan covers one brand with ten tracked
-            prompts you run yourself. Enterprise adds custom prompt volume, multiple domains, and
-            dedicated support. Agencies pay per brand, choose how many client brands they need, and
-            get a fifteen percent discount included on every brand.
-          </p>
-
-          <div>
-            {error ? (
-              <div className="mx-auto mb-10 max-w-lg space-y-2">
-                <p className="border-destructive/25 bg-destructive/5 text-destructive rounded-none border px-4 py-3 text-center text-sm">
-                  {error}
-                </p>
-                {checkoutDodoMode === 'test' && (
-                  <p className="text-muted-foreground px-2 text-center text-xs leading-relaxed">
-                    Test mode: in <code className="text-[11px]">ranking-be/.env</code> use{' '}
-                    <code className="text-[11px]">DODO_LIVE_MODE=false</code>, a secret key from the
-                    Dodo dashboard <strong>Test</strong> tab, and a product id created in Test (live
-                    product ids will not work).
-                  </p>
-                )}
-                {checkoutDodoMode === 'live' && (
-                  <p className="text-muted-foreground px-2 text-center text-xs leading-relaxed">
-                    Live mode: use <code className="text-[11px]">DODO_LIVE_MODE=true</code>, a{' '}
-                    <strong>Live</strong> secret key, and a Live product id in{' '}
-                    <code className="text-[11px]">DODO_PRODUCT_ID_STARTER</code>.
-                  </p>
-                )}
-              </div>
-            ) : null}
-
-            <div className="border-border relative border-t">
-              <GridCornerHandles top />
-              <div
-                className={cn(
-                  // Five explicit row tracks — name, price, description, CTA,
-                  // features — shared by every card's subgrid (see PlanCard).
-                  'divide-border grid grid-cols-1 max-xl:divide-y md:grid-cols-2 md:max-xl:divide-x xl:grid-rows-[auto_auto_auto_auto_1fr] xl:divide-x',
-                  planGridCols,
-                )}
-              >
-                {activePlans.map(plan => {
-                  const isContact = plan.cta === 'contact'
-                  const isCustom = plan.price === null
-                  const isLoading = loadingPlan === plan.id
-                  // "Current plan" only makes sense for the checkout-able tiers.
-                  // Agency per-brand cards map onto starter/pro, so an agency
-                  // that bought one sees it marked current on their tab too.
-                  const checkoutKey = CHECKOUT_PLAN_KEY[plan.id]
-                  const isCurrent = !isContact && currentPlanId === (checkoutKey ?? plan.id)
-
-                  // Live Dodo prices are fetched for the INDIVIDUAL products
-                  // only. Agency per-brand cards sell the agency-priced product
-                  // (backend swaps it in at checkout), so they keep their static
-                  // GBP price rather than borrowing the Individual live amount.
-                  const live = livePrices?.[plan.id] ?? null
-                  let displaySymbol: string
-                  let displayCurrencyCode: string | null
-                  let numericAmount: number
-                  let isApprox: boolean
-
-                  if (live) {
-                    const userCcy = currencyReady ? currency.code : null
-                    const localized =
-                      userCcy && live.prices_by_currency
-                        ? live.prices_by_currency[userCcy]
-                        : undefined
-                    const useLocal =
-                      localized !== undefined && userCcy && userCcy !== live.currency.toUpperCase()
-                    const ccy = useLocal && userCcy ? userCcy : live.currency.toUpperCase()
-                    const amount = useLocal && localized !== undefined ? localized : live.amount
-                    numericAmount = amount
-                    displaySymbol = CURRENCY_SYMBOLS[ccy] ?? ccy + ' '
-                    displayCurrencyCode = ccy
-                    isApprox = !!useLocal
-                  } else {
-                    displaySymbol = currency.symbol
-                    displayCurrencyCode = currency.code
-                    numericAmount = isCustom ? 0 : (plan.price as number) * currency.rate
-                    isApprox = !isCustom && currencyReady && currency.code !== 'GBP'
-                  }
-
-                  const priceDecimals =
-                    displayCurrencyCode === 'INR' || displayCurrencyCode === 'JPY' ? 0 : 2
-                  const formatAmount = (amount: number): string =>
-                    amount.toLocaleString(currency.locale, {
-                      minimumFractionDigits: priceDecimals,
-                      maximumFractionDigits: priceDecimals,
-                    })
-                  // The agency card bills one unit per brand, so its figure is
-                  // the unit price times the brands picked.
-                  const isBrandsCard = checkoutKey === 'agency' && !isContact
-
-                  return (
-                    <PlanCard
-                      key={plan.id}
-                      plan={isBrandsCard ? { ...plan, priceNote: brandsLabel(brands) } : plan}
-                      displaySymbol={displaySymbol}
-                      displayCurrencyCode={displayCurrencyCode}
-                      formattedAmount={formatAmount(
-                        isBrandsCard ? numericAmount * brands : numericAmount,
-                      )}
-                      priceResolved={!!live || currencyReady}
-                      isApprox={isApprox}
-                      liveCurrency={live?.currency}
-                      isCustom={isCustom}
-                      isContact={isContact}
-                      isCurrent={isCurrent}
-                      isLoading={isLoading}
-                      anyLoading={!!loadingPlan}
-                      signedIn={!!session}
-                      trialDays={isContact || isCurrent ? 0 : trialDays}
-                      brands={
-                        isBrandsCard
-                          ? {
-                              value: brands,
-                              onChange: next => setBrands(clampBrands(next)),
-                              unitPrice: `${displaySymbol}${formatAmount(numericAmount)}`,
-                            }
-                          : undefined
-                      }
-                      onSelect={() => {
-                        if (isContact) {
-                          router.push(routes.contactSales)
-                          return
-                        }
-                        handleSubscribe(plan.id)
-                      }}
-                    />
-                  )
-                })}
-              </div>
-            </div>
-
+          <div className="border-border relative border-t px-6 py-12">
+            <GridCornerHandles top />
+            <PlanGrid plans={plansFor(region, audience)} />
             <p className="text-muted-foreground mt-10 text-center text-[11px] font-medium">
-              {audience === 'agency'
-                ? 'Billed monthly, one unit per brand, with the 15% agency discount included. Need more than 25 brands? Talk to us.'
-                : currency.code === 'GBP'
-                  ? 'All prices in GBP. Secure payment. Cancel anytime.'
-                  : `Prices shown in ${currency.code}, indicative only. Charged in GBP at checkout. Cancel anytime.`}
+              {priceNote(region, audience)}
             </p>
           </div>
         </div>
       </section>
-
-      {/* The comparison the homepage has always linked to. The cards answer
-          "which plan"; this answers "what exactly do I get", which is the
-          question that closes a considered purchase. */}
-      {audience === 'individual' ? (
-        <section aria-labelledby="plan-comparison-heading" className="scroll-mt-20">
-          <div className="border-border mx-auto max-w-6xl border-x">
-            <div className="border-border relative border-t px-6 py-14 sm:py-16">
-              <GridCornerHandles top />
-              <HomeSectionHeader
-                eyebrow="Compare"
-                headingId="plan-comparison-heading"
-                title="Full plan comparison"
-                description="Every capability, side by side. A dash means the plan does not include it."
-              />
-            </div>
-            <div className="border-border bg-card border-t">
-              <PlanComparisonTable
-                columns={comparisonColumns}
-                sections={BRAND_COMPARISON}
-                featuredId="starter"
-              />
-            </div>
-          </div>
-        </section>
-      ) : null}
 
       <PricingStatsSection />
 
@@ -516,35 +173,39 @@ function PricingPageInner() {
   )
 }
 
+function seoPrice(plan: PlanConfig): string {
+  if (plan.price === null) return 'Custom pricing'
+  return plan.price === 0
+    ? 'Free'
+    : `${plan.price.toLocaleString('en-IN')} ${plan.currency} ${plan.period}`
+}
+
 /**
- * Server-rendered SEO content (a real <h1> + plan copy) so the page isn't
- * empty / H1-less in the no-JS HTML. The interactive pricing UI below is
- * Suspense-gated by `useSearchParams`, so it only streams in with JS — leaving
- * crawlers (and the Semrush "no H1 / little content" checks) with nothing.
- * Rendered visually hidden to avoid duplicating the styled hero heading.
+ * Server-rendered SEO content (a real <h1> + plan copy) so the page isn't empty or H1-less in
+ * the no-JS HTML. The interactive pricing UI is Suspense-gated by `useSearchParams`, so it only
+ * streams in with JS. Rendered visually hidden to avoid duplicating the styled hero heading.
  */
-function PricingSeoContent() {
+function PricingSeoContent(): JSX.Element {
   return (
     <div className="sr-only">
-      <h1>SignalorAI pricing: plans for AI search and GEO visibility</h1>
+      <h1>Signalor.ai pricing: plans for AI search and GEO visibility</h1>
       <p>
-        Compare SignalorAI plans and pick the tier that matches your brand. Every plan shows whether
-        AI engines like ChatGPT, Gemini, Perplexity, and Claude recommend your brand, ignore it, or
-        recommend your competitors — with prompt ranking, competitor visibility tracking, and
-        improvement guidance. Individual brands start with Self-Serve or contact sales for
-        Enterprise. Agencies pay per brand and choose how many client brands they need.
+        Compare Signalor.ai plans and pick the tier that matches your brand. Every plan shows
+        whether AI engines like ChatGPT, Gemini, Perplexity, and Claude recommend your brand, ignore
+        it, or recommend your competitors. Start free on one page, then move up to Basic, Plus, or
+        Max as you track more pages and prompts. Agencies choose a plan by the number of client
+        brands.
       </p>
-      {[...PLANS, ...AGENCY_PLANS].map(plan => (
-        <section key={plan.id}>
+      {[...PLANS, ...AGENCY_PLANS, ...REGIONAL_PLANS].map(plan => (
+        <section key={`${plan.id}-${plan.currency}`}>
           <h2>
-            {plan.label}: {plan.price === null ? 'Custom pricing' : `${plan.price.toFixed(2)} GBP`}{' '}
-            {plan.period}
+            {plan.label}: {seoPrice(plan)}
             {plan.priceNote ? ` (${plan.priceNote})` : ''}
           </h2>
           <p>{plan.description}</p>
           <ul>
-            {plan.features.map(f => (
-              <li key={f}>{f}</li>
+            {plan.features.map(feature => (
+              <li key={feature}>{feature}</li>
             ))}
           </ul>
         </section>
@@ -553,7 +214,7 @@ function PricingSeoContent() {
   )
 }
 
-export default function PricingPage() {
+export default function PricingPage(): JSX.Element {
   return (
     <>
       <PricingSeoContent />

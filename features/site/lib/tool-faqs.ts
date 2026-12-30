@@ -96,7 +96,7 @@ export const DOMAIN_RATING_FAQ: ToolFaqItem[] = [
   {
     question: 'Does a high Domain Rating guarantee AI citations?',
     answer:
-      "No. Backlink authority is one off-page trust signal among many. Earning AI citations also requires strong content quality, clear entity definitions, schema, and topical authority, all areas SignalorAI's full GEO audit covers.",
+      "No. Backlink authority is one off-page trust signal among many. Earning AI citations also requires strong content quality, clear entity definitions, schema, and topical authority, all areas Signalor.ai's full GEO audit covers.",
   },
 ]
 
@@ -180,7 +180,7 @@ export const AI_PROMPT_GENERATOR_FAQ: ToolFaqItem[] = [
   {
     question: 'Is anything I type saved?',
     answer:
-      'No. The prompts are built in your browser from what you enter. Nothing is sent to SignalorAI or stored.',
+      'No. The prompts are built in your browser from what you enter. Nothing is sent to Signalor.ai or stored.',
   },
   {
     question: 'Should prompts include my brand name?',

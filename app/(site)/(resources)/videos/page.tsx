@@ -4,14 +4,14 @@ import { MarketingContent } from '@/features/landing/components/MarketingContent
 
 export const metadata: Metadata = {
   title: 'Videos',
-  description: 'Product walkthroughs and short explainers for SignalorAI.',
+  description: 'Product walkthroughs and short explainers for Signalor.ai.',
 }
 
 export default function VideosPage(): JSX.Element {
   return (
     <MarketingContent
       eyebrow="Videos"
-      title="Watch SignalorAI in action"
+      title="Watch Signalor.ai in action"
       subtitle="Short walkthroughs of the analyzer, the dashboard, and the workflows teams use to improve how AI engines cite their brand."
       cta={{ label: 'Run a free audit', href: '/explorer' }}
       sections={[

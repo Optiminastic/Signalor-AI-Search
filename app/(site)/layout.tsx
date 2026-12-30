@@ -32,8 +32,8 @@ import '../globals.css'
 export const metadata: Metadata = {
   ...buildMetadata({ path: '/' }),
   title: {
-    default: 'SignalorAI | AI search visibility & GEO platform',
-    template: '%s | SignalorAI',
+    default: 'Signalor.ai | AI search visibility & GEO platform',
+    template: '%s | Signalor.ai',
   },
 }
 
@@ -57,7 +57,7 @@ export default function SiteLayout({ children }: { children: React.ReactNode }):
       <link
         rel="alternate"
         type="application/rss+xml"
-        title="SignalorAI Blog"
+        title="Signalor.ai Blog"
         href="/blog/rss.xml"
       />
       <link rel="sitemap" type="application/xml" title="Sitemap" href="/sitemap.xml" />

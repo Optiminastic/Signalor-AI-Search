@@ -20,7 +20,7 @@ const EXPERIENCE_INSIGHTS = [
     icon: Users,
     metric: '5,000+ implementations',
     insight:
-      'After implementing SignalorAI for 5,000+ websites, we learned that brands with complete Organization schema are 3.2x more likely to be cited by ChatGPT and Claude.',
+      'After implementing Signalor.ai for 5,000+ websites, we learned that brands with complete Organization schema are 3.2x more likely to be cited by ChatGPT and Claude.',
   },
 ] as const
 

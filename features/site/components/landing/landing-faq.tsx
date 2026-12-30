@@ -9,7 +9,7 @@ import { Stagger, StaggerItem } from '@/features/site/components/motion/stagger'
 
 const DEFAULT_FAQ_ITEMS: { question: string; answer: string }[] = [
   {
-    question: 'How do I get started with SignalorAI?',
+    question: 'How do I get started with Signalor.ai?',
     answer:
       'Paste any public URL into the free analyzer. You’ll get a GEO score, citation signals, and a prioritized fix list, no install required. Create an account when you want to save runs and track changes over time.',
   },
@@ -26,7 +26,7 @@ const DEFAULT_FAQ_ITEMS: { question: string; answer: string }[] = [
   {
     question: 'What are brand visibility vs. source visibility metrics?',
     answer:
-      'Brand visibility is how often and how strongly your name and claims appear in AI-style answers for tracked prompts. Source visibility is whether your URLs are cited, paraphrased, or skipped, both matter for GEO, and SignalorAI surfaces gaps in each.',
+      'Brand visibility is how often and how strongly your name and claims appear in AI-style answers for tracked prompts. Source visibility is whether your URLs are cited, paraphrased, or skipped, both matter for GEO, and Signalor.ai surfaces gaps in each.',
   },
   {
     question: 'How do source citations work behind the scenes?',
@@ -34,7 +34,7 @@ const DEFAULT_FAQ_ITEMS: { question: string; answer: string }[] = [
       'We analyze structured data, on-page signals, and how third-party pages reference you, then map that to patterns models use when selecting sources. You get plain-English fixes instead of a black box score.',
   },
   {
-    question: 'How do I integrate SignalorAI into my BI or reporting tools?',
+    question: 'How do I integrate Signalor.ai into my BI or reporting tools?',
     answer:
       'Export summaries and share links from the product today. API access and webhook-style delivery for scores and recommendations are planned, contact us if you need an enterprise export path sooner.',
   },
@@ -59,7 +59,7 @@ export function LandingFaq({
   sectionId = 'faq',
   headingId = 'landing-faq-heading',
   heading = 'FAQs',
-  description = 'Get answers to the most common questions about AI search and SignalorAI.',
+  description = 'Get answers to the most common questions about AI search and Signalor.ai.',
   items = DEFAULT_FAQ_ITEMS,
   className,
 }: LandingFaqProps) {

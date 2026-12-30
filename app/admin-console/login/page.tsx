@@ -19,7 +19,7 @@ export default async function LoginPage({
   if (!expired && (await getSessionToken())) redirect('/')
   return (
     <AuthShell
-      eyebrow="SignalorAI staff"
+      eyebrow="Signalor.ai staff"
       title="Admin console"
       intro="Customers, revenue, AI usage and system health in one place. Sign in with your staff account."
     >

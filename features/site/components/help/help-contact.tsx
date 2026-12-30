@@ -59,14 +59,14 @@ export function HelpContact(): React.ReactElement {
             How can we help?
           </h1>
           <p className="text-muted-foreground mt-4 text-lg text-balance">
-            Find answers to your questions and get support for SignalorAI.
+            Find answers to your questions and get support for Signalor.ai.
           </p>
         </div>
 
         <div className="border-border mx-auto mt-12 grid max-w-2xl gap-1 rounded-2xl border p-1 md:grid-cols-2">
           <HelpCard
             title="Contact Sales"
-            body="Talk to our team about pricing, demos, and rolling SignalorAI out across your brands."
+            body="Talk to our team about pricing, demos, and rolling Signalor.ai out across your brands."
           >
             <Link href="/contact-sales" className={`${SECONDARY_BTN} mt-auto`}>
               Talk to sales

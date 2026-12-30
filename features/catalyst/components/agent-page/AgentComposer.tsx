@@ -127,7 +127,7 @@ export function AgentComposer({ orgSlug, onSend, disabled }: AgentComposerProps)
           onKeyDown={onKeyDown}
           disabled={viewing}
           placeholder={placeholderFor(viewing, disabled)}
-          aria-label="Message the SignalorAI Agent"
+          aria-label="Message the Signalor.ai Agent"
           className="block min-h-[44px] w-full resize-none bg-transparent text-[14px] leading-[1.55] text-[var(--cat-ink)] outline-none placeholder:text-[var(--cat-ink-3)]"
         />
         <SendRow orgSlug={orgSlug} canSend={canSend} turn={turn} onTurn={setTurn} />

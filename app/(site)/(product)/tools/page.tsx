@@ -27,7 +27,7 @@ import { Stagger, StaggerItem } from '@/features/site/components/motion/stagger'
 export const metadata = buildMetadata({
   title: 'Free GEO & AI Visibility Tools',
   description:
-    'Free, no-signup tools to check your AI search visibility: GEO score, llms.txt readiness, schema validation, competitor citation share, and domain rating. Built on the SignalorAI engine.',
+    'Free, no-signup tools to check your AI search visibility: GEO score, llms.txt readiness, schema validation, competitor citation share, and domain rating. Built on the Signalor.ai engine.',
   path: '/tools',
   keywords: [
     'free GEO tools',
@@ -133,7 +133,7 @@ export default function ToolsIndexPage() {
               <p className="site-hero-enter-late text-muted-foreground mx-auto mt-5 max-w-2xl text-lg leading-relaxed text-balance">
                 Run instant, no-signup checks on any domain — GEO score, llms.txt readiness, schema
                 coverage, competitor citation share, and domain authority. Each one runs on the same
-                engine that powers SignalorAI.
+                engine that powers Signalor.ai.
               </p>
               <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
                 <Link

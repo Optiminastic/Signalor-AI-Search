@@ -49,7 +49,15 @@ export function ReplyCard({ threadKey }: ReplyCardProps): JSX.Element | null {
   }
   if (!reply?.text) {
     const error = asked && !busy ? replies.draftError : null
-    return <ReplyAsk brand={replies.brand} busy={busy} error={error} onAsk={ask} />
+    return (
+      <ReplyAsk
+        brand={replies.brand}
+        busy={busy}
+        error={error}
+        note={replies.allowanceNote}
+        onAsk={ask}
+      />
+    )
   }
   return (
     <ReplyDraft

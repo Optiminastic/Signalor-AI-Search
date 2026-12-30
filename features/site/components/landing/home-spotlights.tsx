@@ -85,7 +85,7 @@ function SentimentSpotlight(): JSX.Element {
         </h2>
         <div className="max-w-md">
           <p className="text-muted-foreground text-base leading-relaxed">
-            SignalorAI reads the answers buyers get from AI, and shows where you are mentioned,
+            Signalor.ai reads the answers buyers get from AI, and shows where you are mentioned,
             cited, or missing. Catch a wrong or stale answer before your customers see it.
           </p>
           <div className="mt-5">
@@ -133,7 +133,7 @@ function TrackingSpotlight(): JSX.Element {
       </div>
       <SpotlightPanel
         src="/PromptTracker.png"
-        alt="SignalorAI prompt tracker showing share of voice across AI engines"
+        alt="Signalor.ai prompt tracker showing share of voice across AI engines"
         width={2936}
         height={1338}
       />

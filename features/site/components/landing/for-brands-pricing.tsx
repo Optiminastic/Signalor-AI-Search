@@ -1,9 +1,14 @@
+'use client'
+
 import Link from 'next/link'
 
 import { ArrowRight, Check } from '@/features/site/components/icons'
 import { LANDING_PRIMARY_CTA_CLASS } from '@/features/site/components/landing/constants'
 import { GridCornerHandles, GridHandle } from '@/features/site/components/landing/home-grid'
 import { PlanBadge } from '@/features/site/components/landing/plan-badge'
+import { planPriceLabel } from '@/features/site/components/home/plan-price'
+import { entryPlanFor } from '@/features/site/components/pricing/regional-plans'
+import { usePricingRegion } from '@/features/site/lib/hooks/use-pricing-region'
 import { cn } from '@/features/site/lib/utils'
 
 type BrandPlan = {
@@ -16,25 +21,6 @@ type BrandPlan = {
   features: string[]
 }
 
-const BRAND_PLANS: BrandPlan[] = [
-  {
-    popular: true,
-    id: 'brand-starter',
-    label: 'Starter',
-    price: '79.99',
-    priceNote: 'per month',
-    tagline: 'One brand, one clear baseline for how AI describes you.',
-    features: [
-      '1 brand / domain',
-      '10 prompts to track',
-      'AI visibility score',
-      'Prompt coverage across core engines',
-      'Competitor visibility snapshot',
-      'Fix recommendations with clear priorities',
-    ],
-  },
-]
-
 const BRAND_ENTERPRISE_FEATURES = [
   'Custom prompt volume for every product line',
   'Multi-brand rollouts across campaigns and regions',
@@ -44,20 +30,15 @@ const BRAND_ENTERPRISE_FEATURES = [
   'Connect your analytics stack and CRM workflows',
 ]
 
-/** The /pricing plan id this card sells. Only 'starter' and 'pro' are
- *  self-serve checkout-able; everything else routes to sales. */
-const CHECKOUT_PLAN_ID = 'starter'
-
 const CTA_SECONDARY =
   'inline-flex h-9 items-center justify-center gap-1.5 rounded-md bg-card px-5 text-sm font-semibold text-foreground ring-1 ring-border shadow-sm shadow-black/5 transition-all hover:bg-muted/60'
 
 function PlanCta({ plan }: { plan: BrandPlan }): JSX.Element {
-  // Hands off to /pricing, which owns the real flow: sign-in gating, currency
-  // detection, affiliate discounts and checkout errors.
+  // Hands off to /pricing, which shows every plan and where each one stands.
   if (plan.popular) {
     return (
-      <Link href={`/pricing?checkout=${CHECKOUT_PLAN_ID}`} className={LANDING_PRIMARY_CTA_CLASS}>
-        Buy
+      <Link href="/pricing" className={LANDING_PRIMARY_CTA_CLASS}>
+        See plans
         <ArrowRight className="h-3.5 w-3.5" aria-hidden />
       </Link>
     )
@@ -88,7 +69,7 @@ function PlanCell({ plan }: { plan: BrandPlan }): JSX.Element {
       </div>
       <div>
         <p className="text-foreground text-3xl font-semibold tracking-tight tabular-nums">
-          £{plan.price}
+          {plan.price}
         </p>
         <p className="text-muted-foreground mt-0.5 text-sm">
           Per month{plan.priceNote ? ` · ${plan.priceNote}` : ''}
@@ -150,7 +131,22 @@ function BrandEnterpriseRow(): JSX.Element {
   )
 }
 
+/** The card's plan, in the currency of the visitor's country. */
+function useEntryPlan(): BrandPlan {
+  const { region } = usePricingRegion()
+  const entry = entryPlanFor(region, 'brand')
+  return {
+    popular: true,
+    id: entry.id,
+    label: entry.label,
+    price: planPriceLabel(entry),
+    tagline: entry.description,
+    features: entry.features,
+  }
+}
+
 export function ForBrandsPricing(): JSX.Element {
+  const plan = useEntryPlan()
   return (
     <section
       id="brand-pricing"
@@ -189,9 +185,7 @@ export function ForBrandsPricing(): JSX.Element {
         <div className="border-border relative border-t">
           <GridCornerHandles top />
           <div className="mx-auto grid w-full max-w-md grid-cols-1">
-            {BRAND_PLANS.map(plan => (
-              <PlanCell key={plan.id} plan={plan} />
-            ))}
+            <PlanCell plan={plan} />
           </div>
         </div>
         <BrandEnterpriseRow />

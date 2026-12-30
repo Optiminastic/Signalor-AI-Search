@@ -2,25 +2,44 @@ import { describe, expect, it } from 'vitest'
 
 import { AGENCY_PLANS, PLANS } from '@/features/site/components/pricing/plans'
 
-import { planAction, planPriceLabel } from './plan-price'
+import { planAction, planListPriceLabel, planPriceLabel } from './plan-price'
 
 describe('planPriceLabel', () => {
-  it('formats a monthly GBP price', () => {
-    expect(planPriceLabel({ price: 79.99 })).toBe('£79.99')
+  it('groups rupees the Indian way', () => {
+    expect(planPriceLabel({ price: 2_500, currency: 'INR' })).toBe('₹2,500')
+    expect(planPriceLabel({ price: 250_000, currency: 'INR' })).toBe('₹2,50,000')
   })
 
-  it('shows Custom for a plan without a price', () => {
-    expect(planPriceLabel({ price: null })).toBe('Custom')
+  it('writes pounds and dollars with their own symbol and keeps the pence', () => {
+    expect(planPriceLabel({ price: 79.99, currency: 'GBP' })).toBe('£79.99')
+    expect(planPriceLabel({ price: 29, currency: 'USD' })).toBe('$29')
+    expect(planPriceLabel({ price: 99, currency: 'USD' })).toBe('$99')
+  })
+
+  it('says Free for 0 and Custom for a plan without a price', () => {
+    expect(planPriceLabel({ price: 0, currency: 'INR' })).toBe('Free')
+    expect(planPriceLabel({ price: null, currency: 'INR' })).toBe('Custom')
+  })
+})
+
+describe('planListPriceLabel', () => {
+  it('shows a struck price only when it is higher than the price', () => {
+    expect(planListPriceLabel({ price: 10_000, listPrice: 12_500, currency: 'INR' })).toBe(
+      '₹12,500',
+    )
+    expect(planListPriceLabel({ price: 10_000, listPrice: 10_000, currency: 'INR' })).toBeNull()
+    expect(planListPriceLabel({ price: 10_000, currency: 'INR' })).toBeNull()
+    expect(planListPriceLabel({ price: null, listPrice: 5_000, currency: 'INR' })).toBeNull()
   })
 })
 
 describe('planAction', () => {
-  it('sends a buyable plan to the pricing page to check out', () => {
-    expect(planAction({ cta: 'checkout' })).toEqual({ label: 'Get started', href: '/pricing' })
-    expect(planAction({ cta: 'checkout', ctaLabel: 'Buy now' })).toEqual({
-      label: 'Buy now',
-      href: '/pricing',
+  it('sends a free plan to sign up', () => {
+    expect(planAction({ cta: 'signup', ctaLabel: 'Start free' })).toEqual({
+      label: 'Start free',
+      href: '/sign-up',
     })
+    expect(planAction({ cta: 'signup' })).toEqual({ label: 'Get started', href: '/sign-up' })
   })
 
   it('sends a sales-led plan to contact sales', () => {
@@ -31,13 +50,37 @@ describe('planAction', () => {
   })
 
   it('gives a plan that is not sold yet no link', () => {
-    expect(planAction({ cta: 'contact', comingSoon: true })).toEqual({ label: 'Coming soon' })
+    expect(planAction({ cta: 'signup', comingSoon: true })).toEqual({ label: 'Coming soon' })
+  })
+})
+
+describe('the plans on the pricing page', () => {
+  const all = [...PLANS, ...AGENCY_PLANS]
+
+  it('has a readable price and a button for every plan', () => {
+    for (const plan of all) {
+      expect(planPriceLabel(plan)).toMatch(/^([₹£$][\d,.]+|Free|Custom)$/)
+      expect(planAction(plan).label.length).toBeGreaterThan(0)
+    }
   })
 
-  it('covers every plan the pricing page sells', () => {
-    for (const plan of [...PLANS, ...AGENCY_PLANS]) {
-      expect(planPriceLabel(plan)).toMatch(/^(£\d+\.\d{2}|Custom)$/)
-      expect(planAction(plan).label.length).toBeGreaterThan(0)
+  it('never links a plan that is not sold yet', () => {
+    for (const plan of all.filter(p => p.comingSoon)) {
+      expect(planAction(plan).href).toBeUndefined()
+    }
+  })
+
+  it('has no buy link on a paid plan until it is wired to a payment product', () => {
+    const paid = all.filter(p => p.price !== null && p.price > 0)
+    for (const plan of paid) {
+      expect(plan.comingSoon).toBe(true)
+    }
+  })
+
+  it('keeps unique ids and a struck price above the real one', () => {
+    expect(new Set(all.map(p => p.id)).size).toBe(all.length)
+    for (const plan of all) {
+      if (plan.listPrice !== undefined) expect(plan.listPrice).toBeGreaterThan(plan.price ?? 0)
     }
   })
 })
