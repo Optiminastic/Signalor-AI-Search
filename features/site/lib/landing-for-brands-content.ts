@@ -16,9 +16,9 @@ export const FOR_BRANDS_FAQ = [
       'Paste your domain into the free analyzer. In about 60 seconds you get a GEO score, citation signals, and a prioritized fix list, no sign-up required for the summary. Create an account when you want to save runs and track changes over time.',
   },
   {
-    question: 'Which AI engines does SignalorAI track for my brand?',
+    question: 'Which AI engines does signalor.ai track for my brand?',
     answer:
-      'SignalorAI tracks brand presence and citations across ChatGPT (OpenAI), Claude (Anthropic), Gemini (Google), Perplexity, Google AI Overviews, and Microsoft Copilot. Engine coverage varies by plan.',
+      'signalor.ai tracks brand presence and citations across ChatGPT (OpenAI), Claude (Anthropic), Gemini (Google), Perplexity, Google AI Overviews, and Microsoft Copilot. Engine coverage varies by plan.',
   },
   {
     question: 'What goes into my GEO score?',
@@ -26,7 +26,7 @@ export const FOR_BRANDS_FAQ = [
       'Six weighted pillars: content (0.20), schema (0.15), E-E-A-T (0.20), technical (0.15), entity (0.15), and AI visibility (0.15). Each pillar rolls 5-15 sub-checks into a 0-100 score; the weighted average is your final GEO score.',
   },
   {
-    question: 'Can SignalorAI apply fixes for me?',
+    question: 'Can signalor.ai apply fixes for me?',
     answer:
       'Every audit ends in a ranked fix queue. On Shopify, the integration scores product and content pages; on WordPress, the signalor-geo plugin surfaces recommendations and applies one-click schema fixes inside the admin. Everything else ships as a clear, scoped task.',
   },

@@ -7,7 +7,7 @@ export default function AboutPage(): JSX.Element {
   return (
     <MarketingShell>
       <p className="sr-only">
-        SignalorAI is the Generative Engine Optimization platform built by Signalor Ltd. We score
+        signalor.ai is the Generative Engine Optimization platform built by Signalor Ltd. We score
         how ChatGPT, Claude, Gemini, Perplexity, Copilot, and Google AI Overviews describe and cite
         brands, track the prompts buyers actually ask, and turn every audit into a ranked fix queue
         with Shopify, WordPress, API, and MCP integrations. Six scoring pillars - content, schema,

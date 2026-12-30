@@ -12,7 +12,7 @@ import { breadcrumbJsonLd, buildMetadata, faqJsonLd } from '@/features/site/lib/
 export const metadata: Metadata = buildMetadata({
   title: 'Help & Support',
   description:
-    'Get support for SignalorAI, contact sales, reach the team, and find answers on getting started, billing, integrations, and onboarding.',
+    'Get support for signalor.ai, contact sales, reach the team, and find answers on getting started, billing, integrations, and onboarding.',
   path: '/help',
 })
 

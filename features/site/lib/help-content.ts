@@ -5,7 +5,7 @@ export interface FaqItem {
 
 export const HELP_FAQ: FaqItem[] = [
   {
-    question: 'How do I get started with SignalorAI?',
+    question: 'How do I get started with signalor.ai?',
     answer:
       'Paste any public URL into the free analyzer at signalor.ai for an instant GEO score and prioritized fix list, no signup needed. Create an account when you want to save runs and track changes over time.',
   },

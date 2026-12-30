@@ -14,10 +14,10 @@ import { env } from '@/lib/env'
 export const metadata: Metadata = {
   ...buildMetadata({
     title: 'Dashboard',
-    description: 'SignalorAI workspace dashboard.',
+    description: 'signalor.ai workspace dashboard.',
     noindex: true,
   }),
-  title: 'Dashboard · SignalorAI',
+  title: 'Dashboard · signalor.ai',
 }
 
 export default function CatalystLayout({ children }: { children: ReactNode }): JSX.Element {

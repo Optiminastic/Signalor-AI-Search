@@ -3,7 +3,7 @@ import Link from 'next/link'
 export default function NotFound(): JSX.Element {
   return (
     <main className="flex min-h-svh flex-col items-center justify-center gap-5 bg-[#fafafa] px-6 text-center font-sans">
-      <span className="text-foreground text-lg font-semibold tracking-tight">SignalorAI</span>
+      <span className="text-foreground text-lg font-semibold tracking-tight">signalor.ai</span>
       <div>
         <p className="text-primary-ink text-[64px] leading-none font-semibold tracking-tight">
           404

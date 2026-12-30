@@ -10,7 +10,7 @@ export default function DomainRatingToolPage() {
   return (
     <MarketingShell backdrop>
       <p className="sr-only">
-        The SignalorAI Domain Rating checker is a free tool that scores any website&rsquo;s
+        The signalor.ai Domain Rating checker is a free tool that scores any website&rsquo;s
         authority on a 0&ndash;100 Domain Rating (DR) scale. Enter a domain and the checker returns
         its DR, worked out from DataForSEO&rsquo;s backlink index. Domain Rating reflects the
         strength of the sites linking to a domain, an important off-page signal that AI engines and

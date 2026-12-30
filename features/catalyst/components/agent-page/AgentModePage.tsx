@@ -7,7 +7,7 @@ import { useActiveProject } from '@/hooks/useActiveProject'
 import { useAgentIntroSeen } from '@/hooks/useAgentIntroSeen'
 
 /**
- * Full-page SignalorAI Agent for the brand in the URL. The first visit in a
+ * Full-page signalor.ai Agent for the brand in the URL. The first visit in a
  * browser plays the intro; after that it opens straight on the chat.
  */
 export function AgentModePage(): JSX.Element | null {

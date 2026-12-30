@@ -21,7 +21,7 @@ function AgentLink({ href }: AgentLinkProps): JSX.Element {
   return (
     <Link
       href={href}
-      aria-label="Open the SignalorAI Agent"
+      aria-label="Open the signalor.ai Agent"
       className={`bg-background-primary-default hover:bg-background-secondary-default inline-flex h-[34px] w-full items-center justify-center gap-2 rounded-md px-3 text-[13px] font-medium text-[var(--cat-ink)] transition-colors ${CONTROL_RING}`}
     >
       <Sparkles size={16} strokeWidth={1.9} className="text-primary-ink" />
@@ -37,7 +37,7 @@ function AgentLinkFromPage({ href }: AgentLinkProps): JSX.Element {
 }
 
 /**
- * Topbar button that opens the full-page SignalorAI Agent for the current brand,
+ * Topbar button that opens the full-page signalor.ai Agent for the current brand,
  * ringed by an animated border beam (`border-beam` disables its own animation
  * under `prefers-reduced-motion`). It tells the Agent which page it was opened
  * from, so "why is this low?" means the page the owner was looking at.

@@ -68,7 +68,7 @@ const LogoComp = ({ size = 36, compact = false, animated = true, className }: Lo
       {/* Static wordmark. suppressHydrationWarning guards against false-positive
           hydration mismatches from browser translation/extensions rewriting these
           short text nodes (e.g. "AI") — see issue #19. */}
-      <span suppressHydrationWarning>SignalorAI</span>
+      <span suppressHydrationWarning>signalor.ai</span>
       {/* <span className="text-primary-ink rounded-full" suppressHydrationWarning>
         .
       </span>

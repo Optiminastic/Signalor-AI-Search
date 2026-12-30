@@ -116,7 +116,7 @@ export function AppSidebar() {
                 <Radar className="h-3.5 w-3.5" />
               </div>
               {open ? (
-                <span className="text-foreground text-sm font-semibold">SignalorAI GEO</span>
+                <span className="text-foreground text-sm font-semibold">signalor.ai GEO</span>
               ) : null}
             </div>
 

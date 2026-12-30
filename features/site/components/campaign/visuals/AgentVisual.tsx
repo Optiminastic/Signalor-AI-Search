@@ -69,7 +69,7 @@ export function AgentVisual(): JSX.Element {
       title={
         <span className="text-foreground flex items-center gap-2 font-semibold">
           <Image src="/icon.svg" alt="" width={20} height={20} className="size-5" />
-          SignalorAI Agent
+          signalor.ai Agent
         </span>
       }
     >

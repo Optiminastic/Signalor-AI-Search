@@ -92,7 +92,7 @@ export function AgentIntro({ brandName, onDone }: AgentIntroProps): JSX.Element 
 
   return (
     <section
-      aria-label="Introducing the SignalorAI agent"
+      aria-label="Introducing the signalor.ai agent"
       className={`relative h-dvh overflow-hidden bg-[var(--cat-canvas)] ${leaving ? 'cat-intro-fadeout' : ''}`}
     >
       <IntroBackdrop />

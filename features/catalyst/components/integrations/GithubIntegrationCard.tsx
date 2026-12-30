@@ -22,7 +22,7 @@ function description(gh: OrgGithubConnection): string {
     return 'Choose which connected repository this brand should open fix PRs against.'
   if (gh.connected) return 'Auto-fix PRs enabled — works with Next.js, Astro, or any framework.'
   if (gh.connecting) return 'Pick your repository and approve access in the GitHub window.'
-  return 'Connect your repo so SignalorAI can open fix PRs. Works with any framework.'
+  return 'Connect your repo so signalor.ai can open fix PRs. Works with any framework.'
 }
 
 function tone(gh: OrgGithubConnection): ConnectorTone {

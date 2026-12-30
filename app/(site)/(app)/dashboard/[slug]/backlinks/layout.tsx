@@ -3,7 +3,7 @@ import type { ReactNode } from 'react'
 
 // Private workspace page - title only; noindex is inherited from the dashboard layout.
 export const metadata: Metadata = {
-  title: 'Backlinks · SignalorAI',
+  title: 'Backlinks · signalor.ai',
 }
 
 export default function BacklinksLayout({ children }: { children: ReactNode }): JSX.Element {

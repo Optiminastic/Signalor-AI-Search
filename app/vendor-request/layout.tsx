@@ -7,7 +7,7 @@ import '../admin-console/admin.css'
 const inter = Inter({ subsets: ['latin'], variable: '--font-inter', display: 'swap' })
 
 export const metadata: Metadata = {
-  title: 'Work request · SignalorAI',
+  title: 'Work request · signalor.ai',
   robots: { index: false, follow: false },
   referrer: 'no-referrer',
 }

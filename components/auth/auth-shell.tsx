@@ -94,7 +94,7 @@ export function AuthShell({
         <Link href="/" className="flex w-fit shrink-0 items-center gap-2">
           <SignalorMark className="text-primary-ink h-6 w-6" />
           <span className="text-foreground text-[17px] font-semibold tracking-tight">
-            SignalorAI
+            signalor.ai
           </span>
         </Link>
 

@@ -15,7 +15,7 @@ import {
 export const metadata: Metadata = buildMetadata({
   title: 'Pricing, GEO + AEO platform plans',
   description:
-    'SignalorAI pricing for AI visibility and GEO. Start free, then Basic, Plus or Max for a brand, or an agency plan for several client brands. Prices in rupees, pounds or US dollars a month by country.',
+    'signalor.ai pricing for AI visibility and GEO. Start free, then Basic, Plus or Max for a brand, or an agency plan for several client brands. Prices in rupees, pounds or US dollars a month by country.',
   path: '/pricing',
 })
 
@@ -40,7 +40,7 @@ const pricingProductJsonLd = {
   '@type': 'Product',
   name: SITE_BRAND,
   description: 'Generative Engine Optimization and AI visibility platform for brands and agencies.',
-  brand: { '@type': 'Brand', name: 'SignalorAI' },
+  brand: { '@type': 'Brand', name: 'signalor.ai' },
   url: `${SITE_URL}/pricing`,
   offers: [...PLANS, ...AGENCY_PLANS, ...REGIONAL_PLANS].map(offerFor),
 }

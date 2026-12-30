@@ -13,7 +13,7 @@ import { COMPETITORS_FAQ } from '@/features/site/lib/tool-faqs'
 export const metadata: Metadata = buildMetadata({
   title: 'Free AI Competitor Analysis | Who Wins in Your Category',
   description:
-    "See which brands AI engines recommend alongside yours. Paste your domain and SignalorAI ranks competitors by co-mention frequency in live 'vs', 'alternatives', and comparison queries, free, no sign-up.",
+    "See which brands AI engines recommend alongside yours. Paste your domain and signalor.ai ranks competitors by co-mention frequency in live 'vs', 'alternatives', and comparison queries, free, no sign-up.",
   path: '/tools/competitors-analysis',
   keywords: [
     'AI competitor analysis',
@@ -37,7 +37,7 @@ export const metadata: Metadata = buildMetadata({
 const competitorsToolJsonLd = {
   '@context': 'https://schema.org',
   '@type': 'SoftwareApplication',
-  name: 'SignalorAI Competitor Analysis',
+  name: 'signalor.ai Competitor Analysis',
   applicationCategory: 'BusinessApplication',
   operatingSystem: 'Web',
   offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },

@@ -191,7 +191,7 @@ export function LandingFooter() {
               <div className="relative rounded-none border border-black/8 bg-white/90 p-2 shadow-xl backdrop-blur-[2px] sm:p-3">
                 <Image
                   src="/carousel1.png"
-                  alt="SignalorAI dashboard showing AI visibility and GEO scores"
+                  alt="signalor.ai dashboard showing AI visibility and GEO scores"
                   width={2000}
                   height={2000}
                   unoptimized
@@ -313,7 +313,7 @@ export function LandingFooter() {
                   All systems online
                 </a>
                 <p className="text-muted-foreground text-[11px] leading-snug">
-                  © {new Date().getFullYear()} SignalorAI. All rights reserved.
+                  © {new Date().getFullYear()} signalor.ai. All rights reserved.
                 </p>
               </div>
             </div>

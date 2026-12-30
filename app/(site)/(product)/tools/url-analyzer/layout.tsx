@@ -37,7 +37,7 @@ export const metadata: Metadata = buildMetadata({
 const urlAnalyzerJsonLd = {
   '@context': 'https://schema.org',
   '@type': 'SoftwareApplication',
-  name: 'SignalorAI URL Analyzer',
+  name: 'signalor.ai URL Analyzer',
   applicationCategory: 'BusinessApplication',
   operatingSystem: 'Web',
   offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
