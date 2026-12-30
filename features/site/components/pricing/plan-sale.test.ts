@@ -37,6 +37,12 @@ describe('isOnSale', () => {
     expect(isOnSale(byId('agency-custom'), everything)).toBe(false)
   })
 
+  it('offers a paid plan while the answer is still loading, never a dead button', () => {
+    expect(isOnSale(byId('plus'), null)).toBe(true)
+    expect(isOnSale(byId('free'), null)).toBe(false)
+    expect(isOnSale(byId('agency-custom'), null)).toBe(false)
+  })
+
   it('is off when nothing is on sale', () => {
     expect(isOnSale(byId('max'), {})).toBe(false)
   })

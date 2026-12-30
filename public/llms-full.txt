@@ -78,7 +78,7 @@ Engine coverage varies by plan. Starter covers Gemini and Google. Pro adds ChatG
 
 ## Pricing
 
-All prices are in Indian rupees (Rs), billed monthly. Paid plans are coming soon.
+All prices are in Indian rupees (Rs), billed monthly. Paid plans are on sale now.
 
 - **Free: Rs 0.** 1 page analysed. Start with no card.
 - **Basic: Rs 2,500/month.** 5 pages, 10 prompts to rank and track, analysis every two weeks, 500 credits a month, 1 free article.

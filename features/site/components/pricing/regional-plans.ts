@@ -16,8 +16,6 @@ import type { PricingRegion } from '@/features/site/components/pricing/regions'
  *   - Base is Rs 2,499 = $29, so one dollar is about Rs 86, rounded to a friendly number.
  *   - Brand is 79.99 pounds = $99, so one pound is about 0.8 of a dollar price.
  * Change a number here and the pricing page, the home teaser and the landing cards follow.
- *
- * Every plan is `comingSoon` until it has a payment product.
  */
 
 type OutsideIndia = Exclude<PricingRegion, 'IN'>

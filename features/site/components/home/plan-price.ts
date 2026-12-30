@@ -32,22 +32,21 @@ export function planListPriceLabel(plan: Priced & Pick<PlanConfig, 'listPrice'>)
 
 export interface PlanAction {
   label: string
-  /** Absent for plans that aren't sold yet, and for ones bought through checkout. */
+  /** Absent only for a plan bought through checkout. */
   href?: string
   /** The button starts a checkout instead of following a link. */
   checkout?: boolean
 }
 
 /**
- * The button a plan card shows. A plan on sale starts a checkout. One that is not sold yet has
- * a label and no link.
+ * The button a plan card shows. A plan on sale starts a checkout. Any other button leads
+ * somewhere: free and paid plans to sign up, a custom plan to sales.
  */
 export function planAction(
-  plan: Pick<PlanConfig, 'cta' | 'ctaLabel' | 'comingSoon'> & { label?: string },
+  plan: Pick<PlanConfig, 'cta' | 'ctaLabel'> & { label?: string },
   onSale = false,
 ): PlanAction {
   if (onSale) return { label: `Get ${plan.label ?? 'this plan'}`, checkout: true }
-  if (plan.comingSoon) return { label: 'Coming soon' }
   if (plan.cta === 'contact')
     return { label: plan.ctaLabel ?? 'Contact sales', href: CONTACT_SALES_PATH }
   return { label: plan.ctaLabel ?? 'Get started', href: SIGN_UP_PATH }
