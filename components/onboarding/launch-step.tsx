@@ -8,8 +8,7 @@ import { storePendingAnalysisAfterPayment } from '@/features/site/lib/internal-n
 import { authClient, useSession } from '@/lib/auth-client'
 import { ArrowLeft, Loader2, Rocket } from '@/lib/icons'
 import { routes } from '@/lib/routes'
-import { launchAnalysis, saveKeywords, subscriptionGate } from '@/services/onboarding.service'
-import type { AccountType } from '@/stores/useOnboardingStore'
+import { launchAnalysis, saveKeywords } from '@/services/onboarding.service'
 import { clearWizardProgress, useOnboardingWizardStore } from '@/stores/useOnboardingWizardStore'
 import { useProjectStore } from '@/stores/useProjectStore'
 
@@ -56,7 +55,7 @@ export function LaunchStep(): JSX.Element {
     ...(freeDays > 0 ? [{ k: 'Plan', v: freeMonthsText(freeDays) }] : []),
   ]
 
-  const goToPlans = (email: string, audience?: AccountType): void => {
+  const goToPlans = (email: string): void => {
     // Stash everything /payments/success needs to auto-start THIS brand's
     // analysis the moment payment confirms - the user goes checkout ->
     // success -> /loading without ever re-entering the wizard. The
@@ -72,8 +71,6 @@ export function LaunchStep(): JSX.Element {
       })
     }
     const params = new URLSearchParams({ returnTo: routes.onboarding })
-    // Without an audience the page opens on the account's own type.
-    if (audience) params.set('audience', audience)
     router.push(`${routes.pricing}?${params.toString()}`)
   }
 
@@ -84,14 +81,9 @@ export function LaunchStep(): JSX.Element {
       const email = await resolveEmail(session?.user?.email)
       // Saved before the payment check: the keywords belong to the brand, not to the analysis.
       if (orgId) await saveKeywords(orgId, keywords)
-      // Non-subscribers pick a plan first; subscribers (and internal emails)
-      // go straight into the analysis. Pricing opens on the audience matching
-      // the account type chosen at sign-up (brand vs agency).
-      const gate = await subscriptionGate(email)
-      if (!gate.active) {
-        goToPlans(email, gate.accountType)
-        return
-      }
+      // Everyone runs the analysis, paid or not: an account without a plan sees part of the
+      // results blurred or locked and is asked to pay from there (the server decides what each
+      // plan sees). Only a real refusal from the backend sends them to the plans page.
       const result = await launchAnalysis({
         url: siteUrl,
         email,
