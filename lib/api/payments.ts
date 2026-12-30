@@ -1,5 +1,7 @@
 import { z } from 'zod'
 
+import { accessStateSchema } from '@/features/catalyst/access'
+
 import { apiGet, apiGetBlob } from './client'
 
 /**
@@ -78,6 +80,8 @@ const subscriptionSchema = z.object({
   /** Cancelled: access continues until the period or trial ends. */
   cancel_at_period_end: z.boolean().optional(),
   customer_since: z.string().optional(),
+  /** What an unpaid account may see of each dashboard section; absent when nothing is hidden. */
+  access: z.record(z.string(), accessStateSchema.catch('visible')).optional(),
   /** Days of free access the first analysis will unlock; 0 when it will not. */
   free_grant_days: z.number().optional(),
   /** Running on the card-less free months, not a paid plan or card trial. */
