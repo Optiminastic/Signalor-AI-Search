@@ -74,8 +74,11 @@ export const startAnalysisResultSchema = z
 export type StartAnalysisResult = z.infer<typeof startAnalysisResultSchema>
 
 /** POST /api/analyzer/analyze/ → kick off a fresh analysis run for a brand URL. */
-export async function startAnalysis(input: StartAnalysisInput): Promise<StartAnalysisResult> {
-  const data = await apiPost<unknown>('/api/analyzer/analyze/', {
+export async function startAnalysis(
+  input: StartAnalysisInput,
+  onboardingToken?: string,
+): Promise<StartAnalysisResult> {
+  const body = {
     url: input.url,
     email: normalizeEmail(input.email),
     org_id: input.orgId,
@@ -83,7 +86,10 @@ export async function startAnalysis(input: StartAnalysisInput): Promise<StartAna
     brand_name: input.brandName,
     prompts: input.prompts,
     verify_org_workspace: input.verifyOrgWorkspace,
-  })
+  }
+  // Without a plan the backend only starts a run for a caller holding a single-use onboarding token.
+  const options = onboardingToken ? { headers: await promptHeaders(onboardingToken) } : undefined
+  const data = await apiPost<unknown>('/api/analyzer/analyze/', body, options)
   return startAnalysisResultSchema.parse(data)
 }
 

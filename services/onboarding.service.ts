@@ -316,15 +316,26 @@ export async function launchAnalysis(input: {
     return { ok: true }
   }
   try {
-    await startAnalysis({
-      url: input.url,
-      email: input.email,
-      orgId: input.orgId,
-      runType: 'single_page',
-      brandName: input.brandName,
-      prompts: input.prompts,
-      verifyOrgWorkspace: true,
-    })
+    // An account without a plan runs its first analysis on a single-use onboarding token, like
+    // the other onboarding calls. Best-effort: a subscriber does not need one.
+    let token: string | undefined
+    try {
+      token = await fetchOnboardingToken()
+    } catch {
+      // The server's answer decides: it refuses with a reason when a token was required.
+    }
+    await startAnalysis(
+      {
+        url: input.url,
+        email: input.email,
+        orgId: input.orgId,
+        runType: 'single_page',
+        brandName: input.brandName,
+        prompts: input.prompts,
+        verifyOrgWorkspace: true,
+      },
+      token,
+    )
     return { ok: true }
   } catch (error) {
     // 409 → a run for this org is already in flight; the loading screen will
