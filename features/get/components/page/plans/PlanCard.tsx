@@ -24,16 +24,9 @@ interface PlanCardProps {
   lead: boolean
 }
 
-/** The plan's button. A plan that is not on sale yet says so, and cannot be pressed. */
+/** The plan's button: every plan leads somewhere (sign up, or sales for a custom plan). */
 function PlanLink({ plan, lead }: PlanCardProps): JSX.Element {
-  const { label, href } = planAction(plan)
-  if (!href) {
-    return (
-      <span className="bg-muted text-muted-foreground flex h-11 w-full items-center justify-center rounded-lg text-[15px] font-medium">
-        {label}
-      </span>
-    )
-  }
+  const { label, href = '' } = planAction(plan)
   const link = (
     <AdLink
       href={href}
@@ -71,7 +64,7 @@ function PlanPrice({ plan }: { plan: PlanConfig }): JSX.Element {
     <div className="border-border border-b pb-4">
       <h3 className="text-foreground flex min-h-6 items-center justify-between gap-3 text-[17px] font-medium tracking-tight">
         {plan.label}
-        {plan.popular && !plan.comingSoon && (
+        {plan.popular && (
           <span className="bg-primary/10 text-primary-ink rounded-md px-2 text-[12px] leading-6 font-medium tracking-normal">
             Most popular
           </span>

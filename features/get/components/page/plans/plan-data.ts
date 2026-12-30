@@ -45,7 +45,7 @@ export function planSaving(
   return Math.round((1 - plan.price / plan.listPrice) * 100)
 }
 
-/** The plan to lead with: the popular one once it is on sale, until then the first that is. */
+/** The plan to lead with: the popular one, else the first plan a visitor can act on. */
 export function leadPlanId(plans: readonly PlanConfig[]): string | undefined {
   const onSale = plans.filter(plan => planAction(plan).href)
   return (onSale.find(plan => plan.popular) ?? onSale[0])?.id

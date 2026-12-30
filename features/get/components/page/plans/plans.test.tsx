@@ -24,10 +24,8 @@ describe('planSaving', () => {
 })
 
 describe('leadPlanId', () => {
-  it('leads with the popular plan only once it can be bought', () => {
-    expect(leadPlanId(BRAND_PLANS)).toBe('free')
-    const onSale = BRAND_PLANS.map(plan => ({ ...plan, comingSoon: false }))
-    expect(leadPlanId(onSale)).toBe('plus')
+  it('leads with the popular plan', () => {
+    expect(leadPlanId(BRAND_PLANS)).toBe('plus')
   })
 })
 
@@ -46,10 +44,11 @@ describe('Plans', () => {
 })
 
 describe('PlanCard', () => {
-  it('gives a plan that is not on sale no link', () => {
+  it('gives every plan a link and never says coming soon', () => {
     for (const plan of BRAND_PLANS) {
       const html = renderToStaticMarkup(<PlanCard plan={plan} lead={false} />)
-      expect(html.includes('<a ')).toBe(!plan.comingSoon)
+      expect(html).toContain('<a ')
+      expect(html).not.toMatch(/coming soon/i)
     }
   })
 })
