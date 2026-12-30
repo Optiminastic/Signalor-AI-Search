@@ -3,6 +3,7 @@ import { SettingsHead } from '../SettingsHead'
 import { InvoicesTable } from './InvoicesTable'
 import { NextPaymentCard } from './NextPaymentCard'
 import { PlanIncludesCard } from './PlanIncludesCard'
+import { PlanLadderCard } from './PlanLadderCard'
 
 /** Settings > Billing. */
 export function BillingView(): JSX.Element {
@@ -13,6 +14,7 @@ export function BillingView(): JSX.Element {
         <NextPaymentCard />
         <PlanIncludesCard />
       </div>
+      <PlanLadderCard />
       <InvoicesTable />
     </div>
   )
