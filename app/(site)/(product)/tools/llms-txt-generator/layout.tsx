@@ -25,7 +25,7 @@ export const metadata: Metadata = buildMetadata({
 const toolJsonLd = {
   '@context': 'https://schema.org',
   '@type': 'SoftwareApplication',
-  name: 'signalor.ai llms.txt Generator',
+  name: 'Signalor.ai llms.txt Generator',
   applicationCategory: 'BusinessApplication',
   operatingSystem: 'Web',
   offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },

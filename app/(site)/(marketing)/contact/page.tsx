@@ -8,9 +8,9 @@ import { Search, Sparkles, MessageSquare, type LucideIcon } from '@/features/sit
 import { buildMetadata } from '@/features/site/lib/seo'
 
 export const metadata: Metadata = buildMetadata({
-  title: "Let's Get Your Website Growing | signalor.ai",
+  title: "Let's Get Your Website Growing | Signalor.ai",
   description:
-    'Tell us about your business and goals. We will show you how the signalor.ai agent can improve your visibility across Google search, AI search, and answer engines.',
+    'Tell us about your business and goals. We will show you how the Signalor.ai agent can improve your visibility across Google search, AI search, and answer engines.',
   path: '/contact',
 })
 

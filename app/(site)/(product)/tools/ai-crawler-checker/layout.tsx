@@ -26,7 +26,7 @@ export const metadata: Metadata = buildMetadata({
 const toolJsonLd = {
   '@context': 'https://schema.org',
   '@type': 'SoftwareApplication',
-  name: 'signalor.ai AI Crawler Checker',
+  name: 'Signalor.ai AI Crawler Checker',
   applicationCategory: 'BusinessApplication',
   operatingSystem: 'Web',
   offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },

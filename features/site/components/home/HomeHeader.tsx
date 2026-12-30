@@ -22,7 +22,7 @@ export function HomeHeader(): JSX.Element {
         <Link href="/" className="flex shrink-0 items-center gap-2">
           <SignalorMark className="text-primary-ink h-6 w-6" />
           <span className="text-foreground text-[17px] font-semibold tracking-tight">
-            signalor.ai
+            Signalor.ai
           </span>
         </Link>
         <LandingNavMenu />

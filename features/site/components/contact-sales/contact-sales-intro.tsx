@@ -54,7 +54,7 @@ function ContactRows(): JSX.Element {
           {'signalor.ai'}
         </MailLink>
       </ContactRow>
-      <ContactRow icon={FileText} title="Build on signalor.ai">
+      <ContactRow icon={FileText} title="Build on Signalor.ai">
         <Link
           href="/api"
           className="hover:text-foreground group inline-flex items-center gap-2 transition-colors"

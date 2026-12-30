@@ -251,17 +251,17 @@ export const ECOMMERCE: FeaturePageContent = {
         'Track best-in-category, comparison, gift, budget and problem-led questions, along with questions about your brand, delivery and returns.',
     },
     {
-      question: 'Does signalor.ai work with Shopify?',
+      question: 'Does Signalor.ai work with Shopify?',
       answer:
-        'Yes. Connect the signalor.ai Shopify app to audit your store and publish approved schema, meta and content fixes.',
+        'Yes. Connect the Signalor.ai Shopify app to audit your store and publish approved schema, meta and content fixes.',
     },
     {
       question: 'Does it work with WooCommerce or WordPress?',
       answer:
-        'Yes. The signalor.ai WordPress plugin publishes approved schema, meta and content fixes from your WordPress site.',
+        'Yes. The Signalor.ai WordPress plugin publishes approved schema, meta and content fixes from your WordPress site.',
     },
     {
-      question: 'Does signalor.ai track individual products?',
+      question: 'Does Signalor.ai track individual products?',
       answer:
         'It tracks the shopping prompts you choose and which brands and stores AI names in the answers. Pick prompts that match your best-selling products and categories.',
     },

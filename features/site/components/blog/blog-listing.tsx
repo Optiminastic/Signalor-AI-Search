@@ -49,7 +49,7 @@ export function BlogListing({ posts }: BlogListingProps): React.ReactElement {
             <span className="text-muted-foreground">Blog</span>
             <h1 className="site-hero-enter text-muted-foreground mt-4 text-4xl font-semibold text-balance">
               News, insights and more from{' '}
-              <strong className="text-foreground font-semibold">signalor.ai</strong>
+              <strong className="text-foreground font-semibold">Signalor.ai</strong>
             </h1>
           </div>
 

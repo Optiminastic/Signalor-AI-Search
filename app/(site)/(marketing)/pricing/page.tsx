@@ -201,9 +201,9 @@ function seoPrice(plan: PlanConfig): string {
 function PricingSeoContent(): JSX.Element {
   return (
     <div className="sr-only">
-      <h1>signalor.ai pricing: plans for AI search and GEO visibility</h1>
+      <h1>Signalor.ai pricing: plans for AI search and GEO visibility</h1>
       <p>
-        Compare signalor.ai plans and pick the tier that matches your brand. Every plan shows
+        Compare Signalor.ai plans and pick the tier that matches your brand. Every plan shows
         whether AI engines like ChatGPT, Gemini, Perplexity, and Claude recommend your brand, ignore
         it, or recommend your competitors. Start free on one page, then move up to Basic, Plus, or
         Max as you track more pages and prompts. Agencies choose a plan by the number of client

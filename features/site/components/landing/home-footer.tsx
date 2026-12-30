@@ -253,7 +253,7 @@ function FooterLegalBar(): JSX.Element {
             All systems online
           </a>
           <p className="text-muted-foreground text-[12px]">
-            © {new Date().getFullYear()} signalor.ai. All rights reserved.
+            © {new Date().getFullYear()} Signalor.ai. All rights reserved.
           </p>
         </div>
       </div>
@@ -306,7 +306,7 @@ export function HomeFooter(): React.JSX.Element {
         <FooterLegalBar />
         <div aria-hidden className="border-border overflow-hidden border-t px-6">
           <p className="from-foreground/[0.08] to-foreground/[0.01] -mb-[0.18em] bg-gradient-to-b bg-clip-text text-center font-sans text-[clamp(72px,13vw,164px)] leading-none font-bold tracking-tighter text-transparent select-none">
-            signalor.ai
+            Signalor.ai
           </p>
         </div>
       </div>

@@ -4,28 +4,28 @@ import { env } from './env'
 
 export const SITE_URL = env.NEXT_PUBLIC_SITE_URL
 
-export const SITE_NAME = 'signalor.ai'
-export const SITE_DISPLAY_NAME = 'signalor.ai'
+export const SITE_NAME = 'Signalor.ai'
+export const SITE_DISPLAY_NAME = 'Signalor.ai'
 // Registered company name — a factual schema.org `legalName`, not brand copy.
 // Only change this if the entity is actually renamed at Companies House.
 export const SITE_LEGAL_NAME = 'Signalor Ltd.'
-export const SITE_BRAND = 'signalor.ai'
+export const SITE_BRAND = 'Signalor.ai'
 
-// Names the brand was known by before the signalor.ai rename. Google has these
+// Names the brand was known by before the Signalor.ai rename. Google has these
 // indexed, so they stay in `alternateName` / keywords: that is what tells the
 // knowledge graph the renamed entity is the same one, instead of a new brand
-// starting from zero. Remove only once "signalor.ai" ranks for these terms.
+// starting from zero. Remove only once "Signalor.ai" ranks for these terms.
 //
 // Deliberately NOT including the bare domain "signalor.ai": listing the domain
 // as an `alternateName` on the WebSite schema tells Google it is an approved
 // site name, and because it matches the URL Google then renders "signalor.ai"
-// as the site name above the result instead of "signalor.ai". The domain still
+// as the site name above the result instead of "Signalor.ai". The domain still
 // lives in `SITE_KEYWORDS` for search targeting, which does not affect the
 // displayed site name.
-export const SITE_PRIOR_NAMES = ['Signalor', 'signalor.ai'] as const
+export const SITE_PRIOR_NAMES = ['Signalor', 'Signalor.ai'] as const
 export const SITE_TAGLINE = 'AI search visibility & GEO platform'
 export const SITE_DESCRIPTION =
-  'signalor.ai is the Generative Engine Optimization (GEO) and Answer Engine Optimization (AEO) platform that scores, monitors, and improves how ChatGPT, Claude, Gemini, Perplexity, and Google AI cite your brand.'
+  'Signalor.ai is the Generative Engine Optimization (GEO) and Answer Engine Optimization (AEO) platform that scores, monitors, and improves how ChatGPT, Claude, Gemini, Perplexity, and Google AI cite your brand.'
 
 export const SITE_KEYWORDS = [
   'GEO',
@@ -71,10 +71,10 @@ export const SITE_KEYWORDS = [
   'llms.txt',
   'AI crawler optimization',
   'brand visibility',
-  'signalor.ai',
+  'Signalor.ai',
   // Prior brand terms people still type — keep targeting them through the rename.
   'Signalor',
-  'signalor.ai',
+  'Signalor.ai',
   'signalor.ai',
   'platforma signalor',
   'platform signalor',
@@ -212,7 +212,7 @@ export function organizationJsonLd() {
     '@type': 'Organization',
     '@id': `${SITE_URL}#organization`,
     // schema.org: `name` is the common/brand name, `legalName` the registered
-    // entity. They differ here — the brand is signalor.ai, the company is not.
+    // entity. They differ here — the brand is Signalor.ai, the company is not.
     name: SITE_DISPLAY_NAME,
     legalName: SITE_LEGAL_NAME,
     alternateName: [...SITE_PRIOR_NAMES],
@@ -325,32 +325,32 @@ export const SITE_NAV = [
   {
     name: 'Pricing',
     path: '/pricing',
-    description: 'signalor.ai plans for every team: Starter, Pro, and Max.',
+    description: 'Signalor.ai plans for every team: Starter, Pro, and Max.',
   },
   {
     name: 'AI Visibility Tracking',
     path: '/ai-visibility',
     description:
-      'signalor.ai Monitors how ChatGPT, Claude, Gemini, and Perplexity cite your brand.',
+      'Signalor.ai Monitors how ChatGPT, Claude, Gemini, and Perplexity cite your brand.',
   },
   {
     name: 'Prompt Tracking',
     path: '/prompt-tracking',
     description:
-      'signalor.ai Tracks which AI prompts surface your brand and how rankings shift over time.',
+      'Signalor.ai Tracks which AI prompts surface your brand and how rankings shift over time.',
   },
   {
     name: 'Recommendations',
     path: '/recommendations',
-    description: 'signalor.ai Prioritizes GEO fixes automatically generated for your site.',
+    description: 'Signalor.ai Prioritizes GEO fixes automatically generated for your site.',
   },
   {
     name: 'Free Tools',
     path: '/tools',
-    description: 'Free GEO tools from signalor.ai: URL analyzer, schema validator, and more.',
+    description: 'Free GEO tools from Signalor.ai: URL analyzer, schema validator, and more.',
   },
   {
-    name: 'About signalor.ai',
+    name: 'About Signalor.ai',
     path: '/about-us',
     description: 'The team and mission behind the AI search visibility platform.',
   },

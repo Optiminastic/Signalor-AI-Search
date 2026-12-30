@@ -11,7 +11,7 @@ import { routes } from '@/lib/routes'
 
 export const metadata: Metadata = buildMetadata({
   title: 'Sign in',
-  description: 'Sign in or create your signalor.ai account.',
+  description: 'Sign in or create your Signalor.ai account.',
   path: '/sign-in',
   noindex: true,
 })

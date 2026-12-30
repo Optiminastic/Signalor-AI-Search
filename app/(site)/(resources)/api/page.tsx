@@ -4,15 +4,15 @@ import { MarketingContent } from '@/features/landing/components/MarketingContent
 
 export const metadata: Metadata = {
   title: 'API & MCP',
-  description: 'Build on top of signalor.ai data with the API and MCP server.',
+  description: 'Build on top of Signalor.ai data with the API and MCP server.',
 }
 
 export default function ApiPage(): JSX.Element {
   return (
     <MarketingContent
       eyebrow="API & MCP"
-      title="Build on top of signalor.ai data"
-      subtitle="Pull GEO scores, runs, and recommendations into your own tools — or wire signalor.ai into an assistant with the MCP server."
+      title="Build on top of Signalor.ai data"
+      subtitle="Pull GEO scores, runs, and recommendations into your own tools — or wire Signalor.ai into an assistant with the MCP server."
       cta={{ label: 'Talk to us', href: '/contact-sales' }}
       sections={[
         {
@@ -21,7 +21,7 @@ export default function ApiPage(): JSX.Element {
         },
         {
           heading: 'MCP server',
-          body: 'Expose signalor.ai to any MCP-compatible assistant so it can run audits and read results as part of a workflow.',
+          body: 'Expose Signalor.ai to any MCP-compatible assistant so it can run audits and read results as part of a workflow.',
         },
         {
           heading: 'Webhooks',

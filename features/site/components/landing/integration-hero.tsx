@@ -197,7 +197,7 @@ export function IntegrationHero(): JSX.Element {
               id="integration-hero-heading"
               className="site-hero-enter text-foreground mt-3 text-4xl font-semibold tracking-tight text-balance sm:text-5xl"
             >
-              Plug your stack into signalor.ai
+              Plug your stack into Signalor.ai
             </h1>
             <p className="site-hero-enter-late text-muted-foreground mx-auto mt-4 max-w-xl text-base leading-relaxed text-pretty sm:text-lg">
               Connect Shopify and WordPress so GEO audits, scores, and recommendations use live

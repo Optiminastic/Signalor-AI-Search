@@ -259,7 +259,7 @@ export function VendorSheet(): ReactNode {
     <main className="mx-auto max-w-[1200px] space-y-5 px-5 py-10">
       <header className="space-y-1.5">
         <p className="text-ink-3 text-[12px] font-medium tracking-[0.04em] uppercase">
-          signalor.ai · work request
+          Signalor.ai · work request
         </p>
         <h1 className="text-ink text-[24px] font-semibold">Live links for {sheet.vendor_name}</h1>
         <p className="text-ink-2 text-[14px]">

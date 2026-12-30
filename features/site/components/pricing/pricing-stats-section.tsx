@@ -11,7 +11,7 @@ export function PricingStatsSection(): JSX.Element {
           <HomeSectionHeader
             eyebrow="In numbers"
             headingId="pricing-stats-heading"
-            title="What teams ship with signalor.ai"
+            title="What teams ship with Signalor.ai"
           />
         </div>
         <div className="border-border relative border-t">

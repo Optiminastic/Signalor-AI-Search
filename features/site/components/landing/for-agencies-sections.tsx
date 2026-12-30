@@ -164,7 +164,7 @@ function RosterGrid(): JSX.Element {
           eyebrow="For agencies"
           headingId="for-agencies-roster-heading"
           title={`${FOR_AGENCIES_FEATURES_INTRO.titleBefore} ${FOR_AGENCIES_FEATURES_INTRO.titleAccent}`}
-          description="Answer engines cite structure, schema, and trust signals - not blue-link rankings. signalor.ai keeps those markers healthy across every client."
+          description="Answer engines cite structure, schema, and trust signals - not blue-link rankings. Signalor.ai keeps those markers healthy across every client."
         />
       </div>
       <div className="relative">

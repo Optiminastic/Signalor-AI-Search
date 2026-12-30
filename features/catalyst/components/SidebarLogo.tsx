@@ -1,6 +1,6 @@
 import { SignalorMark } from '@/components/SignalorMark'
 
-/** signalor.ai app identity. Collapse/expand lives in the top bar, not here. */
+/** Signalor.ai app identity. Collapse/expand lives in the top bar, not here. */
 export function SidebarLogo({ collapsed }: { collapsed?: boolean }): JSX.Element {
   if (collapsed) {
     return (
@@ -13,7 +13,7 @@ export function SidebarLogo({ collapsed }: { collapsed?: boolean }): JSX.Element
     <div className="flex flex-1 items-center gap-2 px-1">
       <SignalorMark className="text-primary-ink h-[26px] w-[26px] shrink-0" />
       <span className="text-[15px] font-semibold tracking-tight text-[var(--cat-ink)]">
-        signalor.ai
+        Signalor.ai
       </span>
     </div>
   )
