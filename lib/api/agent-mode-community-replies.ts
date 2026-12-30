@@ -53,18 +53,29 @@ const replySchema = z
 
 export type CommunityReply = z.infer<typeof replySchema>
 
+const allowanceSchema = z.object({
+  cap: z.number().catch(0),
+  used: z.number().catch(0),
+  remaining: z.number().nullable().catch(null),
+})
+
+/** The plan's monthly allowance of outreach and reply drafts. A cap of 0 means no limit. */
+export type MonthlyAllowance = z.infer<typeof allowanceSchema>
+
 const repliesSchema = z
   .object({
     replies: z.array(replySchema).catch([]),
     drafts_today: z.number().catch(0),
     daily_draft_limit: z.number().catch(20),
     weekly_picks: z.number().catch(5),
+    monthly_allowance: allowanceSchema.catch({ cap: 0, used: 0, remaining: null }),
   })
   .transform(r => ({
     replies: r.replies,
     draftsToday: r.drafts_today,
     dailyDraftLimit: r.daily_draft_limit,
     weeklyPicks: r.weekly_picks,
+    monthlyAllowance: r.monthly_allowance,
   }))
 
 export type CommunityReplies = z.infer<typeof repliesSchema>

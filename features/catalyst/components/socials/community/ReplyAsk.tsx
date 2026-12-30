@@ -15,6 +15,8 @@ interface ReplyAskProps {
   brand: string
   busy: boolean
   error: string | null
+  /** The plan's monthly draft allowance, when it has one. */
+  note?: string | null
   onAsk: (request: ReplyRequest) => void
 }
 
@@ -57,7 +59,7 @@ function VariantPicker({
 }
 
 /** Pick the kind of reply, optionally add your own point, then ask for a suggestion. */
-export function ReplyAsk({ brand, busy, error, onAsk }: ReplyAskProps): JSX.Element {
+export function ReplyAsk({ brand, busy, error, note, onAsk }: ReplyAskProps): JSX.Element {
   const [variant, setVariant] = useState<ReplyVariant>('help')
   const [angle, setAngle] = useState('')
   const hint = VARIANTS.find(v => v.key === variant)?.hint ?? ''
@@ -78,6 +80,9 @@ export function ReplyAsk({ brand, busy, error, onAsk }: ReplyAskProps): JSX.Elem
         </PrimaryButton>
       </div>
       <p className="text-[11.5px] text-[var(--cat-ink-3)]">{error ?? hint}</p>
+      {note && !error && (
+        <p className="text-[11.5px] font-medium text-[var(--cat-ink-2)]">{note}</p>
+      )}
     </div>
   )
 }
