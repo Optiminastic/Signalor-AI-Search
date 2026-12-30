@@ -6,22 +6,30 @@ import { planAction, planListPriceLabel, planPriceLabel } from './plan-price'
 
 describe('planPriceLabel', () => {
   it('groups rupees the Indian way', () => {
-    expect(planPriceLabel({ price: 2_500 })).toBe('₹2,500')
-    expect(planPriceLabel({ price: 250_000 })).toBe('₹2,50,000')
+    expect(planPriceLabel({ price: 2_500, currency: 'INR' })).toBe('₹2,500')
+    expect(planPriceLabel({ price: 250_000, currency: 'INR' })).toBe('₹2,50,000')
+  })
+
+  it('writes pounds and dollars with their own symbol and keeps the pence', () => {
+    expect(planPriceLabel({ price: 79.99, currency: 'GBP' })).toBe('£79.99')
+    expect(planPriceLabel({ price: 29, currency: 'USD' })).toBe('$29')
+    expect(planPriceLabel({ price: 99, currency: 'USD' })).toBe('$99')
   })
 
   it('says Free for 0 and Custom for a plan without a price', () => {
-    expect(planPriceLabel({ price: 0 })).toBe('Free')
-    expect(planPriceLabel({ price: null })).toBe('Custom')
+    expect(planPriceLabel({ price: 0, currency: 'INR' })).toBe('Free')
+    expect(planPriceLabel({ price: null, currency: 'INR' })).toBe('Custom')
   })
 })
 
 describe('planListPriceLabel', () => {
   it('shows a struck price only when it is higher than the price', () => {
-    expect(planListPriceLabel({ price: 10_000, listPrice: 12_500 })).toBe('₹12,500')
-    expect(planListPriceLabel({ price: 10_000, listPrice: 10_000 })).toBeNull()
-    expect(planListPriceLabel({ price: 10_000 })).toBeNull()
-    expect(planListPriceLabel({ price: null, listPrice: 5_000 })).toBeNull()
+    expect(planListPriceLabel({ price: 10_000, listPrice: 12_500, currency: 'INR' })).toBe(
+      '₹12,500',
+    )
+    expect(planListPriceLabel({ price: 10_000, listPrice: 10_000, currency: 'INR' })).toBeNull()
+    expect(planListPriceLabel({ price: 10_000, currency: 'INR' })).toBeNull()
+    expect(planListPriceLabel({ price: null, listPrice: 5_000, currency: 'INR' })).toBeNull()
   })
 })
 
@@ -51,7 +59,7 @@ describe('the plans on the pricing page', () => {
 
   it('has a readable price and a button for every plan', () => {
     for (const plan of all) {
-      expect(planPriceLabel(plan)).toMatch(/^(₹[\d,]+|Free|Custom)$/)
+      expect(planPriceLabel(plan)).toMatch(/^([₹£$][\d,.]+|Free|Custom)$/)
       expect(planAction(plan).label.length).toBeGreaterThan(0)
     }
   })

@@ -1,13 +1,16 @@
 import { Rocket, Zap } from '@/features/site/components/icons'
 
 /*
- * The plans shown on /pricing, shared with the home page teaser so prices can never drift.
- * Prices are monthly, in Indian rupees. The paid plans are marked `comingSoon` until each one
+ * The India plans shown on /pricing, shared with the home page teaser so prices can never drift.
+ * Prices are monthly, in Indian rupees. Other countries see `regional-plans.ts`. The paid plans are marked `comingSoon` until each one
  * is wired to a payment product, so none of them has a buy button yet.
  *
  * The in-app Plans card (Settings > Billing) reads the same plans from the backend catalogue,
  * `apps/accounts/plan_catalogue.py`. Change a number in both places.
  */
+
+/** The currency a plan is priced in. */
+export type PlanCurrency = 'INR' | 'GBP' | 'USD'
 
 /** "signup" starts a free account; "contact" is a sales conversation. */
 export type PlanCta = 'signup' | 'contact'
@@ -15,8 +18,9 @@ export type PlanCta = 'signup' | 'contact'
 export interface PlanConfig {
   id: string
   label: string
-  /** Monthly price in rupees: 0 is free and `null` renders as "Custom". */
+  /** Monthly price in `currency`: 0 is free and `null` renders as "Custom". */
   price: number | null
+  currency: PlanCurrency
   /** The struck-through price shown beside a discounted one. */
   listPrice?: number
   /** Extra qualifier under the price, e.g. "per brand". */
@@ -40,6 +44,7 @@ export const PLANS: PlanConfig[] = [
     id: 'free',
     label: 'Free',
     price: 0,
+    currency: 'INR',
     period: '',
     description: 'Try it on one page. No card needed.',
     icon: Zap,
@@ -51,6 +56,7 @@ export const PLANS: PlanConfig[] = [
     id: 'basic',
     label: 'Basic',
     price: 2_500,
+    currency: 'INR',
     period: MONTH,
     description: 'See where AI engines name you and what to fix first.',
     icon: Zap,
@@ -68,6 +74,7 @@ export const PLANS: PlanConfig[] = [
     id: 'plus',
     label: 'Plus',
     price: 10_000,
+    currency: 'INR',
     listPrice: 12_500,
     period: MONTH,
     description: 'Weekly tracking across more pages and prompts.',
@@ -86,6 +93,7 @@ export const PLANS: PlanConfig[] = [
     id: 'max',
     label: 'Max',
     price: 250_000,
+    currency: 'INR',
     listPrice: 500_000,
     period: MONTH,
     description: 'Your whole site, tracked every day.',
@@ -108,6 +116,7 @@ export const AGENCY_PLANS: PlanConfig[] = [
     id: 'agency-basic',
     label: 'Agency Basic',
     price: 10_000,
+    currency: 'INR',
     priceNote: 'for 3 brands',
     period: MONTH,
     description: 'For a small agency running a few client brands.',
@@ -120,6 +129,7 @@ export const AGENCY_PLANS: PlanConfig[] = [
     id: 'agency-plus',
     label: 'Agency Plus',
     price: 25_000,
+    currency: 'INR',
     priceNote: 'for 5 brands',
     period: MONTH,
     description: 'For an agency with a growing client list.',
@@ -133,6 +143,7 @@ export const AGENCY_PLANS: PlanConfig[] = [
     id: 'agency-custom',
     label: 'Custom',
     price: null,
+    currency: 'INR',
     period: '',
     description: 'More brands, or your own terms.',
     icon: Rocket,

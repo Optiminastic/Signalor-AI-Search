@@ -1,3 +1,5 @@
+'use client'
+
 import Link from 'next/link'
 
 import { ArrowRight, Check } from '@/features/site/components/icons'
@@ -5,7 +7,8 @@ import { LANDING_PRIMARY_CTA_CLASS } from '@/features/site/components/landing/co
 import { GridCornerHandles, GridHandle } from '@/features/site/components/landing/home-grid'
 import { PlanBadge } from '@/features/site/components/landing/plan-badge'
 import { planPriceLabel } from '@/features/site/components/home/plan-price'
-import { PLANS } from '@/features/site/components/pricing/plans'
+import { entryPlanFor } from '@/features/site/components/pricing/regional-plans'
+import { usePricingRegion } from '@/features/site/lib/hooks/use-pricing-region'
 import { cn } from '@/features/site/lib/utils'
 
 type BrandPlan = {
@@ -17,20 +20,6 @@ type BrandPlan = {
   popular?: boolean
   features: string[]
 }
-
-/** The first paid plan from the shared plan data, so this card can never disagree with /pricing. */
-const ENTRY_PLAN = PLANS.find(plan => plan.id === 'basic') ?? PLANS[0]
-
-const BRAND_PLANS: BrandPlan[] = [
-  {
-    popular: true,
-    id: ENTRY_PLAN.id,
-    label: ENTRY_PLAN.label,
-    price: planPriceLabel(ENTRY_PLAN),
-    tagline: ENTRY_PLAN.description,
-    features: ENTRY_PLAN.features,
-  },
-]
 
 const BRAND_ENTERPRISE_FEATURES = [
   'Custom prompt volume for every product line',
@@ -142,7 +131,22 @@ function BrandEnterpriseRow(): JSX.Element {
   )
 }
 
+/** The card's plan, in the currency of the visitor's country. */
+function useEntryPlan(): BrandPlan {
+  const { region } = usePricingRegion()
+  const entry = entryPlanFor(region, 'brand')
+  return {
+    popular: true,
+    id: entry.id,
+    label: entry.label,
+    price: planPriceLabel(entry),
+    tagline: entry.description,
+    features: entry.features,
+  }
+}
+
 export function ForBrandsPricing(): JSX.Element {
+  const plan = useEntryPlan()
   return (
     <section
       id="brand-pricing"
@@ -181,9 +185,7 @@ export function ForBrandsPricing(): JSX.Element {
         <div className="border-border relative border-t">
           <GridCornerHandles top />
           <div className="mx-auto grid w-full max-w-md grid-cols-1">
-            {BRAND_PLANS.map(plan => (
-              <PlanCell key={plan.id} plan={plan} />
-            ))}
+            <PlanCell plan={plan} />
           </div>
         </div>
         <BrandEnterpriseRow />
