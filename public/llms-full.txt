@@ -83,7 +83,7 @@ All prices are in Indian rupees (Rs), billed monthly. Paid plans are coming soon
 - **Free: Rs 0.** 1 page analysed. Start with no card.
 - **Basic: Rs 2,500/month.** 5 pages, 10 prompts to rank and track, analysis every two weeks, 500 credits a month, 1 free article.
 - **Plus: Rs 10,000/month** (was Rs 12,500). 25 pages, 20 prompts, weekly analysis, 3,000 credits a month.
-- **Max: Rs 2,50,000/month** (was Rs 5,00,000). Up to 1,000 pages, 50 prompts, daily analysis, 50,000 credits a month.
+- **Max: Rs 25,000/month** (was Rs 50,000). Up to 1,000 pages, 50 prompts, daily analysis, 50,000 credits a month.
 - **Agency Basic: Rs 10,000/month** for 3 brands. **Agency Plus: Rs 25,000/month** for 5 brands. **Agency Custom:** contact sales. Agency plans need a work email.
 
 See https://signalor.ai/pricing for the live page.

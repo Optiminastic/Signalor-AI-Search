@@ -69,6 +69,16 @@ describe('planAction', () => {
 describe('the plans on the pricing page', () => {
   const all = [...PLANS, ...AGENCY_PLANS]
 
+  it('prices the India ladder at 2,500, 10,000 and 25,000 a month', () => {
+    expect(PLANS.map(plan => planPriceLabel(plan))).toEqual([
+      'Free',
+      '₹2,500',
+      '₹10,000',
+      '₹25,000',
+    ])
+    expect(planListPriceLabel(PLANS[3])).toBe('₹50,000')
+  })
+
   it('has a readable price and a button for every plan', () => {
     for (const plan of all) {
       expect(planPriceLabel(plan)).toMatch(/^([₹£$][\d,.]+|Free|Custom)$/)

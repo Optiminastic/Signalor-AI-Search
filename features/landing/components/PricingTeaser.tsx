@@ -44,7 +44,7 @@ const TEASER_PLANS: TeaserPlan[] = [
   {
     id: 'max',
     label: 'Max',
-    price: '2,50,000',
+    price: '25,000',
     tagline: 'Your whole site, tracked every day.',
     features: [
       'Up to 1,000 pages',
