@@ -169,6 +169,31 @@
   /* Slow top-to-bottom drift for the homepage gutter glyph streams
      (`animate-stream`). Works on a block containing two identical copies:
      sliding from -50% to 0 loops seamlessly. */
+  /* The /get product showcase: a view arriving, its chart drawing in, and the tab's timer. */
+  --animate-showcase-rise: showcase-rise 0.45s cubic-bezier(0.16, 1, 0.3, 1) both;
+  --animate-showcase-reveal: showcase-reveal 1.2s cubic-bezier(0.65, 0, 0.35, 1) both;
+  --animate-showcase-fill: showcase-fill 7s linear both;
+
+  @keyframes showcase-rise {
+    from {
+      opacity: 0;
+      transform: translateY(8px);
+    }
+  }
+  @keyframes showcase-reveal {
+    from {
+      clip-path: inset(-10px 100% -10px 0);
+    }
+    to {
+      clip-path: inset(-10px -10px -10px 0);
+    }
+  }
+  @keyframes showcase-fill {
+    from {
+      transform: scaleX(0);
+    }
+  }
+
   --animate-stream: stream 90s linear infinite;
   @keyframes stream {
     from {
@@ -1787,10 +1812,63 @@ html.theme-transitioning .cat-vt-panel {
   /* Status colours stay readable as small text on the dark cards (light-mode values are ~3:1 here). */
   --success: #34d399;
   --info: #60a5fa;
+  --warning: #fbbf24;
+  --destructive: #f87171;
   --home-canvas: #09090b;
   --home-panel: #111113;
   --home-line: rgb(255 255 255 / 0.06);
   color-scheme: dark;
+}
+/* The /get page in light: affectUI's white cards and soft black ink on a faint grey page.
+   Its lightest text grey is left out, being too faint to read as small text. */
+.home-scope.get-scope {
+  --background: #fafafa;
+  --foreground: #1f1f1f;
+  --card: #ffffff;
+  --card-foreground: #1f1f1f;
+  --popover: #ffffff;
+  --popover-foreground: #1f1f1f;
+  --secondary: #f5f5f5;
+  --secondary-foreground: #1f1f1f;
+  --muted: #f5f5f5;
+  --muted-foreground: #636363;
+  --accent: #f5f5f5;
+  --accent-foreground: #1f1f1f;
+  --border: #e5e5e5;
+  --success: #1a7a45;
+  --info: #0060e2;
+  --warning: #9f5300;
+  --destructive: #d93025;
+  --home-canvas: #fafafa;
+  --home-panel: #ffffff;
+}
+/* The /get page in dark: affectUI's neutral graphite, so its ported scenes sit on the
+   surfaces they were drawn for. Keep --home-canvas in sync with GET_DARK_CANVAS. */
+.home-scope.get-scope.dark {
+  --background: #121213;
+  --foreground: #ededed;
+  --card: #1c1c1e;
+  --card-foreground: #ededed;
+  --popover: #1c1c1e;
+  --popover-foreground: #ededed;
+  --secondary: #252527;
+  --secondary-foreground: #ededed;
+  --muted: #252527;
+  --muted-foreground: #a1a1a3;
+  --accent: #252527;
+  --accent-foreground: #ededed;
+  --border: rgb(255 255 255 / 0.09);
+  --success: #7dcf9f;
+  --info: #4fb0fe;
+  --warning: #e6c24d;
+  --destructive: #ff6b5f;
+  --home-canvas: #121213;
+  --home-panel: #1c1c1e;
+}
+/* The ChatGPT logo is black: flip it wherever it sits on a dark surface. The agent-team
+   discs stay light in dark mode, so theirs is left alone. */
+.home-scope.dark img[src*='chatgpt.svg']:not(.ui-atm-tool *) {
+  filter: invert(1);
 }
 /* The "Get cited" word band: two identical runs slide right by one run's width, so the
    loop has no seam. Play/pause comes from the shared home motion state (CitedBand), which

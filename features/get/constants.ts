@@ -1,21 +1,26 @@
-export interface GetNavLink {
-  label: string
-  href: string
-}
-
 /** The public address of the purchase landing page. */
 export const GET_SITE_URL = 'https://get.signalor.ai'
 
+/** Search title and description: what the page is, in the words people search for. */
+export const GET_PAGE_TITLE = 'AI SEO Agent for ChatGPT, Gemini & Perplexity'
+export const GET_PAGE_DESCRIPTION =
+  'Track how ChatGPT, Gemini and Perplexity talk about your brand. The Signalor.ai Agent finds what is missing and drafts the fixes for your approval. Start free.'
+export const GET_PAGE_KEYWORDS: string[] = [
+  'AI SEO agent',
+  'AI visibility',
+  'generative engine optimization',
+  'answer engine optimization',
+  'rank in ChatGPT',
+  'AI search visibility tool',
+  'prompt tracking',
+  'Signalor.ai',
+]
+
+/** The page's dark background: --home-canvas of `.get-scope` in globals.css. */
+export const GET_DARK_CANVAS = '#121213'
+
 export const GET_PRICING_HREF = '/pricing'
 export const GET_SIGN_UP_HREF = '/sign-up'
-
-export const GET_NAV_LINKS: readonly GetNavLink[] = [
-  { label: 'Features', href: '/ai-visibility' },
-  { label: 'Product', href: '/prompt-tracking' },
-  { label: 'Pricing', href: GET_PRICING_HREF },
-  { label: 'About', href: '/about-us' },
-  { label: 'Contact', href: '/contact' },
-]
 
 export interface GetClient {
   name: string

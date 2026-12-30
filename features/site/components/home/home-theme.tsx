@@ -37,21 +37,25 @@ function save(dark: boolean): void {
 }
 
 /** Paint <html>/<body> while dark, so overscroll doesn't flash white. Restored on unmount. */
-function usePageCanvas(dark: boolean): void {
+function usePageCanvas(dark: boolean, canvas: string): void {
   useEffect(() => {
     if (!dark) return
     const root = document.documentElement
     const previous = [root.style.backgroundColor, document.body.style.backgroundColor]
-    root.style.backgroundColor = DARK_CANVAS
-    document.body.style.backgroundColor = DARK_CANVAS
+    root.style.backgroundColor = canvas
+    document.body.style.backgroundColor = canvas
     return () => {
       root.style.backgroundColor = previous[0] ?? ''
       document.body.style.backgroundColor = previous[1] ?? ''
     }
-  }, [dark])
+  }, [dark, canvas])
 }
 
 interface HomeThemeScopeProps {
+  /** A class that carries the page's own dark tokens. */
+  className?: string
+  /** The page's dark background, painted behind it for overscroll. */
+  darkCanvas?: string
   children: ReactNode
 }
 
@@ -61,7 +65,11 @@ interface HomeThemeScopeProps {
  * server and first render (hydration matches), then follows the saved choice,
  * or the system setting when nothing is saved.
  */
-export function HomeThemeScope({ children }: HomeThemeScopeProps): JSX.Element {
+export function HomeThemeScope({
+  className,
+  darkCanvas = DARK_CANVAS,
+  children,
+}: HomeThemeScopeProps): JSX.Element {
   const [dark, setDark] = useState(false)
   useEffect(() => {
     const saved = savedPreference()
@@ -69,7 +77,7 @@ export function HomeThemeScope({ children }: HomeThemeScopeProps): JSX.Element {
     // eslint-disable-next-line react-hooks/set-state-in-effect -- one-shot sync of the persisted theme
     setDark(saved ?? system)
   }, [])
-  usePageCanvas(dark)
+  usePageCanvas(dark, darkCanvas)
   const toggle = useCallback(() => {
     setDark(current => {
       save(!current)
@@ -79,7 +87,13 @@ export function HomeThemeScope({ children }: HomeThemeScopeProps): JSX.Element {
   const value = useMemo(() => ({ dark, toggle }), [dark, toggle])
   return (
     <HomeThemeContext.Provider value={value}>
-      <div className={cn('home-scope min-h-screen overflow-x-clip font-sans', dark && 'dark')}>
+      <div
+        className={cn(
+          'home-scope min-h-screen overflow-x-clip font-sans',
+          className,
+          dark && 'dark',
+        )}
+      >
         {children}
       </div>
     </HomeThemeContext.Provider>

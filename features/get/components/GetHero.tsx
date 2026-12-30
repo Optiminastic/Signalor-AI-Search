@@ -1,43 +1,87 @@
+import Image from 'next/image'
+
+import { AdLink } from '@/features/site/components/analytics/ad-link'
+import { ENGINES } from '@/features/site/components/home/engines'
+import { cn } from '@/lib/utils'
+
+import { GET_OUTLINE_BUTTON, GET_PRIMARY_BUTTON } from '../button-styles'
 import { GET_HEADLINE_LINES, GET_PRICING_HREF, GET_SIGN_UP_HREF, GET_SUBLINE } from '../constants'
 
-import { GetButton } from './GetButton'
-import { GetHeroVideo } from './GetHeroVideo'
+import { ButtonBeam } from './ButtonBeam'
+import { HeroBackdrop } from './HeroBackdrop'
+import { ProductShowcase } from './showcase/ProductShowcase'
 
-/**
- * Split hero: copy on the left, the 16:9 video on the right. The video column is a
- * size container so the player takes the largest 16:9 box that fits the space left
- * under the nav, which keeps the whole page on one screen without cropping the video.
- */
+const HERO_BUTTON_SIZE = 'h-11 px-5 text-[15px]'
+
+/** The engines Signalor.ai tracks, in a small pill above the headline. */
+function EnginePill(): JSX.Element {
+  return (
+    <p className="border-border bg-card text-foreground inline-flex h-9 items-center gap-2.5 rounded-full border px-4 text-[13.5px] font-medium shadow-xs">
+      <span className="flex items-center gap-1.5">
+        {ENGINES.map(engine => (
+          <Image
+            key={engine.name}
+            src={engine.logo}
+            alt={engine.name}
+            width={16}
+            height={16}
+            className="size-4"
+          />
+        ))}
+      </span>
+      <span className="whitespace-nowrap">
+        AI visibility<span className="max-sm:hidden">, tracked in one place</span>
+      </span>
+    </p>
+  )
+}
+
+/** The headline in two tones: black, then grey. */
+function Headline(): JSX.Element {
+  return (
+    <h1
+      id="get-hero-heading"
+      className="mt-6 text-[2.6rem] leading-[1.02] font-semibold tracking-[-0.035em] text-balance sm:text-6xl lg:text-[4.75rem]"
+    >
+      {GET_HEADLINE_LINES.map((line, index) => (
+        <span
+          key={line}
+          className={cn('block', index === 0 ? 'text-foreground' : 'text-muted-foreground')}
+        >
+          {line}{' '}
+        </span>
+      ))}
+    </h1>
+  )
+}
+
+/** Centred copy with the product itself right under it. */
 export function GetHero(): JSX.Element {
   return (
-    <section className="min-h-0 flex-1">
-      <div className="grid h-full content-center gap-5 px-5 py-4 sm:px-8 md:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] md:content-normal md:gap-10 md:py-6">
-        <div className="order-2 flex flex-col justify-center md:order-1">
-          <h1 className="text-foreground text-[clamp(1.875rem,min(3.8vw+0.9rem,6.5svh),3.5rem)] leading-[1.05] font-semibold tracking-tight text-balance">
-            {GET_HEADLINE_LINES.map(line => (
-              <span key={line} className="block">
-                {line}
-              </span>
-            ))}
-          </h1>
-          <p className="text-muted-foreground mt-4 max-w-md text-[15px] leading-relaxed">
-            {GET_SUBLINE}
-          </p>
-          <div className="mt-6 flex items-center gap-2">
-            <GetButton href={GET_SIGN_UP_HREF} variant="dark">
-              Get signalor.ai
-            </GetButton>
-            <GetButton href={GET_PRICING_HREF} variant="soft">
-              See pricing
-            </GetButton>
-          </div>
+    <section
+      id="top"
+      aria-labelledby="get-hero-heading"
+      className="border-border relative border-b px-3 pt-28 pb-3 text-center sm:px-6 sm:pt-32 sm:pb-6"
+    >
+      <HeroBackdrop />
+      <div className="relative">
+        <EnginePill />
+        <Headline />
+        <p className="text-muted-foreground mx-auto mt-6 max-w-xl text-[17px] leading-relaxed text-pretty sm:text-[19px]">
+          {GET_SUBLINE}
+        </p>
+        <div className="mt-8 flex items-center justify-center gap-2.5">
+          <ButtonBeam>
+            <AdLink href={GET_SIGN_UP_HREF} className={cn(GET_PRIMARY_BUTTON, HERO_BUTTON_SIZE)}>
+              Get Signalor.ai
+            </AdLink>
+          </ButtonBeam>
+          <AdLink href={GET_PRICING_HREF} className={cn(GET_OUTLINE_BUTTON, HERO_BUTTON_SIZE)}>
+            See pricing
+          </AdLink>
         </div>
-
-        <div className="order-1 flex items-center justify-center md:[container-type:size] md:order-2 md:min-h-0">
-          <div className="bg-muted ring-border relative aspect-video w-full overflow-hidden rounded-xl shadow-sm ring-1 shadow-black/5 md:w-[min(100cqw,calc(100cqh*16/9))]">
-            <GetHeroVideo />
-          </div>
-        </div>
+        <p className="text-muted-foreground mt-4 text-[13.5px]">Start free. No card needed.</p>
+        <ProductShowcase />
       </div>
     </section>
   )

@@ -105,7 +105,7 @@ function LeaderRow({ ranked, top, percent }: LeaderRowProps): JSX.Element {
 }
 
 /** The card's title, subtitle and the link to edit competitors. */
-function LeaderboardHeading(): JSX.Element {
+function LeaderboardHeading({ manageable }: { manageable: boolean }): JSX.Element {
   return (
     <div className="flex items-start justify-between gap-3">
       <div>
@@ -119,13 +119,19 @@ function LeaderboardHeading(): JSX.Element {
           Who AI names most often, in your latest analysis
         </p>
       </div>
-      <ManageCompetitorsLink />
+      {manageable && <ManageCompetitorsLink />}
     </div>
   )
 }
 
+interface LeaderboardCardProps {
+  trend: CompetitorTrend
+  /** False on the public site, where the card shows sample data and there is no brand to load. */
+  manageable?: boolean
+}
+
 /** Everyone in the latest analysis, ranked by visibility, with each one's share of voice. */
-export function LeaderboardCard({ trend }: { trend: CompetitorTrend }): JSX.Element {
+export function LeaderboardCard({ trend, manageable = true }: LeaderboardCardProps): JSX.Element {
   // Ranked by visibility alone; share of voice is worked out from the same rows.
   const shown = rankLeaders(trend.leaders).slice(0, SHOWN)
   const top = shown[0]?.entry.value ?? 0
@@ -138,7 +144,7 @@ export function LeaderboardCard({ trend }: { trend: CompetitorTrend }): JSX.Elem
       aria-labelledby="overview-leaderboard-heading"
       className="@container flex min-w-0 scroll-mt-24 flex-col gap-4 rounded-2xl border border-[var(--cat-card-border)] bg-[var(--cat-card)] p-5 transition-shadow duration-500 target:ring-2 target:ring-[var(--primary)]"
     >
-      <LeaderboardHeading />
+      <LeaderboardHeading manageable={manageable} />
       <DataState
         isLoading={trend.isLoading}
         skeleton={<LeaderboardSkeleton />}
