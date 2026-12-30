@@ -13,6 +13,7 @@ import {
   AudienceSwitch,
   type PricingAudience,
 } from '@/features/site/components/pricing/audience-switch'
+import { isOnSale, type PlanAvailability } from '@/features/site/components/pricing/plan-sale'
 import { AGENCY_PLANS, PLANS, type PlanConfig } from '@/features/site/components/pricing/plans'
 import { plansFor, REGIONAL_PLANS } from '@/features/site/components/pricing/regional-plans'
 import { RegionSwitch } from '@/features/site/components/pricing/region-switch'
@@ -28,18 +29,23 @@ import { pingPricingViewed } from '@/features/site/lib/api/drip'
 import { getSubscriptionStatus } from '@/features/site/lib/api/payments'
 import { useSession } from '@/features/site/lib/auth-client'
 import { PRICING_FAQ_ITEMS } from '@/features/site/lib/pricing-marketing-content'
+import { usePlanAvailability } from '@/features/site/lib/hooks/use-plan-availability'
 import { usePricingRegion } from '@/features/site/lib/hooks/use-pricing-region'
 import { useOrgStore } from '@/features/site/lib/stores/org-store'
 import { cn } from '@/features/site/lib/utils'
 
-const AUDIENCE_NOTES: Record<PricingAudience, string> = {
-  individual: 'Paid plans are coming soon.',
-  brand: 'Brand plans need a work email address and are coming soon.',
-  agency: 'Agency plans need a work email address and are coming soon.',
+const WORK_EMAIL_NOTES: Record<PricingAudience, string> = {
+  individual: '',
+  brand: ' Brand plans need a work email address.',
+  agency: ' Agency plans need a work email address.',
 }
 
-function priceNote(region: PricingRegion, audience: PricingAudience): string {
-  return `Prices are in ${REGION_CURRENCY_WORDS[region]} a month. ${AUDIENCE_NOTES[audience]}`
+/** The line under the plans. It says "coming soon" only for what is really not on sale yet. */
+function priceNote(region: PricingRegion, audience: PricingAudience, anyOnSale: boolean): string {
+  const soon = anyOnSale
+    ? ' Plans marked Coming soon are not on sale yet.'
+    : ' Paid plans are coming soon.'
+  return `Prices are in ${REGION_CURRENCY_WORDS[region]} a month.${WORK_EMAIL_NOTES[audience]}${soon}`
 }
 
 function PricingPageFallback(): JSX.Element {
@@ -112,7 +118,13 @@ function usePricingViewed(): void {
   }, [user?.email, user?.id, user?.name])
 }
 
-function PlanGrid({ plans }: { plans: PlanConfig[] }): JSX.Element {
+function PlanGrid({
+  plans,
+  availability,
+}: {
+  plans: PlanConfig[]
+  availability: PlanAvailability
+}): JSX.Element {
   return (
     <ul
       className={cn(
@@ -123,7 +135,12 @@ function PlanGrid({ plans }: { plans: PlanConfig[] }): JSX.Element {
       )}
     >
       {plans.map(plan => (
-        <HomePlanCard key={plan.id} plan={plan} showAllFeatures />
+        <HomePlanCard
+          key={plan.id}
+          plan={plan}
+          showAllFeatures
+          onSale={isOnSale(plan, availability)}
+        />
       ))}
     </ul>
   )
@@ -132,7 +149,9 @@ function PlanGrid({ plans }: { plans: PlanConfig[] }): JSX.Element {
 function PricingPageInner(): JSX.Element {
   const { audience, select, isPending } = usePricingAudience()
   const { region, select: selectRegion } = usePricingRegion()
+  const availability = usePlanAvailability()
   usePricingViewed()
+  const shown = plansFor(region, audience)
   if (isPending) return <PricingPageFallback />
   return (
     <MarketingShell>
@@ -150,9 +169,13 @@ function PricingPageInner(): JSX.Element {
           </h2>
           <div className="border-border relative border-t px-6 py-12">
             <GridCornerHandles top />
-            <PlanGrid plans={plansFor(region, audience)} />
+            <PlanGrid plans={shown} availability={availability} />
             <p className="text-muted-foreground mt-10 text-center text-[11px] font-medium">
-              {priceNote(region, audience)}
+              {priceNote(
+                region,
+                audience,
+                shown.some(plan => isOnSale(plan, availability)),
+              )}
             </p>
           </div>
         </div>
