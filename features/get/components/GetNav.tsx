@@ -7,11 +7,30 @@ import { AdLink } from '@/features/site/components/analytics/ad-link'
 import { useHomeTheme } from '@/features/site/components/home/home-theme'
 import { cn } from '@/lib/utils'
 
-import { GET_CONTROL_SIZE, GET_PRIMARY_BUTTON } from '../button-styles'
-import { GET_SIGN_UP_HREF } from '../constants'
+import { GET_CONTROL_SIZE, GET_OUTLINE_BUTTON, GET_PRIMARY_BUTTON } from '../button-styles'
+import { GET_SIGN_IN_HREF, GET_SIGN_UP_HREF } from '../constants'
 import { useScrolled } from '../hooks/useScrolled'
 
 import { ButtonBeam } from './ButtonBeam'
+
+/** Log in for customers, the main action for everyone else. */
+function AccountLinks(): JSX.Element {
+  return (
+    <>
+      <AdLink
+        href={GET_SIGN_IN_HREF}
+        className={cn(GET_OUTLINE_BUTTON, GET_CONTROL_SIZE, 'hidden sm:inline-flex')}
+      >
+        Log in
+      </AdLink>
+      <ButtonBeam>
+        <AdLink href={GET_SIGN_UP_HREF} className={cn(GET_PRIMARY_BUTTON, GET_CONTROL_SIZE)}>
+          Get started
+        </AdLink>
+      </ButtonBeam>
+    </>
+  )
+}
 
 /** The page's menu: as wide as the frame at the top, a floating bar after scrolling. */
 export function GetNav(): JSX.Element {
@@ -23,7 +42,7 @@ export function GetNav(): JSX.Element {
         className={cn(
           'mx-auto flex h-14 items-center justify-between rounded-2xl border px-4 transition-[max-width,background-color,border-color] duration-300 motion-reduce:transition-none',
           scrolled
-            ? 'border-border bg-card/90 max-w-[920px] shadow-sm backdrop-blur-md'
+            ? 'border-border bg-card/90 max-w-[1000px] shadow-sm backdrop-blur-md'
             : 'max-w-[1240px] border-transparent sm:px-8',
         )}
       >
@@ -39,11 +58,7 @@ export function GetNav(): JSX.Element {
         </nav>
         <div className="flex items-center gap-2.5">
           <ThemeSwitch dark={dark} toggle={toggle} />
-          <ButtonBeam>
-            <AdLink href={GET_SIGN_UP_HREF} className={cn(GET_PRIMARY_BUTTON, GET_CONTROL_SIZE)}>
-              Get started
-            </AdLink>
-          </ButtonBeam>
+          <AccountLinks />
         </div>
       </div>
     </header>

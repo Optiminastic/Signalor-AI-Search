@@ -1,6 +1,6 @@
 import { SITE_URL } from '@/features/site/lib/seo'
 
-import { GET_PAGE_DESCRIPTION, GET_PAGE_TITLE, GET_SITE_URL } from './constants'
+import { GET_PAGE_DESCRIPTION, GET_PAGE_TITLE } from './constants'
 import { GET_STEPS } from './steps'
 
 type JsonLdNode = Record<string, unknown>
@@ -10,8 +10,8 @@ export function getWebPageJsonLd(): JsonLdNode {
   return {
     '@context': 'https://schema.org',
     '@type': 'WebPage',
-    '@id': `${GET_SITE_URL}#webpage`,
-    url: GET_SITE_URL,
+    '@id': `${SITE_URL}/#webpage`,
+    url: SITE_URL,
     name: GET_PAGE_TITLE,
     description: GET_PAGE_DESCRIPTION,
     inLanguage: 'en',
@@ -31,7 +31,7 @@ export function getHowToJsonLd(): JsonLdNode {
       position: index + 1,
       name: step.title,
       text: step.text,
-      url: `${GET_SITE_URL}#how-it-works`,
+      url: `${SITE_URL}/#how-it-works`,
     })),
   }
 }
