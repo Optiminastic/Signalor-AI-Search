@@ -4,6 +4,7 @@ import {
   planListPriceLabel,
   planPriceLabel,
 } from '@/features/site/components/home/plan-price'
+import { PlanBuyButton } from '@/features/site/components/home/PlanBuyButton'
 import type { PlanConfig } from '@/features/site/components/pricing/plans'
 import { Check } from '@/lib/icons'
 import { cn } from '@/lib/utils'
@@ -20,29 +21,23 @@ function billingLine(plan: PlanConfig): string {
 
 interface PlanCardProps {
   plan: PlanConfig
-  /** The plan the row leads with: raised, with the main button. */
-  lead: boolean
+  /** The plan can be bought now, in the currency its price is shown in. */
+  onSale: boolean
 }
 
-/** The plan's button. A plan that is not on sale yet says so, and cannot be pressed. */
-function PlanLink({ plan, lead }: PlanCardProps): JSX.Element {
-  const { label, href } = planAction(plan)
-  if (!href) {
-    return (
-      <span className="bg-muted text-muted-foreground flex h-11 w-full items-center justify-center rounded-lg text-[15px] font-medium">
+/** The plan's button: checkout for a plan on sale, otherwise a link. */
+function PlanButton({ plan, onSale }: PlanCardProps): JSX.Element {
+  const { label, href, checkout } = planAction(plan, onSale)
+  const look = cn(plan.popular ? GET_PRIMARY_BUTTON : GET_OUTLINE_BUTTON, 'h-11 w-full text-[15px]')
+  const button =
+    checkout || !href ? (
+      <PlanBuyButton plan={plan} label={label} className={look} />
+    ) : (
+      <AdLink href={href} className={look}>
         {label}
-      </span>
+      </AdLink>
     )
-  }
-  const link = (
-    <AdLink
-      href={href}
-      className={cn(lead ? GET_PRIMARY_BUTTON : GET_OUTLINE_BUTTON, 'h-11 w-full text-[15px]')}
-    >
-      {label}
-    </AdLink>
-  )
-  return lead ? <ButtonBeam className="w-full">{link}</ButtonBeam> : link
+  return plan.popular ? <ButtonBeam className="w-full">{button}</ButtonBeam> : button
 }
 
 /** The old price and the saving. The line keeps its height on plans without one. */
@@ -71,7 +66,7 @@ function PlanPrice({ plan }: { plan: PlanConfig }): JSX.Element {
     <div className="border-border border-b pb-4">
       <h3 className="text-foreground flex min-h-6 items-center justify-between gap-3 text-[17px] font-medium tracking-tight">
         {plan.label}
-        {plan.popular && !plan.comingSoon && (
+        {plan.popular && (
           <span className="bg-primary/10 text-primary-ink rounded-md px-2 text-[12px] leading-6 font-medium tracking-normal">
             Most popular
           </span>
@@ -91,12 +86,12 @@ function PlanPrice({ plan }: { plan: PlanConfig }): JSX.Element {
 }
 
 /** One plan. Every card runs in the same order, so the eye can compare straight across. */
-export function PlanCard({ plan, lead }: PlanCardProps): JSX.Element {
+export function PlanCard({ plan, onSale }: PlanCardProps): JSX.Element {
   return (
     <li
       className={cn(
         'bg-card border-border relative flex flex-col rounded-2xl border p-6',
-        lead && 'z-10 shadow-[0_12px_32px_-12px_rgba(0,0,0,0.18)]',
+        plan.popular && 'z-10 shadow-[0_12px_32px_-12px_rgba(0,0,0,0.18)]',
       )}
     >
       <PlanPrice plan={plan} />
@@ -104,7 +99,7 @@ export function PlanCard({ plan, lead }: PlanCardProps): JSX.Element {
       <p className="text-muted-foreground mt-2 mb-6 text-[14px] leading-relaxed text-pretty lg:min-h-[46px]">
         {plan.description}
       </p>
-      <PlanLink plan={plan} lead={lead} />
+      <PlanButton plan={plan} onSale={onSale} />
       <p className="text-muted-foreground mt-6 text-[13.5px]">This includes:</p>
       <ul className="mt-3.5 flex flex-col gap-3">
         {plan.features.map(feature => (
