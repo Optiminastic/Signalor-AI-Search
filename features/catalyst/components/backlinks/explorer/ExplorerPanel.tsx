@@ -28,6 +28,8 @@ export interface ExplorerPanelProps<S extends ExplorerSection, Row> {
   /** Extra filter controls for this section. */
   controls?: (nav: BacklinkNav) => ReactNode
   emptyHint: string
+  /** Centre each row's cells (see ExplorerTable). */
+  centered?: boolean
 }
 
 function exportPage<Row>(columns: ExplorerColumn<Row>[], rows: Row[], name: string): void {
@@ -84,6 +86,7 @@ interface ResultsProps<Row> {
   data: ExplorerPage<ExplorerSection> | undefined
   emptyHint: string
   isLoading: boolean
+  centered?: boolean
 }
 
 function Results<Row>(props: ResultsProps<Row>): JSX.Element {
@@ -100,6 +103,7 @@ function Results<Row>(props: ResultsProps<Row>): JSX.Element {
         <ExplorerTable
           columns={columns}
           rows={rows}
+          centered={props.centered}
           view={{
             sort: nav.filters.sort ?? data?.sort ?? '',
             onSort: sort => nav.setFilters({ sort }),
@@ -153,6 +157,7 @@ export function ExplorerPanel<S extends ExplorerSection, Row>(
         data={query.data}
         emptyHint={query.isError ? 'Nothing loaded.' : props.emptyHint}
         isLoading={query.isLoading}
+        centered={props.centered}
       />
     </Card>
   )

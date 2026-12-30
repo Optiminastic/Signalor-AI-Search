@@ -1,11 +1,22 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
+import type { ReactNode } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 
-import { offpageSites } from '@/features/catalyst/components/actions/offpage-sites'
-import { OffpageSiteRow } from '@/features/catalyst/components/actions/OffpageSiteRow'
+import {
+  topOffpageSites,
+  withoutListedSites,
+} from '@/features/catalyst/components/actions/offpage-sites'
+import { OffpageRow } from '@/features/catalyst/components/actions/OffpageTable'
 import { applyRequest } from '@/hooks/useBacklinkRequest'
+import type { AgentAction } from '@/lib/api/agent'
 import { citationGapSchema, citationGapsSchema, type CitationGap } from '@/lib/api/prompts'
+
+vi.mock('@/components/TransitionLink', () => ({
+  TransitionLink: ({ href, children }: { href: string; children: ReactNode }) => (
+    <a href={href}>{children}</a>
+  ),
+}))
 
 const OFFER = {
   id: 1,
@@ -14,39 +25,55 @@ const OFFER = {
   link_type_label: 'Guest',
   credits: 900,
 }
+const SIMILAR = { ...OFFER, id: 2, domain: 'topic.com', credits: 500 }
 const gap = (domain: string, extra: object = {}): CitationGap =>
   citationGapSchema.parse({ domain, prompts_won: 2, ...extra })
 
 function row(item: CitationGap, used = 0): string {
   return renderToStaticMarkup(
     <QueryClientProvider client={new QueryClient()}>
-      <OffpageSiteRow
-        gap={item}
-        slug="run"
-        allowance={{ limit: 5, used }}
-        onOrder={() => undefined}
-      />
+      <OffpageRow gap={item} slug="run" allowance={{ limit: 5, used }} />
     </QueryClientProvider>,
   )
 }
 
-describe('offpageSites', () => {
-  it('keeps sites that can be ordered or requested, orderable ones first', () => {
-    const sites = offpageSites([
-      gap('ask.com', { can_request: true }),
-      gap('amazon.in'),
+describe('topOffpageSites', () => {
+  it('leaves out shops, hidden sites and refused requests', () => {
+    const sites = topOffpageSites([
+      gap('amazon.in', { similar: SIMILAR }),
       gap('hidden.com', { can_request: true, status: 'dismissed' }),
-      gap('sold.com', { offer: OFFER }),
+      gap('refused.com', { request: 'declined' }),
       gap('asked.com', { request: 'working' }),
     ])
-    expect(sites.map(s => s.domain)).toEqual(['sold.com', 'ask.com', 'asked.com'])
+    expect(sites.map(s => s.domain)).toEqual(['asked.com'])
+  })
+
+  it('keeps three: sites we sell, then ones with an alternative, then the rest', () => {
+    const sites = topOffpageSites([
+      gap('ask.com', { can_request: true }),
+      gap('ask2.com', { can_request: true }),
+      gap('alt.com', { can_request: true, similar: SIMILAR }),
+      gap('sold.com', { offer: OFFER }),
+    ])
+    expect(sites.map(s => s.domain)).toEqual(['sold.com', 'alt.com', 'ask.com'])
   })
 })
 
-describe('OffpageSiteRow', () => {
+describe('withoutListedSites', () => {
+  it('drops the plan\u2019s task for a site already listed, and keeps the rest', () => {
+    const task = (title: string): AgentAction => ({ title }) as AgentAction
+    const tasks = ['Get mentioned on Ask.com', 'Get mentioned on other.com', 'Close the gap']
+    expect(withoutListedSites(tasks.map(task), [gap('ask.com')]).map(t => t.title)).toEqual([
+      'Get mentioned on other.com',
+      'Close the gap',
+    ])
+  })
+})
+
+describe('OffpageRow', () => {
   it('offers an order on a site we sell and a request on one we don\u2019t', () => {
     expect(row(gap('sold.com', { offer: OFFER }))).toContain('Get placed')
-    expect(row(gap('ask.com', { can_request: true }))).toContain('Request backlink')
+    expect(row(gap('ask.com', { can_request: true }))).toContain('Request<')
     expect(row(gap('amazon.in'))).not.toContain('<button')
   })
 
@@ -58,6 +85,39 @@ describe('OffpageSiteRow', () => {
 
   it('stops requests once the month\u2019s five are used', () => {
     expect(row(gap('ask.com', { can_request: true }), 5)).toContain('disabled=""')
+  })
+})
+
+describe('the inventory match', () => {
+  it('opens the site\u2019s own page from Get placed', () => {
+    const html = row(gap('sold.com', { offer: OFFER, match: 'exact' }))
+    expect(html).toContain('Exact match')
+    expect(html).toContain('tab=marketplace&amp;site=sold.com')
+  })
+
+  it('gives the alternative its own Get placed, never the cited site', () => {
+    const html = row(gap('ask.com', { can_request: true, match: 'similar', similar: SIMILAR }))
+    expect(html).toContain('site=topic.com')
+    expect(html).not.toContain('site=ask.com')
+    expect(html).toContain('Similar match')
+    expect(html).not.toContain('Exact match')
+  })
+
+  it('names an exact match only once, and its price once', () => {
+    const html = row(gap('sold.com', { offer: OFFER, match: 'exact' }))
+    expect(html.match(/>sold\.com</g)).toHaveLength(1)
+    expect(html).not.toContain('Get placed ·')
+  })
+
+  it('shows both buttons when we sell the site and a similar one', () => {
+    const html = row(gap('sold.com', { offer: OFFER, match: 'exact', similar: SIMILAR }))
+    expect(html.match(/>Get placed</g)).toHaveLength(2)
+  })
+
+  it('calls a site without a match "On request"', () => {
+    const html = row(gap('ask.com', { can_request: true, match: 'none' }))
+    expect(html).toContain('On request')
+    expect(html).not.toMatch(/match/i)
   })
 })
 

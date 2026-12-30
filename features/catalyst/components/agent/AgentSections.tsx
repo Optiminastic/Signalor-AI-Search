@@ -37,7 +37,7 @@ export function AgentSections({ plan, isLoading, isError }: AgentSectionsProps):
         ))}
       </DataState>
       {/* The plan can be empty of off-page work while AI still cited sites we can act on. */}
-      {!isLoading && !groups.some(g => g.pillar === OFF_PAGE) && <OffpagePanel count={0} />}
+      {!isLoading && !groups.some(g => g.pillar === OFF_PAGE) && <OffpagePanel actions={[]} />}
     </div>
   )
 }

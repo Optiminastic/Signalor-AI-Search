@@ -76,7 +76,7 @@ export function ReplyAsk({ brand, busy, error, note, onAsk }: ReplyAskProps): JS
       <div className="flex flex-wrap items-center gap-2">
         <VariantPicker brand={brand} value={variant} onChange={setVariant} />
         <PrimaryButton icon={Pencil} onClick={() => onAsk({ variant, angle })} disabled={busy}>
-          {busy ? 'Writing…' : 'Suggest a reply'}
+          {busy ? 'Writing…' : 'Write a draft'}
         </PrimaryButton>
       </div>
       <p className="text-[11.5px] text-[var(--cat-ink-3)]">{error ?? hint}</p>

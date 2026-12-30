@@ -1,7 +1,9 @@
-import { CONTROL_CHIP } from '@/features/catalyst/components/control-styles'
 import { useBacklinkRequest } from '@/hooks/useBacklinkRequest'
 import type { RequestAllowance } from '@/lib/api/backlink-requests'
 import type { CitationGap } from '@/lib/api/prompts'
+import { ArrowRight } from '@/lib/icons'
+
+import { ROW_ACTION } from './GetPlacedLink'
 
 interface RequestBacklinkProps {
   gap: CitationGap
@@ -45,9 +47,10 @@ export function RequestBacklink({
       title={none ? `You’ve used all ${allowance.limit} requests this month` : undefined}
       onClick={() => request(gap.domain)}
       aria-label={`Request a backlink on ${gap.domain}`}
-      className={`${CONTROL_CHIP} disabled:opacity-50`}
+      className={`${ROW_ACTION} disabled:opacity-50`}
     >
-      Request backlink
+      Request
+      <ArrowRight size={15} aria-hidden />
     </button>
   )
 }

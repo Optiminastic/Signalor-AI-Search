@@ -1,27 +1,52 @@
 'use client'
 
-import { useEffect, useRef, type ReactNode } from 'react'
+import { useEffect, useRef } from 'react'
 
-import { OFF_PAGE_ID, offpageSites } from '@/features/catalyst/components/actions/offpage-sites'
-import { OffpageSites } from '@/features/catalyst/components/actions/OffpageSites'
+import { TransitionLink } from '@/components/TransitionLink'
+import {
+  OFF_PAGE_ID,
+  topOffpageSites,
+  withoutListedSites,
+} from '@/features/catalyst/components/actions/offpage-sites'
+import { OffpageTable } from '@/features/catalyst/components/actions/OffpageTable'
+import { OffpageTasks } from '@/features/catalyst/components/actions/OffpageTasks'
 import { AgentSectionPanel } from '@/features/catalyst/components/agent/AgentSectionPanel'
 import { useActiveProject } from '@/hooks/useActiveProject'
+import { useBrandPath } from '@/hooks/useBrandPath'
 import { useCitationGaps } from '@/hooks/useCitationGaps'
+import type { AgentAction } from '@/lib/api/agent'
+import type { RequestAllowance } from '@/lib/api/backlink-requests'
 import { Globe } from '@/lib/icons'
 
 interface OffpagePanelProps {
-  /** How many of the plan's own off-page actions there are. */
-  count: number
-  /** Those actions' rows. */
-  children?: ReactNode
+  /** The plan's own off-page actions. */
+  actions: AgentAction[]
 }
 
-/** The Off-page section of Actions: the sites AI cited, then the plan's other off-page work. */
-export function OffpagePanel({ count, children }: OffpagePanelProps): JSX.Element | null {
+/** Requests left this month, and the way to the full list. */
+function PanelLinks({ allowance }: { allowance: RequestAllowance }): JSX.Element {
+  const brandPath = useBrandPath()
+  const left = Math.max(0, allowance.limit - allowance.used)
+  return (
+    <span className="flex flex-wrap items-center gap-x-4 gap-y-1 text-[12px]">
+      {allowance.limit > 0 && `${left} of ${allowance.limit} requests left this month`}
+      <TransitionLink
+        href={`${brandPath('backlinks')}?tab=gaps`}
+        className="font-medium text-[var(--cat-ink-2)] hover:text-[var(--cat-ink)]"
+      >
+        See all in Citation Gaps
+      </TransitionLink>
+    </span>
+  )
+}
+
+/** The Off-page section of Actions: the top sites AI cited, then the plan's other off-page work. */
+export function OffpagePanel({ actions }: OffpagePanelProps): JSX.Element | null {
   const { slug } = useActiveProject()
   // No live check here: it costs a search per site, and Citation Gaps already does it.
   const { data, isLoading } = useCitationGaps(slug, false)
-  const sites = offpageSites(data?.targets ?? [])
+  const sites = topOffpageSites(data?.targets ?? [])
+  const tasks = withoutListedSites(actions, sites)
   const panel = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
@@ -30,12 +55,19 @@ export function OffpagePanel({ count, children }: OffpagePanelProps): JSX.Elemen
     panel.current?.scrollIntoView({ block: 'start' })
   }, [isLoading])
 
-  if (sites.length === 0 && count === 0) return null
+  if (sites.length === 0 && tasks.length === 0) return null
   return (
     <div ref={panel} id={OFF_PAGE_ID}>
-      <AgentSectionPanel icon={Globe} title="Off-page" count={count + sites.length}>
-        {data && sites.length > 0 && <OffpageSites sites={sites} data={data} />}
-        {children}
+      <AgentSectionPanel
+        icon={Globe}
+        title="Off-page"
+        count={tasks.length + sites.length}
+        hint={data && sites.length > 0 && <PanelLinks allowance={data.requests} />}
+      >
+        {data && sites.length > 0 && (
+          <OffpageTable sites={sites} slug={slug} allowance={data.requests} />
+        )}
+        {tasks.length > 0 && <OffpageTasks tasks={tasks} />}
       </AgentSectionPanel>
     </div>
   )

@@ -70,6 +70,11 @@ export function shortUrl(url: string): string {
   return url.replace(/^https?:\/\/(www\.)?/, '').replace(/\/$/, '')
 }
 
+/** The page's address without its tracking part: "a.com/x?utm=1#top" -> "a.com/x". */
+export function pageAddress(url: string): string {
+  return shortUrl(url.replace(/[?#].*$/, ''))
+}
+
 const ENTITIES: Record<string, string> = {
   amp: '&',
   quot: '"',

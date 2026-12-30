@@ -274,6 +274,10 @@ export const citationGapSchema = z.object({
   /** The brand's request for a backlink here, and whether it can ask for one. */
   request: requestStatusSchema.nullable().default(null),
   can_request: z.boolean().default(false),
+  /** Do we sell this site ("exact"), one on the same topic ("similar") or neither ("none")?
+   *  Null on a competitor's own site, and while the topic is still being worked out. */
+  match: z.enum(['exact', 'similar', 'none']).nullable().default(null),
+  similar: listingSchema.nullable().default(null),
 })
 export type CitationGap = z.infer<typeof citationGapSchema>
 

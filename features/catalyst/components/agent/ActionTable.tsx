@@ -50,8 +50,7 @@ function Rows({ group, actions }: ActionTableProps): JSX.Element {
 }
 
 export function ActionTable({ group, actions }: ActionTableProps): JSX.Element {
-  const rows = <Rows group={group} actions={actions} />
-  if (group === OFF_PAGE) return <OffpagePanel count={actions.length}>{rows}</OffpagePanel>
+  if (group === OFF_PAGE) return <OffpagePanel actions={actions} />
   return (
     <AgentSectionPanel
       icon={GROUP_ICON[group] ?? Layout}
@@ -59,7 +58,7 @@ export function ActionTable({ group, actions }: ActionTableProps): JSX.Element {
       count={actions.length}
       badge={group === 'Content' ? 'Agent' : undefined}
     >
-      {rows}
+      <Rows group={group} actions={actions} />
     </AgentSectionPanel>
   )
 }
