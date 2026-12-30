@@ -96,7 +96,7 @@ const homeProductJsonLd = {
     '@type': 'AggregateOffer',
     priceCurrency: 'INR',
     lowPrice: '0',
-    highPrice: '250000',
+    highPrice: '25000',
     offerCount: 4,
     url: `${SITE_URL}/pricing`,
   },

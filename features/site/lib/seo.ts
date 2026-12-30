@@ -304,7 +304,7 @@ export function softwareApplicationJsonLd() {
       {
         '@type': 'Offer',
         name: 'Max',
-        price: '250000',
+        price: '25000',
         priceCurrency: 'INR',
         url: `${SITE_URL}/pricing`,
       },

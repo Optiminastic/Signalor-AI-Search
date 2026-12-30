@@ -92,9 +92,9 @@ export const PLANS: PlanConfig[] = [
   {
     id: 'max',
     label: 'Max',
-    price: 250_000,
+    price: 25_000,
     currency: 'INR',
-    listPrice: 500_000,
+    listPrice: 50_000,
     period: MONTH,
     description: 'Your whole site, tracked every day.',
     icon: Rocket,

@@ -34,14 +34,14 @@ const PRICES: Record<OutsideIndia, Record<string, RegionalPrice>> = {
   GB: {
     basic: { price: 23 },
     plus: { price: 92, listPrice: 116 },
-    max: { price: 2_320, listPrice: 4_640 },
+    max: { price: 232, listPrice: 464 },
     'agency-basic': { price: 92 },
     'agency-plus': { price: 232 },
   },
   GLOBAL: {
     basic: { price: 29 },
     plus: { price: 115, listPrice: 145 },
-    max: { price: 2_900, listPrice: 5_800 },
+    max: { price: 290, listPrice: 580 },
     'agency-basic': { price: 115 },
     'agency-plus': { price: 290 },
   },

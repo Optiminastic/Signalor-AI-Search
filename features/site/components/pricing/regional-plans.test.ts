@@ -48,13 +48,13 @@ describe('plansFor', () => {
   it('prices the ladder in pounds for the UK and dollars everywhere else', () => {
     const labels = (region: 'GB' | 'GLOBAL'): string[] =>
       plansFor(region, 'brand').map(plan => planPriceLabel(plan))
-    expect(labels('GB')).toEqual(['Free', '£23', '£92', '£2,320'])
-    expect(labels('GLOBAL')).toEqual(['Free', '$29', '$115', '$2,900'])
+    expect(labels('GB')).toEqual(['Free', '£23', '£92', '£232'])
+    expect(labels('GLOBAL')).toEqual(['Free', '$29', '$115', '$290'])
   })
 
   it('keeps the struck-through prices for Plus and Max', () => {
     const struck = plansFor('GLOBAL', 'brand').map(plan => planListPriceLabel(plan))
-    expect(struck).toEqual([null, null, '$145', '$5,800'])
+    expect(struck).toEqual([null, null, '$145', '$580'])
   })
 
   it('prices the agency plans per country and leaves Custom without a price', () => {
