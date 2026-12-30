@@ -3,7 +3,7 @@
 import { useState } from 'react'
 
 import { DataState } from '@/features/catalyst/components/DataState'
-import { NewPromptForm } from '@/features/catalyst/components/prompt-tracker/NewPromptForm'
+import { NewPromptPopover } from '@/features/catalyst/components/prompt-tracker/NewPromptPopover'
 import { PromptFilterRow } from '@/features/catalyst/components/prompt-tracker/PromptFilterRow'
 import { PromptTrackerBody } from '@/features/catalyst/components/prompt-tracker/PromptTrackerBody'
 import { PromptsSkeleton } from '@/features/catalyst/components/skeletons/PromptsSkeleton'
@@ -31,22 +31,18 @@ export function PromptTrackerView(): JSX.Element {
   const { slug, isLoading: projectLoading } = useActiveProject()
   const { data, isLoading, isError } = usePrompts(slug)
   const { add, recheck: onRecheck, remove: onRemove, isAdding, busyId } = usePromptMutations(slug)
-  const [composing, setComposing] = useState(false)
   const [filters, change] = useFilters()
   const isPending = projectLoading || isLoading
   const isEmpty = !slug || !data?.prompts.length
 
   return (
     <div className="w-full">
-      {composing && (
-        <NewPromptForm isAdding={isAdding} onSubmit={add} onClose={() => setComposing(false)} />
-      )}
       <div className={TRACKER_CARD}>
         <PromptFilterRow
           filters={filters}
           onChange={change}
           showFilters={isPending || !isEmpty}
-          onNewPrompt={() => setComposing(c => !c)}
+          action={<NewPromptPopover isAdding={isAdding} onAdd={add} />}
         />
         <DataState isLoading={isPending} isError={isError} isEmpty={isEmpty} {...STATES}>
           {data && slug && (

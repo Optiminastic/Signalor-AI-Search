@@ -9,7 +9,8 @@ import { invalidatePromptDerived } from '@/lib/prompt-derived'
 import { queryKeys } from '@/lib/query-keys'
 
 interface UsePromptMutationsResult {
-  add: (text: string) => void
+  /** `onAdded` runs only when the prompt was saved. */
+  add: (text: string, onAdded?: () => void) => void
   recheck: (trackId: number) => void
   remove: (trackId: number) => void
   isAdding: boolean
@@ -68,8 +69,8 @@ export function usePromptMutations(slug: string | undefined): UsePromptMutations
       : null
 
   return {
-    add: text => {
-      if (slug) addMutation.mutate(text)
+    add: (text, onAdded) => {
+      if (slug) addMutation.mutate(text, { onSuccess: onAdded })
       else toast.error('Run an analysis first to track prompts.')
     },
     recheck: trackId => slug && recheckMutation.mutate(trackId),
