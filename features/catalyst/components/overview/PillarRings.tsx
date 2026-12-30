@@ -56,10 +56,10 @@ interface RingLabelProps {
   href: string
 }
 
-/** The pillar's name and score beside the start of its ring. */
+/** The pillar's name and score beside the start of its ring, at every card width. */
 function RingLabel({ ring, score, href }: RingLabelProps): JSX.Element {
   return (
-    <Link href={href} className="hidden hover:underline @[330px]:inline">
+    <Link href={href} className="hover:underline">
       <text
         x={CENTER.x - LABEL_GAP}
         y={CENTER.y - ring.radius}
@@ -71,28 +71,6 @@ function RingLabel({ ring, score, href }: RingLabelProps): JSX.Element {
         <tspan className="font-semibold">{shown(score)}</tspan>
       </text>
     </Link>
-  )
-}
-
-/** The names under the rings, for cards too narrow to fit them inside the chart. */
-function NameList({ pillars, hrefFor }: PillarRingsProps): JSX.Element {
-  return (
-    <ul className="mt-3 flex flex-col text-[12.5px] @[330px]:hidden">
-      {pillars.map((p, i) => (
-        <li key={p.key}>
-          <Link href={hrefFor(p.key)} className="flex items-center gap-2 py-1 hover:underline">
-            <span
-              className="size-2 shrink-0 rounded-full"
-              style={{ backgroundColor: pillarColor(i) }}
-            />
-            <span className="min-w-0 flex-1 text-[var(--cat-ink)]">{p.label}</span>
-            <span className="font-semibold text-[var(--cat-ink)] tabular-nums">
-              {shown(p.score)}
-            </span>
-          </Link>
-        </li>
-      ))}
-    </ul>
   )
 }
 
@@ -108,7 +86,7 @@ export function PillarRings({ pillars, hrefFor }: PillarRingsProps): JSX.Element
     FRAME,
   )
   return (
-    <div className="@container">
+    <div>
       <svg
         viewBox={`${VIEW.left} 0 ${VIEW.width} ${VIEW.height}`}
         className="mx-auto block w-full max-w-[420px]"
@@ -124,7 +102,6 @@ export function PillarRings({ pillars, hrefFor }: PillarRingsProps): JSX.Element
           </g>
         ))}
       </svg>
-      <NameList pillars={pillars} hrefFor={hrefFor} />
     </div>
   )
 }

@@ -79,6 +79,16 @@ describe('GeoPillarsSummaryCard', () => {
     expect(html).not.toContain('<svg viewBox="-12')
   })
 
+  it('always writes each pillar name and score beside its ring, never in a list below', () => {
+    const html = renderToStaticMarkup(<GeoPillarsSummaryCard slug="run" />)
+    expect(html).toContain('text-anchor="end"')
+    expect(html).toContain('Pillar a, <tspan')
+    expect(html).toContain('Pillar c, <tspan')
+    // No width makes the names switch to a list under the chart, and none hides them.
+    expect(html).not.toContain('@[330px]')
+    expect(html).not.toContain('size-2 shrink-0 rounded-full')
+  })
+
   it('gives each pillar its own colour', () => {
     expect(new Set(Array.from({ length: 6 }, (_, i) => pillarColor(i))).size).toBe(6)
   })
