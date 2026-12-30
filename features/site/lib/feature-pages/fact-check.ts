@@ -66,10 +66,10 @@ export const FACT_CHECK: FeaturePageContent = {
     {
       kind: 'cards',
       id: 'facts-how',
-      eyebrow: 'With SignalorAI',
+      eyebrow: 'With Signalor.ai',
       title: 'What you can do today',
       intro:
-        'SignalorAI does not check claims for you automatically. It gives you the answers and sources to check them quickly.',
+        'Signalor.ai does not check claims for you automatically. It gives you the answers and sources to check them quickly.',
       cards: [
         {
           label: 'Prompts',
@@ -231,12 +231,12 @@ export const FACT_CHECK: FeaturePageContent = {
         'It may rely on old pages, conflicting listings or a guess where information is missing.',
     },
     {
-      question: 'Does SignalorAI check facts automatically?',
+      question: 'Does Signalor.ai check facts automatically?',
       answer:
-        'Not yet. SignalorAI tracks the answers and the sources they cite, so you can spot wrong claims and trace them quickly.',
+        'Not yet. Signalor.ai tracks the answers and the sources they cite, so you can spot wrong claims and trace them quickly.',
     },
     {
-      question: 'Can SignalorAI change the AI’s answer directly?',
+      question: 'Can Signalor.ai change the AI’s answer directly?',
       answer:
         'No tool can. You correct your own content and third-party sources, then check whether answers improve.',
     },

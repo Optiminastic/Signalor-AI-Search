@@ -100,7 +100,7 @@ export const SEARCH_VOLUME: FeaturePageContent = {
       title: 'Search demand, not a count of AI chats',
       paragraphs: [
         'AI companies do not publish what people ask their assistants, so nobody can give you an exact count of AI prompts. What we can measure is how often people search for the same question on Google.',
-        'SignalorAI looks up monthly Google search volume for each tracked prompt using DataForSEO’s Google Ads data. A question many people search for is very likely asked of AI assistants too, so it is a sound guide to which prompts matter.',
+        'Signalor.ai looks up monthly Google search volume for each tracked prompt using DataForSEO’s Google Ads data. A question many people search for is very likely asked of AI assistants too, so it is a sound guide to which prompts matter.',
         'Google only prices shorter searches. Prompts over about ten words or 80 characters have no figure, and we show that instead of inventing one.',
       ],
     },
