@@ -1,7 +1,11 @@
 import Image from 'next/image'
 import Link from 'next/link'
 
-import { planAction, planPriceLabel } from '@/features/site/components/home/plan-price'
+import {
+  planAction,
+  planListPriceLabel,
+  planPriceLabel,
+} from '@/features/site/components/home/plan-price'
 import { HOME_OUTLINE_BUTTON } from '@/features/site/components/home/home-styles'
 import { Check } from '@/features/site/components/icons'
 import type { PlanConfig } from '@/features/site/components/pricing/plans'
@@ -69,23 +73,27 @@ function PlanButton({ plan, onPhoto }: { plan: PlanConfig; onPhoto: boolean }): 
 }
 
 function PlanPrice({ plan, tone }: { plan: PlanConfig; tone: Tone }): JSX.Element {
+  const struck = planListPriceLabel(plan)
+  const qualifier = `${plan.priceNote ? `${plan.priceNote} ` : ''}${plan.period}`.trim()
   return (
-    <p className="mt-5 flex items-baseline gap-1.5">
+    <p className="mt-5 flex flex-wrap items-baseline gap-x-1.5">
       <span className={cn('text-4xl font-semibold tracking-tight tabular-nums', tone.title)}>
         {planPriceLabel(plan)}
       </span>
-      {plan.price !== null && (
-        <span className={cn('text-[13px]', tone.muted)}>
-          {plan.priceNote ? `${plan.priceNote} ` : ''}
-          {plan.period}
-        </span>
-      )}
+      {struck && <s className={cn('text-[15px] tabular-nums', tone.muted)}>{struck}</s>}
+      {qualifier && <span className={cn('text-[13px]', tone.muted)}>{qualifier}</span>}
     </p>
   )
 }
 
 /** One plan: name, price, who it's for, the first few features and its button. The featured plan sits on a photo. */
-export function HomePlanCard({ plan }: { plan: PlanConfig }): JSX.Element {
+interface HomePlanCardProps {
+  plan: PlanConfig
+  /** List every feature, as the pricing page does, instead of the first few. */
+  showAllFeatures?: boolean
+}
+
+export function HomePlanCard({ plan, showAllFeatures = false }: HomePlanCardProps): JSX.Element {
   const photo = photoFor(plan)
   const tone = photo ? TONE.featured : TONE.plain
   return (
@@ -120,7 +128,7 @@ export function HomePlanCard({ plan }: { plan: PlanConfig }): JSX.Element {
       </p>
       <PlanPrice plan={plan} tone={tone} />
       <ul className={cn('mt-6 flex flex-1 flex-col gap-2.5 border-t pt-5', tone.line)}>
-        {plan.features.slice(0, FEATURES_SHOWN).map(feature => (
+        {(showAllFeatures ? plan.features : plan.features.slice(0, FEATURES_SHOWN)).map(feature => (
           <li key={feature} className={cn('flex items-start gap-2 text-[13.5px]', tone.text)}>
             <Check className={cn('mt-0.5 size-4 shrink-0', tone.check)} />
             {feature}

@@ -4,10 +4,11 @@ import { ArrowRight, Check } from '@/features/site/components/icons'
 import { LANDING_PRIMARY_CTA_CLASS } from '@/features/site/components/landing/constants'
 import { GridCornerHandles, GridHandle } from '@/features/site/components/landing/home-grid'
 import { PlanBadge } from '@/features/site/components/landing/plan-badge'
+import { planPriceLabel } from '@/features/site/components/home/plan-price'
+import { AGENCY_PLANS as SHARED_AGENCY_PLANS } from '@/features/site/components/pricing/plans'
 import { cn } from '@/features/site/lib/utils'
 
-// Display-only agency pricing — mirrors the Agency flow on /pricing (no public
-// checkout exists for agency plans; every CTA routes to Contact Sales).
+// Display-only agency pricing, read from the same plan data as /pricing.
 type AgencyPlan = {
   id: string
   label: string
@@ -18,23 +19,18 @@ type AgencyPlan = {
   features: string[]
 }
 
+/** The first agency plan from the shared plan data, so this card can never disagree with /pricing. */
+const ENTRY_PLAN = SHARED_AGENCY_PLANS[0]
+
 const AGENCY_PLANS: AgencyPlan[] = [
   {
     popular: true,
-    id: 'agency-brand-10',
-    label: 'Per Brand · 10 prompts',
-    price: '69.99',
-    priceNote: 'per brand',
-    tagline: 'Each client brand you onboard, billed per brand.',
-    features: [
-      '1 brand / domain per client',
-      '10 prompts to rank & track',
-      'AI visibility score',
-      'Prompt ranking across AI engines',
-      'Competitor visibility tracking',
-      'Recommendations & improvement guidance',
-      '15% agency discount applied',
-    ],
+    id: ENTRY_PLAN.id,
+    label: ENTRY_PLAN.label,
+    price: planPriceLabel(ENTRY_PLAN),
+    priceNote: ENTRY_PLAN.priceNote,
+    tagline: ENTRY_PLAN.description,
+    features: ENTRY_PLAN.features,
   },
 ]
 
@@ -47,19 +43,15 @@ const AGENCY_ENTERPRISE_FEATURES = [
   'White-label, exportable client reports',
 ]
 
-/** The /pricing card this plan buys — maps to the Dodo 'agency' plan key. */
-const CHECKOUT_CARD_ID = 'agency-brand-10'
-
 const CTA_SECONDARY =
   'bg-card text-foreground ring-border hover:bg-muted/60 inline-flex h-9 items-center justify-center gap-1.5 rounded-md px-5 text-sm font-semibold shadow-sm ring-1 shadow-black/5 transition-all'
 
 function PlanCta({ plan }: { plan: AgencyPlan }): JSX.Element {
-  // Hands off to /pricing, which owns the real flow: sign-in gating, currency
-  // detection, affiliate discounts and checkout errors.
+  // Hands off to /pricing, which shows every plan and where each one stands.
   if (plan.popular) {
     return (
-      <Link href={`/pricing?checkout=${CHECKOUT_CARD_ID}`} className={LANDING_PRIMARY_CTA_CLASS}>
-        Buy
+      <Link href="/pricing" className={LANDING_PRIMARY_CTA_CLASS}>
+        See plans
         <ArrowRight className="h-3.5 w-3.5" aria-hidden />
       </Link>
     )
@@ -90,7 +82,7 @@ function PlanCell({ plan }: { plan: AgencyPlan }): JSX.Element {
       </div>
       <div>
         <p className="text-foreground text-3xl font-semibold tracking-tight tabular-nums">
-          £{plan.price}
+          {plan.price}
         </p>
         <p className="text-muted-foreground mt-0.5 text-sm">
           Per month{plan.priceNote ? ` · ${plan.priceNote}` : ''}

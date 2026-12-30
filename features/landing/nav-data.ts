@@ -8,12 +8,12 @@ import {
   IconGauge,
   IconLifebuoy,
   IconMessageChatbot,
-  IconMessages,
   IconMovie,
   IconNews,
   IconSitemap,
   IconSpeakerphone,
   IconSwords,
+  IconUser,
   IconUsers,
 } from '@tabler/icons-react'
 import type { TablerIcon } from '@tabler/icons-react'
@@ -130,22 +130,22 @@ export const PRICING_SECTION: MenuSection = {
   cols: 1,
   links: [
     {
-      label: 'For Agencies',
-      desc: 'Track AI search for clients',
-      href: '/for-agencies',
-      icon: IconBriefcase,
+      label: 'Individual',
+      desc: 'Just you, any email address',
+      href: '/pricing?audience=individual',
+      icon: IconUser,
     },
     {
-      label: 'For Brands',
-      desc: 'Learn how AI talks about you',
-      href: '/for-brands',
+      label: 'Brand',
+      desc: 'One brand, work email',
+      href: '/pricing?audience=brand',
       icon: IconBuildingStore,
     },
     {
-      label: 'Talk to Sales',
-      desc: 'Find the right plan together',
-      href: '/contact-sales',
-      icon: IconMessages,
+      label: 'Agency',
+      desc: 'Several client brands',
+      href: '/pricing?audience=agency',
+      icon: IconBriefcase,
     },
   ],
 }
