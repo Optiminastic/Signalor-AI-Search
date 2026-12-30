@@ -1,6 +1,7 @@
 import Image from 'next/image'
 import Link from 'next/link'
 
+import { PlanBuyButton } from '@/features/site/components/home/PlanBuyButton'
 import {
   planAction,
   planListPriceLabel,
@@ -53,8 +54,23 @@ const TONE = {
 
 type Tone = (typeof TONE)[keyof typeof TONE]
 
-function PlanButton({ plan, onPhoto }: { plan: PlanConfig; onPhoto: boolean }): JSX.Element {
-  const action = planAction(plan)
+interface PlanButtonProps {
+  plan: PlanConfig
+  onPhoto: boolean
+  onSale: boolean
+}
+
+function PlanButton({ plan, onPhoto, onSale }: PlanButtonProps): JSX.Element {
+  const action = planAction(plan, onSale)
+  if (action.checkout) {
+    return (
+      <PlanBuyButton
+        plan={plan}
+        label={action.label}
+        className={onPhoto ? WHITE_BUTTON : HOME_OUTLINE_BUTTON}
+      />
+    )
+  }
   if (!action.href) {
     return (
       <span
@@ -91,9 +107,15 @@ interface HomePlanCardProps {
   plan: PlanConfig
   /** List every feature, as the pricing page does, instead of the first few. */
   showAllFeatures?: boolean
+  /** The plan can be bought now, in the currency its price is shown in. */
+  onSale?: boolean
 }
 
-export function HomePlanCard({ plan, showAllFeatures = false }: HomePlanCardProps): JSX.Element {
+export function HomePlanCard({
+  plan,
+  showAllFeatures = false,
+  onSale = false,
+}: HomePlanCardProps): JSX.Element {
   const photo = photoFor(plan)
   const tone = photo ? TONE.featured : TONE.plain
   return (
@@ -136,7 +158,7 @@ export function HomePlanCard({ plan, showAllFeatures = false }: HomePlanCardProp
         ))}
       </ul>
       <div className="mt-6">
-        <PlanButton plan={plan} onPhoto={photo !== null} />
+        <PlanButton plan={plan} onPhoto={photo !== null} onSale={onSale} />
       </div>
     </li>
   )

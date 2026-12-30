@@ -48,13 +48,13 @@ describe('plansFor', () => {
   it('prices the ladder in pounds for the UK and dollars everywhere else', () => {
     const labels = (region: 'GB' | 'GLOBAL'): string[] =>
       plansFor(region, 'brand').map(plan => planPriceLabel(plan))
-    expect(labels('GB')).toEqual(['Free', '£23', '£92', '£2,320'])
-    expect(labels('GLOBAL')).toEqual(['Free', '$29', '$115', '$2,900'])
+    expect(labels('GB')).toEqual(['Free', '£23', '£92', '£232'])
+    expect(labels('GLOBAL')).toEqual(['Free', '$29', '$115', '$290'])
   })
 
   it('keeps the struck-through prices for Plus and Max', () => {
     const struck = plansFor('GLOBAL', 'brand').map(plan => planListPriceLabel(plan))
-    expect(struck).toEqual([null, null, '$145', '$5,800'])
+    expect(struck).toEqual([null, null, '$145', '$580'])
   })
 
   it('prices the agency plans per country and leaves Custom without a price', () => {
@@ -72,10 +72,11 @@ describe('entryPlanFor', () => {
 })
 
 describe('regional plans', () => {
-  it('keep the free plan on its sign-up link and every paid plan off sale', () => {
+  it('send the free plan to sign up and every paid plan to checkout once it is on sale', () => {
     for (const plan of REGIONAL_PLANS) {
       const paid = plan.price !== null && plan.price > 0
-      expect(planAction(plan).href === undefined).toBe(paid)
+      expect(planAction(plan, paid).checkout === true).toBe(paid)
+      if (!paid) expect(planAction(plan).href).toBeDefined()
     }
   })
 

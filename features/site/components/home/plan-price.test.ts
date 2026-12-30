@@ -49,13 +49,38 @@ describe('planAction', () => {
     })
   })
 
-  it('gives a plan that is not sold yet no link', () => {
-    expect(planAction({ cta: 'signup', comingSoon: true })).toEqual({ label: 'Coming soon' })
+  it('sends a paid plan with no checkout available to sign up, never to a dead button', () => {
+    expect(planAction({ cta: 'signup', label: 'Plus' }, false)).toEqual({
+      label: 'Get started',
+      href: '/sign-up',
+    })
+  })
+
+  it('starts a checkout, not a link, for a plan that is on sale', () => {
+    const plan = { cta: 'signup', label: 'Plus' } as const
+    expect(planAction(plan, true)).toEqual({ label: 'Get Plus', checkout: true })
+  })
+
+  it('still sends a free plan to sign up when nothing is on sale', () => {
+    expect(planAction({ cta: 'signup', label: 'Free' }, false)).toEqual({
+      label: 'Get started',
+      href: '/sign-up',
+    })
   })
 })
 
 describe('the plans on the pricing page', () => {
   const all = [...PLANS, ...AGENCY_PLANS]
+
+  it('prices the India ladder at 2,500, 10,000 and 25,000 a month', () => {
+    expect(PLANS.map(plan => planPriceLabel(plan))).toEqual([
+      'Free',
+      '₹2,500',
+      '₹10,000',
+      '₹25,000',
+    ])
+    expect(planListPriceLabel(PLANS[3])).toBe('₹50,000')
+  })
 
   it('has a readable price and a button for every plan', () => {
     for (const plan of all) {
@@ -64,16 +89,11 @@ describe('the plans on the pricing page', () => {
     }
   })
 
-  it('never links a plan that is not sold yet', () => {
-    for (const plan of all.filter(p => p.comingSoon)) {
-      expect(planAction(plan).href).toBeUndefined()
-    }
-  })
-
-  it('has no buy link on a paid plan until it is wired to a payment product', () => {
-    const paid = all.filter(p => p.price !== null && p.price > 0)
-    for (const plan of paid) {
-      expect(plan.comingSoon).toBe(true)
+  it('never shows a plan as coming soon: every button leads somewhere', () => {
+    for (const plan of all) {
+      const action = planAction(plan)
+      expect(action.label).not.toMatch(/coming soon/i)
+      expect(action.href).toBeDefined()
     }
   })
 

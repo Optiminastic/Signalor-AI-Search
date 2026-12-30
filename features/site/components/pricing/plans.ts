@@ -2,8 +2,9 @@ import { Rocket, Zap } from '@/features/site/components/icons'
 
 /*
  * The India plans shown on /pricing, shared with the home page teaser so prices can never drift.
- * Prices are monthly, in Indian rupees. Other countries see `regional-plans.ts`. The paid plans are marked `comingSoon` until each one
- * is wired to a payment product, so none of them has a buy button yet.
+ * Prices are monthly, in Indian rupees. Other countries see `regional-plans.ts`. A paid plan gets a
+ * buy button when the backend lists a payment product for it in the visitor's currency
+ * (`plan-sale.ts`).
  *
  * The in-app Plans card (Settings > Billing) reads the same plans from the backend catalogue,
  * `apps/accounts/plan_catalogue.py`. Change a number in both places.
@@ -30,8 +31,6 @@ export interface PlanConfig {
   icon: typeof Zap
   popular?: boolean
   features: string[]
-  /** Not sold yet: renders a disabled "Coming soon" control instead of a link. */
-  comingSoon?: boolean
   cta: PlanCta
   ctaLabel?: string
 }
@@ -61,7 +60,6 @@ export const PLANS: PlanConfig[] = [
     description: 'See where AI engines name you and what to fix first.',
     icon: Zap,
     cta: 'signup',
-    comingSoon: true,
     features: [
       '5 pages analysed',
       '10 prompts to rank and track',
@@ -81,7 +79,6 @@ export const PLANS: PlanConfig[] = [
     icon: Zap,
     popular: true,
     cta: 'signup',
-    comingSoon: true,
     features: [
       '25 pages analysed',
       '20 prompts to rank and track',
@@ -92,14 +89,13 @@ export const PLANS: PlanConfig[] = [
   {
     id: 'max',
     label: 'Max',
-    price: 250_000,
+    price: 25_000,
     currency: 'INR',
-    listPrice: 500_000,
+    listPrice: 50_000,
     period: MONTH,
     description: 'Your whole site, tracked every day.',
     icon: Rocket,
     cta: 'signup',
-    comingSoon: true,
     features: [
       'Up to 1,000 pages analysed',
       '50 prompts to rank and track',
@@ -122,7 +118,6 @@ export const AGENCY_PLANS: PlanConfig[] = [
     description: 'For a small agency running a few client brands.',
     icon: Zap,
     cta: 'signup',
-    comingSoon: true,
     features: ['3 client brands', 'Client switcher', 'Work email required'],
   },
   {
@@ -136,7 +131,6 @@ export const AGENCY_PLANS: PlanConfig[] = [
     icon: Zap,
     popular: true,
     cta: 'signup',
-    comingSoon: true,
     features: ['5 client brands', 'Client switcher', 'Work email required'],
   },
   {

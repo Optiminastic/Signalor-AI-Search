@@ -18,7 +18,7 @@ function formatMoney(amount: number, currency: PlanCurrency): string {
 
 type Priced = Pick<PlanConfig, 'price' | 'currency'>
 
-/** "Free", "Custom", or the monthly price in the plan's currency, e.g. "₹2,50,000" or "£79.99". */
+/** "Free", "Custom", or the monthly price in the plan's currency, e.g. "₹25,000" or "£79.99". */
 export function planPriceLabel(plan: Priced): string {
   if (plan.price === null) return 'Custom'
   return plan.price === 0 ? 'Free' : formatMoney(plan.price, plan.currency)
@@ -32,13 +32,21 @@ export function planListPriceLabel(plan: Priced & Pick<PlanConfig, 'listPrice'>)
 
 export interface PlanAction {
   label: string
-  /** Absent for plans that aren't sold yet. */
+  /** Absent only for a plan bought through checkout. */
   href?: string
+  /** The button starts a checkout instead of following a link. */
+  checkout?: boolean
 }
 
-/** The button a plan card shows. A plan that is not sold yet has a label and no link. */
-export function planAction(plan: Pick<PlanConfig, 'cta' | 'ctaLabel' | 'comingSoon'>): PlanAction {
-  if (plan.comingSoon) return { label: 'Coming soon' }
+/**
+ * The button a plan card shows. A plan on sale starts a checkout. Any other button leads
+ * somewhere: free and paid plans to sign up, a custom plan to sales.
+ */
+export function planAction(
+  plan: Pick<PlanConfig, 'cta' | 'ctaLabel'> & { label?: string },
+  onSale = false,
+): PlanAction {
+  if (onSale) return { label: `Get ${plan.label ?? 'this plan'}`, checkout: true }
   if (plan.cta === 'contact')
     return { label: plan.ctaLabel ?? 'Contact sales', href: CONTACT_SALES_PATH }
   return { label: plan.ctaLabel ?? 'Get started', href: SIGN_UP_PATH }

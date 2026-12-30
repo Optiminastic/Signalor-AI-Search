@@ -11,6 +11,7 @@ import {
 } from '@/lib/api/organizations'
 import { getSubscriptionStatus } from '@/lib/api/payments'
 import { authClient, signIn } from '@/lib/auth-client'
+import { getAuthToken } from '@/lib/auth-token'
 import { env } from '@/lib/env'
 import type { AccountType } from '@/stores/useOnboardingStore'
 
@@ -30,6 +31,20 @@ export interface OnboardingResult {
   orgId?: number
   /** Set when the brand was analysed in the last 24 hours: when the next run is allowed (ISO). */
   retryAt?: string
+  /** The backend refused the run because the account has no active plan. */
+  needsPlan?: boolean
+}
+
+/**
+ * The backend refuses a run without an active plan in two ways: 401 with the onboarding
+ * token's `reason` (only subscribers may start one without a token), or 403 naming the
+ * subscription. A plan's own limits are also 403, but carry a `code`.
+ */
+export function isPlanRefusal(error: unknown): boolean {
+  if (!(error instanceof ApiError)) return false
+  const data = (error.data ?? {}) as { reason?: unknown; code?: unknown }
+  if (error.status === 401) return typeof data.reason === 'string'
+  return error.status === 403 && !data.code && /subscription/i.test(error.message)
 }
 
 /** The backend's "analysed in the last 24 hours" refusal carries when the next run is allowed. */
@@ -239,10 +254,22 @@ export async function saveKeywords(orgId: number, keywords: string[]): Promise<b
   }
 }
 
+/** The status call, tried again with a new login token when the cached one is refused. */
+async function subscriptionStatus(email: string): ReturnType<typeof getSubscriptionStatus> {
+  try {
+    return await getSubscriptionStatus(email)
+  } catch (error) {
+    if (!(error instanceof ApiError) || error.status !== 401) throw error
+    await getAuthToken({ fresh: true })
+    return getSubscriptionStatus(email)
+  }
+}
+
 export interface SubscriptionGate {
   /** Can start an analysis now: subscribed, or the free months are about to be given. */
   active: boolean
-  accountType: AccountType
+  /** Missing when the check failed. */
+  accountType?: AccountType
   /** Days of free access the first analysis unlocks, 0 when none. */
   freeDays: number
 }
@@ -260,8 +287,10 @@ export async function subscriptionGate(email: string): Promise<SubscriptionGate>
     await delay(STUB_DELAY_MS)
     return { active: true, accountType: 'individual', freeDays: 0 }
   }
+  // Nobody to look up: the plans page asks them to sign in.
+  if (!email) return { active: false, freeDays: 0 }
   try {
-    const status = await getSubscriptionStatus(email)
+    const status = await subscriptionStatus(email)
     const freeDays = status.free_grant_days ?? 0
     return {
       active: status.is_active || freeDays > 0,
@@ -269,7 +298,8 @@ export async function subscriptionGate(email: string): Promise<SubscriptionGate>
       freeDays,
     }
   } catch {
-    return { active: true, accountType: 'individual', freeDays: 0 }
+    // The launch itself decides: see `needsPlan` in launchAnalysis.
+    return { active: true, freeDays: 0 }
   }
 }
 
@@ -302,6 +332,9 @@ export async function launchAnalysis(input: {
     if (error instanceof ApiError && error.status === 409) return { ok: true }
     const retryAt = cooldownRetryAt(error)
     if (retryAt) return { ok: false, retryAt }
+    if (isPlanRefusal(error)) {
+      return { ok: false, needsPlan: true, error: 'Pick a plan to run this analysis.' }
+    }
     return { ok: false, error: errMessage(error, 'Failed to start analysis. Please try again.') }
   }
 }
