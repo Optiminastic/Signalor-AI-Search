@@ -201,12 +201,13 @@ function seoPrice(plan: PlanConfig): string {
 function PricingSeoContent(): JSX.Element {
   return (
     <div className="sr-only">
-      <h1>SignalorAI pricing: plans for AI search and GEO visibility</h1>
+      <h1>signalor.ai pricing: plans for AI search and GEO visibility</h1>
       <p>
-        Compare SignalorAI plans and pick the tier that matches your brand. Every plan shows whether
-        AI engines like ChatGPT, Gemini, Perplexity, and Claude recommend your brand, ignore it, or
-        recommend your competitors. Start free on one page, then move up to Basic, Plus, or Max as
-        you track more pages and prompts. Agencies choose a plan by the number of client brands.
+        Compare signalor.ai plans and pick the tier that matches your brand. Every plan shows
+        whether AI engines like ChatGPT, Gemini, Perplexity, and Claude recommend your brand, ignore
+        it, or recommend your competitors. Start free on one page, then move up to Basic, Plus, or
+        Max as you track more pages and prompts. Agencies choose a plan by the number of client
+        brands.
       </p>
       {[...PLANS, ...AGENCY_PLANS, ...REGIONAL_PLANS].map(plan => (
         <section key={`${plan.id}-${plan.currency}`}>

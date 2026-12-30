@@ -221,7 +221,7 @@ export default function PrivacyPolicyPage(): React.JSX.Element {
         updated="May 8, 2026"
         intro={
           <p>
-            This Privacy Policy explains how SignalorAI GEO (&ldquo;SignalorAI&rdquo;,
+            This Privacy Policy explains how signalor.ai GEO (&ldquo;signalor.ai&rdquo;,
             &ldquo;we&rdquo;, &ldquo;us&rdquo;) collects, uses, and safeguards information when you
             use our website and services (the &ldquo;Service&rdquo;). By using the Service, you
             agree to the practices described below.
@@ -241,7 +241,7 @@ export default function PrivacyPolicyPage(): React.JSX.Element {
           {
             href: '/terms',
             title: 'Terms of service',
-            description: 'The rules for using SignalorAI.',
+            description: 'The rules for using signalor.ai.',
           },
           {
             href: '/contact',

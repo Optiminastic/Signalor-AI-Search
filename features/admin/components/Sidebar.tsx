@@ -29,14 +29,14 @@ import { SignalorMark } from './SignalorMark'
 
 const ICON = { size: 16, strokeWidth: 1.6 } as const
 
-/** The SignalorAI identity, drawn exactly as the customer dashboard's sidebar draws it. */
+/** The signalor.ai identity, drawn exactly as the customer dashboard's sidebar draws it. */
 export function BrandLogo({ sub }: { sub?: string }): ReactNode {
   return (
     <div className="flex items-center gap-2 px-2">
       <SignalorMark className="h-[26px] w-[26px] shrink-0 text-[var(--brand-mark)]" />
       <div className="leading-tight">
         <div className="font-brand text-ink text-[15px] font-semibold tracking-tight">
-          SignalorAI
+          signalor.ai
         </div>
         {sub ? <div className="text-ink-3 text-[12px]">{sub}</div> : null}
       </div>

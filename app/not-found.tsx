@@ -5,7 +5,7 @@ import styles from './not-found.module.css'
 export default function NotFound(): JSX.Element {
   return (
     <main className={styles.page}>
-      <span className={styles.brand}>SignalorAI</span>
+      <span className={styles.brand}>signalor.ai</span>
       <div>
         <p className={styles.code}>404</p>
         <h1 className={styles.title}>Page not found</h1>

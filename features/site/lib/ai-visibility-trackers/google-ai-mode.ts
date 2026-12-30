@@ -24,7 +24,7 @@ export const GOOGLE_AI_MODE: TrackerEngine = {
     primary: { label: 'Check if Google can reach you', href: '/tools/ai-crawler-checker' },
     secondary: { label: 'Validate your schema', href: '/tools/schema-validator' },
   },
-  notice: 'AI Mode tracking is coming to SignalorAI. Start with what you can fix today.',
+  notice: 'AI Mode tracking is coming to signalor.ai. Start with what you can fix today.',
   example: {
     label: 'Preview: what AI Mode tracking will show',
     prompt: 'Which CRM should a 10-person sales team choose?',
@@ -158,9 +158,9 @@ export const GOOGLE_AI_MODE: TrackerEngine = {
         'No ranking position guarantees a place. Your page needs to be indexed, eligible to show, and to answer the question clearly.',
     },
     {
-      question: 'Does SignalorAI track AI Mode today?',
+      question: 'Does signalor.ai track AI Mode today?',
       answer:
-        'Not yet. SignalorAI tracks ChatGPT, Perplexity, Gemini and Claude answers, and mentions in Google AI Overviews. AI Mode tracking is on the way.',
+        'Not yet. signalor.ai tracks ChatGPT, Perplexity, Gemini and Claude answers, and mentions in Google AI Overviews. AI Mode tracking is on the way.',
     },
     {
       question: 'What should I track in AI Mode?',

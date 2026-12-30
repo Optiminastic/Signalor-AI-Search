@@ -1,7 +1,7 @@
 /**
  * Copy for the six /ai-visibility-tracker/[engine] pages.
  *
- * `status: 'soon'` marks an engine SignalorAI does not track yet (Google AI Mode):
+ * `status: 'soon'` marks an engine signalor.ai does not track yet (Google AI Mode):
  * its page explains the surface and sends visitors to the free tools that check
  * what it depends on, without claiming we read its answers.
  * Example cards use reserved `.example` domains so no real site is implied.

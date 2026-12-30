@@ -4,18 +4,18 @@ import { JsonLd } from '@/features/site/components/seo/json-ld'
 import { breadcrumbJsonLd, buildMetadata } from '@/features/site/lib/seo'
 
 export const metadata: Metadata = buildMetadata({
-  title: 'About SignalorAI',
+  title: 'About signalor.ai',
   description:
-    "SignalorAI helps brands understand and improve how they appear in AI-driven search. Learn what we build, who it's for, and the team behind the GEO + AEO platform.",
+    "signalor.ai helps brands understand and improve how they appear in AI-driven search. Learn what we build, who it's for, and the team behind the GEO + AEO platform.",
   path: '/about-us',
 })
 
 const aboutJsonLd = {
   '@context': 'https://schema.org',
   '@type': 'AboutPage',
-  name: 'About SignalorAI',
+  name: 'About signalor.ai',
   description:
-    'SignalorAI helps brands understand and improve how they appear in AI-driven search.',
+    'signalor.ai helps brands understand and improve how they appear in AI-driven search.',
   mainEntity: { '@id': 'https://signalor.ai#organization' },
 }
 

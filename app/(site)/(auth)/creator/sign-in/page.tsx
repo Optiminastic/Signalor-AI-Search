@@ -5,8 +5,8 @@ import { MarketingShell } from '@/features/landing/components/MarketingShell'
 import { CreatorAuthCard } from '@/features/site/components/creator/creator-auth-card'
 
 export const metadata = {
-  title: 'Sign in — SignalorAI Creators',
-  description: 'Sign in to your SignalorAI creators-program account.',
+  title: 'Sign in — signalor.ai Creators',
+  description: 'Sign in to your signalor.ai creators-program account.',
   robots: { index: false, follow: false },
 }
 

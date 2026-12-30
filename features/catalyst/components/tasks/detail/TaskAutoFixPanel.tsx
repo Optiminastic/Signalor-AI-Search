@@ -24,7 +24,7 @@ function AutoFixExplainer({ fix }: { fix: TaskAutoFix }): JSX.Element {
   return (
     <div>
       <p className="text-[12.5px] leading-relaxed text-[var(--cat-ink-2)]">
-        SignalorAI can resolve this for you:
+        signalor.ai can resolve this for you:
       </p>
       <ul className="mt-2.5 flex flex-col gap-2">
         {STEPS.map(step => (
@@ -88,7 +88,7 @@ function AutoFixIntegrationIssue({
             GitHub connection needs attention
           </p>
           <p className="mt-1 text-[12px] leading-relaxed text-[var(--cat-ink-2)]">
-            SignalorAI couldn&apos;t authenticate with your repository, so it can&apos;t open a fix
+            signalor.ai couldn&apos;t authenticate with your repository, so it can&apos;t open a fix
             pull request. The GitHub App was likely uninstalled or lost access to this repo.
           </p>
         </div>

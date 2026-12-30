@@ -17,7 +17,7 @@ describe('landingRouteForHost', () => {
 
   it('ignores the port and the letter case', () => {
     expect(landingRouteForHost('try.localhost:3002')).toBe('/try')
-    expect(landingRouteForHost('USE.Signalor.AI')).toBe('/use')
+    expect(landingRouteForHost('USE.signalor.ai')).toBe('/use')
   })
 
   it('returns null for the main site, unknown hosts and a missing header', () => {

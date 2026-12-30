@@ -140,7 +140,7 @@ function CentralHub(): JSX.Element {
         <span className="bg-primary animate-hub-pulse absolute inset-0 rounded-lg opacity-20" />
         <img
           src="/icon%20copy.svg"
-          alt="SignalorAI"
+          alt="signalor.ai"
           className="relative h-10 w-10 md:h-12 md:w-12"
         />
       </div>

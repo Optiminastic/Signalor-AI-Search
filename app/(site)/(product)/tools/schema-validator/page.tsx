@@ -10,8 +10,8 @@ export default function SchemaValidatorToolPage() {
   return (
     <MarketingShell backdrop>
       <p className="sr-only">
-        The SignalorAI Schema Validator is a free JSON-LD and Schema.org coverage checker that scans
-        any public URL for structured data completeness. It detects 18 schema types including
+        The signalor.ai Schema Validator is a free JSON-LD and Schema.org coverage checker that
+        scans any public URL for structured data completeness. It detects 18 schema types including
         Organization, Product, Article, FAQPage, HowTo, BreadcrumbList, Event, Review,
         AggregateRating, LocalBusiness, SoftwareApplication, and more. The validator flags missing
         required fields by property name, identifies partial definitions that confuse language model

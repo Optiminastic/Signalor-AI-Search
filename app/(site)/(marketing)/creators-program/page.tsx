@@ -13,12 +13,12 @@ import { Stagger, StaggerItem } from '@/features/site/components/motion/stagger'
 import { RiseIn } from '@/features/site/components/motion/rise-in'
 
 export const metadata: Metadata = buildMetadata({
-  title: 'SignalorAI Creators Program | Earn 20% on Every Referral',
+  title: 'signalor.ai Creators Program | Earn 20% on Every Referral',
   description:
-    'Share SignalorAI with your audience and earn 20% commission on every first-time GEO subscription. Auto-approved links, 30-day refund window, transparent payouts.',
+    'Share signalor.ai with your audience and earn 20% commission on every first-time GEO subscription. Auto-approved links, 30-day refund window, transparent payouts.',
   path: '/creators-program',
   keywords: [
-    'SignalorAI creators program',
+    'signalor.ai creators program',
     'GEO affiliate program',
     'AI SEO referral',
     'creator partnerships',
@@ -108,7 +108,7 @@ const PROGRAM_FAQ = [
   },
   {
     q: 'What does my audience get?',
-    a: 'A 10% discount applied automatically at checkout on SignalorAI subscriptions. The discount stacks with annual billing.',
+    a: 'A 10% discount applied automatically at checkout on signalor.ai subscriptions. The discount stacks with annual billing.',
   },
   {
     q: 'Can I edit my profile later?',
@@ -156,7 +156,7 @@ export default function CreatorsProgramPage() {
               saves <span className="text-primary-ink">10%</span>.
             </h1>
             <p className="site-hero-enter-late text-muted-foreground mx-auto mt-4 max-w-xl text-sm leading-relaxed">
-              Get a creator link in 30 seconds. Visitors land on SignalorAI with 10% off; you earn
+              Get a creator link in 30 seconds. Visitors land on signalor.ai with 10% off; you earn
               20% on every first paid subscription. No quotas, no waiting list, no kickoff call.
             </p>
             <div className="mt-7 flex flex-wrap items-center justify-center gap-3">
@@ -222,7 +222,7 @@ export default function CreatorsProgramPage() {
         <section className="px-6 py-16 lg:px-12">
           <RiseIn className="mx-auto max-w-3xl rounded-2xl border border-black/8 bg-white px-6 py-10 text-center sm:px-10">
             <h2 className="text-foreground text-2xl font-semibold tracking-tight sm:text-3xl">
-              Ready to share SignalorAI?
+              Ready to share signalor.ai?
             </h2>
             <p className="text-muted-foreground mt-2 text-sm">
               Apply now and get your creator link in 30 seconds.
