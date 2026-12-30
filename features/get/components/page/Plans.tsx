@@ -8,7 +8,7 @@ export function Plans(): JSX.Element {
       <FrameHeading
         id="get-pricing-heading"
         title="Start free, grow when you are ready"
-        text="Start free today. The paid plans open soon."
+        text="Try it free on one page, or pick a monthly plan."
         className="border-b-0 pb-8 sm:pb-8"
       />
       <PlanPicker />
