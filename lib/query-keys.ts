@@ -22,6 +22,7 @@ export const queryKeys = {
     competitors: (slug: string) => ['catalyst', 'competitors', slug] as const,
     brandProfile: (orgSlug: string) => ['catalyst', 'brand-profile', orgSlug] as const,
     credits: (email: string) => ['catalyst', 'credits', email] as const,
+    planCatalogue: (email: string) => ['catalyst', 'plan-catalogue', email] as const,
     prompts: (slug: string) => ['catalyst', 'prompts', slug] as const,
     entityResolution: (slug: string | undefined) =>
       ['catalyst', 'entity-resolution', slug] as const,
