@@ -1,37 +1,51 @@
-import Link from 'next/link'
+'use client'
 
 import { SignalorMark } from '@/components/SignalorMark'
+import { ThemeSwitch } from '@/features/catalyst/components/ThemeSwitch'
+import { LandingNavMenu } from '@/features/landing/components/LandingNavMenu'
+import { AdLink } from '@/features/site/components/analytics/ad-link'
+import { useHomeTheme } from '@/features/site/components/home/home-theme'
+import { cn } from '@/lib/utils'
 
-import { GET_NAV_LINKS, GET_SIGN_UP_HREF } from '../constants'
+import { GET_CONTROL_SIZE, GET_PRIMARY_BUTTON } from '../button-styles'
+import { GET_SIGN_UP_HREF } from '../constants'
+import { useScrolled } from '../hooks/useScrolled'
 
-import { GetButton } from './GetButton'
+import { ButtonBeam } from './ButtonBeam'
 
-const NAV_LINK_CLASS =
-  'rounded-md px-2 py-1 text-[13px] text-foreground/80 transition-colors hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground'
-
+/** The page's menu: as wide as the frame at the top, a floating bar after scrolling. */
 export function GetNav(): JSX.Element {
+  const scrolled = useScrolled()
+  const { dark, toggle } = useHomeTheme()
   return (
-    <header className="flex h-16 shrink-0 items-center justify-between px-5 sm:px-8">
-      <Link
-        href="/get"
-        aria-label="signalor.ai home"
-        className="text-foreground flex items-center gap-2"
+    <header className="fixed inset-x-0 top-0 z-40 px-3 pt-3 sm:px-6">
+      <div
+        className={cn(
+          'mx-auto flex h-14 items-center justify-between rounded-2xl border px-4 transition-[max-width,background-color,border-color] duration-300 motion-reduce:transition-none',
+          scrolled
+            ? 'border-border bg-card/90 max-w-[920px] shadow-sm backdrop-blur-md'
+            : 'max-w-[1240px] border-transparent sm:px-8',
+        )}
       >
-        <SignalorMark className="text-primary-ink h-[26px] w-[26px]" />
-        <span className="text-[17px] font-medium tracking-tight">signalor.ai</span>
-      </Link>
-
-      <nav aria-label="Primary" className="hidden items-center gap-7 md:flex">
-        {GET_NAV_LINKS.map(link => (
-          <Link key={link.href} href={link.href} className={NAV_LINK_CLASS}>
-            {link.label}
-          </Link>
-        ))}
-      </nav>
-
-      <GetButton href={GET_SIGN_UP_HREF} variant="soft">
-        Get started
-      </GetButton>
+        <a href="#top" aria-label="Signalor.ai, back to top" className="flex items-center gap-2">
+          <SignalorMark className="text-primary-ink size-6" />
+          <span className="text-foreground text-[17px] font-semibold tracking-tight">
+            Signalor.ai
+          </span>
+        </a>
+        {/* The main site's menu. It needs a wide bar, so smaller screens leave it out. */}
+        <nav aria-label="Main" className="hidden lg:block">
+          <LandingNavMenu />
+        </nav>
+        <div className="flex items-center gap-2.5">
+          <ThemeSwitch dark={dark} toggle={toggle} />
+          <ButtonBeam>
+            <AdLink href={GET_SIGN_UP_HREF} className={cn(GET_PRIMARY_BUTTON, GET_CONTROL_SIZE)}>
+              Get started
+            </AdLink>
+          </ButtonBeam>
+        </div>
+      </div>
     </header>
   )
 }
