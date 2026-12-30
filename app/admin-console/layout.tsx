@@ -14,7 +14,7 @@ const display = Space_Grotesk({
   variable: '--font-grotesk',
   display: 'swap',
 })
-// The signalor.ai wordmark is set in Mona Sans, as in the customer dashboard.
+// The Signalor.ai wordmark is set in Mona Sans, as in the customer dashboard.
 const mona = localFont({
   src: '../fonts/MonaSans.woff2',
   variable: '--font-mona',
@@ -23,7 +23,7 @@ const mona = localFont({
 })
 
 export const metadata: Metadata = {
-  title: { default: 'signalor.ai Admin Console', template: '%s · signalor.ai Admin' },
+  title: { default: 'Signalor.ai Admin Console', template: '%s · Signalor.ai Admin' },
   robots: { index: false, follow: false },
 }
 

@@ -15,7 +15,7 @@ import { breadcrumbJsonLd, buildMetadata, faqJsonLd, SITE_URL } from '@/features
 export const metadata: Metadata = buildMetadata({
   title: 'AI Prompt Monitoring | Track Brand Mentions in ChatGPT & Gemini',
   description:
-    'Monitor the AI prompts buyers ask ChatGPT, Claude, Gemini, and Perplexity about your category. signalor.ai tracks every citation, paraphrase, and omission, then ties it to your GEO score and prioritized fixes.',
+    'Monitor the AI prompts buyers ask ChatGPT, Claude, Gemini, and Perplexity about your category. Signalor.ai tracks every citation, paraphrase, and omission, then ties it to your GEO score and prioritized fixes.',
   path: '/prompt-tracking',
   keywords: [
     'AI prompt monitoring',
@@ -42,7 +42,7 @@ const promptTrackingWebPageJsonLd = {
   '@id': `${SITE_URL}/prompt-tracking`,
   name: 'AI Prompt Monitoring: Track Brand Mentions in ChatGPT & Gemini',
   description:
-    'Monitor the AI prompts buyers ask ChatGPT, Claude, Gemini, and Perplexity, then tie every citation, paraphrase, and omission to your signalor.ai GEO score and prioritized fixes.',
+    'Monitor the AI prompts buyers ask ChatGPT, Claude, Gemini, and Perplexity, then tie every citation, paraphrase, and omission to your Signalor.ai GEO score and prioritized fixes.',
   url: `${SITE_URL}/prompt-tracking`,
   breadcrumb: {
     '@type': 'BreadcrumbList',
@@ -58,7 +58,7 @@ const promptTrackingWebPageJsonLd = {
   },
   mainEntity: {
     '@type': 'SoftwareApplication',
-    name: 'signalor.ai Prompt Monitoring',
+    name: 'Signalor.ai Prompt Monitoring',
     applicationCategory: 'BusinessApplication',
     operatingSystem: 'Web',
     offers: {
@@ -73,7 +73,7 @@ const promptTrackingWebPageJsonLd = {
       'Per-surface citation, paraphrase, and omission tracking',
       'Drift alerts when AI answers change after a launch',
       'Competitor share-of-voice benchmarking',
-      'Prompt-level deltas linked to the signalor.ai GEO fix queue',
+      'Prompt-level deltas linked to the Signalor.ai GEO fix queue',
     ],
   },
 }
@@ -82,16 +82,16 @@ export default function PromptTrackingPage() {
   return (
     <MarketingShell backdrop>
       <p className="sr-only">
-        signalor.ai Prompt Tracking lets marketing teams, SEO strategists, and brand managers
+        Signalor.ai Prompt Tracking lets marketing teams, SEO strategists, and brand managers
         monitor which user prompts trigger AI citations of their brand across ChatGPT, Claude,
         Gemini, Perplexity, and Google AI Overviews. You define branded queries, category questions,
-        head-to-head comparisons, and buying-intent prompts, and signalor.ai runs live probes on a
+        head-to-head comparisons, and buying-intent prompts, and Signalor.ai runs live probes on a
         configurable schedule, recording every AI-generated response, paraphrase, direct citation,
         and omission. The prompt library organizes tracked queries by topic, campaign, or funnel
         stage so teams can spot which content gaps cost AI visibility before competitors exploit
         them. AI surfaces reporting gives a per-engine breakdown: which prompts rank on ChatGPT but
         not Gemini, where Perplexity cites a rival instead, and how mention tone shifts over time.
-        Prompt Tracking integrates with signalor.ai GEO scoring so every drop in citation rate maps
+        Prompt Tracking integrates with Signalor.ai GEO scoring so every drop in citation rate maps
         to a schema, content, or trust signal that can be actioned. It is the core generative engine
         optimization (GEO) and answer engine optimization (AEO) monitoring layer for brands
         competing in AI search.

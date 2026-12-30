@@ -22,12 +22,12 @@ export default function ShopifyIntegrationPage() {
   return (
     <MarketingShell>
       <p className="sr-only">
-        The signalor.ai Shopify integration pulls your live product catalog into GEO scoring so AI
-        engines can accurately cite your inventory. Once connected, signalor.ai reads product
+        The Signalor.ai Shopify integration pulls your live product catalog into GEO scoring so AI
+        engines can accurately cite your inventory. Once connected, Signalor.ai reads product
         titles, descriptions, prices, and existing schema markup, then surfaces prioritized
         recommendations for improving how ChatGPT, Claude, Gemini, and Perplexity describe and link
         to your store. The integration uses a read-only sync and does not modify your storefront.
-        You can disconnect at any time from your signalor.ai workspace settings.
+        You can disconnect at any time from your Signalor.ai workspace settings.
       </p>
       <JsonLd
         id="ld-shopify-breadcrumb"

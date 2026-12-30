@@ -52,15 +52,15 @@ function inviteHtml(invitedBy: string, roleLine: string): string {
     <table role="presentation" cellpadding="0" cellspacing="0" border="0" align="center" width="560"
       style="max-width:560px;width:100%;background:#ffffff;border:1px solid #e0e0e0;border-radius:8px;">
       <tr><td style="padding:32px 36px;">
-        <h1 style="margin:0;font-size:20px;line-height:1.3;color:#111;">You now have access to signalor.ai</h1>
+        <h1 style="margin:0;font-size:20px;line-height:1.3;color:#111;">You now have access to Signalor.ai</h1>
         <p style="margin:14px 0 0;font-size:15px;line-height:1.6;color:#444;">
-          <strong>${invitedBy}</strong> added you to their signalor.ai team.
+          <strong>${invitedBy}</strong> added you to their Signalor.ai team.
         </p>
         <p style="margin:10px 0 0;font-size:15px;line-height:1.6;color:#444;">${roleLine}</p>
         <p style="margin:24px 0 0;">
           <a href="${dashboardUrl}"
              style="display:inline-block;background:#e04a3d;color:#ffffff;text-decoration:none;
-                    font-size:15px;font-weight:600;padding:12px 24px;border-radius:6px;">Open signalor.ai</a>
+                    font-size:15px;font-weight:600;padding:12px 24px;border-radius:6px;">Open Signalor.ai</a>
         </p>
         <p style="margin:22px 0 0;font-size:13px;line-height:1.6;color:#777;">
           Sign in with this email address and their brands appear in your brand switcher.
@@ -87,9 +87,9 @@ export async function sendWelcomeEmail(to: string, html: string): Promise<boolea
   }
   try {
     await resend.emails.send({
-      from: `signalor.ai <${from}>`,
+      from: `Signalor.ai <${from}>`,
       to,
-      subject: 'Welcome to signalor.ai, your AI visibility report is ready',
+      subject: 'Welcome to Signalor.ai, your AI visibility report is ready',
       html,
     })
     return true
@@ -125,10 +125,10 @@ export async function sendTeamInviteEmail(
 
   try {
     await resend.emails.send({
-      from: `signalor.ai <${from}>`,
+      from: `Signalor.ai <${from}>`,
       to,
-      subject: `${invitedBy} added you to their signalor.ai team`,
-      text: `${invitedBy} added you to their signalor.ai team.\n\n${roleLine}\n\nSign in with this email address to get in:\n${SITE_URL}/dashboard\n\n— The signalor.ai Team`,
+      subject: `${invitedBy} added you to their Signalor.ai team`,
+      text: `${invitedBy} added you to their Signalor.ai team.\n\n${roleLine}\n\nSign in with this email address to get in:\n${SITE_URL}/dashboard\n\n— The Signalor.ai Team`,
       html: inviteHtml(invitedBy, roleLine),
     })
     return true

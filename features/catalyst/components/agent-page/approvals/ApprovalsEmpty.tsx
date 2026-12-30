@@ -17,7 +17,7 @@ export function ApprovalsEmpty(): JSX.Element {
         You&apos;re all caught up
       </h3>
       <p className="mt-1 max-w-[380px] text-[13px] leading-snug text-[var(--cat-ink-2)]">
-        When signalor.ai prepares content or outreach for your review, it will appear here.
+        When Signalor.ai prepares content or outreach for your review, it will appear here.
       </p>
       <ol className="mt-6 grid w-full max-w-[460px] grid-cols-3 gap-2">
         {STEPS.map(({ icon: Icon, title, detail }, index) => (

@@ -13,7 +13,7 @@ import {
 export const metadata: Metadata = buildMetadata({
   title: 'Blog, GEO playbooks, AI visibility research',
   description:
-    'Playbooks, research, and guides on GEO, AI search visibility, citation attribution, llms.txt, and the schemas that move the needle, written by operators shipping signalor.ai every day.',
+    'Playbooks, research, and guides on GEO, AI search visibility, citation attribution, llms.txt, and the schemas that move the needle, written by operators shipping Signalor.ai every day.',
   path: '/blog',
 })
 

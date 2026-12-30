@@ -4,7 +4,7 @@ import { MarketingContent } from '@/features/landing/components/MarketingContent
 
 export const metadata: Metadata = {
   title: 'Docs',
-  description: 'How the signalor.ai platform works — scoring, integrations, and the API.',
+  description: 'How the Signalor.ai platform works — scoring, integrations, and the API.',
 }
 
 export default function DocsPage(): JSX.Element {
@@ -29,7 +29,7 @@ export default function DocsPage(): JSX.Element {
         },
         {
           heading: 'API & MCP',
-          body: 'Pull scores, runs, and recommendations programmatically, or wire signalor.ai into an assistant with the MCP server.',
+          body: 'Pull scores, runs, and recommendations programmatically, or wire Signalor.ai into an assistant with the MCP server.',
         },
       ]}
     />

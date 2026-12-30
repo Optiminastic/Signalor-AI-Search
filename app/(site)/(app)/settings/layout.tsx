@@ -4,7 +4,7 @@ import { buildMetadata } from '@/features/site/lib/seo'
 
 export const metadata: Metadata = buildMetadata({
   title: 'Settings',
-  description: 'Manage your signalor.ai account and integrations.',
+  description: 'Manage your Signalor.ai account and integrations.',
   noindex: true,
 })
 

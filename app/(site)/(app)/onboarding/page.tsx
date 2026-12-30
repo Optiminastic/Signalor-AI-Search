@@ -6,7 +6,7 @@ import { buildMetadata } from '@/features/site/lib/seo'
 
 export const metadata: Metadata = buildMetadata({
   title: 'Onboarding',
-  description: 'Set up your signalor.ai workspace.',
+  description: 'Set up your Signalor.ai workspace.',
   path: '/onboarding',
   noindex: true,
 })

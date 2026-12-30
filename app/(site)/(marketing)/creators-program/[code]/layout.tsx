@@ -3,8 +3,8 @@ import type { Metadata } from 'next'
 import { buildMetadata } from '@/features/site/lib/seo'
 
 export const metadata: Metadata = buildMetadata({
-  title: 'signalor.ai | Creator Invite',
-  description: 'Open this invite link to unlock 10% off signalor.ai with a creator referral.',
+  title: 'Signalor.ai | Creator Invite',
+  description: 'Open this invite link to unlock 10% off Signalor.ai with a creator referral.',
   path: '/creators-program',
   noindex: true,
 })

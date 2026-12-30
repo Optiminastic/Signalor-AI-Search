@@ -1,7 +1,7 @@
 import * as React from 'react'
 
 /**
- * signalor.ai custom icon library.
+ * Signalor.ai custom icon library.
  *
  * Drop-in replacement for `lucide-react`, every icon name imported from
  * `lucide-react` anywhere in this codebase is re-exported from here so
@@ -33,7 +33,7 @@ function base(props: IconProps): React.SVGProps<SVGSVGElement> & { xmlns: string
   }
 }
 
-/** Filled accent dot, the "signalor.ai signature" tying the family together. */
+/** Filled accent dot, the "Signalor.ai signature" tying the family together. */
 function dot(cx: number, cy: number, r = 1) {
   return <circle cx={cx} cy={cy} r={r} fill="currentColor" stroke="none" />
 }

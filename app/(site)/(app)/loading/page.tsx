@@ -169,7 +169,7 @@ function ProgressHeader({ progress, caption }: { progress: number; caption: stri
       <div className="flex items-center gap-2">
         <span className="bg-primary h-2 w-2 animate-pulse rounded-full" />
         <p className="text-[11px] font-semibold tracking-[0.18em] text-neutral-400 uppercase">
-          signalor.ai · GEO analysis
+          Signalor.ai · GEO analysis
         </p>
       </div>
       <div className="mt-4 flex items-baseline gap-3">

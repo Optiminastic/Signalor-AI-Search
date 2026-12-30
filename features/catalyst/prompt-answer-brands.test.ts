@@ -11,7 +11,7 @@ import {
 } from '@/features/catalyst/prompt-answer-brands'
 import type { Citation, PromptEngineResult } from '@/features/catalyst/prompt-tracker-data'
 
-const YOU: TrackedBrand = { name: 'signalor.ai', domain: 'signalor.ai', isBrand: true }
+const YOU: TrackedBrand = { name: 'Signalor.ai', domain: 'signalor.ai', isBrand: true }
 const PEEC: TrackedBrand = { name: 'Peec AI', domain: 'peec.ai', isBrand: false }
 const OTTERLY: TrackedBrand = { name: 'OtterlyAI', domain: 'otterly.ai', isBrand: false }
 const WRITESONIC: TrackedBrand = { name: 'Writesonic', domain: 'writesonic.com', isBrand: false }
@@ -91,7 +91,7 @@ describe('answerBrands', () => {
       brands: BRANDS,
     })
     expect(counted.map(b => [b.name, b.mentions])).toEqual([
-      ['signalor.ai', 0],
+      ['Signalor.ai', 0],
       ['Peec AI', 3],
       ['OtterlyAI', 1],
       ['Writesonic', 0],
@@ -99,7 +99,7 @@ describe('answerBrands', () => {
   })
 
   it('ranks named brands by where they first appear, You first', () => {
-    expect(brands.map(b => b.name)).toEqual(['signalor.ai', 'Peec AI', 'OtterlyAI', 'Writesonic'])
+    expect(brands.map(b => b.name)).toEqual(['Signalor.ai', 'Peec AI', 'OtterlyAI', 'Writesonic'])
     expect(brands.map(b => b.rank)).toEqual([null, 1, 2, null])
   })
 
@@ -136,7 +136,7 @@ describe('answerBrands', () => {
 
   it('counts your own brand from the text but never below one when the backend says mentioned', () => {
     const inText = answerBrands({
-      text: 'signalor.ai is here. signalor.ai again.',
+      text: 'Signalor.ai is here. Signalor.ai again.',
       result: result({ mentioned: true }),
       brands: [YOU],
     })
@@ -148,7 +148,7 @@ describe('answerBrands', () => {
     })
     expect(notInText[0].mentions).toBe(1)
     const notMentioned = answerBrands({
-      text: 'signalor.ai appears but the backend says no',
+      text: 'Signalor.ai appears but the backend says no',
       result: result({ mentioned: false }),
       brands: [YOU],
     })

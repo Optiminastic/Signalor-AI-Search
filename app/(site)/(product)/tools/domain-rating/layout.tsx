@@ -37,7 +37,7 @@ export const metadata: Metadata = buildMetadata({
 const domainRatingJsonLd = {
   '@context': 'https://schema.org',
   '@type': 'SoftwareApplication',
-  name: 'signalor.ai Domain Rating Checker',
+  name: 'Signalor.ai Domain Rating Checker',
   applicationCategory: 'BusinessApplication',
   operatingSystem: 'Web',
   offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },

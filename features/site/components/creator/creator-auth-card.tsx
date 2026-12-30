@@ -128,7 +128,7 @@ export function CreatorAuthCard({ mode }: CreatorAuthCardProps) {
             Code sent to <span className="text-foreground font-medium">{email}</span>.
           </>
         ) : mode === 'sign-up' ? (
-          'Sign up with email to apply and access your dashboard. Creator accounts are separate from your signalor.ai SaaS account.'
+          'Sign up with email to apply and access your dashboard. Creator accounts are separate from your Signalor.ai SaaS account.'
         ) : (
           'Sign in to manage your creator profile, see earnings, and update payout details.'
         )}

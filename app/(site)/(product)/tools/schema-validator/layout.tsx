@@ -13,7 +13,7 @@ import { SCHEMA_VALIDATOR_FAQ } from '@/features/site/lib/tool-faqs'
 export const metadata: Metadata = buildMetadata({
   title: 'Free Schema.org Validator | JSON-LD Coverage & AI Citation Check',
   description:
-    'Scan any URL for Organization, Product, Article, FAQ, HowTo, BreadcrumbList, and 15 other JSON-LD types. signalor.ai flags missing required fields, partial definitions, and duplicate blocks that reduce AI citation chances. Free, no account needed.',
+    'Scan any URL for Organization, Product, Article, FAQ, HowTo, BreadcrumbList, and 15 other JSON-LD types. Signalor.ai flags missing required fields, partial definitions, and duplicate blocks that reduce AI citation chances. Free, no account needed.',
   path: '/tools/schema-validator',
   keywords: [
     'Schema.org validator',
@@ -37,7 +37,7 @@ export const metadata: Metadata = buildMetadata({
 const schemaValidatorJsonLd = {
   '@context': 'https://schema.org',
   '@type': 'SoftwareApplication',
-  name: 'signalor.ai Schema Validator',
+  name: 'Signalor.ai Schema Validator',
   applicationCategory: 'DeveloperApplication',
   operatingSystem: 'Web',
   offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },

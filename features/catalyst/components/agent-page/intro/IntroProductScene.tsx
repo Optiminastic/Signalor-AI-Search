@@ -75,7 +75,7 @@ export function IntroProductScene(): JSX.Element {
       <div className="cat-intro-card cat-card-edge w-[min(480px,88vw)] rounded-2xl border border-[var(--cat-card-border)] bg-[var(--cat-card)] p-4 shadow-[0_30px_80px_rgba(224,74,61,.18)]">
         <div className="flex items-center gap-2">
           <SignalorMark className="text-primary-ink h-5 w-5" />
-          <span className="text-[13px] font-semibold text-[var(--cat-ink)]">signalor.ai Agent</span>
+          <span className="text-[13px] font-semibold text-[var(--cat-ink)]">Signalor.ai Agent</span>
           <span className="ml-auto rounded-full bg-[var(--cat-track)] px-1.5 py-px text-[10px] text-[var(--cat-ink-2)]">
             This month
           </span>
