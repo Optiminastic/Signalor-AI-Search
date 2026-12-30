@@ -60,12 +60,12 @@ export function PricingTeaser(): JSX.Element {
         </ul>
       </Reveal>
       <p className="text-muted-foreground mt-6 text-center text-[13px]">
-        Prices in GBP.{' '}
+        Prices in rupees a month.{' '}
         <Link
           href="/pricing"
           className="text-foreground inline-flex items-center gap-1 font-medium hover:underline"
         >
-          See every plan and your currency
+          See every plan
           <ArrowRight className="size-3.5" />
         </Link>
       </p>

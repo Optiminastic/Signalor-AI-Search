@@ -1,17 +1,24 @@
 import { Rocket, Zap } from '@/features/site/components/icons'
 
 /*
- * The plans sold on /pricing, shared with the home page teaser so prices can never drift.
- * Prices are monthly, in GBP; the pricing page converts them to the visitor's currency.
+ * The plans shown on /pricing, shared with the home page teaser so prices can never drift.
+ * Prices are monthly, in Indian rupees. The paid plans are marked `comingSoon` until each one
+ * is wired to a payment product, so none of them has a buy button yet.
+ *
+ * The in-app Plans card (Settings > Billing) reads the same plans from the backend catalogue,
+ * `apps/accounts/plan_catalogue.py`. Change a number in both places.
  */
 
-export type PlanCta = 'checkout' | 'contact'
+/** "signup" starts a free account; "contact" is a sales conversation. */
+export type PlanCta = 'signup' | 'contact'
 
 export interface PlanConfig {
   id: string
   label: string
-  /** Base monthly price in GBP. `null` renders as "Custom" (Enterprise). */
+  /** Monthly price in rupees: 0 is free and `null` renders as "Custom". */
   price: number | null
+  /** The struck-through price shown beside a discounted one. */
+  listPrice?: number
   /** Extra qualifier under the price, e.g. "per brand". */
   priceNote?: string
   period: string
@@ -19,74 +26,118 @@ export interface PlanConfig {
   icon: typeof Zap
   popular?: boolean
   features: string[]
-  /** Optional "Everything in X, plus:" lead-in, matching the home page cards. */
-  featuresLead?: string
-  comingSoonFeatures?: string[]
-  /** Not sold yet — renders a disabled "Coming soon" control instead of a CTA. */
+  /** Not sold yet: renders a disabled "Coming soon" control instead of a link. */
   comingSoon?: boolean
-  /** "checkout" → Dodo checkout; "contact" → Contact Sales. */
   cta: PlanCta
   ctaLabel?: string
 }
 
-// ── Individual flow ────────────────────────────────────────────────────────
+const MONTH = '/month'
+
+// ── A brand, or anyone on a personal email: one brand ──────────────────────────────
 export const PLANS: PlanConfig[] = [
   {
-    id: 'starter',
-    label: 'Self-Serve Brand',
-    price: 79.99,
-    period: '/month',
-    description: 'Run it yourself — onboard, track, and improve your AI visibility.',
+    id: 'free',
+    label: 'Free',
+    price: 0,
+    period: '',
+    description: 'Try it on one page. No card needed.',
     icon: Zap,
-    cta: 'checkout',
+    cta: 'signup',
+    ctaLabel: 'Start free',
+    features: ['1 brand', '1 page analysed', 'AI visibility score'],
+  },
+  {
+    id: 'basic',
+    label: 'Basic',
+    price: 2_500,
+    period: MONTH,
+    description: 'See where AI engines name you and what to fix first.',
+    icon: Zap,
+    cta: 'signup',
+    comingSoon: true,
     features: [
-      '1 brand / domain',
-      '10 prompts to rank & track',
-      'AI visibility score',
-      'Prompt ranking across AI engines',
-      'Competitor visibility tracking',
-      'Recommendations & improvement guidance',
+      '5 pages analysed',
+      '10 prompts to rank and track',
+      'Analysis every two weeks',
+      '500 credits a month',
+      '1 free article',
     ],
   },
   {
-    id: 'enterprise',
-    label: 'Enterprise',
-    price: null,
-    period: '',
-    description: 'For larger brands with higher prompt, multi-domain, or support needs.',
-    icon: Rocket,
-    cta: 'contact',
-    ctaLabel: 'Contact sales',
+    id: 'plus',
+    label: 'Plus',
+    price: 10_000,
+    listPrice: 12_500,
+    period: MONTH,
+    description: 'Weekly tracking across more pages and prompts.',
+    icon: Zap,
+    popular: true,
+    cta: 'signup',
+    comingSoon: true,
     features: [
-      'Custom prompt volume',
-      'Multiple brands / domains',
-      'Advanced & dedicated support',
-      'Choose the AI engines you track',
-      'Preferred currency & billing terms',
+      '25 pages analysed',
+      '20 prompts to rank and track',
+      'Weekly analysis',
+      '3,000 credits a month',
+    ],
+  },
+  {
+    id: 'max',
+    label: 'Max',
+    price: 250_000,
+    listPrice: 500_000,
+    period: MONTH,
+    description: 'Your whole site, tracked every day.',
+    icon: Rocket,
+    cta: 'signup',
+    comingSoon: true,
+    features: [
+      'Up to 1,000 pages analysed',
+      '50 prompts to rank and track',
+      'Daily analysis',
+      '50,000 credits a month',
     ],
   },
 ]
 
-// ── Agency flow: one per-brand plan, billed per brand. The pricing page lets the
-// buyer pick how many brands, so the total is this price times the brands. ──
+// ── An agency: several client brands, work email required ──────────────────────────
+// The sheet gives agency plans a price and a brand count only, so the cards say no more.
 export const AGENCY_PLANS: PlanConfig[] = [
   {
-    id: 'agency-brand-10',
-    label: 'Per Brand · 10 prompts',
-    price: 69.99,
-    priceNote: 'per brand',
-    period: '/month',
-    description: 'Each client brand you onboard, billed per brand.',
+    id: 'agency-basic',
+    label: 'Agency Basic',
+    price: 10_000,
+    priceNote: 'for 3 brands',
+    period: MONTH,
+    description: 'For a small agency running a few client brands.',
+    icon: Zap,
+    cta: 'signup',
+    comingSoon: true,
+    features: ['3 client brands', 'Client switcher', 'Work email required'],
+  },
+  {
+    id: 'agency-plus',
+    label: 'Agency Plus',
+    price: 25_000,
+    priceNote: 'for 5 brands',
+    period: MONTH,
+    description: 'For an agency with a growing client list.',
     icon: Zap,
     popular: true,
-    cta: 'checkout',
-    ctaLabel: 'Buy now',
-    features: [
-      '1 brand / domain',
-      '10 prompts to rank & track',
-      'AI visibility score & prompt ranking',
-      'Competitor visibility tracking',
-      '15% agency discount applied',
-    ],
+    cta: 'signup',
+    comingSoon: true,
+    features: ['5 client brands', 'Client switcher', 'Work email required'],
+  },
+  {
+    id: 'agency-custom',
+    label: 'Custom',
+    price: null,
+    period: '',
+    description: 'More brands, or your own terms.',
+    icon: Rocket,
+    cta: 'contact',
+    ctaLabel: 'Contact sales',
+    features: ['As many brands as you need', 'Work email required', 'Talk to us about terms'],
   },
 ]

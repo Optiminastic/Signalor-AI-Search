@@ -34,7 +34,7 @@ Traditional SEO optimizes for ranked links in classic search results. GEO/AEO op
 ## Product
 
 - [Homepage](https://signalor.ai/): platform overview, supported AI engines, how SignalorAI works.
-- [Pricing](https://signalor.ai/pricing): Starter (£19.99), Pro (£49.99), Max (£59.99). Projects, prompt limits, supported engines.
+- [Pricing](https://signalor.ai/pricing): Free, Basic (Rs 2,500), Plus (Rs 10,000), Max (Rs 2,50,000) a month. Pages, prompts and analysis cadence by plan.
 - [About](https://signalor.ai/about-us): company background, mission, team.
 - [AI visibility](https://signalor.ai/ai-visibility): how SignalorAI scores brand presence inside ChatGPT, Claude, Gemini, Perplexity, Google AI.
 - [Recommendations](https://signalor.ai/recommendations): how the prioritized-fix queue works (impact-ranked schema, structure, content, trust signals).

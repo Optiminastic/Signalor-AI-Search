@@ -13,44 +13,44 @@ type TeaserPlan = {
   features: string[]
 }
 
-const CURRENCY_SYMBOL = '$'
+const CURRENCY_SYMBOL = '₹'
 
 const TEASER_PLANS: TeaserPlan[] = [
   {
-    id: 'starter',
-    label: 'Starter',
-    price: '19.99',
-    tagline: 'Solo brands getting started with GEO.',
+    id: 'basic',
+    label: 'Basic',
+    price: '2,500',
+    tagline: 'See where AI engines name you and what to fix first.',
     features: [
-      '2 projects · 25 prompts',
-      'Gemini & Google visibility',
-      'GEO analysis & scoring',
-      'PDF report exports',
+      '5 pages analysed',
+      '10 prompts to track',
+      'Analysis every two weeks',
+      '1 free article',
     ],
   },
   {
-    id: 'pro',
-    label: 'Pro',
-    price: '49.99',
-    tagline: 'Growing teams tracking multiple brands.',
+    id: 'plus',
+    label: 'Plus',
+    price: '10,000',
+    tagline: 'Weekly tracking across more pages and prompts.',
     popular: true,
     features: [
-      '3 projects · 75 prompts',
-      'ChatGPT, Gemini & Perplexity',
-      'Shopify & WordPress integration',
-      'Scheduled re-analysis & trends',
+      '25 pages analysed',
+      '20 prompts to track',
+      'Weekly analysis',
+      '3,000 credits a month',
     ],
   },
   {
-    id: 'business',
+    id: 'max',
     label: 'Max',
-    price: '59.99',
-    tagline: 'Full power for agencies and operators.',
+    price: '2,50,000',
+    tagline: 'Your whole site, tracked every day.',
     features: [
-      '6 projects · 200 prompts',
-      'All engines, including Claude',
-      'Advanced competitor analysis',
-      'Priority support',
+      'Up to 1,000 pages',
+      '50 prompts to track',
+      'Daily analysis',
+      '50,000 credits a month',
     ],
   },
 ]
@@ -78,8 +78,7 @@ export function PricingTeaser(): JSX.Element {
           </span>
         </h2>
         <p className="text-accent-foreground mt-5 max-w-2xl text-base leading-relaxed font-light lg:text-lg">
-          Cancel anytime. No setup fees, no seats, no surprise usage bills, just one clear monthly
-          number.
+          Prices are in rupees a month. Start free on one page, no card needed.
         </p>
       </div>
 
@@ -139,7 +138,7 @@ export function PricingTeaser(): JSX.Element {
                     : 'border-primary/25 bg-primary/5 text-primary-ink hover:bg-primary/10 border',
                 )}
               >
-                Get {p.label}
+                Start free
                 <ArrowRight className="h-3.5 w-3.5" aria-hidden />
               </Link>
             </div>

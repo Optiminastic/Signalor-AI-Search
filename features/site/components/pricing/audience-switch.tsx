@@ -7,7 +7,7 @@ export type PricingAudience = 'individual' | 'agency'
 
 const OPTIONS: { value: PricingAudience; label: string; sub: string }[] = [
   { value: 'individual', label: 'For a brand', sub: 'One brand, run by you or with us.' },
-  { value: 'agency', label: 'For an agency', sub: 'Multiple client brands, 15% off every one.' },
+  { value: 'agency', label: 'For an agency', sub: 'Several client brands in one workspace.' },
 ]
 
 interface AudienceSwitchProps {
@@ -39,30 +39,30 @@ export function AudienceSwitch({
     <div className={cn('flex flex-col items-center gap-2', className)}>
       <div
         className={cn(
-        'bg-muted/70 ring-border grid grid-cols-2 gap-1 rounded-full p-1 ring-1 sm:inline-grid',
-      )}
-      role="group"
-      aria-label="Choose pricing for a single brand or an agency"
-    >
-      {OPTIONS.map(opt => {
-        const active = audience === opt.value
-        return (
-          <button
-            key={opt.value}
-            type="button"
-            onClick={() => onSelect(opt.value)}
-            aria-pressed={active}
-            className={cn(
-              'focus-visible:ring-primary/40 rounded-full px-4 py-1.5 text-center text-[13px] font-semibold transition-colors focus-visible:ring-2 focus-visible:outline-none',
-              active
-                ? 'bg-card text-foreground shadow-sm shadow-black/5'
-                : 'text-muted-foreground hover:text-foreground',
-            )}
-          >
-            {opt.label}
-          </button>
-        )
-      })}
+          'bg-muted/70 ring-border grid grid-cols-2 gap-1 rounded-full p-1 ring-1 sm:inline-grid',
+        )}
+        role="group"
+        aria-label="Choose pricing for a single brand or an agency"
+      >
+        {OPTIONS.map(opt => {
+          const active = audience === opt.value
+          return (
+            <button
+              key={opt.value}
+              type="button"
+              onClick={() => onSelect(opt.value)}
+              aria-pressed={active}
+              className={cn(
+                'focus-visible:ring-primary/40 rounded-full px-4 py-1.5 text-center text-[13px] font-semibold transition-colors focus-visible:ring-2 focus-visible:outline-none',
+                active
+                  ? 'bg-card text-foreground shadow-sm shadow-black/5'
+                  : 'text-muted-foreground hover:text-foreground',
+              )}
+            >
+              {opt.label}
+            </button>
+          )
+        })}
       </div>
       {/* The consequence of the choice, stated once — it does not fit inside a
           pill, and two paragraphs of it would out-shout the plans below. */}

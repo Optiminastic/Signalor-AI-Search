@@ -94,10 +94,10 @@ const homeProductJsonLd = {
   image: `${SITE_URL}/icon.svg`,
   offers: {
     '@type': 'AggregateOffer',
-    priceCurrency: 'GBP',
+    priceCurrency: 'INR',
     lowPrice: '0',
-    highPrice: '79.99',
-    offerCount: 3,
+    highPrice: '250000',
+    offerCount: 4,
     url: `${SITE_URL}/pricing`,
   },
   aggregateRating: AGGREGATE_RATING,
