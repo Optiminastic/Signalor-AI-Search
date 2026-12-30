@@ -2,11 +2,12 @@ import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it, vi } from 'vitest'
 
 import { planPriceLabel } from '@/features/site/components/home/plan-price'
+import { isOnSale } from '@/features/site/components/pricing/plan-sale'
 import { plansFor } from '@/features/site/components/pricing/regional-plans'
 
 import { Plans } from '../Plans'
 
-import { AUDIENCES, leadPlanId, LIMITS_BY_PLAN, planSaving } from './plan-data'
+import { AUDIENCES, LIMITS_BY_PLAN, planSaving } from './plan-data'
 import { PlanCard } from './PlanCard'
 
 // The links on the page read the app router, which only exists inside a running app.
@@ -20,14 +21,6 @@ const BRAND_PLANS = plansFor('IN', 'brand')
 describe('planSaving', () => {
   it('works out the saving from the list price', () => {
     expect(BRAND_PLANS.map(planSaving)).toEqual([null, null, 20, 50])
-  })
-})
-
-describe('leadPlanId', () => {
-  it('leads with the popular plan only once it can be bought', () => {
-    expect(leadPlanId(BRAND_PLANS)).toBe('free')
-    const onSale = BRAND_PLANS.map(plan => ({ ...plan, comingSoon: false }))
-    expect(leadPlanId(onSale)).toBe('plus')
   })
 })
 
@@ -46,10 +39,12 @@ describe('Plans', () => {
 })
 
 describe('PlanCard', () => {
-  it('gives a plan that is not on sale no link', () => {
+  it('sells a plan that is on sale, and links the others', () => {
     for (const plan of BRAND_PLANS) {
-      const html = renderToStaticMarkup(<PlanCard plan={plan} lead={false} />)
-      expect(html.includes('<a ')).toBe(!plan.comingSoon)
+      const onSale = isOnSale(plan, null)
+      const html = renderToStaticMarkup(<PlanCard plan={plan} onSale={onSale} />)
+      expect(html.includes('<button')).toBe(onSale)
+      expect(html.includes('<a ')).toBe(!onSale)
     }
   })
 })

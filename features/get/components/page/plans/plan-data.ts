@@ -1,4 +1,4 @@
-import { planAction, planListPriceLabel } from '@/features/site/components/home/plan-price'
+import { planListPriceLabel } from '@/features/site/components/home/plan-price'
 import type { PricingAudience } from '@/features/site/components/pricing/audience-switch'
 import type { PlanConfig } from '@/features/site/components/pricing/plans'
 
@@ -31,7 +31,7 @@ export const PLAN_LIMITS: readonly { key: PlanLimit; label: string }[] = [
 export const LIMITS_BY_PLAN: Readonly<
   Record<string, Record<PlanLimit, string | false> | undefined>
 > = {
-  free: { pages: '1', prompts: false, analysis: false, credits: false },
+  free: { pages: '1', prompts: false, analysis: 'Once', credits: false },
   basic: { pages: '5', prompts: '10', analysis: 'Every two weeks', credits: '500' },
   plus: { pages: '25', prompts: '20', analysis: 'Weekly', credits: '3,000' },
   max: { pages: 'Up to 1,000', prompts: '50', analysis: 'Daily', credits: '50,000' },
@@ -43,10 +43,4 @@ export function planSaving(
 ): number | null {
   if (!planListPriceLabel(plan) || !plan.price || !plan.listPrice) return null
   return Math.round((1 - plan.price / plan.listPrice) * 100)
-}
-
-/** The plan to lead with: the popular one once it is on sale, until then the first that is. */
-export function leadPlanId(plans: readonly PlanConfig[]): string | undefined {
-  const onSale = plans.filter(plan => planAction(plan).href)
-  return (onSale.find(plan => plan.popular) ?? onSale[0])?.id
 }
