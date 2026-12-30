@@ -49,12 +49,15 @@ describe('planAction', () => {
     })
   })
 
-  it('gives a plan that is not sold yet no link', () => {
-    expect(planAction({ cta: 'signup', comingSoon: true })).toEqual({ label: 'Coming soon' })
+  it('sends a paid plan with no checkout available to sign up, never to a dead button', () => {
+    expect(planAction({ cta: 'signup', label: 'Plus' }, false)).toEqual({
+      label: 'Get started',
+      href: '/sign-up',
+    })
   })
 
   it('starts a checkout, not a link, for a plan that is on sale', () => {
-    const plan = { cta: 'signup', comingSoon: true, label: 'Plus' } as const
+    const plan = { cta: 'signup', label: 'Plus' } as const
     expect(planAction(plan, true)).toEqual({ label: 'Get Plus', checkout: true })
   })
 
@@ -86,16 +89,11 @@ describe('the plans on the pricing page', () => {
     }
   })
 
-  it('never links a plan that is not sold yet', () => {
-    for (const plan of all.filter(p => p.comingSoon)) {
-      expect(planAction(plan).href).toBeUndefined()
-    }
-  })
-
-  it('has no buy link on a paid plan until it is wired to a payment product', () => {
-    const paid = all.filter(p => p.price !== null && p.price > 0)
-    for (const plan of paid) {
-      expect(plan.comingSoon).toBe(true)
+  it('never shows a plan as coming soon: every button leads somewhere', () => {
+    for (const plan of all) {
+      const action = planAction(plan)
+      expect(action.label).not.toMatch(/coming soon/i)
+      expect(action.href).toBeDefined()
     }
   })
 

@@ -20,7 +20,6 @@ export const metadata: Metadata = buildMetadata({
 })
 
 const AVAILABLE = 'https://schema.org/InStock'
-const NOT_YET_SOLD = 'https://schema.org/PreOrder'
 
 /** One schema.org offer per plan, from the same data the page shows. A custom plan has no price. */
 function offerFor(plan: PlanConfig): Record<string, string> {
@@ -30,7 +29,7 @@ function offerFor(plan: PlanConfig): Record<string, string> {
     ...(plan.price === null ? {} : { price: String(plan.price) }),
     priceCurrency: plan.currency,
     url: `${SITE_URL}/pricing`,
-    availability: plan.comingSoon ? NOT_YET_SOLD : AVAILABLE,
+    availability: AVAILABLE,
     category: 'subscription',
   }
 }

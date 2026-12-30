@@ -72,10 +72,11 @@ describe('entryPlanFor', () => {
 })
 
 describe('regional plans', () => {
-  it('keep the free plan on its sign-up link and every paid plan off sale', () => {
+  it('send the free plan to sign up and every paid plan to checkout once it is on sale', () => {
     for (const plan of REGIONAL_PLANS) {
       const paid = plan.price !== null && plan.price > 0
-      expect(planAction(plan).href === undefined).toBe(paid)
+      expect(planAction(plan, paid).checkout === true).toBe(paid)
+      if (!paid) expect(planAction(plan).href).toBeDefined()
     }
   })
 

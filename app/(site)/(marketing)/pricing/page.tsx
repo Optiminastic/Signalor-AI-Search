@@ -38,12 +38,9 @@ const WORK_EMAIL_NOTES: Record<PricingAudience, string> = {
   agency: ' Agency plans need a work email address.',
 }
 
-/** The line under the plans. It says "coming soon" only for what is really not on sale yet. */
-function priceNote(region: PricingRegion, audience: PricingAudience, anyOnSale: boolean): string {
-  const soon = anyOnSale
-    ? ' Plans marked Coming soon are not on sale yet.'
-    : ' Paid plans are coming soon.'
-  return `Prices are in ${REGION_CURRENCY_WORDS[region]} a month.${WORK_EMAIL_NOTES[audience]}${soon}`
+/** The line under the plans. */
+function priceNote(region: PricingRegion, audience: PricingAudience): string {
+  return `Prices are in ${REGION_CURRENCY_WORDS[region]} a month.${WORK_EMAIL_NOTES[audience]}`
 }
 
 function PricingPageFallback(): JSX.Element {
@@ -111,7 +108,7 @@ function PlanGrid({
   availability,
 }: {
   plans: PlanConfig[]
-  availability: PlanAvailability
+  availability: PlanAvailability | null
 }): JSX.Element {
   return (
     <ul
@@ -156,11 +153,7 @@ function PricingPageInner(): JSX.Element {
             <GridCornerHandles top />
             <PlanGrid plans={shown} availability={availability} />
             <p className="text-muted-foreground mt-10 text-center text-[11px] font-medium">
-              {priceNote(
-                region,
-                audience,
-                shown.some(plan => isOnSale(plan, availability)),
-              )}
+              {priceNote(region, audience)}
             </p>
           </div>
         </div>
