@@ -24,7 +24,7 @@ const COPY: Record<PricingAudience, { title: string; blurb: string }> = {
   brand: {
     title: 'Pricing for brands',
     blurb:
-      'The same plans for a company brand, signed up with a work email address, so your team can run it together.',
+      'Built for a company brand, signed up with a work email address, so your team can run it together.',
   },
   agency: {
     title: 'Pricing for agencies',

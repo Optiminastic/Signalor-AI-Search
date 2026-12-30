@@ -1,6 +1,7 @@
 import type { Metadata } from 'next'
 
 import { AGENCY_PLANS, PLANS, type PlanConfig } from '@/features/site/components/pricing/plans'
+import { REGIONAL_PLANS } from '@/features/site/components/pricing/regional-plans'
 import { JsonLd } from '@/features/site/components/seo/json-ld'
 import { PRICING_FAQ_ITEMS } from '@/features/site/lib/pricing-marketing-content'
 import {
@@ -14,7 +15,7 @@ import {
 export const metadata: Metadata = buildMetadata({
   title: 'Pricing, GEO + AEO platform plans',
   description:
-    'SignalorAI pricing for AI visibility and GEO. Start free, then Basic, Plus or Max for a brand, or an agency plan for several client brands. Prices in rupees a month.',
+    'SignalorAI pricing for AI visibility and GEO. Start free, then Basic, Plus or Max for a brand, or an agency plan for several client brands. Prices in rupees, pounds or US dollars a month by country.',
   path: '/pricing',
 })
 
@@ -27,7 +28,7 @@ function offerFor(plan: PlanConfig): Record<string, string> {
     '@type': 'Offer',
     name: plan.label,
     ...(plan.price === null ? {} : { price: String(plan.price) }),
-    priceCurrency: 'INR',
+    priceCurrency: plan.currency,
     url: `${SITE_URL}/pricing`,
     availability: plan.comingSoon ? NOT_YET_SOLD : AVAILABLE,
     category: 'subscription',
@@ -41,7 +42,7 @@ const pricingProductJsonLd = {
   description: 'Generative Engine Optimization and AI visibility platform for brands and agencies.',
   brand: { '@type': 'Brand', name: 'SignalorAI' },
   url: `${SITE_URL}/pricing`,
-  offers: [...PLANS, ...AGENCY_PLANS].map(offerFor),
+  offers: [...PLANS, ...AGENCY_PLANS, ...REGIONAL_PLANS].map(offerFor),
 }
 
 export default function PricingLayout({ children }: { children: React.ReactNode }) {

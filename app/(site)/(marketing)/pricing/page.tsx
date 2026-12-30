@@ -1,5 +1,6 @@
 'use client'
 
+import Link from 'next/link'
 import { useSearchParams } from 'next/navigation'
 import { Suspense, useCallback, useEffect, useState } from 'react'
 
@@ -14,6 +15,12 @@ import {
   type PricingAudience,
 } from '@/features/site/components/pricing/audience-switch'
 import { AGENCY_PLANS, PLANS, type PlanConfig } from '@/features/site/components/pricing/plans'
+import { plansFor, REGIONAL_PLANS } from '@/features/site/components/pricing/regional-plans'
+import { RegionSwitch } from '@/features/site/components/pricing/region-switch'
+import {
+  REGION_CURRENCY_WORDS,
+  type PricingRegion,
+} from '@/features/site/components/pricing/regions'
 import { PricingHero } from '@/features/site/components/pricing/pricing-hero'
 import { PricingStatsSection } from '@/features/site/components/pricing/pricing-stats-section'
 import { SignalorLoader } from '@/features/site/components/ui/signalor-loader'
@@ -22,15 +29,18 @@ import { pingPricingViewed } from '@/features/site/lib/api/drip'
 import { getSubscriptionStatus } from '@/features/site/lib/api/payments'
 import { useSession } from '@/features/site/lib/auth-client'
 import { PRICING_FAQ_ITEMS } from '@/features/site/lib/pricing-marketing-content'
+import { usePricingRegion } from '@/features/site/lib/hooks/use-pricing-region'
 import { useOrgStore } from '@/features/site/lib/stores/org-store'
 import { cn } from '@/features/site/lib/utils'
 
-const NOTES: Record<PricingAudience, string> = {
-  individual:
-    'Prices are in rupees a month. Paid plans are coming soon. Start free to see your score today.',
-  brand: 'Prices are in rupees a month. Brand plans need a work email address and are coming soon.',
-  agency:
-    'Prices are in rupees a month. Agency plans need a work email address and are coming soon.',
+const AUDIENCE_NOTES: Record<PricingAudience, string> = {
+  individual: 'Paid plans are coming soon.',
+  brand: 'Brand plans need a work email address and are coming soon.',
+  agency: 'Agency plans need a work email address and are coming soon.',
+}
+
+function priceNote(region: PricingRegion, audience: PricingAudience): string {
+  return `Prices are in ${REGION_CURRENCY_WORDS[region]} a month. ${AUDIENCE_NOTES[audience]}`
 }
 
 function PricingPageFallback(): JSX.Element {
@@ -110,6 +120,7 @@ function PlanGrid({ plans }: { plans: PlanConfig[] }): JSX.Element {
         'mx-auto grid gap-4 md:grid-cols-2',
         plans.length > 3 && 'xl:grid-cols-4',
         plans.length === 3 && 'max-w-5xl lg:grid-cols-3',
+        plans.length === 1 && 'max-w-md md:grid-cols-1',
       )}
     >
       {plans.map(plan => (
@@ -119,14 +130,29 @@ function PlanGrid({ plans }: { plans: PlanConfig[] }): JSX.Element {
   )
 }
 
+function StartFreeLink(): JSX.Element {
+  return (
+    <p className="text-muted-foreground mt-3 text-center text-[13px]">
+      Want to see your score first?{' '}
+      <Link href="/sign-up" className="text-foreground font-medium hover:underline">
+        Start free
+      </Link>
+    </p>
+  )
+}
+
 function PricingPageInner(): JSX.Element {
   const { audience, select, isPending } = usePricingAudience()
+  const { region, select: selectRegion } = usePricingRegion()
   usePricingViewed()
   if (isPending) return <PricingPageFallback />
   return (
     <MarketingShell>
       <PricingHero audience={audience}>
-        <AudienceSwitch audience={audience} onSelect={select} />
+        <div className="flex flex-col items-center gap-4">
+          <AudienceSwitch audience={audience} onSelect={select} />
+          <RegionSwitch region={region} onSelect={selectRegion} />
+        </div>
       </PricingHero>
 
       <section id="plans" className="scroll-mt-20" aria-labelledby="pricing-plans-heading">
@@ -136,10 +162,11 @@ function PricingPageInner(): JSX.Element {
           </h2>
           <div className="border-border relative border-t px-6 py-12">
             <GridCornerHandles top />
-            <PlanGrid plans={audience === 'agency' ? AGENCY_PLANS : PLANS} />
+            <PlanGrid plans={plansFor(region, audience)} />
             <p className="text-muted-foreground mt-10 text-center text-[11px] font-medium">
-              {NOTES[audience]}
+              {priceNote(region, audience)}
             </p>
+            {region === 'IN' ? null : <StartFreeLink />}
           </div>
         </div>
       </section>
@@ -161,7 +188,9 @@ function PricingPageInner(): JSX.Element {
 
 function seoPrice(plan: PlanConfig): string {
   if (plan.price === null) return 'Custom pricing'
-  return plan.price === 0 ? 'Free' : `${plan.price.toLocaleString('en-IN')} rupees ${plan.period}`
+  return plan.price === 0
+    ? 'Free'
+    : `${plan.price.toLocaleString('en-IN')} ${plan.currency} ${plan.period}`
 }
 
 /**
@@ -179,8 +208,8 @@ function PricingSeoContent(): JSX.Element {
         recommend your competitors. Start free on one page, then move up to Basic, Plus, or Max as
         you track more pages and prompts. Agencies choose a plan by the number of client brands.
       </p>
-      {[...PLANS, ...AGENCY_PLANS].map(plan => (
-        <section key={plan.id}>
+      {[...PLANS, ...AGENCY_PLANS, ...REGIONAL_PLANS].map(plan => (
+        <section key={`${plan.id}-${plan.currency}`}>
           <h2>
             {plan.label}: {seoPrice(plan)}
             {plan.priceNote ? ` (${plan.priceNote})` : ''}

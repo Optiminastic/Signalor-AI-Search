@@ -1,3 +1,5 @@
+'use client'
+
 import Link from 'next/link'
 
 import { ArrowRight, Check } from '@/features/site/components/icons'
@@ -5,7 +7,8 @@ import { LANDING_PRIMARY_CTA_CLASS } from '@/features/site/components/landing/co
 import { GridCornerHandles, GridHandle } from '@/features/site/components/landing/home-grid'
 import { PlanBadge } from '@/features/site/components/landing/plan-badge'
 import { planPriceLabel } from '@/features/site/components/home/plan-price'
-import { AGENCY_PLANS as SHARED_AGENCY_PLANS } from '@/features/site/components/pricing/plans'
+import { entryPlanFor } from '@/features/site/components/pricing/regional-plans'
+import { usePricingRegion } from '@/features/site/lib/hooks/use-pricing-region'
 import { cn } from '@/features/site/lib/utils'
 
 // Display-only agency pricing, read from the same plan data as /pricing.
@@ -18,21 +21,6 @@ type AgencyPlan = {
   popular?: boolean
   features: string[]
 }
-
-/** The first agency plan from the shared plan data, so this card can never disagree with /pricing. */
-const ENTRY_PLAN = SHARED_AGENCY_PLANS[0]
-
-const AGENCY_PLANS: AgencyPlan[] = [
-  {
-    popular: true,
-    id: ENTRY_PLAN.id,
-    label: ENTRY_PLAN.label,
-    price: planPriceLabel(ENTRY_PLAN),
-    priceNote: ENTRY_PLAN.priceNote,
-    tagline: ENTRY_PLAN.description,
-    features: ENTRY_PLAN.features,
-  },
-]
 
 const AGENCY_ENTERPRISE_FEATURES = [
   'Custom prompt volume',
@@ -144,7 +132,23 @@ function AgencyEnterpriseRow(): JSX.Element {
   )
 }
 
+/** The card's plan, in the currency of the visitor's country. */
+function useEntryPlan(): AgencyPlan {
+  const { region } = usePricingRegion()
+  const entry = entryPlanFor(region, 'agency')
+  return {
+    popular: true,
+    id: entry.id,
+    label: entry.label,
+    price: planPriceLabel(entry),
+    priceNote: entry.priceNote,
+    tagline: entry.description,
+    features: entry.features,
+  }
+}
+
 export function ForAgenciesPricing(): JSX.Element {
+  const plan = useEntryPlan()
   return (
     <section
       id="agency-pricing"
@@ -182,9 +186,7 @@ export function ForAgenciesPricing(): JSX.Element {
         <div className="border-border relative border-t">
           <GridCornerHandles top />
           <div className="mx-auto grid w-full max-w-md grid-cols-1">
-            {AGENCY_PLANS.map(plan => (
-              <PlanCell key={plan.id} plan={plan} />
-            ))}
+            <PlanCell plan={plan} />
           </div>
         </div>
         <AgencyEnterpriseRow />

@@ -9,7 +9,9 @@ import { HOME_CONTAINER } from '@/features/site/components/home/home-styles'
 import { ArrowRight } from '@/features/site/components/icons'
 import { AudienceSwitch } from '@/features/site/components/pricing/audience-switch'
 import type { PricingAudience } from '@/features/site/components/pricing/audience-switch'
-import { AGENCY_PLANS, PLANS } from '@/features/site/components/pricing/plans'
+import { plansFor } from '@/features/site/components/pricing/regional-plans'
+import { REGION_CURRENCY_WORDS } from '@/features/site/components/pricing/regions'
+import { usePricingRegion } from '@/features/site/lib/hooks/use-pricing-region'
 import { cn } from '@/lib/utils'
 import { Reveal } from '@/features/site/components/motion/reveal'
 
@@ -41,7 +43,8 @@ function Banner(): JSX.Element {
 /** A photo banner, the brand/agency switch the pricing page uses, and the same plans. */
 export function PricingTeaser(): JSX.Element {
   const [audience, setAudience] = useState<PricingAudience>('individual')
-  const plans = audience === 'agency' ? AGENCY_PLANS : PLANS
+  const { region } = usePricingRegion()
+  const plans = plansFor(region, audience)
   return (
     <section aria-labelledby="home-pricing-heading" className={`${HOME_CONTAINER} py-20 sm:py-28`}>
       <Banner />
@@ -60,7 +63,7 @@ export function PricingTeaser(): JSX.Element {
         </ul>
       </Reveal>
       <p className="text-muted-foreground mt-6 text-center text-[13px]">
-        Prices in rupees a month.{' '}
+        Prices in {REGION_CURRENCY_WORDS[region]} a month.{' '}
         <Link
           href="/pricing"
           className="text-foreground inline-flex items-center gap-1 font-medium hover:underline"
