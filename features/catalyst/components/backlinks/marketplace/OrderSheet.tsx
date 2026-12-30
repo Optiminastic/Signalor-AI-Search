@@ -1,27 +1,20 @@
 'use client'
 
-import { useState } from 'react'
-
 import { TickBar } from '@/features/catalyst/components/brands/BrandBits'
 import { CenterDialog } from '@/features/catalyst/components/CenterDialog'
 import { PrimaryButton } from '@/features/catalyst/components/PrimaryButton'
 import { SiteFavicon } from '@/features/catalyst/components/SiteFavicon'
-import { NEG, YELLOW } from '@/features/catalyst/constants'
-import { orderErrorMessage, usePlaceOrder } from '@/hooks/useMarketplace'
+import { NEG } from '@/features/catalyst/constants'
 import type { Listing } from '@/lib/api/marketplace'
 import { ShoppingBag } from '@/lib/icons'
 
-import { formatCredits, formatTraffic, orderFormProblem } from './marketplace-format'
-import { OrderFields, type OrderFieldsProps } from './OrderFields'
+import { formatCredits, formatTraffic } from './marketplace-format'
+import { OrderFields } from './OrderFields'
+import { ShortNotice } from './ShortNotice'
+import { useOrderForm, type OrderForm, type OrderFormInput } from './useOrderForm'
 
-interface OrderSheetProps {
-  listing: Listing
-  slug: string | undefined
-  brandUrl: string
-  brandHost: string
-  balance: number
+interface OrderSheetProps extends OrderFormInput {
   onClose: () => void
-  onPlaced: () => void
 }
 
 function Title({ listing }: { listing: Listing }): JSX.Element {
@@ -35,7 +28,7 @@ function Title({ listing }: { listing: Listing }): JSX.Element {
           {listing.domain}
         </span>
         <span className="block truncate text-[12px] text-[var(--cat-ink-3)]">
-          {listing.link_type_label} · {listing.dofollow ? 'dofollow' : 'nofollow'}
+          {listing.link_type_label} · {listing.link_rel_label}
           {listing.ai_cited ? ' · AI cites this site' : ''}
         </span>
       </span>
@@ -88,66 +81,6 @@ function Summary({ price, balance }: { price: number; balance: number }): JSX.El
       </div>
     </div>
   )
-}
-
-function ShortNotice({ price, balance }: { price: number; balance: number }): JSX.Element {
-  return (
-    <div
-      role="status"
-      className="rounded-xl border px-4 py-3 text-[12.5px] text-[var(--cat-ink)]"
-      style={{ borderColor: YELLOW, background: `color-mix(in srgb, ${YELLOW} 10%, transparent)` }}
-    >
-      <span className="font-semibold">Not enough credits.</span> This site needs{' '}
-      {formatCredits(price - balance)} more than you have. Credits come with your plan, or ask your
-      account manager to add some.
-    </div>
-  )
-}
-
-interface OrderForm {
-  fields: OrderFieldsProps
-  message: string | null
-  short: boolean
-  pending: boolean
-  submit: () => void
-}
-
-/** Form state, validation and submission for one listing. */
-function useOrderForm(props: OrderSheetProps): OrderForm {
-  const { listing, slug, brandUrl, brandHost, balance, onPlaced } = props
-  const [targetUrl, setTargetUrl] = useState(brandUrl)
-  const [anchorText, setAnchorText] = useState('')
-  const [notes, setNotes] = useState('')
-  const [touched, setTouched] = useState(false)
-  const place = usePlaceOrder(slug)
-  const problem = orderFormProblem({ targetUrl, anchorText }, brandHost)
-  const short = balance < listing.credits
-
-  const submit = (): void => {
-    setTouched(true)
-    if (problem || short) return
-    place.mutate(
-      {
-        product_id: listing.id,
-        target_url: targetUrl.trim(),
-        anchor_text: anchorText.trim(),
-        notes,
-      },
-      { onSuccess: onPlaced },
-    )
-  }
-  let message: string | null = touched ? problem : null
-  if (place.isError) message = orderErrorMessage(place.error)
-  return {
-    fields: {
-      values: { targetUrl, anchorText, notes },
-      onChange: { setTargetUrl, setAnchorText, setNotes },
-    },
-    message,
-    short,
-    pending: place.isPending,
-    submit,
-  }
 }
 
 /** Order one placement in a centred pop-up: page, link text, notes, paid in credits. */

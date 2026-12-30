@@ -7,11 +7,13 @@ import {
   cancelMarketplaceOrder,
   getMarketplace,
   getMarketplaceOrders,
+  getMarketplaceSite,
   placeMarketplaceOrder,
   type MarketplaceOrder,
   type MarketplaceOrders,
   type MarketplacePage,
   type MarketplaceQuery,
+  type MarketplaceSite,
   type NewOrder,
 } from '@/lib/api/marketplace'
 
@@ -23,6 +25,14 @@ export function useMarketplace(slug: string | undefined, query: MarketplaceQuery
     enabled: Boolean(slug),
     placeholderData: keepPreviousData,
     queryFn: () => getMarketplace(slug as string, query),
+  })
+}
+
+export function useMarketplaceSite(slug: string | undefined, domain: string) {
+  return useQuery<MarketplaceSite>({
+    queryKey: [...KEY, 'site', slug ?? '', domain],
+    enabled: Boolean(slug && domain),
+    queryFn: () => getMarketplaceSite(slug as string, domain),
   })
 }
 

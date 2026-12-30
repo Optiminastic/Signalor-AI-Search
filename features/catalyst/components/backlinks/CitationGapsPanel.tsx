@@ -10,6 +10,7 @@ import { SitesSkeleton } from '@/features/catalyst/components/skeletons/SitesSke
 import { GREEN, NEG } from '@/features/catalyst/constants'
 import { useActiveProject } from '@/hooks/useActiveProject'
 import { useCitationGaps, useSetGapStatus } from '@/hooks/useCitationGaps'
+import type { RequestAllowance } from '@/lib/api/backlink-requests'
 import type { Listing } from '@/lib/api/marketplace'
 import type { CitationGap, CitationGaps } from '@/lib/api/prompts'
 import { X } from '@/lib/icons'
@@ -26,6 +27,8 @@ import { GapEvidence, GapOffer, GapSite } from './GapOffer'
 import { OrderSheet } from './marketplace/OrderSheet'
 import { useBrandSite } from './marketplace/useBrandSite'
 import { Pager } from './Pager'
+import { RequestBacklink } from './RequestBacklink'
+import { RequestNote } from './RequestNote'
 import { SuggestedRow } from './SuggestedRow'
 
 function LiveBadge(): JSX.Element {
@@ -71,10 +74,11 @@ function GapKind({ gap }: { gap: CitationGap }): JSX.Element | null {
 interface GapRowProps {
   gap: CitationGap
   slug: string | undefined
+  allowance: RequestAllowance
   onOrder: (listing: Listing) => void
 }
 
-function GapRow({ gap, slug, onOrder }: GapRowProps): JSX.Element {
+function GapRow({ gap, slug, allowance, onOrder }: GapRowProps): JSX.Element {
   return (
     <li className="flex flex-wrap items-center gap-x-4 gap-y-2 border-b border-[var(--cat-border)] py-3 last:border-0">
       <span className="min-w-0 flex-1">
@@ -87,6 +91,7 @@ function GapRow({ gap, slug, onOrder }: GapRowProps): JSX.Element {
         <GapEvidence gap={gap} />
       </span>
       <GapOffer gap={gap} onOrder={onOrder} />
+      <RequestBacklink gap={gap} slug={slug} allowance={allowance} />
       {gap.status === 'live' ? <LiveBadge /> : <HideButton gap={gap} slug={slug} />}
     </li>
   )
@@ -202,7 +207,13 @@ function GapList({ rows, data, showSimilar, slug, onOrder }: GapListProps): JSX.
   return (
     <ul className="mt-1">
       {rows.map(gap => (
-        <GapRow key={gap.domain} gap={gap} slug={slug} onOrder={onOrder} />
+        <GapRow
+          key={gap.domain}
+          gap={gap}
+          slug={slug}
+          allowance={data.requests}
+          onOrder={onOrder}
+        />
       ))}
       {(showSimilar ? data.similar_offers : []).map(listing => (
         <SuggestedRow
@@ -238,6 +249,7 @@ function GapsBody({ data, slug, onOrder }: GapsBodyProps): JSX.Element {
         onto them feeds those answers directly. Sites marked “Live” now mention your brand; Signalor
         checks this automatically.
       </p>
+      <RequestNote allowance={data.requests} />
       <GapList
         rows={pageRows}
         data={data}

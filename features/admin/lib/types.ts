@@ -563,6 +563,8 @@ export type Me = {
   open_alerts: Partial<Record<AlertSeverity, number>>
   /** Lead-gen submissions nobody has handled yet (both forms). */
   new_leads?: number
+  /** Backlink requests nobody has picked up yet. */
+  new_backlink_requests?: number
 }
 
 // ── Leads (lead-gen forms) ──
@@ -597,6 +599,22 @@ export type EnterpriseLeadRow = {
   preferred_currency: string
   ai_engines: string[]
 }
+
+// ── Customers asking for a backlink on a site we don't sell ──
+export type BacklinkRequestRow = {
+  id: number
+  created_at: string
+  domain: string
+  brand: string
+  brand_url: string
+  requested_by: string
+  prompts: number
+  status: string
+  /** For sale in the Marketplace now, so the customer already sees its price. */
+  listed: boolean
+}
+
+export type BacklinkRequestsPage = Paged<BacklinkRequestRow> & { statuses: Choice[]; new: number }
 
 export type LeadsPage<T> = Paged<T> & {
   kind: LeadKind

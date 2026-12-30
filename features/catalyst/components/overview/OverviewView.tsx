@@ -2,6 +2,7 @@
 
 import { useState } from 'react'
 
+import { CitedSitesPopup } from '@/features/catalyst/components/cited-sites/CitedSitesPopup'
 import { ExportButton } from '@/features/catalyst/components/overview/ExportButton'
 import { OverviewCards } from '@/features/catalyst/components/overview/OverviewCards'
 import { OverviewHeader } from '@/features/catalyst/components/overview/OverviewHeader'
@@ -69,6 +70,7 @@ export function OverviewView(): JSX.Element {
         }
       />
       <OverviewCards {...shown} />
+      <CitedSitesPopup slug={latest.slug} brandSlug={orgSlug} />
     </>
   )
 }

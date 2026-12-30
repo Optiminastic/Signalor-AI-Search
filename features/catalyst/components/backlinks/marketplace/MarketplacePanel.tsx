@@ -1,17 +1,14 @@
 'use client'
 
-import { useSearchParams } from 'next/navigation'
-import { useState } from 'react'
-
+import { useBacklinkNav } from '@/features/catalyst/components/backlinks/explorer/useBacklinkNav'
 import { Segmented } from '@/features/catalyst/components/backlinks/profile/Segmented'
 import { Card } from '@/features/catalyst/components/Card'
 import { useMarketplaceOrders } from '@/hooks/useMarketplace'
-import type { Listing } from '@/lib/api/marketplace'
 
 import { BrowseView } from './BrowseView'
 import { CreditBalance } from './CreditBalance'
-import { OrderSheet } from './OrderSheet'
 import { OrdersView } from './OrdersView'
+import { SitePage } from './site/SitePage'
 import { useBrandSite } from './useBrandSite'
 
 type View = 'browse' | 'orders'
@@ -40,49 +37,33 @@ function PanelHeader({ view, onView, count, balance }: PanelHeaderProps): JSX.El
   )
 }
 
-/** Settings > Credits links straight to the orders behind each credit change. */
-function useMarketView(): [View, (view: View) => void] {
-  const asked = useSearchParams()?.get('view') === 'orders'
-  return useState<View>(asked ? 'orders' : 'browse')
-}
-
-/** Backlinks > Marketplace: browse sites to be placed on, and track orders. */
+/**
+ * Backlinks > Marketplace: browse sites, open one, and track orders. What is open lives in the
+ * address (`site`, `view=orders`), so Back and links from Settings > Credits work.
+ */
 export function MarketplacePanel(): JSX.Element {
-  const { slug, brandUrl, brandHost } = useBrandSite()
-  const [view, setView] = useMarketView()
-  const [ordering, setOrdering] = useState<Listing | null>(null)
+  const nav = useBacklinkNav()
+  const { slug } = useBrandSite()
   const orders = useMarketplaceOrders(slug)
+  const view: View = nav.filters.view === 'orders' ? 'orders' : 'browse'
 
+  if (nav.filters.site) return <SitePage key={nav.filters.site} nav={nav} />
   return (
     <Card>
       <PanelHeader
         view={view}
-        onView={setView}
+        onView={next => nav.setFilters({ view: next === 'orders' ? 'orders' : undefined })}
         count={orders.data?.orders.length ?? 0}
         balance={orders.data?.balance}
       />
       {view === 'browse' ? (
-        <BrowseView slug={slug} onOrder={setOrdering} />
+        <BrowseView slug={slug} nav={nav} />
       ) : (
         <OrdersView
           slug={slug}
           orders={orders.data?.orders}
           isLoading={orders.isLoading}
           isError={orders.isError}
-        />
-      )}
-      {ordering && (
-        <OrderSheet
-          listing={ordering}
-          slug={slug}
-          brandUrl={brandUrl}
-          brandHost={brandHost}
-          balance={orders.data?.balance ?? 0}
-          onClose={() => setOrdering(null)}
-          onPlaced={() => {
-            setOrdering(null)
-            setView('orders')
-          }}
         />
       )}
     </Card>

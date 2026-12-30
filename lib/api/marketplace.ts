@@ -12,11 +12,18 @@ export const listingSchema = z.object({
   id: z.number(),
   domain: z.string(),
   niches: z.array(z.string()).default([]),
+  /** Moz-style domain authority (DA), 0-100. */
   authority: z.number().nullable().default(null),
+  /** Domain rating (DR), 0-100. */
+  domain_rating: z.number().nullable().default(null),
+  /** Percent; null when nobody has measured it. */
+  spam_score: z.number().nullable().default(null),
   traffic: z.number().nullable().default(null),
   link_type: z.string(),
   link_type_label: z.string(),
   dofollow: z.boolean().default(true),
+  /** The link's real tag: Follow, NoFollow, Sponsored or UGC. */
+  link_rel_label: z.string().default(''),
   country: z.string().default(''),
   turnaround_days: z.number().default(7),
   credits: z.number(),
@@ -24,12 +31,25 @@ export const listingSchema = z.object({
 })
 export type Listing = z.infer<typeof listingSchema>
 
+const facetSchema = z.object({ value: z.string(), label: z.string(), count: z.number() })
+/** One tick box in a filter group, with how many sites it would show. */
+export type FacetOption = z.infer<typeof facetSchema>
+
+const facetsSchema = z.object({
+  niche: z.array(facetSchema).default([]),
+  country: z.array(facetSchema).default([]),
+  spam: z.array(facetSchema).default([]),
+  link_type: z.array(facetSchema).default([]),
+  cited: z.number().default(0),
+})
+export type MarketplaceFacets = z.infer<typeof facetsSchema>
+
 const browseSchema = z.object({
   results: z.array(listingSchema).default([]),
   total: z.number().default(0),
   page: z.number().default(1),
   page_size: z.number().default(25),
-  niches: z.array(z.string()).default([]),
+  facets: facetsSchema.optional(),
   balance: z.number().default(0),
 })
 export type MarketplacePage = z.infer<typeof browseSchema>
@@ -42,15 +62,42 @@ export type MarketplacePageSize = (typeof PAGE_SIZES)[number]
 
 export interface MarketplaceQuery {
   q?: string
+  /** Comma-separated; several values mean "any of these". */
   niche?: string
+  country?: string
+  spam?: string
+  /** "1" = only sites AI cited for this brand's prompts. */
+  cited?: string
   link_type?: string
   min_authority?: number
-  max_credits?: number
-  dofollow?: boolean
   sort?: MarketplaceSort
   page?: number
   page_size?: MarketplacePageSize
 }
+
+const siteSchema = z.object({
+  site: listingSchema,
+  evidence: z.object({
+    answers: z.number(),
+    prompts_total: z.number(),
+    named_you: z.number(),
+    prompts: z.array(
+      z.object({
+        id: z.number(),
+        prompt: z.string(),
+        answers: z.number(),
+        named_you: z.number(),
+        rivals: z.array(z.string()).default([]),
+      }),
+    ),
+    pages: z.array(z.string()).default([]),
+  }),
+  similar: z.array(listingSchema).default([]),
+  balance: z.number().default(0),
+})
+/** One site's page: its details, how AI used it for this brand, and similar sites. */
+export type MarketplaceSite = z.infer<typeof siteSchema>
+export type SiteEvidence = MarketplaceSite['evidence']
 
 const orderSchema = z.object({
   id: z.number(),
@@ -99,6 +146,11 @@ export async function getMarketplace(
   query: MarketplaceQuery,
 ): Promise<MarketplacePage> {
   return browseSchema.parse(await apiGet<unknown>(`${base(slug)}${toParams(query)}`))
+}
+
+export async function getMarketplaceSite(slug: string, domain: string): Promise<MarketplaceSite> {
+  const path = `${base(slug)}sites/${encodeURIComponent(domain)}/`
+  return siteSchema.parse(await apiGet<unknown>(path))
 }
 
 export async function getMarketplaceOrders(slug: string): Promise<MarketplaceOrders> {

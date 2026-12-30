@@ -2,6 +2,7 @@ import {
   Activity,
   Ban,
   Link2,
+  MailQuestion,
   Bell,
   Bot,
   Cpu,
@@ -48,17 +49,30 @@ function Section({ label }: { label: string }): ReactNode {
   return <div className="eyebrow px-3 pt-4 pb-1.5">{label}</div>
 }
 
+function NewBadge({ count }: { count: number }): ReactNode {
+  if (!count) return null
+  return (
+    <span className="bg-primary ml-auto rounded-sm px-1.5 py-px text-[11px] font-semibold text-white tabular-nums">
+      {count}
+      <span className="sr-only"> new</span>
+    </span>
+  )
+}
+
 export function Sidebar({
   staff,
   alerts = 0,
   critical = false,
   newLeads = 0,
+  newBacklinkRequests = 0,
 }: {
   staff: string
   alerts?: number
   critical?: boolean
   /** Lead-gen submissions nobody has handled yet. */
   newLeads?: number
+  /** Customers' backlink requests nobody has picked up yet. */
+  newBacklinkRequests?: number
 }): ReactNode {
   return (
     <aside className="well bg-card hidden w-[236px] flex-none flex-col overflow-hidden rounded-[32px] px-3 py-4 lg:flex">
@@ -96,12 +110,7 @@ export function Sidebar({
         <NavLink href="/leads">
           <Inbox {...ICON} />
           Leads
-          {newLeads ? (
-            <span className="bg-primary ml-auto rounded-sm px-1.5 py-px text-[11px] font-semibold text-white tabular-nums">
-              {newLeads}
-              <span className="sr-only"> new</span>
-            </span>
-          ) : null}
+          <NewBadge count={newLeads} />
         </NavLink>
         <Section label="Business" />
         <NavLink href="/revenue">
@@ -115,6 +124,11 @@ export function Sidebar({
         <NavLink href="/backlinks">
           <Link2 {...ICON} />
           Backlinks
+        </NavLink>
+        <NavLink href="/backlink-requests">
+          <MailQuestion {...ICON} />
+          Backlink requests
+          <NewBadge count={newBacklinkRequests} />
         </NavLink>
         <NavLink href="/funnel">
           <Filter {...ICON} />
@@ -204,6 +218,7 @@ export function MobileNav(): ReactNode {
       <NavLink href="/revenue">Revenue</NavLink>
       <NavLink href="/costs">Costs</NavLink>
       <NavLink href="/backlinks">Backlinks</NavLink>
+      <NavLink href="/backlink-requests">Requests</NavLink>
       <NavLink href="/funnel">Funnel</NavLink>
       <NavLink href="/trends">Trends</NavLink>
       <NavLink href="/health">Health</NavLink>

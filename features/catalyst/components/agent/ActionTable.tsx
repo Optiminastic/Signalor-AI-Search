@@ -1,15 +1,18 @@
+import { OffpagePanel } from '@/features/catalyst/components/actions/OffpagePanel'
 import { ActionRow } from '@/features/catalyst/components/agent/ActionRow'
 import { ctaWidth } from '@/features/catalyst/components/agent/ActionRowCta'
 import { AgentSectionPanel } from '@/features/catalyst/components/agent/AgentSectionPanel'
 import { ContentActionRow } from '@/features/catalyst/components/agent/ContentActionRow'
 import type { AgentAction } from '@/lib/api/agent'
 import type { LucideIcon } from '@/lib/icons'
-import { FileText, Globe, Layout } from '@/lib/icons'
+import { FileText, Layout } from '@/lib/icons'
+
+/** The plan's group that also lists the sites AI cited. */
+export const OFF_PAGE = 'Off-page'
 
 const GROUP_ICON: Record<string, LucideIcon> = {
   Content: FileText,
   'On-site': Layout,
-  'Off-page': Globe,
 }
 
 function ColumnHeader({ group }: { group: string }): JSX.Element {
@@ -29,14 +32,9 @@ interface ActionTableProps {
   actions: AgentAction[]
 }
 
-export function ActionTable({ group, actions }: ActionTableProps): JSX.Element {
+function Rows({ group, actions }: ActionTableProps): JSX.Element {
   return (
-    <AgentSectionPanel
-      icon={GROUP_ICON[group] ?? Layout}
-      title={group}
-      count={actions.length}
-      badge={group === 'Content' ? 'Agent' : undefined}
-    >
+    <>
       {group !== 'Content' && <ColumnHeader group={group} />}
       <div className="divide-y divide-[var(--cat-border-soft)]">
         {actions.map(a =>
@@ -47,6 +45,21 @@ export function ActionTable({ group, actions }: ActionTableProps): JSX.Element {
           ),
         )}
       </div>
+    </>
+  )
+}
+
+export function ActionTable({ group, actions }: ActionTableProps): JSX.Element {
+  const rows = <Rows group={group} actions={actions} />
+  if (group === OFF_PAGE) return <OffpagePanel count={actions.length}>{rows}</OffpagePanel>
+  return (
+    <AgentSectionPanel
+      icon={GROUP_ICON[group] ?? Layout}
+      title={group}
+      count={actions.length}
+      badge={group === 'Content' ? 'Agent' : undefined}
+    >
+      {rows}
     </AgentSectionPanel>
   )
 }

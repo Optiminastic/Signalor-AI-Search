@@ -1,5 +1,6 @@
 import { z } from 'zod'
 
+import { requestAllowanceSchema, requestStatusSchema } from './backlink-requests'
 import { apiDelete, apiGet, apiPatch, apiPost } from './client'
 import { listingSchema } from './marketplace'
 
@@ -270,6 +271,9 @@ export const citationGapSchema = z.object({
   offer: listingSchema.nullable().default(null),
   /** One of the 13 domain categories; null while the site is still being labelled. */
   category: z.string().nullable().default(null),
+  /** The brand's request for a backlink here, and whether it can ask for one. */
+  request: requestStatusSchema.nullable().default(null),
+  can_request: z.boolean().default(false),
 })
 export type CitationGap = z.infer<typeof citationGapSchema>
 
@@ -285,6 +289,7 @@ export const citationGapsSchema = z.object({
       pending_categories: z.number().default(0),
     })
     .default({ total: 0, prompts_lost: 0, live: 0, pitched: 0, pending_categories: 0 }),
+  requests: requestAllowanceSchema.default({ limit: 0, used: 0 }),
   similar_offers: z.array(listingSchema).default([]),
   similar_basis: z.enum(['niche', 'popular']).default('popular'),
   balance: z.number().nullable().default(null),
