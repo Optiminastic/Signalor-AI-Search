@@ -52,6 +52,18 @@ describe('planAction', () => {
   it('gives a plan that is not sold yet no link', () => {
     expect(planAction({ cta: 'signup', comingSoon: true })).toEqual({ label: 'Coming soon' })
   })
+
+  it('starts a checkout, not a link, for a plan that is on sale', () => {
+    const plan = { cta: 'signup', comingSoon: true, label: 'Plus' } as const
+    expect(planAction(plan, true)).toEqual({ label: 'Get Plus', checkout: true })
+  })
+
+  it('still sends a free plan to sign up when nothing is on sale', () => {
+    expect(planAction({ cta: 'signup', label: 'Free' }, false)).toEqual({
+      label: 'Get started',
+      href: '/sign-up',
+    })
+  })
 })
 
 describe('the plans on the pricing page', () => {
