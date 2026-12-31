@@ -1,6 +1,3 @@
-/** The public address of the purchase landing page. */
-export const GET_SITE_URL = 'https://get.signalor.ai'
-
 /** Search title and description: what the page is, in the words people search for. */
 export const GET_PAGE_TITLE = 'AI SEO Agent for ChatGPT, Gemini & Perplexity'
 export const GET_PAGE_DESCRIPTION =
@@ -21,6 +18,7 @@ export const GET_DARK_CANVAS = '#121213'
 
 export const GET_PRICING_HREF = '/pricing'
 export const GET_SIGN_UP_HREF = '/sign-up'
+export const GET_SIGN_IN_HREF = '/sign-in'
 
 export interface GetClient {
   name: string

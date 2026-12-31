@@ -3,6 +3,7 @@ import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import type { ReactNode } from 'react'
 
+import { DeleteUser } from '@/features/admin/components/DeleteUser'
 import { OverrideForm } from '@/features/admin/components/OverrideForm'
 import { Card, CardHead, PageHeader, Pill, statusTone } from '@/features/admin/components/ui'
 import { BacklinkCredits } from '@/features/admin/components/user/BacklinkCredits'
@@ -33,6 +34,7 @@ import { titleCase, usageHref, userHref } from '@/features/admin/lib/format'
 import type {
   CreditHistory as History,
   CreditWallet,
+  Me,
   Usage,
   UserDetail,
 } from '@/features/admin/lib/types'
@@ -87,7 +89,10 @@ export default async function UserPage({ params, searchParams }: Props): Promise
   const email = decodeURIComponent((await params).email)
   const query = await searchParams
   const historyPage = Math.min(50, Math.max(1, Number(query.history ?? 1) || 1))
-  const [detail, usage, history, wallet] = await load(email, historyPage)
+  const [[detail, usage, history, wallet], me] = await Promise.all([
+    load(email, historyPage),
+    api<Me>('/auth/me/'),
+  ])
   // Current effective value per limit key (per-brand meters share one limit), shown as the form's hint.
   const current: Record<string, number | null> = {
     ...Object.fromEntries(usage.meters.map(m => [m.key, m.limit])),
@@ -117,6 +122,7 @@ export default async function UserPage({ params, searchParams }: Props): Promise
             <Link href={usageHref(email)} className="btn btn-sm">
               AI usage
             </Link>
+            {me.is_admin ? <DeleteUser email={email} thenGoToList /> : null}
           </>
         }
       />

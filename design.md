@@ -285,11 +285,11 @@ MarketingShell
 
 ### 6e. Home page
 
-Reference: `app/(site)/(marketing)/page.tsx`, components in `features/site/components/home/`. Section order:
-Hero (website box) -> ProductShowcase -> Overview (statement, product facts, engines) -> BentoGrid (mock product UI, every card tagged "Example") -> AnswerBand -> HowItWorksDark -> CitedBand (solid words sliding right like a news ticker, small photo pills between) -> PricingTeaser (plans from `features/site/components/pricing/plans.ts`, never a copy) -> Faq -> Cta -> Footer ("signalor.ai" wordmark filled with its own clip, same blend).
-Every clip plays in one place only; never reuse a clip in a second section.
-Photos: only free-licence photos (Unsplash License), credited in a comment next to their use; product claims stay real, no testimonials until real approved quotes exist.
-New home sections must use `HomeSectionHeader` + `HOME_CARD`/`HOME_WELL` and sit inside the rail.
+Reference: `app/(site)/(marketing)/page.tsx`, which renders `GetLanding` from `features/get/components/`.
+`/get` and `get.signalor.ai` render the same component for ads and are canonical to `/`.
+Section order:
+GetHero (product preview) -> ClientGrid -> FeatureGrid -> NeedsYou -> Steps -> AgentFilm -> Coverage -> Plans (prices from `features/site/components/pricing/plans.ts`, never a copy) -> Questions -> ClosingBanner -> Footer.
+Every section sits inside `Frame`; product pictures use sample data and say so.
 
 ## A7. Header + mega menu (the nav system)
 
