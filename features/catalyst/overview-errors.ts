@@ -8,6 +8,8 @@ export type ErrorSeverity = 'critical' | 'warning' | 'notice'
 export interface SiteError {
   severity: ErrorSeverity
   text: string
+  /** Pages the error is on, when the crawler says. */
+  pages?: number | null
 }
 
 export interface SiteErrors {
@@ -16,6 +18,8 @@ export interface SiteErrors {
   notice: number
   /** The worst findings first, capped. */
   top: SiteError[]
+  /** Every finding, worst first. */
+  all?: SiteError[]
   brokenLinks: number
   redirects: number
   security: number
@@ -37,13 +41,13 @@ export function siteErrors(report: SiteOneReport | null | undefined): SiteErrors
     .map(f => ({ severity: SEVERITY[f.status.toUpperCase()], text: f.text.trim() }))
     .filter((f): f is SiteError => Boolean(f.severity) && f.text !== '')
   const count = (s: ErrorSeverity): number => found.filter(f => f.severity === s).length
+  const all = [...found].sort((a, b) => ORDER.indexOf(a.severity) - ORDER.indexOf(b.severity))
   return {
     critical: count('critical'),
     warning: count('warning'),
     notice: count('notice'),
-    top: [...found]
-      .sort((a, b) => ORDER.indexOf(a.severity) - ORDER.indexOf(b.severity))
-      .slice(0, TOP_ERRORS),
+    top: all.slice(0, TOP_ERRORS),
+    all,
     brokenLinks: report.counts.broken_links,
     redirects: report.counts.redirects,
     security: report.counts.security_findings,

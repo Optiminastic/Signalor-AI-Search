@@ -199,6 +199,8 @@ describe('overview-site-audit', () => {
       warning: 2,
       notice: 0,
       top: [{ severity: 'critical', text: 'Page returns a 4xx error' }],
+      // An older analysis: only the top errors were saved, without their page counts.
+      all: [{ severity: 'critical', text: 'Page returns a 4xx error', pages: undefined }],
       brokenLinks: 1,
       redirects: 0,
       security: 0,

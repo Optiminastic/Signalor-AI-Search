@@ -5,6 +5,7 @@ import type { ComponentType } from 'react'
 
 import { DashboardOutline } from '@/features/catalyst/components/DashboardOutline'
 import { OverviewLoading } from '@/features/catalyst/components/overview/OverviewLoading'
+import { PhoneLoading } from '@/features/catalyst/components/phone/PhoneLoading'
 import { ActionsSkeleton } from '@/features/catalyst/components/skeletons/ActionsSkeleton'
 import { AnswersSkeleton } from '@/features/catalyst/components/skeletons/AnswersSkeleton'
 import { ArticlesSkeleton } from '@/features/catalyst/components/skeletons/ArticlesSkeleton'
@@ -24,6 +25,8 @@ import { SkeletonTabs } from '@/features/catalyst/components/skeletons/SkeletonT
 import { SocialSkeleton } from '@/features/catalyst/components/skeletons/SocialSkeleton'
 import { TrendsSkeleton } from '@/features/catalyst/components/skeletons/TrendsSkeleton'
 import { loadingPage, type LoadingPage } from '@/features/catalyst/page-loading'
+import { phoneView } from '@/features/catalyst/phone-pages'
+import { useIsPhone } from '@/hooks/useIsPhone'
 
 type Inner = Exclude<LoadingPage, 'overview' | 'other'>
 
@@ -81,6 +84,9 @@ function Shape({ page }: { page: Inner }): JSX.Element {
 export function PageLoading({ pathname }: { pathname: string }): JSX.Element {
   const params = useSearchParams()
   const page = loadingPage(pathname, params.get('tab'), params.get('view'))
+  const isPhone = useIsPhone()
+  const phone = isPhone ? phoneView(pathname, params.get('tab'), params.get('view')) : null
+  if (phone) return <PhoneLoading view={phone} pathname={pathname} />
   return (
     <DashboardOutline>
       {page === 'overview' && <OverviewLoading />}
