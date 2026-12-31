@@ -473,7 +473,7 @@ const scoreHistoryPointSchema = z.object({
   organization_id: z.number().nullish(),
 })
 
-const scheduleFrequencySchema = z.enum(['once', 'weekly', 'monthly'])
+const scheduleFrequencySchema = z.enum(['once', 'weekly', 'monthly', 'four_weeks', 'quarterly'])
 
 const scheduledAnalysisSchema = z.object({
   id: z.number(),
