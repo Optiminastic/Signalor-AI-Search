@@ -9,12 +9,14 @@ export interface OrderFieldsProps {
     setAnchorText: (v: string) => void
     setNotes: (v: string) => void
   }
+  /** One field per line, for a narrow column. */
+  stacked?: boolean
 }
 
 /** Page to link to and link text side by side, notes underneath. */
-export function OrderFields({ values, onChange }: OrderFieldsProps): JSX.Element {
+export function OrderFields({ values, onChange, stacked }: OrderFieldsProps): JSX.Element {
   return (
-    <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+    <div className={`grid grid-cols-1 gap-3 ${stacked ? '' : 'sm:grid-cols-2'}`}>
       <label>
         <span className={LABEL}>Page to link to</span>
         <input
@@ -35,7 +37,7 @@ export function OrderFields({ values, onChange }: OrderFieldsProps): JSX.Element
           placeholder="e.g. custom phone cases"
         />
       </label>
-      <label className="sm:col-span-2">
+      <label className={stacked ? '' : 'sm:col-span-2'}>
         <span className={LABEL}>Notes for the writer (optional)</span>
         <textarea
           className={`${FIELD} h-[64px] resize-none py-2`}

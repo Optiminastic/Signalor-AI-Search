@@ -8,6 +8,7 @@ import { CommunityStats } from '@/features/catalyst/components/socials/community
 import { PLATFORM_META } from '@/features/catalyst/components/socials/community/platform-meta'
 import { PromptDiscussionsCard } from '@/features/catalyst/components/socials/community/PromptDiscussionsCard'
 import { RepliesProvider } from '@/features/catalyst/components/socials/community/RepliesContext'
+import { ReplyDraftsCard } from '@/features/catalyst/components/socials/community/ReplyDraftsCard'
 import { ReplyFacts } from '@/features/catalyst/components/socials/community/ReplyFacts'
 import { ShareOfVoiceCard } from '@/features/catalyst/components/socials/community/ShareOfVoiceCard'
 import { ThreadListCard } from '@/features/catalyst/components/socials/community/ThreadListCard'
@@ -25,12 +26,6 @@ function SideColumn({ report }: { report: CommunityReport }): JSX.Element {
     <div className="flex flex-col gap-2">
       <ShareOfVoiceCard voices={report.shareOfVoice} />
       {meta.groupLabel && <CommunitiesCard title={meta.groupLabel} groups={report.communities} />}
-      <ThreadListCard
-        title="Worth an honest reply"
-        hint="Questions where you aren't mentioned yet. Open one for a suggested reply; you decide whether to post it."
-        threads={report.opportunities}
-        empty="No open questions without you right now."
-      />
     </div>
   )
 }
@@ -41,12 +36,11 @@ function Body({ report }: { report: CommunityReport }): JSX.Element {
   return (
     <div className="cat-stagger flex flex-col gap-2">
       <CommunityStats summary={report.summary} platformLabel={meta.label} />
+      <ReplyDraftsCard platformLabel={meta.label} opportunities={report.opportunities} />
       <TopicWords words={report.topicWords} hidden={report.offTopicHidden} />
       <ReplyFacts facts={report.replyFacts} />
       <p className="text-[11.5px] text-[var(--cat-ink-3)]">
-        From AI answers and Google results: titles, snippets and links only. Upvotes and comment
-        counts aren&apos;t shown because {meta.label} doesn&apos;t allow collecting them without a
-        data agreement.
+        {`From AI answers and Google results: titles, snippets and links only. Upvotes and comment counts aren’t shown because ${meta.label} doesn’t allow collecting them without a data agreement.`}
       </p>
       <div className="grid items-start gap-2 xl:grid-cols-3">
         <div className="flex flex-col gap-2 xl:col-span-2">

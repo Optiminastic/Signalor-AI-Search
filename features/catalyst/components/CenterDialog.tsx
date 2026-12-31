@@ -14,6 +14,8 @@ export interface CenterDialogProps {
   onClose: () => void
   /** Wider panel for forms with a side tab list. */
   wide?: boolean
+  /** Between the default and `wide`, for a picture with two columns under it. */
+  medium?: boolean
 }
 
 function useDialogKeys(onClose: () => void): void {
@@ -31,7 +33,13 @@ function useDialogKeys(onClose: () => void): void {
   }, [onClose])
 }
 
-function Panel({ label, header, children, onClose, wide }: CenterDialogProps): JSX.Element {
+function panelWidth({ wide, medium }: CenterDialogProps): string {
+  if (wide) return 'max-w-[860px]'
+  return medium ? 'max-w-[660px]' : 'max-w-[540px]'
+}
+
+function Panel(props: CenterDialogProps): JSX.Element {
+  const { label, header, children, onClose } = props
   return (
     <div
       role="dialog"
@@ -41,7 +49,7 @@ function Panel({ label, header, children, onClose, wide }: CenterDialogProps): J
       onClick={onClose}
     >
       <div
-        className={`cat-rise flex max-h-[calc(100vh-32px)] w-full ${wide ? 'max-w-[860px]' : 'max-w-[540px]'} flex-col overflow-hidden rounded-2xl border border-[var(--cat-card-border)] bg-[var(--cat-card)] shadow-2xl`}
+        className={`cat-rise flex max-h-[calc(100vh-32px)] w-full ${panelWidth(props)} flex-col overflow-hidden rounded-2xl border border-[var(--cat-card-border)] bg-[var(--cat-card)] shadow-2xl`}
         onClick={e => e.stopPropagation()}
       >
         <div className="flex items-start justify-between gap-3 px-5 pt-5 pb-3">

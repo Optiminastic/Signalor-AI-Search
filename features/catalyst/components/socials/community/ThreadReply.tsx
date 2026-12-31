@@ -14,13 +14,13 @@ interface ThreadReplyProps {
 }
 
 function toggleLabel(reply: CommunityReply | undefined): string {
-  if (!reply) return 'Suggest a reply'
+  if (!reply) return 'Write a reply draft'
   if (reply.status === 'posted') return 'Replied'
   if (reply.status === 'dismissed') return 'Not for you'
-  return reply.text ? 'Your draft reply' : 'Suggest a reply'
+  return reply.text ? 'Your draft reply' : 'Write a reply draft'
 }
 
-/** A collapsed "Suggest a reply" under a thread; opens the reply card. Needs a RepliesProvider. */
+/** A collapsed "Write a reply draft" under a thread; opens the reply card. Needs a RepliesProvider. */
 export function ThreadReply({
   threadKey,
   defaultOpen = false,

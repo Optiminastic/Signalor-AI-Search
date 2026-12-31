@@ -37,8 +37,11 @@ export function useBacklinkNav(): BacklinkNav {
   )
   const setFilters = useCallback(
     (patch: Record<string, string | undefined>): void =>
-      router.replace(pathname + navQuery(withFilters(state, patch)), { scroll: false }),
-    [router, pathname, state],
+      // Filters only change what the browser asks the API for, so the address is updated in
+      // place. Going through the router waits for the server, and a second click made
+      // meanwhile would start from the old filters and undo the first.
+      window.history.replaceState(null, '', pathname + navQuery(withFilters(state, patch))),
+    [pathname, state],
   )
   return { ...state, href, go, setFilters }
 }

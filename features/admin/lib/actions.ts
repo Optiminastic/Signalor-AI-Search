@@ -166,6 +166,11 @@ export async function setLeadStatusAction(
   revalidateConsole('/leads', 'layout')
 }
 
+export async function setBacklinkRequestStatusAction(id: number, status: string): Promise<void> {
+  await api(`/backlink-requests/${id}/status/`, { method: 'POST', body: { status } })
+  revalidateConsole('/backlink-requests', 'layout')
+}
+
 export async function runAlertChecksAction(): Promise<void> {
   await api('/alerts/check/', { method: 'POST', body: {} })
   revalidateConsole('/alerts', 'layout')

@@ -6,7 +6,8 @@ interface AgentSectionPanelProps {
   icon: LucideIcon
   title: string
   count: number
-  hint?: string
+  /** Shown at the right end of the title. */
+  hint?: ReactNode
   /** A small red tag after the title, e.g. "Agent" on the Content section. */
   badge?: string
   children: ReactNode
@@ -23,7 +24,7 @@ export function AgentSectionPanel({
 }: AgentSectionPanelProps): JSX.Element {
   return (
     <section>
-      <div className="mb-1.5 flex items-center gap-2">
+      <div className="mb-1.5 flex flex-wrap items-center gap-2">
         <Icon size={14} className="text-[var(--cat-ink-3)]" />
         <h3 className="text-[11px] font-semibold tracking-wider text-[var(--cat-ink)] uppercase">
           {title}

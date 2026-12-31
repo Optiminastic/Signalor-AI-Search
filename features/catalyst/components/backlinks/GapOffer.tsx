@@ -1,27 +1,6 @@
-import { PrimaryButton } from '@/features/catalyst/components/PrimaryButton'
 import { SiteFavicon } from '@/features/catalyst/components/SiteFavicon'
 import { NEG } from '@/features/catalyst/constants'
-import type { Listing } from '@/lib/api/marketplace'
 import type { CitationGap } from '@/lib/api/prompts'
-import { ShoppingBag } from '@/lib/icons'
-
-import { formatCredits } from './marketplace/marketplace-format'
-
-interface GapOfferProps {
-  gap: CitationGap
-  onOrder: (listing: Listing) => void
-}
-
-/** A placement we sell on this exact site; nothing when we don't. */
-export function GapOffer({ gap, onOrder }: GapOfferProps): JSX.Element | null {
-  const offer = gap.offer
-  if (!offer) return null
-  return (
-    <PrimaryButton icon={ShoppingBag} onClick={() => onOrder(offer)}>
-      Get placed · {formatCredits(offer.credits)}
-    </PrimaryButton>
-  )
-}
 
 /** Chips for each competitor AI recommended in the answers that cited this site. */
 export function GapEvidence({ gap }: { gap: CitationGap }): JSX.Element | null {
