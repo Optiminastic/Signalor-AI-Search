@@ -1,5 +1,6 @@
 'use client'
 
+import { useRouter } from 'next/navigation'
 import { useActionState, useEffect, useId, useRef, type ReactNode } from 'react'
 
 import type { FormState } from '@/features/admin/lib/actions'
@@ -33,10 +34,14 @@ export function ConfirmAction({
   const dialog = useRef<HTMLDialogElement>(null)
   const [state, submit, pending] = useActionState(action, { error: null })
   const id = useId()
+  const router = useRouter()
 
   useEffect(() => {
-    if (state.ok) dialog.current?.close()
-  }, [state])
+    if (!state.ok) return
+    dialog.current?.close()
+    // The console's paths are rewritten, so the server's revalidation alone leaves the old rows.
+    router.refresh()
+  }, [state, router])
 
   return (
     <>
