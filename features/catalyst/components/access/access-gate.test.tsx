@@ -35,6 +35,18 @@ describe('AccessGate', () => {
     expect(html).toContain('Unlock Competitors')
   })
 
+  it('keeps a blurred card shorter-clear and its own height', () => {
+    state.value = 'blurred'
+    const html = renderToStaticMarkup(
+      <AccessGate card section="cited_urls" label="Citations">
+        <p>card content</p>
+      </AccessGate>,
+    )
+    expect(html).toContain('top:150px')
+    expect(html).not.toContain('max-h-[640px]')
+    expect(html).toContain('Unlock Citations')
+  })
+
   it('never renders a locked section, so it asks the server for nothing', () => {
     state.value = 'locked'
     const html = render()
