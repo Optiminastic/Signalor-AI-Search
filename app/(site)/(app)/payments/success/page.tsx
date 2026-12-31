@@ -110,7 +110,11 @@ export default function PaymentSuccessPage() {
 
         clearInterval(poll)
         setSlow(false)
-        void trackPurchase({ email: userEmail, subscriptionId: dodoSubscriptionId })
+        void trackPurchase({
+          email: userEmail,
+          subscriptionId: dodoSubscriptionId,
+          purchase: status.purchase,
+        })
 
         const pending = readPendingAnalysisAfterPayment()
         const emailMatch = pending && pending.email.toLowerCase() === userEmail.toLowerCase()
