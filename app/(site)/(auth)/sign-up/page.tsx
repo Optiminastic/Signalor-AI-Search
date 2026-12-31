@@ -1,5 +1,6 @@
 import type { Metadata } from 'next'
 
+import { AuthPicturePanel } from '@/components/auth/auth-picture-panel'
 import { AuthShell } from '@/components/auth/auth-shell'
 import { Suspense } from 'react'
 
@@ -15,7 +16,7 @@ export const metadata: Metadata = buildMetadata({
 
 export default function SignUpPage(): JSX.Element {
   return (
-    <AuthShell>
+    <AuthShell rightPanel={<AuthPicturePanel mode="sign-up" />}>
       {/* The form reads ?callbackUrl, which needs a Suspense boundary. */}
       <Suspense>
         <OnboardingFlow mode="sign-up" />
