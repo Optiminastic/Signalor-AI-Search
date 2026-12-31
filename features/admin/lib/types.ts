@@ -560,6 +560,8 @@ export type AlertList = {
 export type Me = {
   username: string
   email: string
+  /** Admins can manage staff access and delete customer accounts. */
+  is_admin: boolean
   open_alerts: Partial<Record<AlertSeverity, number>>
   /** Lead-gen submissions nobody has handled yet (both forms). */
   new_leads?: number
