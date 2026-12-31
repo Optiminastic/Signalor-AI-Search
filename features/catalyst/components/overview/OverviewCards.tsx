@@ -40,7 +40,9 @@ export function OverviewCards({ data, errors, slug, pending }: OverviewCardsProp
         <AccessGate card section="trends" label="Engine visibility">
           <EngineVisibilityCard trend={trend} />
         </AccessGate>
-        <SentimentCard sentiment={data.sentiment} />
+        <AccessGate card section="prompts" label="Sentiment">
+          <SentimentCard sentiment={data.sentiment} />
+        </AccessGate>
         <div className="flex xl:col-span-2 2xl:col-span-1 [&>*]:flex-1">
           <AccessGate card section="prompts" label="Prompts">
             <PromptPerformanceCard
