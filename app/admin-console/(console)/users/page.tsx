@@ -1,6 +1,7 @@
 import Link from 'next/link'
 import { Suspense, type ReactNode } from 'react'
 
+import { DeleteUser } from '@/features/admin/components/DeleteUser'
 import { BarMeter } from '@/features/admin/components/BarMeter'
 import { ExportLink } from '@/features/admin/components/ExportLink'
 import { FilterBar, type FilterSelect } from '@/features/admin/components/FilterBar'
@@ -20,7 +21,7 @@ import {
 } from '@/features/admin/components/ui'
 import { api } from '@/features/admin/lib/api'
 import { fmtDate, fmtRelative, fmtUsd, titleCase, userHref } from '@/features/admin/lib/format'
-import type { UserList, UserRow } from '@/features/admin/lib/types'
+import type { Me, UserList, UserRow } from '@/features/admin/lib/types'
 
 export const metadata = { title: 'Users' }
 
@@ -123,7 +124,7 @@ function BudgetCell({ u }: { u: UserRow }): ReactNode {
   )
 }
 
-function Row({ u }: { u: UserRow }): ReactNode {
+function Row({ u, canDelete }: { u: UserRow; canDelete: boolean }): ReactNode {
   const status = u.subscription_status
   return (
     <tr className={tr}>
@@ -141,6 +142,11 @@ function Row({ u }: { u: UserRow }): ReactNode {
       </td>
       <td className={`${td} hidden whitespace-nowrap lg:table-cell`}>{fmtDate(u.signed_up_at)}</td>
       <td className={`${td} text-ink-2 whitespace-nowrap`}>{fmtRelative(u.last_active_at)}</td>
+      {canDelete ? (
+        <td className={`${td} text-right`}>
+          <DeleteUser email={u.email} />
+        </td>
+      ) : null}
     </tr>
   )
 }
@@ -151,7 +157,8 @@ export default async function UsersPage({
   searchParams: Promise<Search>
 }): Promise<ReactNode> {
   const params = await searchParams
-  const data = await api<UserList>('/users/', {
+  const mePromise = api<Me>('/auth/me/')
+  const dataPromise = api<UserList>('/users/', {
     query: {
       q: params.q,
       plan: params.plan,
@@ -163,6 +170,7 @@ export default async function UsersPage({
       page_size: 50,
     },
   })
+  const [me, data] = await Promise.all([mePromise, dataPromise])
   return (
     <div className="cat-rise space-y-5">
       <PageHeader
@@ -192,11 +200,16 @@ export default async function UsersPage({
               <th className={thNum}>AI spend 30d · budget</th>
               <th className={`${th} hidden lg:table-cell`}>Signed up</th>
               <th className={th}>Last active</th>
+              {me.is_admin ? (
+                <th className={th}>
+                  <span className="sr-only">Delete</span>
+                </th>
+              ) : null}
             </tr>
           </thead>
           <tbody>
             {data.results.map(u => (
-              <Row key={u.email} u={u} />
+              <Row key={u.email} u={u} canDelete={me.is_admin} />
             ))}
           </tbody>
         </TableCard>
