@@ -1,3 +1,4 @@
+import { CardGate } from '@/features/catalyst/components/access/CardGate'
 import { CitationChangesCard } from '@/features/catalyst/components/overview/CitationChangesCard'
 import { DomainAnalysisCard } from '@/features/catalyst/components/overview/DomainAnalysisCard'
 import { EngineVisibilityCard } from '@/features/catalyst/components/overview/EngineVisibilityCard'
@@ -36,19 +37,27 @@ export function OverviewCards({ data, errors, slug, pending }: OverviewCardsProp
       </div>
       {/* Engine 30% / sentiment 20% / prompts 50% on the widest screens; below that prompts goes full width. */}
       <div className="grid gap-4 xl:grid-cols-2 2xl:grid-cols-[minmax(0,3fr)_minmax(0,2fr)_minmax(0,5fr)]">
-        <EngineVisibilityCard trend={trend} />
+        <CardGate section="trends" label="Engine visibility">
+          <EngineVisibilityCard trend={trend} />
+        </CardGate>
         <SentimentCard sentiment={data.sentiment} />
         <div className="flex xl:col-span-2 2xl:col-span-1 [&>*]:flex-1">
-          <PromptPerformanceCard
-            prompts={data.prompts}
-            engineOrder={data.trend.engines.map(e => e.engine)}
-          />
+          <CardGate section="prompts" label="Prompts">
+            <PromptPerformanceCard
+              prompts={data.prompts}
+              engineOrder={data.trend.engines.map(e => e.engine)}
+            />
+          </CardGate>
         </div>
       </div>
       {/* Citation changes and domain analysis side by side on wide screens, stacked below. */}
       <div className="grid gap-4 xl:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">
-        <CitationChangesCard changes={data.changes} />
-        <DomainAnalysisCard view={data.domains} />
+        <CardGate section="cited_urls" label="Citations">
+          <CitationChangesCard changes={data.changes} />
+        </CardGate>
+        <CardGate section="competitors" label="Domain analysis">
+          <DomainAnalysisCard view={data.domains} />
+        </CardGate>
       </div>
     </>
   )
