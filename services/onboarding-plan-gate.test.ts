@@ -9,11 +9,15 @@ const backend = vi.hoisted(() => ({
   status: undefined as unknown,
   /** The cached login token has expired: refused until a fresh one is fetched. */
   staleToken: false,
+  /** The onboarding token the launch sent, and whether fetching one should fail. */
+  sentToken: undefined as string | undefined,
+  tokenFails: false,
 }))
 
 vi.mock('@/lib/api/analyzer', () => ({
   generatePrompts: async () => [],
-  startAnalysis: async (): Promise<void> => {
+  startAnalysis: async (_input: unknown, token?: string): Promise<void> => {
+    backend.sentToken = token
     if (backend.startError) throw backend.startError
   },
 }))
@@ -30,7 +34,12 @@ vi.mock('@/lib/auth-token', () => ({
     return 'fresh'
   },
 }))
-vi.mock('@/lib/api/onboarding', () => ({ fetchOnboardingToken: async () => 't' }))
+vi.mock('@/lib/api/onboarding', () => ({
+  fetchOnboardingToken: async (): Promise<string> => {
+    if (backend.tokenFails) throw new Error('throttled')
+    return 'onboarding-token'
+  },
+}))
 vi.mock('@/lib/auth-client', () => ({ authClient: {}, signIn: {} }))
 
 const INPUT = { url: 'https://northwind.com', email: 'maya@northwind.com' }
@@ -39,6 +48,8 @@ beforeEach(() => {
   backend.startError = undefined
   backend.status = undefined
   backend.staleToken = false
+  backend.sentToken = undefined
+  backend.tokenFails = false
 })
 
 describe('subscriptionGate', () => {
@@ -75,6 +86,17 @@ describe('subscriptionGate', () => {
 })
 
 describe('launchAnalysis', () => {
+  it('sends a fresh onboarding token, so an account without a plan can run its analysis', async () => {
+    await expect(launchAnalysis(INPUT)).resolves.toEqual({ ok: true })
+    expect(backend.sentToken).toBe('onboarding-token')
+  })
+
+  it('still tries when no token could be fetched, and lets the server answer', async () => {
+    backend.tokenFails = true
+    await expect(launchAnalysis(INPUT)).resolves.toEqual({ ok: true })
+    expect(backend.sentToken).toBeUndefined()
+  })
+
   const refusals: [string, ApiError][] = [
     ['onboarding token', new ApiError('Onboarding token required.', 401, { reason: 'missing' })],
     ['subscription', new ApiError('Active subscription required.', 403, { error: 'x' })],
