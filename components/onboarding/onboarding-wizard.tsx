@@ -17,12 +17,12 @@ import { AnalyticsStep } from './analytics-step'
 import { CompanyStep } from './company-step'
 import { KeywordsStep } from './keywords-step'
 import { LaunchStep } from './launch-step'
-import { OnboardingMarketingPanel } from './onboarding-marketing-panel'
 import { ProfileStep } from './profile-step'
 import { PromptsStep } from './prompts-step'
 import { StepHeader } from './step-header'
 import { UrlStep } from './url-step'
 import { useWizardSteps } from './use-wizard-steps'
+import { WizardPicturePanel } from './wizard-picture-panel'
 
 const STEP_HEADER: Record<WizardStep, { title: string; description: string } | null> = {
   company: { title: 'Brand details', description: 'Tell us about your brand.' },
@@ -123,7 +123,7 @@ export function OnboardingWizard({ newBrand = false }: OnboardingWizardProps): J
       wide={wide}
       roomy={roomy}
       contentClassName={contentClass(wide, roomy)}
-      rightPanel={<OnboardingMarketingPanel />}
+      rightPanel={<WizardPicturePanel />}
     >
       {hydrated ? (
         <WizardBody step={step} newBrand={newBrand} />
