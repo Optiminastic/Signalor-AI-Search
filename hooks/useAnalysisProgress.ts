@@ -4,11 +4,18 @@ import { useQueryClient } from '@tanstack/react-query'
 import { useRouter } from 'next/navigation'
 import { useEffect, useRef, useState } from 'react'
 
-import { getLatestProgress } from '@/lib/api/run-progress'
+import { getLatestProgress, type AnalysisSetup, type LiveJob } from '@/lib/api/run-progress'
 import { useSession } from '@/lib/auth-client'
 import { routes } from '@/lib/routes'
 
-interface AnalysisProgress {
+interface AnalysisProgressOptions {
+  /** Also load the brand's own prompts and competitors (once). */
+  withSetup?: boolean
+  /** How long the finished screen stays before the dashboard opens. */
+  leaveAfterMs?: number
+}
+
+export interface AnalysisProgress {
   progress: number
   /** Real work in flight, straight from the backend — never invented client-side. */
   phase: string
@@ -17,6 +24,11 @@ interface AnalysisProgress {
   failed: boolean
   /** Raw run phase: pending | crawling | analyzing | scoring | complete | failed. */
   status: string
+  /** False until the first reading arrives. */
+  loaded: boolean
+  /** What each part is doing; empty when the backend can't say. */
+  jobs: LiveJob[]
+  setup: AnalysisSetup | null
 }
 
 // The backend reports real progress at pipeline checkpoints (5,15,20,30,…,85,100).
@@ -26,6 +38,7 @@ interface AnalysisProgress {
 const PRE_COMPLETE_CAP = 95
 const POLL_MS = 3500
 const EASE_MS = 220
+const LEAVE_AFTER_MS = 1500
 // Client-side backstop: if the run hasn't advanced for this long it's almost
 // certainly dead. The backend self-heals a silent run to FAILED at 5 min, so this
 // only fires if that never reaches us — either way the UI recovers instead of
@@ -45,7 +58,10 @@ const MAX_CONSECUTIVE_FAILURES = 20
  * ~98% on a fixed timer regardless of the run, so a run genuinely at 5% displayed
  * 98%. The bar now stays anchored to the backend's reported progress.
  */
-export function useAnalysisProgress(): AnalysisProgress {
+export function useAnalysisProgress({
+  withSetup = false,
+  leaveAfterMs = LEAVE_AFTER_MS,
+}: AnalysisProgressOptions = {}): AnalysisProgress {
   const router = useRouter()
   const queryClient = useQueryClient()
   const { data: session } = useSession()
@@ -56,6 +72,10 @@ export function useAnalysisProgress(): AnalysisProgress {
   const [failed, setFailed] = useState(false)
   const [status, setStatus] = useState('pending')
   const [phase, setPhase] = useState('')
+  const [loaded, setLoaded] = useState(false)
+  const [jobs, setJobs] = useState<LiveJob[]>([])
+  const [setup, setSetup] = useState<AnalysisSetup | null>(null)
+  const needSetup = useRef(withSetup)
   // Whether we've applied the initial value from the backend yet. On a page
   // refresh mid-run this lets us snap the bar straight to the run's real
   // progress ("resume where it was left") instead of crawling up from 0 again.
@@ -81,9 +101,15 @@ export function useAnalysisProgress(): AnalysisProgress {
     }
     const poll = async (): Promise<void> => {
       try {
-        const latest = await getLatestProgress(email)
+        const latest = await getLatestProgress(email, needSetup.current)
         if (!active || !latest.found) return
         setStatus(latest.status ?? 'pending')
+        setLoaded(true)
+        setJobs(latest.jobs)
+        if (latest.setup) {
+          needSetup.current = false
+          setSetup(latest.setup)
+        }
         if (latest.phase) setPhase(latest.phase)
         if (latest.status === 'failed') {
           setFailed(true)
@@ -152,9 +178,18 @@ export function useAnalysisProgress(): AnalysisProgress {
       queryClient.removeQueries({ queryKey: ['catalyst', 'orgs'] })
       queryClient.removeQueries({ queryKey: ['catalyst', 'runs'] })
       router.push(routes.dashboard)
-    }, 1500)
+    }, leaveAfterMs)
     return () => clearTimeout(t)
-  }, [complete, router, queryClient])
+  }, [complete, router, queryClient, leaveAfterMs])
 
-  return { progress: Math.round(display), phase, done: complete, failed, status }
+  return {
+    progress: Math.round(display),
+    phase,
+    done: complete,
+    failed,
+    status,
+    loaded,
+    jobs,
+    setup,
+  }
 }

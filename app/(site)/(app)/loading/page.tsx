@@ -1,12 +1,28 @@
 'use client'
 
 import { AlertTriangle, Check } from '@/lib/icons'
+import dynamic from 'next/dynamic'
 import Link from 'next/link'
 import { useEffect, useState, type ReactNode } from 'react'
 
+import { usePhoneLayout } from '@/components/onboarding/use-phone-layout'
 import { TickBar } from '@/features/catalyst/components/brands/BrandBits'
 import { useAnalysisProgress } from '@/hooks/useAnalysisProgress'
 import { routes } from '@/lib/routes'
+
+/** What a phone shows for the moment before its screen is ready. */
+function PhoneBlank(): JSX.Element {
+  return (
+    <div aria-busy="true" className="flex h-dvh flex-col bg-[#fcfcfb] pb-[258px] md:hidden">
+      <div className="flex-1 rounded-b-[32px] bg-[#fbe6e2]" />
+    </div>
+  )
+}
+
+const PhoneAnalysis = dynamic(
+  () => import('@/components/analysis-phone/phone-analysis').then(m => m.PhoneAnalysis),
+  { ssr: false, loading: () => <PhoneBlank /> },
+)
 
 /** The real pipeline phases, in order. Ticker lines are actual checks the
  * analyzer runs, so the wait narrates real work instead of vamping. */
@@ -186,7 +202,7 @@ function ProgressHeader({ progress, caption }: { progress: number; caption: stri
   )
 }
 
-export default function LoadingPage(): JSX.Element {
+function DesktopAnalysis(): JSX.Element {
   const { progress, phase, done, failed, status } = useAnalysisProgress()
   const step = activeStepFor(status, progress, done)
   const caption = failed ? 'stalled' : done ? 'complete' : 'usually done in a minute or two'
@@ -227,5 +243,19 @@ export default function LoadingPage(): JSX.Element {
         )}
       </div>
     </main>
+  )
+}
+
+export default function LoadingPage(): JSX.Element {
+  const phone = usePhoneLayout()
+  if (phone) return <PhoneAnalysis />
+  // Until the size is known, a phone doesn't flash the desktop card.
+  return (
+    <>
+      {phone === null && <PhoneBlank />}
+      <div className={phone === null ? 'contents max-md:hidden' : 'contents'}>
+        <DesktopAnalysis />
+      </div>
+    </>
   )
 }
