@@ -4,7 +4,13 @@ import { apiGet, apiPost } from './client'
 import { authHeaders } from './organizations'
 
 /** The recurring re-analysis frequencies the backend accepts. */
-export type ScheduleFrequency = 'weekly' | 'monthly'
+const SCHEDULE_FREQUENCIES = ['weekly', 'four_weeks', 'quarterly', 'monthly'] as const
+export type ScheduleFrequency = (typeof SCHEDULE_FREQUENCIES)[number]
+
+/** A frequency from the backend, or weekly for one this page does not know. */
+export function scheduleFrequencyFrom(value: string): ScheduleFrequency {
+  return SCHEDULE_FREQUENCIES.find(known => known === value) ?? 'weekly'
+}
 
 const scheduleSchema = z.object({
   frequency: z.string(),
@@ -20,7 +26,7 @@ export interface BrandSchedule {
 
 function toSchedule(raw: z.infer<typeof scheduleSchema>): BrandSchedule {
   return {
-    frequency: raw.frequency === 'monthly' ? 'monthly' : 'weekly',
+    frequency: scheduleFrequencyFrom(raw.frequency),
     isActive: raw.is_active,
     nextRunAt: raw.next_run_at ?? null,
   }
