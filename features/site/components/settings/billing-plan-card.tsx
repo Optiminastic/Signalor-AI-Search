@@ -19,7 +19,7 @@ import { CancelPlanButton } from './cancel-plan-button'
 
 interface BillingPlanCardProps {
   sub: SubscriptionStatus | null
-  accountType?: 'individual' | 'agency'
+  accountType?: 'individual' | 'brand' | 'agency'
   loading: boolean
 }
 

@@ -10,7 +10,7 @@ export type OnboardingStep =
 
 export type AuthMode = 'sign-up' | 'sign-in'
 export type SignupMethod = 'email' | 'google' | null
-export type AccountType = 'individual' | 'agency'
+export type AccountType = 'individual' | 'brand' | 'agency'
 
 interface OnboardingState {
   step: OnboardingStep

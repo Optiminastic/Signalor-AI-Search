@@ -7,7 +7,7 @@ import { authHeaders } from './organizations'
 
 const accountTypeSchema = z.object({
   email: z.string(),
-  account_type: z.enum(['individual', 'agency']),
+  account_type: z.enum(['individual', 'brand', 'agency']),
   is_agency: z.boolean().optional(),
 })
 
