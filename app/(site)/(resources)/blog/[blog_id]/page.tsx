@@ -7,6 +7,7 @@ import { MarketingShell } from '@/features/landing/components/MarketingShell'
 import { ArrowLeft, ArrowRight, Clock } from '@/features/site/components/icons'
 import { JsonLd } from '@/features/site/components/seo/json-ld'
 import { ScreenHR } from '@/features/site/components/ui/intersection-diamonds'
+import { blogMetaFor } from '@/features/site/lib/blog-meta-overrides'
 import type { BlogPost } from '@/features/site/lib/landing-blog-content'
 import { buildMetadata, breadcrumbJsonLd, articleJsonLd, SITE_URL } from '@/features/site/lib/seo'
 import { cn } from '@/features/site/lib/utils'
@@ -46,9 +47,11 @@ export async function generateMetadata({
     return buildMetadata({ title: 'Post Not Found', path: '/blog', noindex: true })
   }
 
+  const meta = blogMetaFor(post.slug, { title: post.title, description: post.excerpt })
+
   return buildMetadata({
-    title: post.title,
-    description: post.excerpt,
+    title: meta.title,
+    description: meta.description,
     path: `/blog/${post.slug}`,
     ogType: 'article',
   })
