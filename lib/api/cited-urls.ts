@@ -6,7 +6,8 @@ const citedUrlSchema = z.object({
   url: z.string(),
   domain: z.string(),
   title: z.string(),
-  kind: z.enum(['owned', 'competitor', 'third_party']),
+  // Without a plan the server replaces hidden values with a text; that must not fail the page.
+  kind: z.enum(['owned', 'competitor', 'third_party']).catch('third_party'),
   /** Citations in the period. */
   citations: z.number(),
   /** Citations in the previous period of the same length. */
@@ -14,7 +15,7 @@ const citedUrlSchema = z.object({
   /** Answers in the period that cite this page. */
   answers: z.number(),
   /** Null when there were no answers before the period to compare with. */
-  status: z.enum(['new', 'increased', 'decreased', 'steady', 'lost']).nullable(),
+  status: z.enum(['new', 'increased', 'decreased', 'steady', 'lost']).nullable().catch(null),
   engines: z.array(z.string()),
   /** Up to three prompts whose answers cite this page. */
   prompts: z.array(z.string()),
