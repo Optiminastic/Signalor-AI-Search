@@ -5,6 +5,7 @@ import {
   IconChessFilled,
   IconCoinPoundFilled,
   IconEyeFilled,
+  IconKeyFilled,
   IconMessageFilled,
   type TablerIcon,
 } from '@tabler/icons-react'
@@ -18,6 +19,7 @@ import { CitedUrlsView } from '@/features/catalyst/components/cited-urls/CitedUr
 import { CompetitorsView } from '@/features/catalyst/components/competitors/CompetitorsView'
 import { CrawlerLogsView } from '@/features/catalyst/components/crawlers/CrawlerLogsView'
 import { InsightsView } from '@/features/catalyst/components/insights/InsightsView'
+import { KeywordsView } from '@/features/catalyst/components/keywords/KeywordsView'
 import { OutcomesActionsView } from '@/features/catalyst/components/outcomes/OutcomesActionsView'
 import { OutcomesBacklinksView } from '@/features/catalyst/components/outcomes/OutcomesBacklinksView'
 import { PromptTrackerView } from '@/features/catalyst/components/prompt-tracker/PromptTrackerView'
@@ -54,6 +56,13 @@ const GROUPS: MonitoringGroup[] = [
     label: 'Prompts',
     icon: IconMessageFilled,
     views: [{ key: 'prompts', label: 'Prompts', section: 'prompts', View: PromptTrackerView }],
+  },
+  {
+    // Where the brand ranks on Google for each keyword it tracks.
+    key: 'keywords',
+    label: 'Keywords',
+    icon: IconKeyFilled,
+    views: [{ key: 'keywords', label: 'Keywords', section: 'keywords', View: KeywordsView }],
   },
   {
     key: 'visibility',
