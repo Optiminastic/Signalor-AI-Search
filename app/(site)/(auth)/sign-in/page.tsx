@@ -3,6 +3,7 @@ import { headers } from 'next/headers'
 import { redirect } from 'next/navigation'
 import { Suspense } from 'react'
 
+import { AuthPicturePanel } from '@/components/auth/auth-picture-panel'
 import { AuthShell } from '@/components/auth/auth-shell'
 import { OnboardingFlow } from '@/components/auth/onboarding-flow'
 import { buildMetadata } from '@/features/site/lib/seo'
@@ -31,7 +32,7 @@ export default async function SignInPage(): Promise<JSX.Element> {
   if (await hasActiveSession()) redirect(routes.dashboard)
 
   return (
-    <AuthShell>
+    <AuthShell rightPanel={<AuthPicturePanel mode="sign-in" />}>
       {/* The form reads ?callbackUrl, which needs a Suspense boundary. */}
       <Suspense>
         <OnboardingFlow mode="sign-in" />

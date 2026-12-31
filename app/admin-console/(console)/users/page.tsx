@@ -52,7 +52,8 @@ const FILTERS: FilterSelect[] = [
     name: 'account_type',
     label: 'All account types',
     options: [
-      { value: 'individual', label: 'Individual / brand' },
+      { value: 'individual', label: 'Individual' },
+      { value: 'brand', label: 'Brand' },
       { value: 'agency', label: 'Agency' },
     ],
   },

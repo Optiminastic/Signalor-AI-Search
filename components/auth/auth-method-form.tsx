@@ -10,6 +10,7 @@ import { isWorkEmail } from '@/lib/work-email'
 import { checkOrganizationExists, sendVerificationOtp } from '@/services/onboarding.service'
 import { useOnboardingStore } from '@/stores/useOnboardingStore'
 
+import { needsWorkEmail, workEmailMessage } from './account-types'
 import { AUTH_FIELD } from './field-styles'
 import { GoogleButton } from './google-button'
 
@@ -26,8 +27,8 @@ export function AuthMethodForm(): JSX.Element {
 
   const isSignUp = authMode === 'sign-up'
   const signInReturn = returnPath(useSearchParams().get('callbackUrl'))
-  // Agency sign-ups must use a company email — personal providers are rejected.
-  const requireWorkEmail = isSignUp && accountType === 'agency'
+  // Brand and agency sign-ups must use a company email — personal providers are rejected.
+  const requireWorkEmail = isSignUp && needsWorkEmail(accountType)
 
   const handleSubmit = async (e: FormEvent): Promise<void> => {
     e.preventDefault()
@@ -39,7 +40,7 @@ export function AuthMethodForm(): JSX.Element {
     const email = parsed.data.email
 
     if (requireWorkEmail && !isWorkEmail(email)) {
-      setError("Agency accounts require a work email. Personal providers aren't allowed.")
+      setError(workEmailMessage(accountType))
       return
     }
 
@@ -78,7 +79,7 @@ export function AuthMethodForm(): JSX.Element {
       {authMode === 'sign-up' && (
         <button
           type="button"
-          onClick={() => setStep(accountType === 'agency' ? 'org-details' : 'account-type')}
+          onClick={() => setStep(needsWorkEmail(accountType) ? 'org-details' : 'account-type')}
           className="text-muted-foreground hover:text-foreground -mt-1 flex items-center gap-1 text-[11px] font-medium transition-colors"
         >
           <ArrowLeft className="h-3 w-3" />

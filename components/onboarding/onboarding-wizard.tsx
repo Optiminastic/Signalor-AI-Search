@@ -17,7 +17,6 @@ import { AnalyticsStep } from './analytics-step'
 import { CompanyStep } from './company-step'
 import { KeywordsStep } from './keywords-step'
 import { LaunchStep } from './launch-step'
-import { OnboardingMarketingPanel } from './onboarding-marketing-panel'
 import { ProfileStep } from './profile-step'
 import { PromptsStep } from './prompts-step'
 import { StepHeader } from './step-header'
@@ -25,6 +24,7 @@ import { UrlStep } from './url-step'
 import { usePhoneLayout } from './use-phone-layout'
 import { useWizardSteps } from './use-wizard-steps'
 import { WizardFooter } from './wizard-footer'
+import { WizardPicturePanel } from './wizard-picture-panel'
 
 /** The phone page's colours while its code loads, so nothing flashes. */
 function PhoneBlank({ className }: { className?: string }): JSX.Element {
@@ -146,7 +146,7 @@ export function OnboardingWizard({ newBrand = false }: OnboardingWizardProps): J
           wide={wide}
           roomy={roomy}
           contentClassName={contentClass(wide, roomy)}
-          rightPanel={<OnboardingMarketingPanel />}
+          rightPanel={<WizardPicturePanel />}
         >
           {hydrated ? (
             <WizardBody step={step} newBrand={newBrand} />

@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest'
 import { PHONE_STEPS, phoneStep, phoneStepNumber } from './phone-steps'
 
 describe('phone steps', () => {
-  it('leaves Google Analytics for the computer, for agencies too', () => {
+  it('leaves Google Analytics for desktop, for agencies too', () => {
     expect(PHONE_STEPS).toEqual(['company', 'url', 'profile', 'prompts', 'keywords', 'launch'])
   })
 

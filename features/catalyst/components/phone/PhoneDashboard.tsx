@@ -11,7 +11,7 @@ import { useSiteErrors } from '@/hooks/useSiteErrors'
 
 const DAY = new Intl.DateTimeFormat(undefined, { day: 'numeric', month: 'short' })
 
-/** The Overview on a phone: the same numbers as on a computer, only the main ones. */
+/** The Overview on a phone: the same numbers as on desktop, only the main ones. */
 export function PhoneDashboard(): JSX.Element {
   const { slug, orgSlug = '' } = useActiveProject()
   const live = useOverviewData(DEFAULT_RANGE_DAYS)

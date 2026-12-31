@@ -21,7 +21,7 @@ function CurrentStep({ step, newBrand }: { step: WizardStep; newBrand: boolean }
 
 /**
  * The onboarding on a phone: the same steps and saved answers as the desktop wizard, drawn as
- * one brand card that fills up. Google Analytics is left for the computer.
+ * one brand card that fills up. Google Analytics is left for desktop.
  */
 export function MobileWizard({ newBrand }: MobileWizardProps): JSX.Element {
   const step = useOnboardingWizardStore(s => s.step)
