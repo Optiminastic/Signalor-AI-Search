@@ -1,6 +1,7 @@
 'use client'
 
 import Link from 'next/link'
+import { useSearchParams } from 'next/navigation'
 import { useEffect } from 'react'
 
 import { routes } from '@/lib/routes'
@@ -12,6 +13,7 @@ import {
 } from '@/stores/useOnboardingStore'
 
 import { AccountTypeForm } from './account-type-form'
+import { COMPANY_LABEL, needsWorkEmail, WORK_EMAIL_REASON } from './account-types'
 import { AuthMethodForm } from './auth-method-form'
 import { OnboardingComplete } from './onboarding-complete'
 import { OrgDetailsForm } from './org-details-form'
@@ -22,29 +24,33 @@ interface OnboardingFlowProps {
 }
 
 // Sign-in goes straight to the auth method — account type only matters at sign-up.
-// Agency sign-ups insert an org-details step (name / agency / role) before auth.
+// Brand and agency sign-ups insert an org-details step (name / company / role) before auth.
 function stepOrder(mode: AuthMode, accountType: AccountType): OnboardingStep[] {
   if (mode === 'sign-in') {
     return ['auth-method', 'otp-verify']
   }
-  if (accountType === 'agency') {
+  if (needsWorkEmail(accountType)) {
     return ['account-type', 'org-details', 'auth-method', 'otp-verify']
   }
   return ['account-type', 'auth-method', 'otp-verify']
 }
 
-function stepHeader(step: OnboardingStep, mode: AuthMode): { title: string; description: string } {
+function stepHeader(
+  step: OnboardingStep,
+  mode: AuthMode,
+  accountType: AccountType,
+): { title: string; description: string } {
   const isSignUp = mode === 'sign-up'
   switch (step) {
     case 'account-type':
       return {
         title: isSignUp ? 'How will you use Signalor.ai?' : 'Sign in',
-        description: 'Choose Individual or Agency to continue.',
+        description: 'Choose Individual, Brand or Agency to continue.',
       }
     case 'org-details':
       return {
-        title: 'Tell us about your agency',
-        description: 'Your name, agency and role — so we can set up your workspace.',
+        title: accountType === 'agency' ? 'Tell us about your agency' : 'Tell us about your brand',
+        description: `Your name, ${COMPANY_LABEL[accountType].toLowerCase()} and role — so we can set up your workspace.`,
       }
     case 'auth-method':
       return {
@@ -77,6 +83,7 @@ export function OnboardingFlow({ mode }: OnboardingFlowProps): JSX.Element {
   const reset = useOnboardingStore(s => s.reset)
   const setAuthMode = useOnboardingStore(s => s.setAuthMode)
   const setStep = useOnboardingStore(s => s.setStep)
+  const workEmailRefused = useSearchParams().get('reason') === WORK_EMAIL_REASON
 
   // Initialise the flow once on mount. Sign-in opens straight on the auth method;
   // sign-up starts with the account-type choice.
@@ -92,7 +99,7 @@ export function OnboardingFlow({ mode }: OnboardingFlowProps): JSX.Element {
 
   const order = stepOrder(mode, accountType)
   const stepIndex = Math.max(0, order.indexOf(step))
-  const { title, description } = stepHeader(step, mode)
+  const { title, description } = stepHeader(step, mode, accountType)
   const StepComponent = STEP_COMPONENTS[step]
 
   return (
@@ -106,6 +113,13 @@ export function OnboardingFlow({ mode }: OnboardingFlowProps): JSX.Element {
         </div>
         <p className="text-muted-foreground text-[11px] leading-relaxed">{description}</p>
       </div>
+
+      {workEmailRefused && step === 'account-type' && (
+        <p className="bg-destructive/5 text-destructive ring-destructive/20 mt-4 rounded-md px-3 py-2 text-xs font-medium ring-1">
+          Brand and Agency accounts need a work email. Sign up as an Individual with your personal
+          email, or use your company email.
+        </p>
+      )}
 
       <div className="mt-5">{StepComponent && <StepComponent />}</div>
 

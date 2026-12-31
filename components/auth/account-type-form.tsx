@@ -2,8 +2,9 @@
 
 import { useState } from 'react'
 
+import { needsWorkEmail } from '@/components/auth/account-types'
 import { savePendingAccountType } from '@/components/auth/pending-account-type'
-import { ArrowRight, Building2, Check, Users } from '@/lib/icons'
+import { ArrowRight, Building2, Check, User, Users } from '@/lib/icons'
 import { cn } from '@/lib/utils'
 import { useOnboardingStore, type AccountType } from '@/stores/useOnboardingStore'
 
@@ -18,18 +19,24 @@ const OPTIONS: Option[] = [
   {
     value: 'individual',
     label: 'Sign up as an Individual',
-    blurb: 'Track one brand or domain with self-serve .',
+    blurb: 'Track your own site or project. Any email works, including Gmail.',
+    Icon: User,
+  },
+  {
+    value: 'brand',
+    label: 'Sign up as a Brand',
+    blurb: 'Track your company and its competitors. A work email is required.',
     Icon: Building2,
   },
   {
     value: 'agency',
     label: 'Sign up as an Agency',
-    blurb: 'Manage multiple client brands with higher ',
+    blurb: 'Manage several client brands in one workspace. A work email is required.',
     Icon: Users,
   },
 ]
 
-/** Step 1: choose Individual vs Agency. Drives the rest of the flow. */
+/** Step 1: choose Individual, Brand or Agency. Drives the rest of the flow. */
 export function AccountTypeForm(): JSX.Element {
   const accountType = useOnboardingStore(s => s.accountType)
   const authMode = useOnboardingStore(s => s.authMode)
@@ -42,8 +49,8 @@ export function AccountTypeForm(): JSX.Element {
     // Stash the choice so it survives a Google OAuth redirect (which wipes the
     // in-memory store). Persisted to the backend on onboarding entry.
     if (authMode === 'sign-up') savePendingAccountType({ accountType: selected })
-    // Agencies fill in their name / agency / role before choosing an auth method.
-    setStep(authMode === 'sign-up' && selected === 'agency' ? 'org-details' : 'auth-method')
+    // Brands and agencies give their name, company and role before choosing an auth method.
+    setStep(authMode === 'sign-up' && needsWorkEmail(selected) ? 'org-details' : 'auth-method')
   }
 
   return (

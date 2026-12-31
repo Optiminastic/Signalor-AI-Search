@@ -74,7 +74,7 @@ const subscriptionSchema = z.object({
     max_prompts: z.number(),
     engines: z.array(z.string()),
   }),
-  account_type: z.enum(['individual', 'agency']).optional(),
+  account_type: z.enum(['individual', 'brand', 'agency']).optional(),
   /** When a running trial ends and the first charge happens. */
   trial_ends_at: z.string().nullable().optional(),
   /** Cancelled: access continues until the period or trial ends. */

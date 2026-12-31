@@ -5,6 +5,7 @@ import { useState } from 'react'
 import { ArrowLeft, ArrowRight, ChevronDown } from '@/lib/icons'
 import { useOnboardingStore } from '@/stores/useOnboardingStore'
 
+import { COMPANY_LABEL } from './account-types'
 import { AUTH_FIELD } from './field-styles'
 import { savePendingAccountType } from './pending-account-type'
 
@@ -19,10 +20,11 @@ const ROLE_OPTIONS = [
 
 const FIELD = `${AUTH_FIELD} text-[14px]`
 
-/** Agency-only step: collect the person's name, agency name and their role. */
+/** Brand and agency step: collect the person's name, company name and their role. */
 export function OrgDetailsForm(): JSX.Element {
-  const { userName, companyName, userRole, setUserName, setUserRole, setCompanyInfo, setStep } =
-    useOnboardingStore()
+  const { accountType, userName, companyName, userRole } = useOnboardingStore()
+  const { setUserName, setUserRole, setCompanyInfo, setStep } = useOnboardingStore()
+  const companyLabel = COMPANY_LABEL[accountType]
   const [name, setName] = useState(userName)
   const [agency, setAgency] = useState(companyName)
   const [role, setRole] = useState(userRole)
@@ -32,14 +34,14 @@ export function OrgDetailsForm(): JSX.Element {
     const trimmedName = name.trim()
     const trimmedAgency = agency.trim()
     if (!trimmedName || !trimmedAgency || !role) {
-      setError('Please fill in your name, agency name and role.')
+      setError(`Please fill in your name, ${companyLabel.toLowerCase()} name and role.`)
       return
     }
     setUserName(trimmedName)
     setUserRole(role)
     setCompanyInfo(trimmedAgency, '')
-    // Carry the agency details through a possible Google OAuth redirect.
-    savePendingAccountType({ accountType: 'agency', agencyName: trimmedAgency, role })
+    // Carry the company details through a possible Google OAuth redirect.
+    savePendingAccountType({ accountType, agencyName: trimmedAgency, role })
     setStep('auth-method')
   }
 
@@ -56,11 +58,11 @@ export function OrgDetailsForm(): JSX.Element {
       </div>
 
       <div className="space-y-1.5">
-        <label className="text-[13px] font-medium text-neutral-600">Agency name</label>
+        <label className="text-[13px] font-medium text-neutral-600">{companyLabel} name</label>
         <input
           value={agency}
           onChange={e => setAgency(e.target.value)}
-          placeholder="Acme Agency"
+          placeholder={accountType === 'agency' ? 'Acme Agency' : 'Acme Inc.'}
           className={FIELD}
         />
       </div>

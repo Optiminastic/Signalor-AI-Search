@@ -8,11 +8,11 @@ import { apiClient } from './client'
  * always re-derives the type from its own record for enforcement — this client
  * only reads/sets the user's own choice.
  */
-export type AccountType = 'individual' | 'agency'
+export type AccountType = 'individual' | 'brand' | 'agency'
 
 const accountTypeSchema = z.object({
   email: z.string(),
-  account_type: z.enum(['individual', 'agency']),
+  account_type: z.enum(['individual', 'brand', 'agency']),
   is_agency: z.boolean().optional(),
   agency_name: z.string().optional().default(''),
   role: z.string().optional().default(''),

@@ -30,7 +30,7 @@ const planLimitsSchema = z.object({
 
 const usageDataSchema = z.object({
   plan: z.string(),
-  account_type: z.enum(['individual', 'agency']).optional(),
+  account_type: z.enum(['individual', 'brand', 'agency']).optional(),
   /** Trailing window (days) the count quotas are measured over. */
   window_days: z.number().optional(),
   limits: z.object({
@@ -72,7 +72,7 @@ const subscriptionStatusSchema = z.object({
   plan: z.string(),
   plan_label: z.string(),
   limits: planLimitsSchema,
-  account_type: z.enum(['individual', 'agency']).optional(),
+  account_type: z.enum(['individual', 'brand', 'agency']).optional(),
   invoice_available: z.boolean().optional(),
   /** Free-trial days this account would get at checkout; 0 or absent = none. */
   trial_days: z.number().optional(),
