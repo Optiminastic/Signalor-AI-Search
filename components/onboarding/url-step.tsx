@@ -1,15 +1,10 @@
 'use client'
 
-import { useState, type FormEvent } from 'react'
-
 import { SiteFavicon } from '@/components/onboarding/site-favicon'
 import { SiteStackLabel } from '@/components/onboarding/site-stack-label'
 import { hasSiteHost, joinSiteUrl, parseSiteUrlInput } from '@/components/onboarding/site-url-input'
-import { useResumeBrand } from '@/components/onboarding/use-resume-brand'
-import { useSiteStack } from '@/components/onboarding/use-site-stack'
-import { useSession } from '@/lib/auth-client'
+import { useUrlForm } from '@/components/onboarding/use-url-form'
 import { ArrowLeft, ArrowRight, Loader2 } from '@/lib/icons'
-import { createOrganization } from '@/services/onboarding.service'
 import { useOnboardingWizardStore } from '@/stores/useOnboardingWizardStore'
 
 // The bordered address box.
@@ -22,51 +17,11 @@ const FIELD_CLASS =
 
 /** Step 2: capture the site URL and create the organization. */
 export function UrlStep(): JSX.Element {
-  const { siteUrl, setSiteUrl, setOrgId, setStep, companyName } = useOnboardingWizardStore()
-  const { data: session } = useSession()
-  const [parts, setParts] = useState(() => parseSiteUrlInput(siteUrl))
-  const [loading, setLoading] = useState(false)
-  const [error, setError] = useState('')
-  const resume = useResumeBrand(hasSiteHost(parts.host), url => setParts(parseSiteUrlInput(url)))
-  // Still the brand they started (not edited): reuse it, do not create it again.
-  const resuming = resume !== null && joinSiteUrl(parts) === resume.url
-
-  const built = useSiteStack(joinSiteUrl(parts))
-
-  const handleSubmit = async (e: FormEvent): Promise<void> => {
-    e.preventDefault()
-    if (!hasSiteHost(parts.host)) return
-    const url = joinSiteUrl(parts)
-    if (resuming) {
-      setOrgId(resume.id)
-      setSiteUrl(url)
-      setStep('profile')
-      return
-    }
-    setLoading(true)
-    setError('')
-    try {
-      const result = await createOrganization({
-        name: companyName,
-        url,
-        email: session?.user?.email ?? '',
-      })
-      if (!result.ok) {
-        setError(result.error ?? 'Failed. Please try again.')
-        return
-      }
-      setOrgId(result.orgId ?? null)
-      setSiteUrl(url)
-      setStep('profile')
-    } catch {
-      setError('Failed. Please try again.')
-    } finally {
-      setLoading(false)
-    }
-  }
+  const setStep = useOnboardingWizardStore(s => s.setStep)
+  const { parts, setParts, built, loading, error, resuming, submit } = useUrlForm()
 
   return (
-    <form onSubmit={handleSubmit} className="space-y-4">
+    <form onSubmit={submit} className="space-y-4">
       {/* The wizard header already shows the step title/subtitle — no inner heading. */}
       <div className={BOX_CLASS}>
         {/* The scheme is a fixed label: it can't be edited or deleted, only replaced by pasting a full address. */}
