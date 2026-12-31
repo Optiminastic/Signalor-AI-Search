@@ -1,26 +1,18 @@
 import type { MarketplaceSort } from '@/lib/api/marketplace'
 
 export const SORT_OPTIONS: { value: MarketplaceSort; label: string }[] = [
-  { value: 'authority', label: 'Highest authority' },
+  { value: 'authority', label: 'Highest DA' },
   { value: 'traffic', label: 'Most traffic' },
   { value: 'price_low', label: 'Lowest price' },
   { value: 'price_high', label: 'Highest price' },
   { value: 'domain', label: 'Domain A–Z' },
 ]
 
-export const LINK_TYPE_OPTIONS = [
-  { value: '', label: 'All link types' },
-  { value: 'guest_post', label: 'Guest post' },
-  { value: 'niche_edit', label: 'Niche edit' },
-  { value: 'sponsored', label: 'Sponsored post' },
-  { value: 'citation', label: 'Citation / listing' },
-]
-
 export const AUTHORITY_OPTIONS = [
-  { value: '', label: 'Any authority' },
-  { value: '30', label: 'Authority 30+' },
-  { value: '50', label: 'Authority 50+' },
-  { value: '70', label: 'Authority 70+' },
+  { value: '', label: 'Any DA' },
+  { value: '30', label: 'DA 30 or more' },
+  { value: '50', label: 'DA 50 or more' },
+  { value: '70', label: 'DA 70 or more' },
 ]
 
 /** 12500 -> "12,500 credits"; 1 -> "1 credit". */

@@ -1,5 +1,6 @@
 import { z } from 'zod'
 
+import { requestAllowanceSchema, requestStatusSchema } from './backlink-requests'
 import { apiDelete, apiGet, apiPatch, apiPost } from './client'
 import { listingSchema } from './marketplace'
 
@@ -270,11 +271,24 @@ export const citationGapSchema = z.object({
   offer: listingSchema.nullable().default(null),
   /** One of the 13 domain categories; null while the site is still being labelled. */
   category: z.string().nullable().default(null),
+  /** The brand's request for a backlink here, and whether it can ask for one. */
+  request: requestStatusSchema.nullable().default(null),
+  can_request: z.boolean().default(false),
+  /** Do we sell this site ("exact"), one on the same topic ("similar") or neither ("none")?
+   *  Null on a competitor's own site, and while the topic is still being worked out. */
+  match: z.enum(['exact', 'similar', 'none']).nullable().default(null),
+  similar: listingSchema.nullable().default(null),
 })
 export type CitationGap = z.infer<typeof citationGapSchema>
 
+/** Drops the rows the server blanked out for an unpaid account; they hold no real values. */
+function withoutLocked(rows: unknown): unknown {
+  if (!Array.isArray(rows)) return rows
+  return rows.filter(row => (row as { locked?: boolean } | null)?.locked !== true)
+}
+
 export const citationGapsSchema = z.object({
-  targets: z.array(citationGapSchema).default([]),
+  targets: z.preprocess(withoutLocked, z.array(citationGapSchema).default([])),
   summary: z
     .object({
       total: z.number().default(0),
@@ -285,7 +299,8 @@ export const citationGapsSchema = z.object({
       pending_categories: z.number().default(0),
     })
     .default({ total: 0, prompts_lost: 0, live: 0, pitched: 0, pending_categories: 0 }),
-  similar_offers: z.array(listingSchema).default([]),
+  requests: requestAllowanceSchema.default({ limit: 0, used: 0 }),
+  similar_offers: z.preprocess(withoutLocked, z.array(listingSchema).default([])),
   similar_basis: z.enum(['niche', 'popular']).default('popular'),
   balance: z.number().nullable().default(null),
 })

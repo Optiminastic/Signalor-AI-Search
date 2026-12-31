@@ -1,6 +1,7 @@
 'use client'
 
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { useEffect, useRef } from 'react'
 
 import { getFirstWins, startFirstWins, type FirstWins } from '@/lib/api/prompts'
 
@@ -25,12 +26,19 @@ export function useOffpagePeek(slug: string | undefined): UseOffpagePeekResult {
     queryFn: async (): Promise<FirstWins> => getFirstWins(slug as string),
     refetchInterval: q => (q.state.data?.status === 'running' ? POLL_MS : false),
   })
+  const status = query.data?.status
+  const before = useRef(status)
+  useEffect(() => {
+    // The engines just finished: their answers change the citation gaps list, so read it again.
+    if (before.current === 'running' && status !== 'running') {
+      void client.invalidateQueries({ queryKey: ['catalyst', 'citation-gaps'] })
+    }
+    before.current = status
+  }, [client, status])
   const mutation = useMutation({
     mutationFn: async (): Promise<FirstWins> => startFirstWins(slug as string),
     onSuccess: next => {
       client.setQueryData(key, next)
-      // New answers change the citation gaps list, so it is read again too.
-      void client.invalidateQueries({ queryKey: ['catalyst', 'citation-gaps'] })
     },
   })
   return {

@@ -8,9 +8,11 @@ import {
   type TablerIcon,
 } from '@tabler/icons-react'
 
+import { PrimaryButton } from '@/features/catalyst/components/PrimaryButton'
 import { PromptFilterRow } from '@/features/catalyst/components/prompt-tracker/PromptFilterRow'
 import { PromptTable } from '@/features/catalyst/components/prompt-tracker/PromptTable'
 import { NO_FILTERS } from '@/features/catalyst/prompt-list-filters'
+import { Plus } from '@/lib/icons'
 import { cn } from '@/lib/utils'
 
 import { SAMPLE_TRACKED } from './dashboard/dashboard-data'
@@ -67,7 +69,7 @@ export function PromptsView(): JSX.Element {
           filters={NO_FILTERS}
           onChange={nothing}
           showFilters
-          onNewPrompt={nothing}
+          action={<PrimaryButton icon={Plus}>New prompt</PrimaryButton>}
         />
         <PromptTable
           prompts={SAMPLE_TRACKED}

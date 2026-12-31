@@ -1,11 +1,12 @@
+import type { ReactNode } from 'react'
+
 import { SEARCH_FIELD } from '@/features/catalyst/components/control-styles'
-import { PrimaryButton } from '@/features/catalyst/components/PrimaryButton'
 import { PromptDateFilter } from '@/features/catalyst/components/prompt-tracker/PromptDateFilter'
 import { ToolbarSelect } from '@/features/catalyst/components/ToolbarSelect'
 import { engineLabel } from '@/features/catalyst/engine-logos'
 import type { PromptListFilters, ResultFilter } from '@/features/catalyst/prompt-list-filters'
 import { ENGINE_ORDER } from '@/features/catalyst/prompt-trend'
-import { Plus, Search } from '@/lib/icons'
+import { Search } from '@/lib/icons'
 
 const ENGINES = [
   { value: '', label: 'All engines' },
@@ -103,12 +104,13 @@ interface PromptFilterRowProps {
   onChange: Patch
   /** False until there is a prompt to filter. */
   showFilters: boolean
-  onNewPrompt: () => void
+  /** The "New prompt" button, always shown at the right end. */
+  action: ReactNode
 }
 
 /** Search, filters and "New prompt" in one row at the top of the card. */
 export function PromptFilterRow(props: PromptFilterRowProps): JSX.Element {
-  const { filters, onChange, showFilters, onNewPrompt } = props
+  const { filters, onChange, showFilters, action } = props
   return (
     // z-40 keeps the date panel above the diagrams below.
     <div className="relative z-40 flex flex-wrap items-center gap-x-1 gap-y-2 border-b border-[var(--cat-border)] px-3 py-2.5">
@@ -123,9 +125,7 @@ export function PromptFilterRow(props: PromptFilterRowProps): JSX.Element {
         {showFilters && (
           <PromptDateFilter filter={filters.date} onChange={date => onChange({ date })} />
         )}
-        <PrimaryButton icon={Plus} onClick={onNewPrompt}>
-          New prompt
-        </PrimaryButton>
+        {action}
       </div>
     </div>
   )
