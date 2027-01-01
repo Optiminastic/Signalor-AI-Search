@@ -14,6 +14,7 @@ import {
 } from '@/features/site/lib/api/growth-lead'
 import { reportLeadConversion } from '@/features/site/lib/google-ads'
 import { trackGtmEvent } from '@/features/site/lib/gtm-event'
+import { trackRedditEvent } from '@/features/site/lib/reddit-pixel'
 import { MIN_FILL_MS } from '@/features/site/lib/lead-checks'
 
 /** Shared `form_id` so GTM/GA can filter every event of this form. */
@@ -127,6 +128,7 @@ export function useGrowthLeadForm(onSuccess: () => void): UseGrowthLeadForm {
       })
       trackGtmEvent(LEAD_FORM_EVENTS.success, { form_id: FORM_ID, service: values.service })
       reportLeadConversion()
+      trackRedditEvent('Lead')
       onSuccess()
     } catch (err) {
       const error = toError(err)

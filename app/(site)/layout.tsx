@@ -14,6 +14,7 @@ import { ClarityInit } from '@/features/site/components/analytics/clarity'
 import { GitBookWidget } from '@/features/site/components/analytics/gitbook-widget'
 import { GoogleAdsTag } from '@/features/site/components/analytics/google-ads'
 import { GoogleAnalytics } from '@/features/site/components/analytics/google-analytics'
+import { RedditPixel } from '@/features/site/components/analytics/reddit-pixel'
 import { ReferralCapture } from '@/features/site/components/analytics/referral-capture'
 import { CookieConsentBanner } from '@/features/site/components/cookies/cookie-consent'
 import { ChunkReloadGuard } from '@/features/site/components/system/chunk-reload-guard'
@@ -72,6 +73,7 @@ export default function SiteLayout({ children }: { children: React.ReactNode }):
       <ClarityInit />
       <GoogleAnalytics />
       <GoogleAdsTag />
+      <RedditPixel />
       <AhrefsAnalytics />
       {/* <GitBookWidget /> */}
       <Suspense fallback={null}>

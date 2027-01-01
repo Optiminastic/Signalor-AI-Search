@@ -49,6 +49,8 @@ export const env = createEnv({
     // grants consent via the cookie banner.
     NEXT_PUBLIC_AMPLITUDE_API_KEY: z.string().optional(),
     NEXT_PUBLIC_CLARITY_PROJECT_ID: z.string().optional(),
+    // Reddit Ads pixel id, from Events Manager. Not a secret. The pixel stays off without it.
+    NEXT_PUBLIC_REDDIT_PIXEL_ID: z.string().optional(),
   },
   runtimeEnv: {
     NODE_ENV: process.env.NODE_ENV,
@@ -70,6 +72,7 @@ export const env = createEnv({
     NEXT_PUBLIC_OVERVIEW_DEMO: process.env.NEXT_PUBLIC_OVERVIEW_DEMO,
     NEXT_PUBLIC_AMPLITUDE_API_KEY: process.env.NEXT_PUBLIC_AMPLITUDE_API_KEY,
     NEXT_PUBLIC_CLARITY_PROJECT_ID: process.env.NEXT_PUBLIC_CLARITY_PROJECT_ID,
+    NEXT_PUBLIC_REDDIT_PIXEL_ID: process.env.NEXT_PUBLIC_REDDIT_PIXEL_ID,
   },
   skipValidation: !!process.env.SKIP_ENV_VALIDATION,
   emptyStringAsUndefined: true,

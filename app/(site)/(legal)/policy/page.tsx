@@ -114,9 +114,11 @@ const SECTIONS: LegalSection[] = [
     body: (
       <p>
         We use first-party cookies for authentication (session cookies) and to remember your
-        preferences. Limited analytics cookies may be used to understand product usage. You can
-        control cookies through your browser settings; disabling required cookies may affect
-        functionality such as sign-in.
+        preferences. Limited analytics cookies may be used to understand product usage. With your
+        permission, we also use advertising cookies from Google and Reddit to measure which of our
+        ads lead to visits, sign-ups and purchases. You can accept or reject analytics and
+        advertising cookies in the cookie banner. You can also control cookies through your browser
+        settings; disabling required cookies may affect functionality such as sign-in.
       </p>
     ),
   },
