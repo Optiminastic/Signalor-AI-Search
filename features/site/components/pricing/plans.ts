@@ -37,7 +37,7 @@ export interface PlanConfig {
 
 const MONTH = '/month'
 
-// ── A brand, or anyone on a personal email: one brand ──────────────────────────────
+// ── An individual: one brand, any email address ────────────────────────────────────
 export const PLANS: PlanConfig[] = [
   {
     id: 'free',
@@ -93,16 +93,43 @@ export const PLANS: PlanConfig[] = [
     currency: 'INR',
     listPrice: 50_000,
     period: MONTH,
-    description: 'Your whole site, tracked every day.',
+    description: 'Up to 100 pages, tracked every day.',
     icon: Rocket,
     cta: 'signup',
     features: [
-      'Up to 1,000 pages analysed',
+      'Up to 100 pages analysed',
       '50 prompts to rank and track',
       'Daily analysis',
-      '50,000 credits a month',
+      '5,000 credits a month',
     ],
   },
+]
+
+// ── A brand: one brand, work email required ────────────────────────────────────────
+// Free, Basic and Plus are the individual's. Max is a brand's own plan: a whole site of up to
+// 1,000 pages. It has its own id because it is sold at its own price.
+export const BRAND_MAX_PLAN: PlanConfig = {
+  id: 'brand-max',
+  label: 'Max',
+  price: 250_000,
+  currency: 'INR',
+  listPrice: 500_000,
+  period: MONTH,
+  description: 'Your whole site, tracked every day.',
+  icon: Rocket,
+  cta: 'signup',
+  features: [
+    'Up to 1,000 pages analysed',
+    '50 prompts to rank and track',
+    'Daily analysis',
+    '50,000 credits a month',
+  ],
+}
+
+const SHARED_WITH_INDIVIDUALS = 3
+export const BRAND_PLANS: PlanConfig[] = [
+  ...PLANS.slice(0, SHARED_WITH_INDIVIDUALS),
+  BRAND_MAX_PLAN,
 ]
 
 // ── An agency: several client brands, work email required ──────────────────────────

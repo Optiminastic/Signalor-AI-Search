@@ -13,7 +13,12 @@ import type { PricingAudience } from '@/features/site/components/pricing/audienc
 import { featureSectionsFor } from '@/features/site/components/pricing/plan-features'
 import { PricingComparison } from '@/features/site/components/pricing/pricing-comparison'
 import { isOnSale, type PlanAvailability } from '@/features/site/components/pricing/plan-sale'
-import { AGENCY_PLANS, PLANS, type PlanConfig } from '@/features/site/components/pricing/plans'
+import {
+  AGENCY_PLANS,
+  BRAND_MAX_PLAN,
+  PLANS,
+  type PlanConfig,
+} from '@/features/site/components/pricing/plans'
 import { plansFor, REGIONAL_PLANS } from '@/features/site/components/pricing/regional-plans'
 import { RegionSwitch } from '@/features/site/components/pricing/region-switch'
 import {
@@ -212,7 +217,7 @@ function PricingSeoContent(): JSX.Element {
         Max as you track more pages and prompts. Agencies choose a plan by the number of client
         brands.
       </p>
-      {[...PLANS, ...AGENCY_PLANS, ...REGIONAL_PLANS].map(plan => (
+      {[...PLANS, BRAND_MAX_PLAN, ...AGENCY_PLANS, ...REGIONAL_PLANS].map(plan => (
         <section key={`${plan.id}-${plan.currency}`}>
           <h2>
             {plan.label}: {seoPrice(plan)}

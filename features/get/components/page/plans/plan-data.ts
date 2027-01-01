@@ -34,7 +34,8 @@ export const LIMITS_BY_PLAN: Readonly<
   free: { pages: '1', prompts: false, analysis: 'Once', credits: false },
   basic: { pages: '5', prompts: '10', analysis: 'Every two weeks', credits: '500' },
   plus: { pages: '25', prompts: '20', analysis: 'Weekly', credits: '3,000' },
-  max: { pages: 'Up to 1,000', prompts: '50', analysis: 'Daily', credits: '50,000' },
+  max: { pages: 'Up to 100', prompts: '50', analysis: 'Daily', credits: '5,000' },
+  'brand-max': { pages: 'Up to 1,000', prompts: '50', analysis: 'Daily', credits: '50,000' },
 }
 
 /** How much the struck-through price is reduced by, as a whole percentage. */

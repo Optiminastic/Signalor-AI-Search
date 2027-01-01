@@ -2,12 +2,13 @@ import { describe, expect, it } from 'vitest'
 
 import {
   AGENCY_PLAN_IDS,
+  BRAND_LADDER_PLAN_IDS,
   LADDER_PLAN_IDS,
   featureSectionsFor,
   type Cell,
   type FeatureSection,
 } from '@/features/site/components/pricing/plan-features'
-import { AGENCY_PLANS, PLANS } from '@/features/site/components/pricing/plans'
+import { BRAND_PLANS, AGENCY_PLANS, PLANS } from '@/features/site/components/pricing/plans'
 
 const rows = (sections: FeatureSection[]) => sections.flatMap(section => section.rows)
 const cellFor = (sections: FeatureSection[], label: string, planId: string): Cell => {
@@ -25,7 +26,8 @@ describe('featureSectionsFor', () => {
 
   it('gives every row a cell for every plan it is shown against', () => {
     for (const [audience, ids] of [
-      ['brand', LADDER_PLAN_IDS],
+      ['individual', LADDER_PLAN_IDS],
+      ['brand', BRAND_LADDER_PLAN_IDS],
       ['agency', AGENCY_PLAN_IDS],
     ] as const) {
       for (const row of rows(featureSectionsFor(audience))) {
@@ -51,6 +53,15 @@ describe('the plan limits agree with the plan cards', () => {
     return cell.kind === 'text' ? cell.text : ''
   }
   const features = (id: string): string[] => PLANS.find(plan => plan.id === id)?.features ?? []
+
+  it('a brand has its own Max column, matching the brand plan card', () => {
+    expect(BRAND_LADDER_PLAN_IDS).toEqual(BRAND_PLANS.map(plan => plan.id))
+    const card = BRAND_PLANS[3].features.join(' | ')
+    expect(card).toContain(`${text('Pages analysed', 'brand-max')} pages analysed`)
+    expect(card).toContain(`${text('Credits a month', 'brand-max')} credits a month`)
+    expect(text('Pages analysed', 'max')).toBe('100')
+    expect(text('Credits a month', 'max')).toBe('5,000')
+  })
 
   it.each(['basic', 'plus', 'max'])('%s: pages, prompts and credits match', id => {
     const joined = features(id).join(' | ')
