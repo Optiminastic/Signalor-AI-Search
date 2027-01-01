@@ -1,17 +1,18 @@
 'use server'
 
-import { revalidatePath } from 'next/cache'
 import { redirect } from 'next/navigation'
 
 import { deleteWebsiteSignIn, isStaffPasswordLogin } from '@/lib/delete-website-sign-in'
 
 import type { FormState } from './actions'
 import { api, ApiError } from './api'
+import type { Deletion } from './types'
 
 const field = (form: FormData, name: string): string => String(form.get(name) ?? '').trim()
 
-/** Delete a customer account: their data first, then their website sign-in. A staff login is
- *  never touched. The backend checks the admin role and the typed email. */
+/** Start deleting a customer account: the backend checks the admin role and the typed email, then
+ *  removes their data in the background. Their website sign-in goes now. A staff login is never
+ *  touched. */
 export async function deleteUserAction(
   target: { email: string; thenGoToList: boolean },
   _prev: FormState,
@@ -30,9 +31,20 @@ export async function deleteUserAction(
     throw err
   }
   if (!(await deleteWebsiteSignIn(email)))
-    return { error: 'Their data is deleted, but their website sign-in is not. Delete them again.' }
-  // The console's pages live under app/admin-console; middleware hides that part of the path.
-  revalidatePath('/admin-console/users')
+    return {
+      error:
+        'Their data is being deleted, but their website sign-in is not. Delete them again in a minute.',
+    }
   if (thenGoToList) redirect('/users')
   return { error: null, ok: true }
+}
+
+/** How a delete is going. Null when that can't be read right now: ask again. */
+export async function deletionStateAction(email: string): Promise<Deletion | null> {
+  try {
+    return await api<Deletion>(`/users/${encodeURIComponent(email)}/deletion/`)
+  } catch (err) {
+    if (err instanceof ApiError) return null
+    throw err
+  }
 }
