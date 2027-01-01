@@ -70,7 +70,7 @@ function writeCookie(state: ConsentState | null): void {
 export interface ConsentState {
   necessary: true // always true, can't be toggled
   analytics: boolean // Amplitude, Clarity, Google Analytics
-  marketing: boolean // ad pixels, retargeting (none today, future-proofing)
+  marketing: boolean // ad pixels: Google Ads, Reddit Ads, X Ads
   decidedAt: string | null // ISO timestamp of the user's choice
 }
 

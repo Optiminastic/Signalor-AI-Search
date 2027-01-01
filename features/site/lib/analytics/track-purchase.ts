@@ -1,5 +1,7 @@
 import { getSubscriptionStatus, type CheckoutPurchase } from '@/features/site/lib/api/payments'
 import { reportPurchaseConversion, whenAdsReady } from '@/features/site/lib/google-ads'
+import { trackRedditPurchase } from '@/features/site/lib/reddit-pixel'
+import { trackXPurchase } from '@/features/site/lib/x-pixel'
 
 const TRACKED_KEY_PREFIX = 'signalor-purchase-tracked:'
 /** Plan prices are defined in GBP on the backend (`price_gbp`). */
@@ -89,6 +91,8 @@ export async function trackPurchase({
     whenAdsReady(() => {
       markTracked(storageKey)
       reportPurchaseConversion({ ...amount, transactionId })
+      trackRedditPurchase({ ...amount, transactionId })
+      trackXPurchase({ ...amount, transactionId })
     })
   } catch {
     /* swallow: a failed lookup must not block the post-payment flow */
