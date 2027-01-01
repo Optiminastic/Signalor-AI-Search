@@ -16,6 +16,7 @@ import { GoogleAdsTag } from '@/features/site/components/analytics/google-ads'
 import { GoogleAnalytics } from '@/features/site/components/analytics/google-analytics'
 import { RedditPixel } from '@/features/site/components/analytics/reddit-pixel'
 import { ReferralCapture } from '@/features/site/components/analytics/referral-capture'
+import { XPixel } from '@/features/site/components/analytics/x-pixel'
 import { CookieConsentBanner } from '@/features/site/components/cookies/cookie-consent'
 import { ChunkReloadGuard } from '@/features/site/components/system/chunk-reload-guard'
 import { SiteMotionConfig } from '@/features/site/components/motion/site-motion-config'
@@ -74,6 +75,7 @@ export default function SiteLayout({ children }: { children: React.ReactNode }):
       <GoogleAnalytics />
       <GoogleAdsTag />
       <RedditPixel />
+      <XPixel />
       <AhrefsAnalytics />
       {/* <GitBookWidget /> */}
       <Suspense fallback={null}>

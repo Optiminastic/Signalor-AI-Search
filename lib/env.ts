@@ -51,6 +51,12 @@ export const env = createEnv({
     NEXT_PUBLIC_CLARITY_PROJECT_ID: z.string().optional(),
     // Reddit Ads pixel id, from Events Manager. Not a secret. The pixel stays off without it.
     NEXT_PUBLIC_REDDIT_PIXEL_ID: z.string().optional(),
+    // X Ads pixel id and the ids of its conversion events, from X Events Manager. Not secrets.
+    // The pixel stays off without its id; a conversion without its event id is not sent.
+    NEXT_PUBLIC_X_PIXEL_ID: z.string().optional(),
+    NEXT_PUBLIC_X_EVENT_SIGN_UP: z.string().optional(),
+    NEXT_PUBLIC_X_EVENT_LEAD: z.string().optional(),
+    NEXT_PUBLIC_X_EVENT_PURCHASE: z.string().optional(),
   },
   runtimeEnv: {
     NODE_ENV: process.env.NODE_ENV,
@@ -73,6 +79,10 @@ export const env = createEnv({
     NEXT_PUBLIC_AMPLITUDE_API_KEY: process.env.NEXT_PUBLIC_AMPLITUDE_API_KEY,
     NEXT_PUBLIC_CLARITY_PROJECT_ID: process.env.NEXT_PUBLIC_CLARITY_PROJECT_ID,
     NEXT_PUBLIC_REDDIT_PIXEL_ID: process.env.NEXT_PUBLIC_REDDIT_PIXEL_ID,
+    NEXT_PUBLIC_X_PIXEL_ID: process.env.NEXT_PUBLIC_X_PIXEL_ID,
+    NEXT_PUBLIC_X_EVENT_SIGN_UP: process.env.NEXT_PUBLIC_X_EVENT_SIGN_UP,
+    NEXT_PUBLIC_X_EVENT_LEAD: process.env.NEXT_PUBLIC_X_EVENT_LEAD,
+    NEXT_PUBLIC_X_EVENT_PURCHASE: process.env.NEXT_PUBLIC_X_EVENT_PURCHASE,
   },
   skipValidation: !!process.env.SKIP_ENV_VALIDATION,
   emptyStringAsUndefined: true,
