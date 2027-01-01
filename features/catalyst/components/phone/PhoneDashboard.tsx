@@ -22,7 +22,7 @@ export function PhoneDashboard(): JSX.Element {
   const checked = lastAnalysed ? `Checked ${DAY.format(new Date(lastAnalysed))}` : undefined
   return (
     <PhoneFrame note={isDemo ? 'Sample data' : checked}>
-      <PhoneCards {...shown} />
+      <PhoneCards {...shown} brandSlug={orgSlug} />
     </PhoneFrame>
   )
 }

@@ -1,11 +1,11 @@
 import { ERROR_TONES } from '@/features/catalyst/components/phone/phone-error-tones'
-import type { ErrorSeverity, SiteErrors } from '@/features/catalyst/overview-errors'
+import type { ErrorSeverity } from '@/features/catalyst/overview-errors'
 import { cn } from '@/lib/utils'
 
 const ORDER: ErrorSeverity[] = ['critical', 'warning', 'notice']
 
 interface PhoneErrorCountsProps {
-  errors: SiteErrors
+  errors: Record<ErrorSeverity, number>
   /** On the page itself (white boxes) instead of inside a white card (grey boxes). */
   onPage?: boolean
 }

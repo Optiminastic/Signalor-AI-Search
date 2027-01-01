@@ -1,6 +1,7 @@
 import { z } from 'zod'
 
 import { apiGet } from './client'
+import { withoutLocked } from './prompts'
 
 /** The first-visit popup: third-party sites AI cited in answers that didn't name the brand. */
 
@@ -12,7 +13,9 @@ const siteSchema = z.object({
 })
 export type CitedSite = z.infer<typeof siteSchema>
 
-const groupSchema = z.object({ count: z.number(), sites: z.array(siteSchema).default([]) })
+/** An account without a plan gets the first three sites; the count stays the real one. */
+const sitesSchema = z.preprocess(withoutLocked, z.array(siteSchema).default([]))
+const groupSchema = z.object({ count: z.number(), sites: sitesSchema })
 export type CitedSiteGroup = z.infer<typeof groupSchema>
 
 const summarySchema = z.object({
@@ -20,7 +23,7 @@ const summarySchema = z.object({
   first_analysis: z.boolean().default(false),
   total: z.number(),
   own_site_cited: z.boolean().default(false),
-  top: z.array(siteSchema).default([]),
+  top: sitesSchema,
   /** Sites we sell a placement on. */
   available: groupSchema,
   on_request: groupSchema,

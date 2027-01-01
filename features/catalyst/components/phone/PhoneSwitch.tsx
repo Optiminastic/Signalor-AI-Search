@@ -5,16 +5,16 @@ import type { ComponentType, ReactNode } from 'react'
 
 import { PhoneCited } from '@/features/catalyst/components/phone/PhoneCited'
 import { PhoneCompetitors } from '@/features/catalyst/components/phone/PhoneCompetitors'
-import { PhoneDashboard } from '@/features/catalyst/components/phone/PhoneDashboard'
 import { PhoneDesktopPage } from '@/features/catalyst/components/phone/PhoneDesktopPage'
 import { PhoneErrorsPage } from '@/features/catalyst/components/phone/PhoneErrorsPage'
+import { PhoneHome } from '@/features/catalyst/components/phone/PhoneHome'
 import { PhoneReadiness } from '@/features/catalyst/components/phone/PhoneReadiness'
 import { PhoneResponses } from '@/features/catalyst/components/phone/PhoneResponses'
 import { phoneView, type PhoneView } from '@/features/catalyst/phone-pages'
 import { useIsPhone } from '@/hooks/useIsPhone'
 
 const PAGES: Record<PhoneView, ComponentType> = {
-  dashboard: PhoneDashboard,
+  dashboard: PhoneHome,
   responses: PhoneResponses,
   cited: PhoneCited,
   readiness: PhoneReadiness,

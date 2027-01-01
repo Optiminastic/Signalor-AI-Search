@@ -55,7 +55,7 @@ export function PhoneCompetitors(): JSX.Element {
     </DataState>
   )
   return (
-    <PhoneSubPage title="Competitors" note="How often AI names each brand">
+    <PhoneSubPage title="Competitors" tab="competitors" note="How often AI names each brand">
       {!card && <PhonePodium leaders={leaders} />}
       {(card || more) && <PhonePanel>{state}</PhonePanel>}
       <p className="flex items-center gap-2.5 px-5 pt-5 text-[14.5px] text-[var(--cat-ink-2)]">

@@ -282,7 +282,7 @@ export const citationGapSchema = z.object({
 export type CitationGap = z.infer<typeof citationGapSchema>
 
 /** Drops the rows the server blanked out for an unpaid account; they hold no real values. */
-function withoutLocked(rows: unknown): unknown {
+export function withoutLocked(rows: unknown): unknown {
   if (!Array.isArray(rows)) return rows
   return rows.filter(row => (row as { locked?: boolean } | null)?.locked !== true)
 }

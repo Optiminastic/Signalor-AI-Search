@@ -37,6 +37,13 @@ export function promptAnswers(prompt: TrackedPrompt): PromptAnswers {
   }
 }
 
+/** The prompts that have answers, none of which names the brand. */
+export function missingFrom(prompts: TrackedPrompt[]): PromptAnswers[] {
+  return prompts
+    .map(promptAnswers)
+    .filter(p => p.engines.length > 0 && p.named === 0 && p.hidden === 0)
+}
+
 /** "www.acme.com/blog/post" for a link: no https, no tracking part, no last slash. */
 export function readableLink(url: string): string {
   return url

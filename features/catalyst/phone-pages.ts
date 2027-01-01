@@ -75,8 +75,8 @@ export const PHONE_PAGES: (PhonePage & { view: PhoneView })[] = [
     view: 'errors',
     label: 'Site errors',
     icon: IconAlertTriangleFilled,
+    // No lock in the menu: without a plan it opens the errors with their pages.
     path: 'actions',
-    section: 'site_audit',
   },
 ]
 

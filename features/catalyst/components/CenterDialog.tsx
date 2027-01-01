@@ -11,6 +11,8 @@ export interface CenterDialogProps {
   /** Rendered left of the close button. */
   header: ReactNode
   children: ReactNode
+  /** Stays in view at the bottom while the content above it scrolls. */
+  footer?: ReactNode
   onClose: () => void
   /** Wider panel for forms with a side tab list. */
   wide?: boolean
@@ -39,7 +41,7 @@ function panelWidth({ wide, medium }: CenterDialogProps): string {
 }
 
 function Panel(props: CenterDialogProps): JSX.Element {
-  const { label, header, children, onClose } = props
+  const { label, header, children, footer, onClose } = props
   return (
     <div
       role="dialog"
@@ -49,7 +51,7 @@ function Panel(props: CenterDialogProps): JSX.Element {
       onClick={onClose}
     >
       <div
-        className={`cat-rise flex max-h-[calc(100vh-32px)] w-full ${panelWidth(props)} flex-col overflow-hidden rounded-2xl border border-[var(--cat-card-border)] bg-[var(--cat-card)] shadow-2xl`}
+        className={`cat-rise flex max-h-[calc(100dvh-32px)] w-full ${panelWidth(props)} flex-col overflow-hidden rounded-2xl border border-[var(--cat-card-border)] bg-[var(--cat-card)] shadow-2xl`}
         onClick={e => e.stopPropagation()}
       >
         <div className="flex items-start justify-between gap-3 px-5 pt-5 pb-3">
@@ -64,6 +66,7 @@ function Panel(props: CenterDialogProps): JSX.Element {
           </button>
         </div>
         <div className="min-h-0 flex-1 overflow-y-auto">{children}</div>
+        {footer}
       </div>
     </div>
   )

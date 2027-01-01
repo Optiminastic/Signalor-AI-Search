@@ -1,4 +1,5 @@
 /** The three key numbers of the phone dashboard. Pure: no React. */
+import { verdict, VERDICT_WORDS } from '@/features/catalyst/phone-score'
 import type { Kpi } from '@/hooks/useOverviewKpis'
 
 const SHOWN: Kpi['key'][] = ['visibility', 'citations', 'readiness']
@@ -17,4 +18,10 @@ export function phoneKpiNote(kpi: Kpi): string {
   return kpi.key === 'citations'
     ? 'of the links AI gives go to your site'
     : 'of AI answers name you'
+}
+
+/** The same line for the two small cards, where a score also says what it means. */
+export function phoneStatNote(kpi: Kpi): string {
+  if (kpi.key !== 'readiness' || kpi.value === null) return phoneKpiNote(kpi)
+  return `out of 100, ${VERDICT_WORDS[verdict(kpi.value)].toLowerCase()}`
 }

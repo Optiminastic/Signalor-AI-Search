@@ -5,9 +5,9 @@ import { useState } from 'react'
 import { BrandLogo } from '@/components/onboarding/brand-logo'
 import { Bone } from '@/features/catalyst/components/Bone'
 import { PhoneBrands } from '@/features/catalyst/components/phone/PhoneBrands'
-import { PhoneMenu } from '@/features/catalyst/components/phone/PhoneMenu'
+import { PhoneMenuButton } from '@/features/catalyst/components/phone/PhoneMenuButton'
 import { useActiveProject } from '@/hooks/useActiveProject'
-import { ChevronDown, Menu } from '@/lib/icons'
+import { ChevronDown } from '@/lib/icons'
 
 interface PhoneHeaderProps {
   /** The line under the brand, e.g. "Checked 31 Dec". */
@@ -46,7 +46,7 @@ function Brand({ org, several, note }: BrandProps): JSX.Element {
 /** The brand at the top (tap it to switch, when there are more) and the menu. */
 export function PhoneHeader({ note }: PhoneHeaderProps): JSX.Element {
   const { activeOrg, projects } = useActiveProject()
-  const [panel, setPanel] = useState<'menu' | 'brands' | null>(null)
+  const [choosing, setChoosing] = useState(false)
   const several = projects.length > 1
   const brand = <Brand org={activeOrg} several={several} note={note} />
   return (
@@ -55,7 +55,7 @@ export function PhoneHeader({ note }: PhoneHeaderProps): JSX.Element {
       {several ? (
         <button
           type="button"
-          onClick={() => setPanel('brands')}
+          onClick={() => setChoosing(true)}
           className="flex min-w-0 flex-1 items-center gap-3 text-left"
         >
           {brand}
@@ -64,16 +64,8 @@ export function PhoneHeader({ note }: PhoneHeaderProps): JSX.Element {
       ) : (
         <div className="flex min-w-0 flex-1 items-center gap-3">{brand}</div>
       )}
-      <button
-        type="button"
-        aria-label="Open menu"
-        onClick={() => setPanel('menu')}
-        className="-mr-2 grid size-11 shrink-0 place-items-center"
-      >
-        <Menu size={24} strokeWidth={1.8} aria-hidden />
-      </button>
-      <PhoneMenu open={panel === 'menu'} onClose={() => setPanel(null)} />
-      <PhoneBrands open={panel === 'brands'} onClose={() => setPanel(null)} />
+      <PhoneMenuButton />
+      <PhoneBrands open={choosing} onClose={() => setChoosing(false)} />
     </header>
   )
 }

@@ -15,15 +15,19 @@ function rank(gap: CitationGap): number {
 }
 
 /**
- * The cited sites to go after first: ones we sell, then ones with a similar site we sell, then
+ * The cited sites to go after: ones we sell, then ones with a similar site we sell, then
  * ones to request. Left out: shops and rivals (nobody can be placed there), and closed sites.
  */
-export function topOffpageSites(gaps: CitationGap[]): CitationGap[] {
+export function offpageSites(gaps: CitationGap[]): CitationGap[] {
   return gaps
     .filter(g => g.status !== 'dismissed' && g.status !== 'live' && g.request !== 'declined')
     .filter(g => g.offer !== null || g.can_request || g.request !== null)
     .sort((a, b) => rank(a) - rank(b))
-    .slice(0, TOP_SITES)
+}
+
+/** The ones to go after first. */
+export function topOffpageSites(gaps: CitationGap[]): CitationGap[] {
+  return offpageSites(gaps).slice(0, TOP_SITES)
 }
 
 /** The plan's tasks minus "Get mentioned on <site>" for sites already listed above them. */

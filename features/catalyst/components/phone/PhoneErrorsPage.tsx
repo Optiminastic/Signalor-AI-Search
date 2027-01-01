@@ -1,20 +1,19 @@
 'use client'
 
-import { LockedCard } from '@/features/catalyst/components/access/LockedCard'
 import { useAccess } from '@/features/catalyst/components/access/useAccess'
 import { DataState } from '@/features/catalyst/components/DataState'
-import { ERROR_TONES } from '@/features/catalyst/components/phone/phone-error-tones'
+import { ERROR_TONES, pagesWord } from '@/features/catalyst/components/phone/phone-error-tones'
 import { PhoneErrorCounts } from '@/features/catalyst/components/phone/PhoneErrorCounts'
+import { PhoneFixPage } from '@/features/catalyst/components/phone/PhoneFixPage'
 import { PhoneListSkeleton } from '@/features/catalyst/components/phone/PhoneListSkeleton'
 import { PhonePanel } from '@/features/catalyst/components/phone/PhonePanel'
 import { PhoneRows } from '@/features/catalyst/components/phone/PhoneRows'
 import { PhoneSubPage } from '@/features/catalyst/components/phone/PhoneSubPage'
 import type { SiteError } from '@/features/catalyst/overview-errors'
+import { fixGroupText } from '@/features/catalyst/phone-fixes'
 import { useSiteErrors, type SiteErrorsState } from '@/hooks/useSiteErrors'
 
-function pagesWord(pages: number): string {
-  return `${pages} ${pages === 1 ? 'page' : 'pages'}`
-}
+const ON_PAGE = fixGroupText('on-page')
 
 function Row({ error }: { error: SiteError }): JSX.Element {
   const tone = ERROR_TONES[error.severity]
@@ -65,18 +64,12 @@ export function PhoneErrorsPage(): JSX.Element {
   const state = useSiteErrors()
   const { errors } = state
   const locked = useAccess('site_audit') === 'locked' && !errors
-  if (locked) {
-    return (
-      <PhoneSubPage title="Site errors">
-        <div className="mx-3.5 [&_button]:h-11">
-          <LockedCard label="Site errors" />
-        </div>
-      </PhoneSubPage>
-    )
-  }
+  // Without a plan: the same errors with their pages, as on the Fix tab.
+  if (locked && ON_PAGE) return <PhoneFixPage text={ON_PAGE} />
   return (
     <PhoneSubPage
       title="Site errors"
+      tab="fix"
       note={errors ? `${pagesWord(errors.pagesCrawled)} checked` : undefined}
     >
       {errors && (
