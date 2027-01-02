@@ -15,6 +15,8 @@ export const brandProfileSchema = z
     audience: sectionObject.optional().default({}),
     voice: sectionObject.optional().default({}),
     canonical_facts: sectionObject.optional().default({}),
+    /** What the owner's plan allows; `max` is null when they can add as many as they like. */
+    product_allowance: z.object({ found: z.number(), max: z.number().nullable() }).optional(),
     competitors: z.array(sectionObject).optional().default([]),
     sources: sectionObject.optional().default({}),
     /** Byline for agent-written pages; empty until a person sets it. */
@@ -26,6 +28,11 @@ export const brandProfileSchema = z
   .passthrough()
 
 export type BrandProfile = z.infer<typeof brandProfileSchema>
+
+/** The most products and services this brand may list, or null for no limit. */
+export function maxProducts(profile: BrandProfile): number | null {
+  return profile.product_allowance?.max ?? null
+}
 
 /** The sections a reviewer may edit (workflow fields are backend-managed). */
 export type BrandProfileSections = Partial<

@@ -40,7 +40,6 @@ const facetsSchema = z.object({
   country: z.array(facetSchema).default([]),
   spam: z.array(facetSchema).default([]),
   link_type: z.array(facetSchema).default([]),
-  cited: z.number().default(0),
 })
 export type MarketplaceFacets = z.infer<typeof facetsSchema>
 
@@ -66,8 +65,6 @@ export interface MarketplaceQuery {
   niche?: string
   country?: string
   spam?: string
-  /** "1" = only sites AI cited for this brand's prompts. */
-  cited?: string
   link_type?: string
   min_authority?: number
   sort?: MarketplaceSort

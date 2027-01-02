@@ -2,7 +2,7 @@
 
 import { useEffect, useState, type ReactNode } from 'react'
 
-import { reviewBrandProfile, updateBrandProfile } from '@/lib/api/brand-profile'
+import { maxProducts, reviewBrandProfile, updateBrandProfile } from '@/lib/api/brand-profile'
 import { useSession } from '@/lib/auth-client'
 import { ArrowLeft, ArrowRight, Loader2 } from '@/lib/icons'
 import { siteKey, useOnboardingWizardStore } from '@/stores/useOnboardingWizardStore'
@@ -154,6 +154,7 @@ export function ProfileStep(): JSX.Element {
             onChange={market.change}
             disabled={saving}
             suggesting={market.suggesting}
+            maxProducts={maxProducts(draft.profile)}
           />
         }
         error={error}

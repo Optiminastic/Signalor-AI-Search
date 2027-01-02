@@ -45,8 +45,9 @@ export function OffpagePanel({ actions }: OffpagePanelProps): JSX.Element | null
   const { slug } = useActiveProject()
   // No live check here: it costs a search per site, and Citation Gaps already does it.
   const { data, isLoading } = useCitationGaps(slug, false)
-  const sites = topOffpageSites(data?.targets ?? [])
-  const tasks = withoutListedSites(actions, sites)
+  const cited = data?.targets ?? []
+  const sites = topOffpageSites(cited)
+  const tasks = withoutListedSites(actions, sites, cited)
   const panel = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
