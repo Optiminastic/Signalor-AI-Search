@@ -1,131 +1,128 @@
 'use client'
 
-import { useState, type ReactNode } from 'react'
+import type { ReactNode } from 'react'
 
+import {
+  activityOf,
+  liftLabel,
+} from '@/features/catalyst/components/tasks/detail/action-page-model'
 import { TaskAutoFixPanel } from '@/features/catalyst/components/tasks/detail/TaskAutoFixPanel'
-import { formatStatus, formatTaskDate } from '@/features/catalyst/tasks-data'
+import { TaskStatusSelect } from '@/features/catalyst/components/tasks/detail/TaskStatusSelect'
+import { ToolbarSelect } from '@/features/catalyst/components/ToolbarSelect'
+import { formatTaskDate } from '@/features/catalyst/tasks-data'
+import { useTaskAssign } from '@/hooks/useTaskAssign'
 import type { TaskAutoFix } from '@/hooks/useTaskAutoFix'
 import type { TaskDetail } from '@/hooks/useTaskDetail'
-import { BadgeCheck, ChevronDown } from '@/lib/icons'
+import { BadgeCheck } from '@/lib/icons'
 
-/**
- * A sidebar block: a floating chevron + label, content in an inset card.
- *
- * The heading sits on the canvas and the body is boxed, so the rail reads as a
- * stack of distinct answers rather than one long ribbon of text. Border-only
- * insets were tried first and vanished on the dark canvas — the fill is what
- * makes them hold, and it matches the surface the evidence panel uses.
- */
-function Block({
-  title,
-  children,
-  defaultOpen = true,
-}: {
-  title: string
-  children: ReactNode
-  defaultOpen?: boolean
-}): JSX.Element {
-  const [open, setOpen] = useState(defaultOpen)
+function Panel({ title, children }: { title: string; children: ReactNode }): JSX.Element {
   return (
-    <section>
-      <button
-        type="button"
-        onClick={() => setOpen(o => !o)}
-        aria-expanded={open}
-        className="group flex w-full items-center gap-1.5 text-left"
-      >
-        <ChevronDown
-          size={15}
-          className={`text-[var(--cat-ink-3)] transition-transform ${open ? '' : '-rotate-90'}`}
-        />
-        <span className="text-[13.5px] font-semibold text-[var(--cat-ink)] group-hover:text-[var(--cat-ink-2)]">
-          {title}
-        </span>
-      </button>
-      {open && (
-        <div className="cat-card-edge mt-2 rounded-xl border border-[var(--cat-card-border)] bg-[var(--cat-card)] p-3">
-          {children}
-        </div>
-      )}
+    <section className="cat-card-edge rounded-2xl border border-[var(--cat-card-border)] bg-[var(--cat-card)] p-5">
+      <h2 className="mb-3 text-[14px] font-semibold text-[var(--cat-ink)]">{title}</h2>
+      {children}
     </section>
   )
 }
 
-interface FactProps {
-  label: string
-  children: ReactNode
-}
-
-function Fact({ label, children }: FactProps): JSX.Element {
+function Fact({ label, children }: { label: string; children: ReactNode }): JSX.Element {
   return (
-    <div className="flex items-baseline justify-between gap-3">
-      <span className="text-[var(--cat-ink-2)]">{label}</span>
-      <span className="text-right font-medium text-[var(--cat-ink)]">{children}</span>
+    <div className="flex items-center justify-between gap-3 text-[13px]">
+      <dt className="text-[var(--cat-ink-2)]">{label}</dt>
+      <dd className="min-w-0 text-right font-medium text-[var(--cat-ink)]">{children}</dd>
     </div>
   )
 }
 
-/** The lift this action is worth, once it has been measured by a re-analysis. */
-function liftLabel(task: TaskDetail): string {
-  if (task.measuredLift === null) return 'Measured after you verify'
-  const sign = task.measuredLift > 0 ? '+' : ''
-  return `${sign}${task.measuredLift} pts`
+/** Who has it. A choice for an agency's admin, plain text for everyone else. */
+function Assignee({ task }: { task: TaskDetail }): JSX.Element {
+  const { people, assign } = useTaskAssign(task.id)
+  const current = task.assigneeEmail
+  if (people.length === 0) return <>{current || 'Unassigned'}</>
+  const values = current && !people.includes(current) ? [current, ...people] : people
+  return (
+    <ToolbarSelect
+      label="Assignee"
+      value={current}
+      options={[
+        { value: '', label: 'Unassigned' },
+        ...values.map(value => ({ value, label: value })),
+      ]}
+      onChange={assign}
+    />
+  )
 }
 
-/**
- * What changes as you work: the lift, where it stands, who has it, and when it
- * was found and proven fixed. It carries a heading because the card holds five
- * different facts, unlike a pair of dates that explain themselves.
- */
+function Verified({ at }: { at: string }): JSX.Element {
+  if (!at) return <span className="font-normal text-[var(--cat-ink-3)]">Not yet</span>
+  return (
+    <span className="inline-flex items-center gap-1.5">
+      <BadgeCheck size={14} className="text-[#1e8a5c]" aria-hidden />
+      {formatTaskDate(at)}
+    </span>
+  )
+}
+
 function ImpactAndProgress({ task }: { task: TaskDetail }): JSX.Element {
   return (
-    <div className="cat-card-edge flex flex-col gap-2.5 rounded-2xl border border-[var(--cat-card-border)] bg-[var(--cat-card)] p-4 text-[13px]">
-      <h2 className="text-[12px] font-semibold tracking-wide text-[var(--cat-ink-2)] uppercase">
-        Impact and progress
-      </h2>
-      <Fact label="Potential lift">{liftLabel(task)}</Fact>
-      <Fact label="Status">{formatStatus(task.status)}</Fact>
-      <Fact label="Assignee">{task.assigneeEmail || 'Unassigned'}</Fact>
-      <Fact label="Identified">{task.createdAt ? formatTaskDate(task.createdAt) : 'Unknown'}</Fact>
-      <Fact label="Verified">
-        {task.verifiedAt ? (
-          <span className="inline-flex items-center gap-1.5">
-            <BadgeCheck size={13} className="text-[#1e8a5c]" />
-            {formatTaskDate(task.verifiedAt)}
-          </span>
-        ) : (
-          <span className="text-[var(--cat-ink-3)]">Not yet</span>
-        )}
-      </Fact>
-    </div>
+    <Panel title="Impact and progress">
+      <dl className="flex flex-col gap-3">
+        <Fact label="Score gain">
+          {liftLabel(task) ?? (
+            <span className="font-normal text-[var(--cat-ink-3)]">After you verify</span>
+          )}
+        </Fact>
+        <Fact label="Status">
+          <TaskStatusSelect task={task} />
+        </Fact>
+        <Fact label="Assignee">
+          <Assignee task={task} />
+        </Fact>
+        <Fact label="Found">{task.createdAt ? formatTaskDate(task.createdAt) : 'Unknown'}</Fact>
+        <Fact label="Last verified">
+          <Verified at={task.verifiedAt} />
+        </Fact>
+      </dl>
+    </Panel>
   )
 }
 
-/**
- * The right rail: state, the agent, and history.
- *
- * Ordered by how often it is needed rather than by how much of it there is —
- * the auto-fix agent sits high because it is the thing that acts, and the
- * verification history sits last because it is only read after the fact.
- */
+/** What has happened so far, from the action's own record. */
+function Activity({ task }: { task: TaskDetail }): JSX.Element | null {
+  const entries = activityOf(task)
+  if (entries.length === 0) return null
+  return (
+    <Panel title="Activity">
+      <ol className="flex flex-col gap-2.5">
+        {entries.map(entry => (
+          <li key={entry.text} className="flex gap-2.5 text-[12.5px] leading-relaxed">
+            <span
+              aria-hidden
+              className="mt-[7px] size-1.5 shrink-0 rounded-full bg-[var(--cat-ink-3)]"
+            />
+            <span className="min-w-0 text-[var(--cat-ink-2)]">
+              {entry.date && (
+                <span className="font-semibold text-[var(--cat-ink)]">{entry.date}: </span>
+              )}
+              {entry.text}
+            </span>
+          </li>
+        ))}
+      </ol>
+    </Panel>
+  )
+}
+
+/** The right side: where the action stands, the fix Signalor.ai can make, and its history. */
 export function TaskSidebar({ task, fix }: { task: TaskDetail; fix: TaskAutoFix }): JSX.Element {
   return (
     <aside className="flex flex-col gap-4">
       <ImpactAndProgress task={task} />
-      {/* Gated here, not just inside the panel: a null panel would still leave
-          the block's heading and empty card stranded in the rail. */}
       {fix.visible && (
-        <Block title="Auto-fix">
+        <Panel title="Auto-fix with Signalor.ai">
           <TaskAutoFixPanel fix={fix} />
-        </Block>
+        </Panel>
       )}
-      {task.verificationMessage && (
-        <Block title="Activity" defaultOpen={false}>
-          <p className="text-[12.5px] leading-relaxed text-[var(--cat-ink-2)]">
-            {task.verificationMessage}
-          </p>
-        </Block>
-      )}
+      <Activity task={task} />
     </aside>
   )
 }

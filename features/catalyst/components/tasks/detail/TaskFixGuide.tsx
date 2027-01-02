@@ -64,6 +64,23 @@ function CodeBlock({ text }: { text: string }): JSX.Element {
   )
 }
 
+/** Text with its `code` parts set as code instead of showing the backticks. */
+function InlineText({ text }: { text: string }): JSX.Element {
+  return (
+    <>
+      {text.split('`').map((part, i) =>
+        i % 2 === 1 ? (
+          <code key={i} className="rounded bg-[var(--cat-hover)] px-1 py-0.5 font-mono text-[12px]">
+            {part}
+          </code>
+        ) : (
+          part
+        ),
+      )}
+    </>
+  )
+}
+
 function SegmentBlock({ segment }: { segment: Segment }): JSX.Element {
   if (segment.type === 'step') return <StepHeading text={segment.text} />
   if (segment.type === 'code') return <CodeBlock text={segment.text} />
@@ -71,11 +88,15 @@ function SegmentBlock({ segment }: { segment: Segment }): JSX.Element {
     return (
       <p className="flex gap-2 pl-1 text-[13px] leading-relaxed text-[var(--cat-ink-2)]">
         <span className="mt-[7px] h-1 w-1 shrink-0 rounded-full bg-[#e04a3d]" />
-        {segment.text}
+        <InlineText text={segment.text} />
       </p>
     )
   }
-  return <p className="text-[13px] leading-relaxed text-[var(--cat-ink-2)]">{segment.text}</p>
+  return (
+    <p className="text-[13px] leading-relaxed text-[var(--cat-ink-2)]">
+      <InlineText text={segment.text} />
+    </p>
+  )
 }
 
 /** Step-by-step "how to fix it" content (rendered inside a TaskSection accordion),
