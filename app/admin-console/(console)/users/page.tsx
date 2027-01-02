@@ -128,7 +128,7 @@ function BudgetCell({ u }: { u: UserRow }): ReactNode {
 function Row({ u, canDelete }: { u: UserRow; canDelete: boolean }): ReactNode {
   const status = u.subscription_status
   return (
-    <tr className={tr}>
+    <tr className={`${tr} has-data-deleting:opacity-50`}>
       <td className={`${td} max-w-[300px]`}>
         <UserCell u={u} />
       </td>
@@ -145,7 +145,7 @@ function Row({ u, canDelete }: { u: UserRow; canDelete: boolean }): ReactNode {
       <td className={`${td} text-ink-2 whitespace-nowrap`}>{fmtRelative(u.last_active_at)}</td>
       {canDelete ? (
         <td className={`${td} text-right`}>
-          <DeleteUser email={u.email} />
+          <DeleteUser email={u.email} deletion={u.deletion} />
         </td>
       ) : null}
     </tr>

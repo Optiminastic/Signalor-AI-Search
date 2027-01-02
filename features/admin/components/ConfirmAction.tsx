@@ -18,6 +18,8 @@ type Props = {
   label: string
   /** Extra inputs shown above the reason (they submit with the form). */
   fields?: ReactNode
+  /** Runs when the action worked, in place of reloading the page's data. */
+  onDone?: () => void
 }
 
 /** Two-step action in a modal dialog: a required reason, then confirm.
@@ -30,6 +32,7 @@ export function ConfirmAction({
   action,
   label,
   fields,
+  onDone,
 }: Props): ReactNode {
   const dialog = useRef<HTMLDialogElement>(null)
   const [state, submit, pending] = useActionState(action, { error: null })
@@ -39,9 +42,10 @@ export function ConfirmAction({
   useEffect(() => {
     if (!state.ok) return
     dialog.current?.close()
+    if (onDone) return onDone()
     // The console's paths are rewritten, so the server's revalidation alone leaves the old rows.
     router.refresh()
-  }, [state, router])
+  }, [state, router, onDone])
 
   return (
     <>

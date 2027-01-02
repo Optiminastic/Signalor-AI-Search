@@ -34,6 +34,8 @@ export type Overview = {
   }[]
 }
 
+export type Deletion = { state: 'running' | 'failed' | 'done' | 'none'; error: string }
+
 export type UserRow = {
   email: string
   name: string
@@ -55,6 +57,8 @@ export type UserRow = {
   ai_budget_pct: number | null
   near_limit: boolean
   overrides: string[]
+  /** Set while the account is being deleted, or when that just failed. */
+  deletion?: Deletion | null
 }
 
 export type UserList = Paged<UserRow> & { directory_connected: boolean }
