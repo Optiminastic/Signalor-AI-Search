@@ -14,6 +14,7 @@ import {
   formatTaskDate,
   humanizeTerm,
   isTaskDone,
+  isTaskStarted,
 } from '@/features/catalyst/tasks-data'
 import { useAgentMutations } from '@/hooks/useAgentPlan'
 import type { TaskAutoFix } from '@/hooks/useTaskAutoFix'
@@ -93,7 +94,7 @@ function NextStepButton({ task, fix }: ActionButtonProps): JSX.Element | null {
       </PrimaryButton>
     )
   }
-  const started = task.status === 'in_progress'
+  const started = isTaskStarted(task.status)
   return (
     <PrimaryButton
       icon={started ? Check : Play}

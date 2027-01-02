@@ -1,6 +1,6 @@
 'use client'
 
-import { formatStatus, isTaskDone } from '@/features/catalyst/tasks-data'
+import { formatStatus, isTaskDone, isTaskStarted } from '@/features/catalyst/tasks-data'
 import { useAgentMutations } from '@/hooks/useAgentPlan'
 import type { AgentAction } from '@/lib/api/agent'
 import { ArrowRight, Check, Loader2, PenLine, Zap } from '@/lib/icons'
@@ -40,14 +40,14 @@ interface ActionCtaButtonProps {
 export function ActionCtaButton({ action, quiet = false }: ActionCtaButtonProps): JSX.Element {
   const { setStatus, busyActionId } = useAgentMutations()
   const cta = KIND_CTA[action.kind]
-  const inProgress = action.status === 'in_progress'
+  const inProgress = isTaskStarted(action.status)
   const busy = busyActionId === action.action_id
   const brand = !quiet && action.kind !== 'open'
 
   // Finished work offers no CTA. This checked only `in_progress`, so a
   // completed or verified action still rendered a live "Start" button.
   if (isTaskDone(action.status)) return <StatusPill label={formatStatus(action.status)} done />
-  if (inProgress) return <StatusPill label="In progress" />
+  if (inProgress) return <StatusPill label={formatStatus(action.status)} />
 
   return (
     <button

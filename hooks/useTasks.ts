@@ -4,7 +4,7 @@ import { useQuery } from '@tanstack/react-query'
 
 import { BLUE, BRAND, GREEN, NEG, YELLOW } from '@/features/catalyst/constants'
 import { plainTaskName } from '@/features/catalyst/task-plain-names'
-import { formatTaskDate, isTaskDone } from '@/features/catalyst/tasks-data'
+import { formatTaskDate, isTaskDone, isTaskStarted } from '@/features/catalyst/tasks-data'
 import type {
   Priority,
   ProjectRef,
@@ -41,7 +41,7 @@ function priorityOf(action: UserAction): Priority {
 
 function progressOf(status: string): number {
   if (isTaskDone(status)) return 100
-  if (status === 'in_progress') return 50
+  if (isTaskStarted(status)) return 50
   return 0
 }
 
@@ -102,7 +102,7 @@ function buildTabs(actions: UserAction[]): StatusTab[] {
   const completed = count('completed') + count('verified')
   return [
     { label: 'To Do', count: count('pending') },
-    { label: 'In Progress', count: count('in_progress') },
+    { label: 'In Progress', count: actions.filter(a => isTaskStarted(a.status)).length },
     { label: 'Overdue', count: 0 },
     { label: 'Completed', count: completed },
     { label: 'All', count: actions.length, active: true },

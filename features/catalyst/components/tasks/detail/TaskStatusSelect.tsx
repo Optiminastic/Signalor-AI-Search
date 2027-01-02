@@ -6,7 +6,7 @@ import { useAgentMutations } from '@/hooks/useAgentPlan'
 import type { TaskDetail } from '@/hooks/useTaskDetail'
 
 /** What a person can set. "Verified" is only ever given by checking the live site. */
-const SETTABLE = ['pending', 'in_progress', 'completed']
+const SETTABLE = ['pending', 'in_progress', 'awaiting_client', 'completed']
 
 /** Where the action stands, changed in place. */
 export function TaskStatusSelect({ task }: { task: TaskDetail }): JSX.Element {
