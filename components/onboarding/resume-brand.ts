@@ -1,6 +1,6 @@
-interface BrandSnapshot {
+export interface BrandSnapshot {
   orgsResolved: boolean
-  projects: ReadonlyArray<{ id: number; url: string }>
+  projects: ReadonlyArray<ResumableBrand>
   runsResolved: boolean
   /** The latest analysis run, undefined when the brand has never launched one. */
   run: unknown
@@ -8,6 +8,7 @@ interface BrandSnapshot {
 
 export interface ResumableBrand {
   id: number
+  name: string
   url: string
 }
 
@@ -21,5 +22,5 @@ export function resumableBrand(brand: BrandSnapshot, isNewBrand: boolean): Resum
   if (isNewBrand || !brand.orgsResolved || !brand.runsResolved) return null
   const [only, ...others] = brand.projects
   if (!only || others.length > 0 || brand.run !== undefined) return null
-  return { id: only.id, url: only.url }
+  return { id: only.id, name: only.name, url: only.url }
 }

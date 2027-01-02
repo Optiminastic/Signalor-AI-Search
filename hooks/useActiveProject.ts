@@ -37,6 +37,8 @@ export interface ActiveProject {
   runs: RunSummary[]
   /** The active org's runs fetch has resolved successfully. */
   runsResolved: boolean
+  /** The orgs or runs fetch failed, so an empty list here proves nothing. */
+  lookupFailed: boolean
   select: (orgId: number) => void
 }
 
@@ -102,6 +104,7 @@ export function useActiveProject(): ActiveProject {
     // out of date (e.g. "no runs yet" saved during onboarding), and redirects act on it.
     orgsResolved: orgsQuery.isSuccess && !orgsQuery.isFetching,
     runsResolved: runsQuery.isSuccess && !runsQuery.isFetching,
+    lookupFailed: orgsQuery.isError || runsQuery.isError,
     select: setActiveOrgId,
   }
 }
