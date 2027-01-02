@@ -4,6 +4,7 @@ import { useQuery } from '@tanstack/react-query'
 import { useParams } from 'next/navigation'
 import { useEffect } from 'react'
 
+import { GUARD_QUERY } from '@/hooks/guard-query'
 import { getRuns, type RunSummary } from '@/lib/api/analyzer'
 import { getOrganizations, type Organization } from '@/lib/api/organizations'
 import { useSession } from '@/lib/auth-client'
@@ -66,6 +67,7 @@ export function useActiveProject(): ActiveProject {
     queryKey: queryKeys.catalyst.orgs(email ?? ''),
     queryFn: () => getOrganizations(email as string),
     enabled: Boolean(email),
+    ...GUARD_QUERY,
   })
 
   const projects = orgsQuery.data ?? []
@@ -84,6 +86,7 @@ export function useActiveProject(): ActiveProject {
     queryKey: queryKeys.catalyst.runs(activeOrg?.id ?? 0, email ?? ''),
     queryFn: () => getRuns(email as string, activeOrg?.id),
     enabled: Boolean(email && activeOrg),
+    ...GUARD_QUERY,
   })
 
   const runs = runsQuery.data ?? []
