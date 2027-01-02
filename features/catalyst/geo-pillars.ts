@@ -65,6 +65,18 @@ export function scoreNote(data: GeoPillars): string {
   return `Based on ${data.measured_points} of 100 points. The rest could not be measured.`
 }
 
+/** "We scanned 10 pages of your site and checked 14 AI bots to get this result." Empty when unknown. */
+export function scanNote({ pages_read: pages = 0, bots }: GeoPillars): string {
+  if (pages === 0) return ''
+  const tested = bots.filter(bot => botState(bot).color !== UNKNOWN_COLOR).length
+  const also = tested > 0 ? ` and checked ${tested} AI ${plural('bot', tested)}` : ''
+  return `We scanned ${pages} ${plural('page', pages)} of your site${also} to get this result.`
+}
+
+function plural(word: string, count: number): string {
+  return count === 1 ? word : `${word}s`
+}
+
 export const ALL_PLACES = 'All'
 
 /** Places with at least one page, "All" first, for the filter. */

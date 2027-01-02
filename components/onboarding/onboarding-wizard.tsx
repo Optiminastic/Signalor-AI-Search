@@ -1,12 +1,12 @@
 'use client'
 
-import Link from 'next/link'
+import dynamic from 'next/dynamic'
 import { useEffect, useState } from 'react'
 
 import { AuthShell } from '@/components/auth/auth-shell'
 import { OnboardingStepper } from '@/components/auth/onboarding-stepper'
 import { usePersistPendingAccountType } from '@/components/auth/use-persist-pending-account-type'
-import { routes } from '@/lib/routes'
+import { cn } from '@/lib/utils'
 import {
   hasWizardProgress,
   useOnboardingWizardStore,
@@ -21,8 +21,24 @@ import { ProfileStep } from './profile-step'
 import { PromptsStep } from './prompts-step'
 import { StepHeader } from './step-header'
 import { UrlStep } from './url-step'
+import { usePhoneLayout } from './use-phone-layout'
 import { useWizardSteps } from './use-wizard-steps'
+import { WizardFooter } from './wizard-footer'
 import { WizardPicturePanel } from './wizard-picture-panel'
+
+/** The phone page's colours while its code loads, so nothing flashes. */
+function PhoneBlank({ className }: { className?: string }): JSX.Element {
+  return (
+    <div aria-busy="true" className={cn('min-h-dvh bg-[#fcfcfb]', className)}>
+      <div className="h-[308px] bg-[#fbe6e2]" />
+    </div>
+  )
+}
+
+const MobileWizard = dynamic(() => import('./mobile/mobile-wizard').then(m => m.MobileWizard), {
+  ssr: false,
+  loading: () => <PhoneBlank />,
+})
 
 const STEP_HEADER: Record<WizardStep, { title: string; description: string } | null> = {
   company: { title: 'Brand details', description: 'Tell us about your brand.' },
@@ -114,52 +130,31 @@ export function OnboardingWizard({ newBrand = false }: OnboardingWizardProps): J
   // Persist the account type carried through a Google OAuth redirect (if any).
   usePersistPendingAccountType()
 
-  const hydrated = useWizardHydration()
+  const restored = useWizardHydration()
+  const phone = usePhoneLayout()
+  const hydrated = restored && phone !== null
   const wide = hydrated && WIDE_STEPS.includes(step)
   const roomy = hydrated && ROOMY_STEPS.includes(step)
 
-  return (
-    <AuthShell
-      wide={wide}
-      roomy={roomy}
-      contentClassName={contentClass(wide, roomy)}
-      rightPanel={<WizardPicturePanel />}
-    >
-      {hydrated ? (
-        <WizardBody step={step} newBrand={newBrand} />
-      ) : (
-        <div className="min-h-[420px]" aria-busy="true" />
-      )}
-    </AuthShell>
-  )
-}
+  if (hydrated && phone) return <MobileWizard newBrand={newBrand} />
 
-const FOOTER_LINK =
-  'text-foreground hover:decoration-foreground font-medium underline decoration-neutral-300 underline-offset-2'
-
-/**
- * Adding a brand can only be called off before it is created, which the website step does.
- * After that, leaving would keep an empty brand, so there is just the step's own Back.
- */
-function WizardFooter({ newBrand }: OnboardingWizardProps): JSX.Element | null {
-  const { step, orgId } = useOnboardingWizardStore()
-  if (newBrand && (step !== 'company' || orgId !== null)) return null
-  if (newBrand) {
-    return (
-      <p className="mt-6 text-center text-xs text-neutral-500">
-        Changed your mind?{' '}
-        <Link href={routes.brands} className={FOOTER_LINK}>
-          Back to brands
-        </Link>
-      </p>
-    )
-  }
   return (
-    <p className="mt-6 text-center text-xs text-neutral-500">
-      Different account?{' '}
-      <Link href={routes.signIn} className={FOOTER_LINK}>
-        Sign in
-      </Link>
-    </p>
+    <>
+      {!hydrated && <PhoneBlank className="md:hidden" />}
+      <div className={cn(!hydrated && 'max-md:hidden')}>
+        <AuthShell
+          wide={wide}
+          roomy={roomy}
+          contentClassName={contentClass(wide, roomy)}
+          rightPanel={<WizardPicturePanel />}
+        >
+          {hydrated ? (
+            <WizardBody step={step} newBrand={newBrand} />
+          ) : (
+            <div className="min-h-[420px]" aria-busy="true" />
+          )}
+        </AuthShell>
+      </div>
+    </>
   )
 }

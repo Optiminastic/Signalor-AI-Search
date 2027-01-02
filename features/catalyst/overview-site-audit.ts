@@ -225,6 +225,9 @@ export function siteAuditErrors(ov: SiteAuditOverview): SiteErrors | null {
       .filter(t => t.text)
       .slice(0, TOP_ERRORS)
       .map(t => ({ severity: t.severity, text: t.text ?? '' })),
+    all: (e.all ?? e.top)
+      .filter(t => t.text)
+      .map(t => ({ severity: t.severity, text: t.text ?? '', pages: t.pages })),
     brokenLinks: e.broken_links,
     redirects: e.redirects,
     security: e.security,

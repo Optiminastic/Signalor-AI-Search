@@ -28,10 +28,17 @@ interface PromptVolumeProps {
   row: PromptVolumeRow | undefined
   market: string
   loading: boolean
+  /** Leave out "/mo" where a column heading already says it. */
+  bare?: boolean
 }
 
 /** Monthly Google searches for one prompt's topic: icon and number, explained on hover. */
-export function PromptVolume({ row, market, loading }: PromptVolumeProps): JSX.Element | null {
+export function PromptVolume({
+  row,
+  market,
+  loading,
+  bare = false,
+}: PromptVolumeProps): JSX.Element | null {
   if (!row) {
     return loading ? (
       <span
@@ -53,7 +60,7 @@ export function PromptVolume({ row, market, loading }: PromptVolumeProps): JSX.E
         ) : (
           <>
             <span className="text-foreground font-semibold">{volumeText(row.volume)}</span>
-            <span className="text-neutral-500"> /mo</span>
+            {!bare && <span className="text-neutral-500"> /mo</span>}
           </>
         )}
       </span>

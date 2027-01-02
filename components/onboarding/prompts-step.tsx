@@ -1,48 +1,19 @@
 'use client'
 
-import { useEffect, useState } from 'react'
-
 import { ArrowLeft, ArrowRight, Loader2, Plus } from '@/lib/icons'
-import { suggestPrompts } from '@/services/onboarding.service'
-import { promptsMatchSite, useOnboardingWizardStore } from '@/stores/useOnboardingWizardStore'
+import { useOnboardingWizardStore } from '@/stores/useOnboardingWizardStore'
 
 import { PromptList } from './prompt-list'
 import { placeText } from './prompt-volume'
 import { StepHeader } from './step-header'
-import { usePromptVolumes } from './use-prompt-volumes'
+import { MAX_PROMPTS, useSuggestedPrompts } from './use-suggested-prompts'
 import { useWizardSteps } from './use-wizard-steps'
-
-const MAX_PROMPTS = 15
 
 /** Step 6: review/edit the prompts we'll track across AI engines. */
 export function PromptsStep(): JSX.Element {
   const steps = useWizardSteps()
-  const { companyName, siteUrl, orgId, prompts, promptsFor, setPrompts, setStep } =
-    useOnboardingWizardStore()
-  // Prompts saved for another website (an earlier brand in this tab) are rewritten.
-  const fresh = promptsMatchSite({ prompts, promptsFor, siteUrl })
-  const [loading, setLoading] = useState(!fresh)
-  const volumes = usePromptVolumes(orgId, loading ? [] : prompts)
-  // Prompts appear together with their search volume, never before it.
-  const measuring = !loading && prompts.length > 0 && !volumes.ready
-
-  useEffect(() => {
-    if (fresh) return
-    let active = true
-    void suggestPrompts({ brandName: companyName, brandUrl: siteUrl, orgId }).then(suggested => {
-      if (active) {
-        setPrompts(suggested)
-        setLoading(false)
-      }
-    })
-    return () => {
-      active = false
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [])
-
-  const busy = loading || measuring
-  const validCount = prompts.filter(Boolean).length
+  const { companyName, setStep } = useOnboardingWizardStore()
+  const { prompts, setPrompts, volumes, measuring, busy, validCount } = useSuggestedPrompts()
   const writing = validCount < prompts.length
 
   return (

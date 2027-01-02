@@ -7,6 +7,7 @@ import {
   missingLine,
   placeOptions,
   robotsNote,
+  scanNote,
   scoreNote,
 } from '@/features/catalyst/geo-pillars'
 import {
@@ -51,6 +52,15 @@ describe('geo pillars', () => {
     const unread = bot({ access: 'rule_only', status: null, allowed: null })
     expect(botState(unread).label).toBe('Not checked')
     expect(robotsNote(unread)).toContain('couldn’t be read')
+  })
+
+  it('says how many pages and bots were really checked', () => {
+    const bots = [bot(), bot({ access: 'unknown' })]
+    expect(scanNote(pillars({ pages_read: 10, bots }))).toBe(
+      'We scanned 10 pages of your site and checked 1 AI bot to get this result.',
+    )
+    expect(scanNote(pillars({ pages_read: 1 }))).toContain('1 page of your site to get')
+    expect([scanNote(pillars()), scanNote(pillars({ pages_read: 0, bots }))]).toEqual(['', ''])
   })
 
   it('says what the score is based on', () => {

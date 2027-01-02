@@ -27,16 +27,20 @@ function canPlace(gap: CitationGap): boolean {
 }
 
 /**
- * The cited sites to go after first: ones we sell, then ones with a similar site we sell, then
+ * The cited sites to go after: ones we sell, then ones with a similar site we sell, then
  * ones to request. Left out: sites nobody can be placed on, unless we sell a similar one (never
  * for a shop), and closed sites.
  */
-export function topOffpageSites(gaps: CitationGap[]): CitationGap[] {
+export function offpageSites(gaps: CitationGap[]): CitationGap[] {
   return gaps
     .filter(g => g.status !== 'dismissed' && g.status !== 'live' && g.request !== 'declined')
     .filter(canPlace)
     .sort((a, b) => rank(a) - rank(b))
-    .slice(0, TOP_SITES)
+}
+
+/** The ones to go after first. */
+export function topOffpageSites(gaps: CitationGap[]): CitationGap[] {
+  return offpageSites(gaps).slice(0, TOP_SITES)
 }
 
 /**

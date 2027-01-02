@@ -6,19 +6,10 @@ import { PrimaryButton } from '@/features/catalyst/components/PrimaryButton'
 import { useActiveProject } from '@/hooks/useActiveProject'
 import { downloadMonthlyReport } from '@/lib/api/reports'
 import { Download } from '@/lib/icons'
+import { saveBlob } from '@/lib/save-blob'
 
 const FIELD =
   'h-[34px] w-full max-w-sm rounded-lg border border-[var(--cat-card-border)] bg-transparent px-3 text-[13px] text-[var(--cat-ink)] outline-none focus:border-[var(--cat-ink-3)]'
-
-/** Hands the browser a blob as a file download, then lets the object URL go. */
-function saveBlob(blob: Blob, filename: string): void {
-  const url = URL.createObjectURL(blob)
-  const link = document.createElement('a')
-  link.href = url
-  link.download = filename
-  link.click()
-  URL.revokeObjectURL(url)
-}
 
 function useMonthlyReport(): {
   busy: boolean

@@ -1,24 +1,15 @@
 'use client'
 
-import { useEffect, useState, type ReactNode } from 'react'
+import type { ReactNode } from 'react'
 
-import { maxProducts, reviewBrandProfile, updateBrandProfile } from '@/lib/api/brand-profile'
-import { useSession } from '@/lib/auth-client'
+import { maxProducts } from '@/lib/api/brand-profile'
 import { ArrowLeft, ArrowRight, Loader2 } from '@/lib/icons'
 import { siteKey, useOnboardingWizardStore } from '@/stores/useOnboardingWizardStore'
 
 import { BrandHeader } from './brand-header'
-import {
-  EMPTY_PROFILE,
-  filledFieldCount,
-  PROFILE_FIELD_COUNT,
-  profileSources,
-  toSections,
-  type ProfileValues,
-} from './profile-fields'
+import { filledFieldCount, PROFILE_FIELD_COUNT, profileSources } from './profile-fields'
 import { ProfileForm } from './profile-form'
-import { useMarketCompetitors } from './use-market-competitors'
-import { useProfileDraft } from './use-profile-draft'
+import { useProfileEditor } from './use-profile-editor'
 
 const BACK_CLASS =
   'shadow-input text-foreground flex h-10 flex-1 sm:w-28 sm:flex-none items-center justify-center gap-1.5 rounded-md border border-neutral-200 bg-white text-[13px] font-medium transition hover:bg-neutral-50'
@@ -95,42 +86,20 @@ function ReadyProfile({ header, actions, form, error }: ReadyProfileProps): JSX.
 
 /** Step 3: the brand profile, drafted from the site and Google, checked by the owner. */
 export function ProfileStep(): JSX.Element {
-  const { orgId, siteUrl, companyName, setStep, setPrompts } = useOnboardingWizardStore()
-  const { data: session } = useSession()
-  const draft = useProfileDraft(orgId)
-  const [values, setValues] = useState<ProfileValues>(EMPTY_PROFILE)
-  const market = useMarketCompetitors({ orgId, values, setValues })
-  const [saving, setSaving] = useState(false)
-  const [error, setError] = useState('')
+  const { siteUrl, companyName, setStep } = useOnboardingWizardStore()
+  const { draft, values, change, suggesting, saving, error, save } = useProfileEditor()
 
-  useEffect(() => {
-    if (draft.status === 'ready') setValues(draft.values)
-  }, [draft])
-
-  const save = async (): Promise<void> => {
-    if (draft.status !== 'ready') return
-    const email = session?.user?.email ?? ''
-    setSaving(true)
-    setError('')
-    try {
-      await updateBrandProfile(draft.slug, email, toSections(values, draft.profile))
-      await reviewBrandProfile(draft.slug, email, 'approve')
-      setPrompts([]) // prompts are written again from the approved profile
-      setStep('prompts')
-    } catch {
-      setError("Couldn't save the profile. Try again.")
-    } finally {
-      setSaving(false)
-    }
+  const saveAndContinue = async (): Promise<void> => {
+    if (await save()) setStep('prompts')
   }
 
   const actions = (
     <StepActions
       ready={draft.status === 'ready'}
       reading={draft.status === 'reading'}
-      saving={saving || market.suggesting}
+      saving={saving || suggesting}
       onBack={() => setStep('url')}
-      onSave={save}
+      onSave={saveAndContinue}
       onSkip={() => setStep('prompts')}
     />
   )
@@ -151,9 +120,9 @@ export function ProfileStep(): JSX.Element {
         form={
           <ProfileForm
             values={values}
-            onChange={market.change}
+            onChange={change}
             disabled={saving}
-            suggesting={market.suggesting}
+            suggesting={suggesting}
             maxProducts={maxProducts(draft.profile)}
           />
         }

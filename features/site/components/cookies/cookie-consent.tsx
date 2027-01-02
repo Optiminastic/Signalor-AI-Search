@@ -9,6 +9,9 @@ import { hasDecidedConsent, useConsentStore } from '@/features/site/lib/stores/c
  * Small cookie-consent popover pinned to the bottom-left corner. Renders on
  * first visit only (no stored decision). Two choices: Accept all / Reject all.
  *
+ * On a phone screen with its button at the bottom (`data-bottom-action` on <html>) it sits at
+ * the top instead, so it never covers the button.
+ *
  * Mount once in the root layout. Tracker components (Amplitude, Clarity, GA)
  * check `useConsentStore(s => s.analytics)` before initializing — they stay
  * dormant until the user accepts.
@@ -34,7 +37,7 @@ export function CookieConsentBanner() {
 
   return (
     <div
-      className="bg-card ring-border fixed right-4 bottom-4 left-4 z-50 rounded-xl p-4 shadow-md ring-1 shadow-black/5 sm:right-auto sm:w-[340px]"
+      className="bg-card ring-border fixed right-4 bottom-4 left-4 z-50 rounded-xl p-4 shadow-md ring-1 shadow-black/5 sm:right-auto sm:w-[340px] [html[data-bottom-action]_&]:top-4 [html[data-bottom-action]_&]:bottom-auto"
       role="dialog"
       aria-live="polite"
       aria-label="Cookie consent"

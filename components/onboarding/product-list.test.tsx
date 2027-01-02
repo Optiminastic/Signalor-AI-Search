@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest'
 
 import { brandProfileSchema, maxProducts } from '@/lib/api/brand-profile'
 
+import { TileGrid } from './mobile/tile-grid'
 import { ProductList } from './product-list'
 
 const ADD = 'Add product or service'
@@ -34,5 +35,21 @@ describe('products per plan', () => {
     expect(maxProducts(brandProfileSchema.parse({}))).toBeNull()
     const basic = brandProfileSchema.parse({ product_allowance: { found: 5, max: 5 } })
     expect(maxProducts(basic)).toBe(5)
+  })
+
+  it('drops the add tile on a phone', () => {
+    const grid = (canAdd: boolean): string =>
+      renderToStaticMarkup(
+        <TileGrid
+          rows={[{ name: 'Bags', url: '' }]}
+          withLogo={false}
+          addLabel={ADD}
+          canAdd={canAdd}
+          onOpen={() => undefined}
+          onRemove={() => undefined}
+        />,
+      )
+    expect(grid(true)).toContain(ADD)
+    expect(grid(false)).not.toContain(ADD)
   })
 })

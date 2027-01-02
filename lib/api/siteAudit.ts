@@ -60,12 +60,16 @@ const sourceSchema = z.object({
 const errorItemSchema = z.object({
   severity: z.enum(['critical', 'warning', 'notice']),
   text: z.string().nullable().optional().default(''),
+  /** Pages the error is on; null when the crawler doesn't say. */
+  pages: z.number().nullable().optional().catch(null),
 })
 
 const errorsSchema = z.object({
   pages_crawled: z.number(),
   counts: z.object({ critical: z.number(), warning: z.number(), notice: z.number() }),
   top: z.array(errorItemSchema),
+  /** Every error, worst first (older analyses only have the top ones). */
+  all: z.array(errorItemSchema).optional(),
   broken_links: z.number(),
   redirects: z.number(),
   security: z.number(),

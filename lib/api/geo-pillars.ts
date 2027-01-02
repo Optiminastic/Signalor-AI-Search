@@ -85,6 +85,8 @@ export const geoPillarsSchema = z.object({
   value: z.number().nullable(),
   /** How many of the 100 points could be measured. */
   measured_points: z.number(),
+  /** How many pages of the site were opened and read; missing from an older backend. */
+  pages_read: z.number().optional(),
   pillars: z.array(pillarSchema),
   /** Pages on other sites that mention the brand; null until they have been looked up. */
   mentions: mentionsSchema.nullable(),

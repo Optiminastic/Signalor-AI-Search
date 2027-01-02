@@ -1,8 +1,9 @@
-import type { ReactNode } from 'react'
+import { Suspense, type ReactNode } from 'react'
 
 import { PreviewBanner } from '@/features/catalyst/components/access/PreviewBanner'
 import { AgentChatPanel } from '@/features/catalyst/components/agent-chat/AgentChatPanel'
 import { GlobalBar } from '@/features/catalyst/components/GlobalBar'
+import { PhoneSwitch } from '@/features/catalyst/components/phone/PhoneSwitch'
 import { ViewAsBanner } from '@/features/catalyst/components/platform/ViewAsBanner'
 import { Sidebar } from '@/features/catalyst/components/Sidebar'
 
@@ -17,7 +18,7 @@ interface CatalystShellProps {
 }
 
 /** Fixed-height app frame: pinned sidebar + a single scrollable content panel. */
-export function CatalystShell({ children }: CatalystShellProps): JSX.Element {
+function DesktopShell({ children }: CatalystShellProps): JSX.Element {
   return (
     <div
       className="flex h-screen w-full gap-2 overflow-hidden p-2"
@@ -41,5 +42,15 @@ export function CatalystShell({ children }: CatalystShellProps): JSX.Element {
       </main>
       <AgentChatPanel />
     </div>
+  )
+}
+
+/** The dashboard's frame; on a phone the page's own phone version instead. */
+export function CatalystShell({ children }: CatalystShellProps): JSX.Element {
+  const desktop = <DesktopShell>{children}</DesktopShell>
+  return (
+    <Suspense fallback={desktop}>
+      <PhoneSwitch>{desktop}</PhoneSwitch>
+    </Suspense>
   )
 }
