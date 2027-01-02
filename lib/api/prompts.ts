@@ -281,6 +281,16 @@ export const citationGapSchema = z.object({
 })
 export type CitationGap = z.infer<typeof citationGapSchema>
 
+/** A cited site nobody can sell a placement on (Reddit, YouTube, Wikipedia, a university). */
+export const openSiteSchema = z.object({
+  domain: z.string(),
+  prompts_won: z.number().default(0),
+  citations: z.number().default(0),
+  example_url: z.string().default(''),
+  category: z.string().nullable().default(null),
+})
+export type OpenSite = z.infer<typeof openSiteSchema>
+
 /** Drops the rows the server blanked out for an unpaid account; they hold no real values. */
 function withoutLocked(rows: unknown): unknown {
   if (!Array.isArray(rows)) return rows
@@ -289,6 +299,7 @@ function withoutLocked(rows: unknown): unknown {
 
 export const citationGapsSchema = z.object({
   targets: z.preprocess(withoutLocked, z.array(citationGapSchema).default([])),
+  open_sites: z.preprocess(withoutLocked, z.array(openSiteSchema).default([])),
   summary: z
     .object({
       total: z.number().default(0),

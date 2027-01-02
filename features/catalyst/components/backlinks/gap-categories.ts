@@ -3,7 +3,11 @@ import {
   isDomainCategory,
   type DomainCategory,
 } from '@/features/catalyst/domain-categories'
-import type { CitationGap } from '@/lib/api/prompts'
+
+/** Any cited site that carries a category: a gap, or an open platform. */
+interface Categorised {
+  category: string | null
+}
 
 /** The filter value for every site, and for sites not yet labelled with a category. */
 export const ALL_SITES = 'all'
@@ -16,12 +20,12 @@ export interface CategoryCount {
 }
 
 /** The gap's category when it is one of the 13 known ones, else null (still being labelled). */
-export function gapCategory(gap: CitationGap): DomainCategory | null {
+export function gapCategory(gap: Categorised): DomainCategory | null {
   return gap.category !== null && isDomainCategory(gap.category) ? gap.category : null
 }
 
 /** How many gaps each of the 13 categories holds, in the fixed category order (zeros kept). */
-export function categoryCounts(gaps: CitationGap[]): CategoryCount[] {
+export function categoryCounts(gaps: Categorised[]): CategoryCount[] {
   const counts = new Map<DomainCategory, number>()
   for (const gap of gaps) {
     const category = gapCategory(gap)
@@ -33,12 +37,12 @@ export function categoryCounts(gaps: CitationGap[]): CategoryCount[] {
   }))
 }
 
-export function unsortedCount(gaps: CitationGap[]): number {
+export function unsortedCount(gaps: Categorised[]): number {
   return gaps.filter(gap => gapCategory(gap) === null).length
 }
 
 /** The gaps in one category, those not yet labelled, or all of them. */
-export function filterGaps(gaps: CitationGap[], filter: GapCategoryFilter): CitationGap[] {
+export function filterGaps<T extends Categorised>(gaps: T[], filter: GapCategoryFilter): T[] {
   if (filter === ALL_SITES) return gaps
   if (filter === UNSORTED) return gaps.filter(gap => gapCategory(gap) === null)
   return gaps.filter(gap => gapCategory(gap) === filter)
