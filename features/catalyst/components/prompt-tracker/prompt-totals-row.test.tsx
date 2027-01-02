@@ -17,7 +17,7 @@ const render = (prompts: TrackedPrompt[]): string =>
   )
 
 describe('prompt totals', () => {
-  it('adds up the answers', () => {
+  it('adds up the responses', () => {
     expect(promptTotals([row(4, 4), row(1, 4), row(0, 2)])).toEqual({
       prompts: 3,
       mentions: 5,
@@ -27,12 +27,12 @@ describe('prompt totals', () => {
 
   it('shows the total under the brand mentions column', () => {
     const html = render([row(4, 4), row(1, 4)])
-    expect(html).toContain('2 prompts, 8 AI answers')
-    expect(html).toContain('Named in 5 of 8 AI answers')
+    expect(html).toContain('2 prompts, 8 AI responses')
+    expect(html).toContain('Named in 5 of 8 AI responses')
     expect(html).not.toContain('%</td>')
   })
 
-  it('stays away for one prompt or before any answer', () => {
+  it('stays away for one prompt or before any response', () => {
     expect(render([row(4, 4)])).not.toContain('Total')
     expect(render([row(0, 0), row(0, 0)])).not.toContain('Total')
   })

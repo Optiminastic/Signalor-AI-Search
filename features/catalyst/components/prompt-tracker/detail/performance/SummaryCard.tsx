@@ -14,7 +14,7 @@ interface SummaryCardProps {
 }
 
 function answersOf(n: number): string {
-  return `${n} ${n === 1 ? 'answer' : 'answers'}`
+  return `${n} ${n === 1 ? 'response' : 'responses'}`
 }
 
 function mentionSentence(data: PromptAnswers, hasRivals: boolean): string {
@@ -49,8 +49,8 @@ function basis({ points }: PromptAnswers): string {
   const first = points[0]
   const last = points[points.length - 1]
   if (!first || !last) return ''
-  if (first === last) return `Based on the answers from ${longDate(first.time)}.`
-  return `Based on the answers from ${points.length} days, ${longDate(first.time)} to ${longDate(last.time)}. Each AI engine's latest answer of a day counts once.`
+  if (first === last) return `Based on the responses from ${longDate(first.time)}.`
+  return `Based on the responses from ${points.length} days, ${longDate(first.time)} to ${longDate(last.time)}. Each AI engine's latest response of a day counts once.`
 }
 
 /** The whole tab in two or three sentences. */

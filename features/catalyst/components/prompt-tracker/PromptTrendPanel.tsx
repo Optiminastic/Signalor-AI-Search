@@ -15,20 +15,20 @@ const LINES = [
     name: 'Mentions',
     color: '#e04a3d',
     isBrand: true,
-    hint: 'AI answers that name your brand.',
+    hint: 'AI responses that name your brand.',
   },
   {
     key: 'citations',
     name: 'Citations',
     color: '#2a78d6',
     isBrand: false,
-    hint: 'AI answers that link to a page on your website.',
+    hint: 'AI responses that link to a page on your website.',
   },
 ] as const
 
 function answersNote(point: ListPoint | undefined): string {
   const answers = point?.answers.length ?? 0
-  return `Across ${answers} ${answers === 1 ? 'answer' : 'answers'}`
+  return `Across ${answers} ${answers === 1 ? 'response' : 'responses'}`
 }
 
 interface PromptTrendPanelProps {
@@ -59,7 +59,7 @@ export function PromptTrendPanel({ trend, change }: PromptTrendPanelProps): JSX.
       <SeriesTicks label="Lines on the chart" ticks={ticks} onToggle={onToggle} />
       {empty ? (
         <p className="flex min-h-[130px] items-center justify-center px-4 text-center text-[13px] text-[var(--cat-ink-3)]">
-          No AI answer has named you or linked to your site yet. The lines start when one does.
+          No AI response has named you or linked to your site yet. The lines start when one does.
         </p>
       ) : (
         <div className="mt-3">

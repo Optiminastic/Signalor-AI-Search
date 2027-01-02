@@ -24,14 +24,14 @@ const MAX_PAGES = 3
 const NOTE = 'text-[12.5px] text-[var(--cat-ink-3)]'
 
 const INFO: InfoEntry[] = [
-  { term: 'Citation', text: 'A page the AI engine used as a source for its answer.' },
+  { term: 'Citation', text: 'A page the AI engine used as a source for its response.' },
   {
     term: 'Pages that don’t mention you',
     text: 'We opened the page and did not find your brand. Other companies’ own sites are left out, and so are pages we could not open.',
   },
   {
     term: 'Where this comes from',
-    text: 'The sources in these answers. The page check comes from AI readiness and is renewed with each analysis.',
+    text: 'The sources in these responses. The page check comes from AI readiness and is renewed with each analysis.',
   },
 ]
 
@@ -105,10 +105,10 @@ export function CitedSitesCard({ slug, data }: CitedSitesCardProps): JSX.Element
   const split = citationSplit(data)
   return (
     <PerformanceCard
-      title="Websites AI cited in these answers"
+      title="Websites AI cited in these responses"
       note={
         split.total === 0
-          ? 'These answers cite no websites.'
+          ? 'These responses cite no websites.'
           : `${split.total} ${split.total === 1 ? 'citation' : 'citations'} in total.`
       }
       info={INFO}

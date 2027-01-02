@@ -31,7 +31,8 @@ function ActionList({ actions }: { actions: PromptActions }): JSX.Element {
   if (actionCount(actions) === 0) {
     return (
       <p className="px-5 py-4 text-[13px] text-[var(--cat-ink-3)]">
-        Nothing to chase here yet: the answers in this range name no outside sources or competitors.
+        Nothing to chase here yet: the responses in this range name no outside sources or
+        competitors.
       </p>
     )
   }

@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest'
 import { draftPagePath, needsDraftPage } from './draft-page-cta'
 
 describe('needsDraftPage', () => {
-  it('offers a draft when no AI answer names the brand', () => {
+  it('offers a draft when no AI response names the brand', () => {
     expect(needsDraftPage({ visibility: 0 })).toBe(true)
   })
 

@@ -41,7 +41,7 @@ export function BrandScore({ brand, answers, color, badge, note }: BrandScorePro
       </div>
       <p className="mt-2 flex flex-wrap justify-between gap-x-3 text-[12.5px] text-[var(--cat-ink-3)] tabular-nums">
         <span>
-          Named in {brand.naming} of {plural(answers, 'answer')}
+          Named in {brand.naming} of {plural(answers, 'response')}
         </span>
         {note && <span>{note}</span>}
       </p>

@@ -25,9 +25,9 @@ export function dayOf(iso: string | null): string {
 
 /** "Based on 40 AI answers (10 prompts, 4 engines), last checked 24 Dec". */
 export function basedOnLine(based: BasedOn): string {
-  if (based.answers === 0) return 'No AI answers in this period'
+  if (based.answers === 0) return 'No AI responses in this period'
   const what = `${plural(based.prompts, 'prompt')}, ${plural(based.engines, 'engine')}`
-  return `Based on ${plural(based.answers, 'AI answer')} (${what}), last checked ${dayOf(based.last_checked)}`
+  return `Based on ${plural(based.answers, 'AI response')} (${what}), last checked ${dayOf(based.last_checked)}`
 }
 
 export function percent(value: number | null): string {
@@ -71,14 +71,14 @@ const METRICS: Metric[] = [
   {
     key: 'first',
     label: 'Named first',
-    help: 'Answers that name this brand before any other brand you track.',
+    help: 'Responses that name this brand before any other brand you track.',
     show: v => String(v),
-    gap: n => plural(n, 'answer'),
+    gap: n => plural(n, 'response'),
   },
   {
     key: 'position',
     label: 'Avg. position',
-    help: 'Where the brand comes among the tracked brands an answer names. #1 is first.',
+    help: 'Where the brand comes among the tracked brands a response names. #1 is first.',
     show: v => `#${v}`,
     gap: n => `${n} ${n === 1 ? 'place' : 'places'}`,
     lowerIsBetter: true,
@@ -86,7 +86,7 @@ const METRICS: Metric[] = [
   {
     key: 'citations',
     label: 'Citations',
-    help: 'Links to the brand’s website among the sources of these answers.',
+    help: 'Links to the brand’s website among the sources of these responses.',
     show: v => String(v),
     gap: n => plural(n, 'link'),
   },

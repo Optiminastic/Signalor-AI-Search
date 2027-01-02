@@ -40,7 +40,7 @@ export function TrendHeading({ title, noun, headline }: TrendHeadingProps): JSX.
             {headline.count}
           </b>
           {headline.count === 1 ? noun.one : noun.many} on {shortDate(headline.time)}, in{' '}
-          {headline.inAnswers} of {headline.answers} answers
+          {headline.inAnswers} of {headline.answers} responses
         </p>
       )}
     </header>

@@ -26,7 +26,7 @@ function Group({
           <button
             key={`${a.key}-${a.engine}`}
             type="button"
-            title={`See ${a.label}'s answer of ${shortDate(a.time)}`}
+            title={`See ${a.label}'s response of ${shortDate(a.time)}`}
             onClick={() => onOpen(a)}
             className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--cat-card-border)] px-2 py-1 text-[12px] text-[var(--cat-ink)] tabular-nums transition-colors hover:bg-[var(--cat-hover)]"
           >

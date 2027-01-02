@@ -21,14 +21,14 @@ import type { EngineRow } from '@/features/catalyst/prompt-performance'
 const FIRST_SHOWN = 6
 
 const INFO: InfoEntry[] = [
-  { term: 'How we count', text: 'We compare each engine’s answer with its answer before it.' },
+  { term: 'How we count', text: 'We compare each engine’s response with its response before it.' },
   {
     term: 'Good to know',
-    text: 'AI answers vary from one time to the next, so one change alone may not be a trend.',
+    text: 'AI responses vary from one time to the next, so one change alone may not be a trend.',
   },
   {
     term: 'Where this comes from',
-    text: '"See answer" opens that exact answer in the Overview tab.',
+    text: '"See response" opens that exact response in the Overview tab.',
   },
 ]
 
@@ -56,7 +56,7 @@ function Row({ change, onOpen }: { change: AnswerChange; onOpen: OpenAnswer }): 
         {change.label} {change.text}
       </span>
       <button type="button" onClick={() => onOpen(change)} className={LINK}>
-        See answer
+        See response
       </button>
     </li>
   )
@@ -65,7 +65,7 @@ function Row({ change, onOpen }: { change: AnswerChange; onOpen: OpenAnswer }): 
 function emptyText(rows: EngineRow[]): string {
   return canCompare(rows)
     ? 'Nothing changed for you in this date range.'
-    : 'There is one answer per engine so far. Changes show up after the next run.'
+    : 'There is one response per engine so far. Changes show up after the next run.'
 }
 
 interface ShowAllProps {
@@ -95,8 +95,8 @@ export function ChangesCard({
   const note = changes.length > 0 ? unchangedNote(rows, changes) : ''
   return (
     <PerformanceCard
-      title="What changed in the answers"
-      note="Each answer compared with the same engine’s answer before it, newest first."
+      title="What changed in the responses"
+      note="Each response compared with the same engine’s response before it, newest first."
       info={INFO}
       short={changes.length === 0}
     >

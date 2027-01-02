@@ -43,7 +43,7 @@ export function OpenLink({ href, children }: { href: string; children: string })
 }
 
 function times(n: number, total: number): string {
-  return `${n} of ${total} ${total === 1 ? 'answer' : 'answers'}`
+  return `${n} of ${total} ${total === 1 ? 'response' : 'responses'}`
 }
 
 export function SourceCard({

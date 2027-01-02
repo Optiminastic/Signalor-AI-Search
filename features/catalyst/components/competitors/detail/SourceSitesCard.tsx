@@ -93,7 +93,7 @@ export function SourceSitesCard(props: SourceSitesCardProps): JSX.Element {
   const max = Math.max(1, ...rows.flatMap(r => [r.you, r.rival]))
   return (
     <DetailCard
-      title="Outside sites in AI answers"
+      title="Outside sites in AI responses"
       note={`Pages that name each of you, biggest ${name} lead first`}
     >
       <table className="w-full table-fixed border-collapse text-[12.5px] text-[var(--cat-ink)]">

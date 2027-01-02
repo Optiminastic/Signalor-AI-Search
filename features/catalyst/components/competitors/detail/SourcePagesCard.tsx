@@ -37,7 +37,7 @@ function PageItem({ page, name }: { page: SourcePage; name: string }): JSX.Eleme
       {page.rival && <Quote side="rival" name={name} text={page.rival_quote} />}
       {page.you && <Quote side="you" name="You" text={page.your_quote} />}
       <p className="mt-2.5 flex items-center justify-between gap-3 text-[var(--cat-ink-3)]">
-        Used in {plural(page.answers, 'answer')}
+        Used in {plural(page.answers, 'response')}
         <a href={page.url} target="_blank" rel="noopener noreferrer nofollow" className={LINK}>
           Open page
         </a>

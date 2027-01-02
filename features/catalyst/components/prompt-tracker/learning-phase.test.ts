@@ -20,11 +20,11 @@ describe('learning phase', () => {
     expect(isLearning(prompt(8))).toBe(false)
   })
 
-  it('never learns when the answer count is unknown', () => {
+  it('never learns when the response count is unknown', () => {
     expect(isLearning(prompt(undefined))).toBe(false)
   })
 
-  it('says how many answers are in', () => {
+  it('says how many responses are in', () => {
     expect(learningNote(prompt(3))).toContain('3 of 8')
   })
 

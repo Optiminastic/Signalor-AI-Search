@@ -19,7 +19,7 @@ export function MentionsMeter({ mentions, runs }: MentionsMeterProps): JSX.Eleme
   return (
     <span
       className="flex items-center gap-2"
-      title={`Named in ${String(mentions)} of ${String(runs)} AI answers`}
+      title={`Named in ${String(mentions)} of ${String(runs)} AI responses`}
     >
       <TickBar value={(mentions / runs) * 100} ticks={MENTION_TICKS} showValue={false} />
       <span className="text-[12px] text-[var(--cat-ink-2)] tabular-nums">

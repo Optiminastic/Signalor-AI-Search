@@ -17,7 +17,7 @@ interface InThisAnswerProps {
 function Sources({ citations }: { citations: Citation[] }): JSX.Element {
   if (citations.length === 0) {
     return (
-      <p className="mt-4 text-[12.5px] text-[var(--cat-ink-3)]">This answer cited no sources.</p>
+      <p className="mt-4 text-[12.5px] text-[var(--cat-ink-3)]">This response cited no sources.</p>
     )
   }
   return (

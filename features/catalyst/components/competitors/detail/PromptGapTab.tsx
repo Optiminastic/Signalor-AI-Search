@@ -23,7 +23,7 @@ function MissingByEngine({ data, missing }: MissingProps): JSX.Element {
   return (
     <DetailCard
       title="Where you are missing, by AI engine"
-      note={`Answers that name ${data.rival.name} and leave you out`}
+      note={`Responses that name ${data.rival.name} and leave you out`}
     >
       <ul className="text-[12.5px] text-[var(--cat-ink)]">
         {rows.map(row => (
@@ -90,7 +90,7 @@ function SaidCard({
   const { name } = data.rival
   if (!example) {
     return (
-      <DetailCard title="What AI said" note={`Answers that name ${name} and leave you out`}>
+      <DetailCard title="What AI said" note={`Responses that name ${name} and leave you out`}>
         <p className="text-[12.5px] text-[var(--cat-ink-2)]">
           None in this period. Whenever AI names {name}, it names you too.
         </p>
@@ -100,12 +100,12 @@ function SaidCard({
   return (
     <DetailCard
       title="What AI said"
-      note={`One of ${plural(missing.length, 'answer')} that ${missing.length === 1 ? 'leaves' : 'leave'} you out`}
+      note={`One of ${plural(missing.length, 'response')} that ${missing.length === 1 ? 'leaves' : 'leave'} you out`}
       aside={
         <button
           type="button"
           className={LINK}
-          onClick={() => onRead(`Answers that name ${name}, not you`, missing)}
+          onClick={() => onRead(`Responses that name ${name}, not you`, missing)}
         >
           {missing.length === 1 ? 'Read it' : `Read all ${missing.length}`}
         </button>
@@ -133,7 +133,7 @@ export function PromptGapTab({ data, onRead }: CompareTabBody): JSX.Element {
                 <b className="mr-1.5 text-[21px] leading-none font-bold text-[var(--cat-ink)] tabular-nums">
                   {tile.answers.length}
                 </b>
-                {tile.answers.length === 1 ? 'answer' : 'answers'}
+                {tile.answers.length === 1 ? 'response' : 'responses'}
               </p>
               <p className="mt-1 text-[12.5px] text-[var(--cat-ink-3)]">{tile.note}</p>
             </>

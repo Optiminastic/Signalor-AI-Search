@@ -87,7 +87,7 @@ describe('overview numbers', () => {
     )
     expect(rows.map(r => r.verdict)).toEqual([
       '9 pts ahead',
-      '1 answer behind',
+      '1 response behind',
       '0.5 places ahead',
       'Level',
     ])
@@ -103,10 +103,10 @@ describe('overview numbers', () => {
 
   it('says what the numbers are based on', () => {
     expect(basedOnLine(compare().based_on)).toBe(
-      'Based on 4 AI answers (3 prompts, 2 engines), last checked 24 Dec',
+      'Based on 4 AI responses (3 prompts, 2 engines), last checked 24 Dec',
     )
     expect(basedOnLine({ answers: 0, prompts: 0, engines: 0, last_checked: null })).toBe(
-      'No AI answers in this period',
+      'No AI responses in this period',
     )
   })
 })

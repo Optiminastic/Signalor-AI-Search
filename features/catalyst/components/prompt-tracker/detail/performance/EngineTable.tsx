@@ -16,19 +16,19 @@ const MAX_SQUARES = 6
 const MAX_TIES = 2
 
 const INFO: InfoEntry[] = [
-  { term: 'Mentioned you', text: 'The AI engine names your brand in its answer.' },
-  { term: 'Cited your site', text: 'The answer uses a page on your website as a source.' },
+  { term: 'Mentioned you', text: 'The AI engine names your brand in its response.' },
+  { term: 'Cited your site', text: 'The response uses a page on your website as a source.' },
   {
     term: 'Avg. position',
-    text: 'Where you come among the options the answer suggests. #1 is first. Answers without a position are left out.',
+    text: 'Where you come among the options the response suggests. #1 is first. Responses without a position are left out.',
   },
   {
     term: 'Named first most often',
-    text: 'The tracked brand whose name appears first in most of this engine’s answers.',
+    text: 'The tracked brand whose name appears first in most of this engine’s responses.',
   },
   {
     term: 'Where this comes from',
-    text: 'The same answers as the Overview tab: each engine’s latest answer per day.',
+    text: 'The same responses as the Overview tab: each engine’s latest response per day.',
   },
 ]
 
@@ -122,7 +122,7 @@ export function EngineTable({
   return (
     <PerformanceCard
       title="How often each AI engine mentions you"
-      note="Counted over all of each engine’s answers in this date range."
+      note="Counted over all of each engine’s responses in this date range."
       info={INFO}
     >
       <div className="overflow-x-auto">

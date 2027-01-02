@@ -35,15 +35,15 @@ function Stat({ row, name }: { row: Versus; name: string }): JSX.Element {
 function VisibilityCard({ data, onRead }: Pick<CompareTabBody, 'data' | 'onRead'>): JSX.Element {
   const { rival } = data
   const named = [
-    { label: 'you', title: 'Answers that name you', answers: data.answers.filter(a => a.you) },
+    { label: 'you', title: 'Responses that name you', answers: data.answers.filter(a => a.you) },
     {
       label: rival.name,
-      title: `Answers that name ${rival.name}`,
+      title: `Responses that name ${rival.name}`,
       answers: data.answers.filter(a => a.rival),
     },
   ].filter(n => n.answers.length > 0)
   return (
-    <DetailCard title="AI visibility" note="Share of answers that name each brand">
+    <DetailCard title="AI visibility" note="Share of responses that name each brand">
       <VisibilityChart data={data} />
       <p className="mt-3 flex flex-wrap gap-x-5 gap-y-1">
         {named.map(({ label, title, answers }) => (
