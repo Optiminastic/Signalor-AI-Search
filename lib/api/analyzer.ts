@@ -422,6 +422,8 @@ export const userActionSchema = z.object({
   status: z.string().optional().default(''),
   assignee_email: z.string().optional().default(''),
   score_improvement: z.number().nullable().optional(),
+  started_at: z.string().nullable().optional(),
+  completed_at: z.string().nullable().optional(),
   verified_at: z.string().nullable().optional(),
   verification_message: z.string().optional().default(''),
   created_at: z.string().optional().default(''),

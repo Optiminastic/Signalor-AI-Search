@@ -30,6 +30,9 @@ export interface TaskDetail {
   isTopFix: boolean
   assigneeEmail: string
   createdAt: string
+  /** When work began and when it was marked done, or ''. */
+  startedAt: string
+  completedAt: string
   recommendationId: number | null
   /** Present when the task is part of today's plan — drives the start CTA. */
   planAction: AgentAction | null
@@ -106,6 +109,8 @@ function buildDetail({ id, planAction, raw, rec }: BuildDetailInput): TaskDetail
     isTopFix: planAction?.is_top_fix ?? false,
     assigneeEmail: raw?.assignee_email ?? '',
     createdAt: raw?.created_at ?? '',
+    startedAt: raw?.started_at ?? '',
+    completedAt: raw?.completed_at ?? '',
     // The RESOLVED rec's id, not the raw FK: for a task raised by an earlier
     // run the stored id points at a row the current run no longer has, and the
     // auto-fix endpoint only accepts recommendations belonging to the run in
