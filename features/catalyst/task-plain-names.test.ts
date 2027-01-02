@@ -49,6 +49,7 @@ const ANALYZER_CODES = [
   'ai_bots_blocked',
   // services/crawler_access.py
   'ai_crawler_blocked',
+  'geo_competitor_cited',
   'ai_crawler_never_visited',
   'no_sitemap',
   'crawl_failed',
@@ -98,7 +99,7 @@ const JARGON =
 
 describe('PLAIN_TASK_NAMES', () => {
   it('has a plain name for every analyzer rule', () => {
-    expect(ANALYZER_CODES).toHaveLength(85)
+    expect(ANALYZER_CODES).toHaveLength(86)
     const missing = ANALYZER_CODES.filter(code => !PLAIN_TASK_NAMES[code])
     expect(missing).toEqual([])
   })
