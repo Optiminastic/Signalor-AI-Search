@@ -121,6 +121,16 @@ function liveLeaders(live: VisibilityLeader[], colors: Map<string, string>): Lea
   }))
 }
 
+/** The live leaderboard for a brand without a Site Audit, else the given rows. */
+export function liveLeadersOr(
+  live: VisibilityLeader[],
+  series: PlayerSeries[],
+  fallback: LeaderEntry[],
+): LeaderEntry[] {
+  if (!live.some(l => l.visibility !== null)) return fallback
+  return liveLeaders(live, new Map(series.map(s => [s.key, s.color])))
+}
+
 /** The leaderboard: live when there are answers, else the analysis snapshot. */
 export function siteAuditLeaders(
   ov: SiteAuditOverview,

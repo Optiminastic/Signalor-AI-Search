@@ -85,6 +85,27 @@ describe('LeaderboardCard', () => {
     expect(html).toContain('Share of voice never changes the order')
   })
 
+  it('splits share of voice over the whole field and always lists your own brand', () => {
+    const row = (i: number, isBrand = false) => ({
+      key: `b${i}`,
+      name: isBrand ? 'Mine' : `Rival ${i}`,
+      domain: '',
+      isBrand,
+      previous: null,
+      color: '#a1a1aa',
+      value: 100 - i * 10,
+      named: 10 - i,
+      of: 10,
+    })
+    const leaders = [...[0, 1, 2, 3, 4, 5, 6, 7].map(i => row(i)), row(8, true)]
+    const long = renderToStaticMarkup(<LeaderboardCard trend={{ ...TREND, leaders }} />)
+    expect(long.match(/<li /g)).toHaveLength(7)
+    expect(long).toContain('>Mine<')
+    expect(long).not.toContain('>Rival 6<')
+    // 2 of the 54 mentions of all nine brands, the same figure as the Share of voice KPI
+    expect(long).toContain('>3.7%<')
+  })
+
   it('shows tied brands the same rank', () => {
     const row = { domain: '', isBrand: false, previous: null, color: '#a1a1aa', of: 25 }
     const tied = renderToStaticMarkup(
@@ -101,7 +122,7 @@ describe('LeaderboardCard', () => {
     )
     expect(tied).toContain('Tied at #1 with Beta')
     expect(tied).toContain('Tied at #1 with Alpha')
-    expect(tied).toContain('#3: named in 0 of 25 tracked answers (0%)')
+    expect(tied).toContain('#3: named in 0 of 25 tracked responses (0%)')
   })
 
   it('is titled as the competitors leaderboard', () => {

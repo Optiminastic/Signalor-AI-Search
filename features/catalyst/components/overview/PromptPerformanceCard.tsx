@@ -19,7 +19,7 @@ import type { PromptsView } from '@/hooks/useOverviewData'
 import { useReveal } from '@/hooks/useReveal'
 import { ArrowRight, Crosshair, MessageSquareText } from '@/lib/icons'
 
-const HELP = `Each tracked prompt is checked on every AI engine. Strong: named in ${STRONG_AT}% or more of its answers; partial: named sometimes; not named: never. Position is where you appear, on average, when named.`
+const HELP = `Each tracked prompt is checked on every AI engine. Strong: named in ${STRONG_AT}% or more of its responses; partial: named sometimes; not named: never. Position is where you appear, on average, when named.`
 /** The headline share stays in the page's ink; engine colours carry the bar. */
 const ACCENT = 'text-[var(--cat-ink)]'
 

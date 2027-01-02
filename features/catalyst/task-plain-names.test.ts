@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 
 import { PLAIN_TASK_NAMES, plainTaskName } from '@/features/catalyst/task-plain-names'
 
-/** Every rule code the analyzer can raise (backend: pipeline/recommendations.py). */
+/** Every rule code the analyzer can raise (backend: pipeline/recommendations.py, unless noted). */
 const ANALYZER_CODES = [
   'no_h1',
   'multiple_h1',
@@ -47,6 +47,9 @@ const ANALYZER_CODES = [
   'low_trust_signals',
   'no_llms_txt',
   'ai_bots_blocked',
+  // services/crawler_access.py
+  'ai_crawler_blocked',
+  'ai_crawler_never_visited',
   'no_sitemap',
   'crawl_failed',
   'meta_noindex',
@@ -95,7 +98,7 @@ const JARGON =
 
 describe('PLAIN_TASK_NAMES', () => {
   it('has a plain name for every analyzer rule', () => {
-    expect(ANALYZER_CODES).toHaveLength(83)
+    expect(ANALYZER_CODES).toHaveLength(85)
     const missing = ANALYZER_CODES.filter(code => !PLAIN_TASK_NAMES[code])
     expect(missing).toEqual([])
   })

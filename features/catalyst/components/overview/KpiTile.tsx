@@ -35,8 +35,8 @@ export function formatKpi(
   return String(Math.round(value))
 }
 
-/** Share of voice is shown to one decimal, as it is on the leaderboard beside it. */
-const DECIMAL_KPIS: ReadonlySet<Kpi['key']> = new Set(['sov'])
+/** Shown to one decimal, as both are on the leaderboard beside them. */
+const DECIMAL_KPIS: ReadonlySet<Kpi['key']> = new Set(['sov', 'visibility'])
 
 /** The absolute change, e.g. "3.2 pts" or "120 visits" (no sign). */
 export function formatChange(diff: number, changeUnit: Kpi['changeUnit']): string {

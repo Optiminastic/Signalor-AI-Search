@@ -24,6 +24,7 @@ function action(overrides: Partial<AgentAction>): AgentAction {
     action_id: 7,
     recommendation_id: null,
     title: 'Improve the rooms page copy',
+    finding_code: '',
     description: '',
     pillar: 'content',
     group: 'Content',
@@ -95,6 +96,20 @@ describe('ActionRowCta', () => {
   it('shows the status instead of a button once the task is done', () => {
     const html = render(action({ status: 'completed' }), 'Content')
     expect(html).not.toContain('Fix with agent')
+  })
+
+  it('shows the plain name of a known issue, in both row styles', () => {
+    const jargon = action({ finding_code: 'no_jsonld', title: 'Add JSON-LD Structured Data' })
+    for (const row of [
+      <ActionRow key="row" action={jargon} group="On-site" />,
+      <ContentActionRow key="content" action={jargon} />,
+    ]) {
+      const html = renderToStaticMarkup(
+        <QueryClientProvider client={new QueryClient()}>{row}</QueryClientProvider>,
+      )
+      expect(html).toContain('Help AI understand your page with extra details')
+      expect(html).not.toContain('JSON-LD')
+    }
   })
 
   it('tags only actions on the Plan as SOW, in both row styles', () => {

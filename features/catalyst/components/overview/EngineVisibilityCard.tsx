@@ -11,7 +11,7 @@ import type { CompetitorTrend } from '@/hooks/useCompetitorTrend'
 import { useReveal } from '@/hooks/useReveal'
 
 const HELP =
-  'The share of each AI engine’s answers that name you, in your latest analysis. Each row is an engine, with the bar filled to your share. #1 means no tracked competitor is named more often on that engine.'
+  'The share of each AI engine’s responses that name you, in your latest analysis. Each row is an engine, with the bar filled to your share. #1 means no tracked competitor is named more often on that engine.'
 const UP = 'text-[#15803d] dark:text-[#4ade80]'
 const DOWN = 'text-[#c13b2f] dark:text-[#f87171]'
 

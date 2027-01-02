@@ -59,6 +59,8 @@ export const PLAIN_TASK_NAMES: Readonly<Record<string, string>> = {
   // Site setup
   no_llms_txt: 'Add a short guide that tells AI what your site is about',
   ai_bots_blocked: 'Let AI crawlers visit your site',
+  ai_crawler_blocked: 'Let the blocked AI engines read your site',
+  ai_crawler_never_visited: 'Get AI engines to visit your site for the first time',
   no_sitemap: 'Add a map of your pages for search engines',
   crawl_failed: 'Fix pages that crawlers cannot open',
   meta_noindex: 'Stop hiding this page from search',
