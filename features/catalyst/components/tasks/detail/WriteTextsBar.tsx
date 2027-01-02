@@ -1,40 +1,48 @@
 'use client'
 
 import { UnlockButton } from '@/features/catalyst/components/access/UnlockButton'
-import { useAccess } from '@/features/catalyst/components/access/useAccess'
 import { PrimaryButton } from '@/features/catalyst/components/PrimaryButton'
-import { WORDING } from '@/features/catalyst/components/tasks/detail/page-texts-model'
 import type { PageTextsState } from '@/hooks/usePageTexts'
 import { Sparkles } from '@/lib/icons'
 
 interface WriteTextsBarProps {
-  field: 'title' | 'description'
   state: PageTextsState
-  /** Pages that have no new text yet. */
+  /** Pages whose main text is still to be written. */
   missing: number
+  locked: boolean
 }
 
-/** Offers to write the new texts; says what to do with them once they are there. */
-export function WriteTextsBar({ field, state, missing }: WriteTextsBarProps): JSX.Element {
-  const { many } = WORDING[field]
-  const locked = useAccess('content') === 'locked'
-  const done = missing === 0
+const pagesOf = (n: number): string => `${n} ${n === 1 ? 'page' : 'pages'}`
+
+function message({ state, missing, locked }: WriteTextsBarProps): string {
+  if (locked) return `A plan includes ready texts for these ${pagesOf(missing)}.`
+  if (state.isWriting) {
+    return `Reading ${pagesOf(missing)} and writing what each one needs. They appear here as they are ready.`
+  }
+  if (missing > 0) return `${pagesOf(missing)} still without a new text.`
+  return 'Check each text, change what you like, then copy it or export them all. Nothing on your site changes until you update it. Your edits here are not saved, so export before you leave.'
+}
+
+/** Says where the new texts stand, and offers to write the ones still missing. */
+export function WriteTextsBar(props: WriteTextsBarProps): JSX.Element {
+  const { state, missing, locked } = props
   return (
-    <div className="mx-5 mb-4 flex flex-wrap items-center justify-between gap-3 rounded-xl bg-[var(--cat-hover)]/60 px-4 py-3">
+    <div
+      role="status"
+      className="mx-5 mb-4 flex flex-wrap items-center justify-between gap-3 rounded-xl bg-[var(--cat-hover)]/60 px-4 py-3"
+    >
       <p className="min-w-0 flex-1 basis-60 text-[13px] leading-relaxed text-[var(--cat-ink-2)]">
-        {done
-          ? `Check the new ${many}, change what you like, then copy or export them. Nothing on your site changes until you update it. Your edits here are not saved, so export before you leave.`
-          : `Signalor.ai can write new ${many} for ${missing} ${missing === 1 ? 'page' : 'pages'}. You check them before you use them.`}
-        {state.error && (
+        {message(props)}
+        {state.error && !state.isWriting && (
           <span role="alert" className="mt-1 block text-[#c53f34] dark:text-[#ff8a7f]">
             {state.error}
           </span>
         )}
       </p>
-      {!done && locked && <UnlockButton label={`new ${many}`} />}
-      {!done && !locked && (
-        <PrimaryButton icon={Sparkles} onClick={state.write} disabled={state.isWriting}>
-          {state.isWriting ? 'Writing...' : `Write new ${many}`}
+      {missing > 0 && locked && <UnlockButton label="ready texts" />}
+      {missing > 0 && !locked && !state.isWriting && (
+        <PrimaryButton icon={Sparkles} onClick={state.write}>
+          Write them
         </PrimaryButton>
       )}
     </div>

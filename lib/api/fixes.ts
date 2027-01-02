@@ -54,7 +54,23 @@ export type FixList = z.infer<typeof fixListSchema>
 const SHEET_TIMEOUT_MS = 60_000
 const WRITE_TIMEOUT_MS = 90_000
 
-const rewritesSchema = z.object({ rewrites: z.record(z.string(), z.string()) })
+const textsSchema = z.object({
+  title: z.string().optional(),
+  description: z.string().optional(),
+  heading: z.string().optional(),
+  keywords: z.string().optional(),
+})
+
+/** One page's texts: as they are, what is wrong with each, and the new ones. */
+export const pageTextSchema = z.object({
+  now: textsSchema,
+  /** missing, short, long, shared, good or unread, per text. */
+  state: textsSchema,
+  new: textsSchema,
+})
+export type PageText = z.infer<typeof pageTextSchema>
+
+const pageTextsSchema = z.object({ pages: z.record(z.string(), pageTextSchema) })
 
 function base(slug: string): string {
   return `/api/analyzer/runs/s/${encodeURIComponent(slug)}/fixes/`
@@ -65,11 +81,14 @@ export async function getFixes(slug: string): Promise<FixList> {
   return fixListSchema.parse(await apiGet<unknown>(base(slug)))
 }
 
-/** A new title or search summary for each page of one fix (address -> text), written once. */
-export async function writePageTexts(slug: string, recId: number): Promise<Record<string, string>> {
+/** Ready texts for each page of one fix (address -> texts), written once. */
+export async function writePageTexts(
+  slug: string,
+  recId: number,
+): Promise<Record<string, PageText>> {
   const path = `${base(slug)}${recId}/rewrites/`
   const signal = AbortSignal.timeout(WRITE_TIMEOUT_MS)
-  return rewritesSchema.parse(await apiPost<unknown>(path, {}, { signal })).rewrites
+  return pageTextsSchema.parse(await apiPost<unknown>(path, {}, { signal })).pages
 }
 
 /** The same list as an Excel file. */
