@@ -56,6 +56,9 @@ export const PLAIN_TASK_NAMES: Readonly<Record<string, string>> = {
   low_authority: 'Build more authority in your topic',
   low_trust_signals: 'Add more reasons for people to trust you',
 
+  // What AI says about you
+  geo_competitor_cited: 'Get AI to name you where it names your competitors',
+
   // Site setup
   no_llms_txt: 'Add a short guide that tells AI what your site is about',
   ai_bots_blocked: 'Let AI crawlers visit your site',
