@@ -73,7 +73,7 @@ function Header({ data, days, onDays }: HeaderProps): JSX.Element {
         </h2>
         <p className="mt-0.5 text-[12.5px] text-[var(--cat-ink-3)]">
           {s
-            ? `${n(s.urls)} pages on ${n(s.domains)} sites cited ${n(s.citations)} times in AI answers to your prompts`
+            ? `${n(s.urls)} pages on ${n(s.domains)} sites cited ${n(s.citations)} times in AI responses to your prompts`
             : 'Pages AI engines cite when answering your prompts'}
         </p>
       </div>

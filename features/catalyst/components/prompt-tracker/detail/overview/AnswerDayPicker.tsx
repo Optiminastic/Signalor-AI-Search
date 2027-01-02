@@ -23,7 +23,7 @@ export function AnswerDayPicker({ points, selected, onSelect }: AnswerDayPickerP
     <div className="flex items-center gap-2">
       <button
         type="button"
-        aria-label="Older answer"
+        aria-label="Older response"
         className={STEP}
         disabled={at <= 0}
         onClick={() => go(at - 1)}
@@ -31,7 +31,7 @@ export function AnswerDayPicker({ points, selected, onSelect }: AnswerDayPickerP
         <ChevronLeft size={16} />
       </button>
       <select
-        aria-label="Answer date"
+        aria-label="Response date"
         value={selected}
         onChange={e => onSelect(e.target.value)}
         className="h-8 rounded-lg border border-[var(--cat-card-border)] bg-[var(--cat-card)] px-3 text-[12.5px] font-medium text-[var(--cat-ink)]"
@@ -45,7 +45,7 @@ export function AnswerDayPicker({ points, selected, onSelect }: AnswerDayPickerP
       </select>
       <button
         type="button"
-        aria-label="Newer answer"
+        aria-label="Newer response"
         className={STEP}
         disabled={at >= last}
         onClick={() => go(at + 1)}

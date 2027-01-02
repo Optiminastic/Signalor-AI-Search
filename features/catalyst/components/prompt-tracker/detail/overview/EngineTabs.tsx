@@ -19,7 +19,7 @@ export interface EngineTabsProps {
 }
 
 function hint(choice: EngineChoice): string {
-  if (!choice.result) return 'No answer this day'
+  if (!choice.result) return 'No response this day'
   return `Names you ${choice.mentions} ${choice.mentions === 1 ? 'time' : 'times'}`
 }
 

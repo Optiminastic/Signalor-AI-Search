@@ -79,7 +79,7 @@ export function AnswersSheet({ title, answers, data, onClose }: AnswersSheetProp
         <div className="min-w-0">
           <h2 className="truncate text-[15px] font-semibold text-[var(--cat-ink)]">{title}</h2>
           <p className="text-[12px] text-[var(--cat-ink-3)]">
-            {plural(answers.length, 'AI answer')}, word for word
+            {plural(answers.length, 'AI response')}, word for word
           </p>
         </div>
       }

@@ -9,7 +9,7 @@ function Pages({ data, onRead }: CompareTabBody): JSX.Element {
   const { name, domain } = data.rival
   if (data.pages.length === 0) {
     return (
-      <DetailCard title={`${name} pages AI cites`} note={`Links to ${domain} in these answers`}>
+      <DetailCard title={`${name} pages AI cites`} note={`Links to ${domain} in these responses`}>
         <p className="text-[12.5px] text-[var(--cat-ink-2)]">
           None. When AI names {name}, it isn&rsquo;t reading their website.
         </p>
@@ -21,13 +21,13 @@ function Pages({ data, onRead }: CompareTabBody): JSX.Element {
       <div className="grid grid-cols-[minmax(0,1fr)] gap-3 @4xl:grid-cols-[minmax(0,5fr)_minmax(0,8fr)]">
         <DetailCard
           title="Citations by page type"
-          note={`Links to ${domain} in the latest answers`}
+          note={`Links to ${domain} in the latest responses`}
         >
           <KindDonut rows={kindRows(data.pages)} />
         </DetailCard>
         <DetailCard
           title="Is it growing?"
-          note={`Links to ${domain} after each day with new answers`}
+          note={`Links to ${domain} after each day with new responses`}
         >
           <CitationBars data={data} />
         </DetailCard>

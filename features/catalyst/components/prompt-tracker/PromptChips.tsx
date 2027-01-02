@@ -87,8 +87,8 @@ function mentionLabel(state: MentionState, position?: number | null): string {
 }
 
 function mentionTitle(state: MentionState, position?: number | null): string {
-  if (state === 'missing') return 'This answer did not mention the brand'
-  if (state === 'ranked') return `Brand placed #${position} in this answer`
+  if (state === 'missing') return 'This response did not mention the brand'
+  if (state === 'ranked') return `Brand placed #${position} in this response`
   return 'Brand mentioned, no rank given'
 }
 

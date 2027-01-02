@@ -21,7 +21,7 @@ export function CompareTab({ tab, data }: CompareTabProps): JSX.Element {
   if (data.answers.length === 0) {
     return (
       <p className="py-16 text-center text-[13px] text-[var(--cat-ink-3)]">
-        No AI answers match these filters. Pick a longer period or all AI engines.
+        No AI responses match these filters. Pick a longer period or all AI engines.
       </p>
     )
   }

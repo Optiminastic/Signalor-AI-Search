@@ -58,7 +58,7 @@ export function InfluentialSection({ page }: { page: CitedPage }): JSX.Element {
   if (!section) {
     return (
       <p className="text-[13px] text-[var(--cat-ink-2)]">
-        No section stands out: the answers do not share much wording with this page.
+        No section stands out: the responses do not share much wording with this page.
       </p>
     )
   }

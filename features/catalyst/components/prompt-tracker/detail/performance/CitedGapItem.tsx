@@ -26,7 +26,7 @@ export function CitedGapItem({ gap, total, type }: CitedGapItemProps): JSX.Eleme
           {type && <DomainTypeLabel category={type} />}
         </p>
         <p className="mt-0.5 text-[12px] text-[var(--cat-ink-3)] tabular-nums">
-          Cited in {answers} of {total} {total === 1 ? 'answer' : 'answers'}, by{' '}
+          Cited in {answers} of {total} {total === 1 ? 'response' : 'responses'}, by{' '}
           {new Intl.ListFormat('en-GB').format(engines)}
         </p>
       </div>

@@ -38,13 +38,13 @@ export function PromptTotalsRow({ prompts }: { prompts: TrackedPrompt[] }): JSX.
             Total
           </span>
           <span className="ml-3 text-[12px] text-[var(--cat-ink-3)]">
-            {total.prompts} prompts, {total.runs} AI answers
+            {total.prompts} prompts, {total.runs} AI responses
           </span>
         </th>
         <td colSpan={3} />
         <td
           className={`${TD} whitespace-nowrap`}
-          title={`Named in ${String(total.mentions)} of ${String(total.runs)} AI answers`}
+          title={`Named in ${String(total.mentions)} of ${String(total.runs)} AI responses`}
         >
           <span className="flex items-center gap-2">
             {/* The rows' meter, unseen: it holds its width so the count sits under theirs. */}

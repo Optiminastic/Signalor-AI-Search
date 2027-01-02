@@ -60,7 +60,7 @@ function Row({
         <PageLink url={page.url} />
       </th>
       <td data-label="Used in" className={`${CELL} whitespace-nowrap tabular-nums`}>
-        {plural(page.answers.length, 'answer')}
+        {plural(page.answers.length, 'response')}
       </td>
       <td data-label="AI engines" className={`${CELL} whitespace-nowrap tabular-nums`}>
         {page.engines.length} of {data.based_on.engines}
@@ -77,9 +77,9 @@ function Row({
         <button
           type="button"
           className={LINK}
-          onClick={() => onRead(`Answers that use ${shortUrl(page.url)}`, answers)}
+          onClick={() => onRead(`Responses that use ${shortUrl(page.url)}`, answers)}
         >
-          Read answers
+          Read responses
         </button>
       </td>
     </tr>
@@ -103,7 +103,7 @@ function Head({ name }: { name: string }): JSX.Element {
         <tr className="text-left text-[12px] text-[var(--cat-ink-3)]">
           {[`${name} page`, ...HEADS].map(head => (
             <th key={head} scope="col" className="pr-4 pb-2 font-normal">
-              {head || <span className="sr-only">Answers</span>}
+              {head || <span className="sr-only">Responses</span>}
             </th>
           ))}
         </tr>

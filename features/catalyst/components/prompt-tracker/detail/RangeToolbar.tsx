@@ -18,7 +18,7 @@ export function RangeToolbar({
     <div className="flex flex-wrap items-center justify-between gap-3">
       <RangeTabs filter={filter} onChange={onFilterChange} />
       <p className="text-[12.5px] text-[var(--cat-ink-3)] tabular-nums">
-        {answers} {answers === 1 ? 'answer' : 'answers'} · {points.length}{' '}
+        {answers} {answers === 1 ? 'response' : 'responses'} · {points.length}{' '}
         {points.length === 1 ? 'day' : 'days'} with results
       </p>
     </div>

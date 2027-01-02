@@ -62,7 +62,7 @@ interface CountCardProps extends Pick<TrendCardProps, 'brands' | 'points'> {
 
 function answersNote(point: TrendPoint | undefined): string {
   const answers = point?.answers.length ?? 0
-  return `Across ${answers} ${answers === 1 ? 'answer' : 'answers'}`
+  return `Across ${answers} ${answers === 1 ? 'response' : 'responses'}`
 }
 
 /** One count by day: your number, a tick box per brand, and the lines. */

@@ -27,7 +27,7 @@ function EngineBar({ item, dimmed, selected, onPick }: BarProps): JSX.Element {
         />
       </span>
       {item.share === null ? (
-        <span className="shrink-0 text-[12px] text-[var(--cat-ink-3)]">No answers yet</span>
+        <span className="shrink-0 text-[12px] text-[var(--cat-ink-3)]">No responses yet</span>
       ) : (
         <>
           <span className="w-9 shrink-0 text-right font-semibold tabular-nums">{item.share}%</span>

@@ -16,7 +16,7 @@ function BehindList({ data }: { data: CompetitorSummary }): JSX.Element {
   if (data.behind_on.length === 0) {
     return (
       <p className="mt-2 text-[12.5px] text-[var(--cat-ink-3)]">
-        No competitor is named in more answers than you on any prompt.
+        No competitor is named in more responses than you on any prompt.
       </p>
     )
   }

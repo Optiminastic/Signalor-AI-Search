@@ -161,7 +161,7 @@ function PromptsRow({ row }: { row: CitedUrl }): JSX.Element {
       <td />
       <td colSpan={5} className="px-3 pt-1 pb-3 text-[12.5px] text-[var(--cat-ink-2)]">
         <p className="mb-1 text-[11.5px] text-[var(--cat-ink-3)]">
-          Cited in {row.answers} {row.answers === 1 ? 'answer' : 'answers'}, for prompts like:
+          Cited in {row.answers} {row.answers === 1 ? 'response' : 'responses'}, for prompts like:
         </p>
         <ul className="flex flex-col gap-0.5">
           {row.prompts.map(prompt => (

@@ -67,7 +67,7 @@ export function bubbles(data: CompetitorCompare, width: number, max: number): Bu
       y,
       r,
       label: { x: end ? x - r - 5 : x + r + 5, y: y + 4, end },
-      title: `${brand.name}: named in ${Math.round(visibility)}% of answers, ${Math.round(share)}% of brand citations, ${Math.round(brand.share_of_voice ?? 0)}% share of voice`,
+      title: `${brand.name}: named in ${Math.round(visibility)}% of responses, ${Math.round(share)}% of brand citations, ${Math.round(brand.share_of_voice ?? 0)}% share of voice`,
     }
   })
   // Biggest first, so a small bubble is never hidden under a bigger one.

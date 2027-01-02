@@ -195,7 +195,7 @@ function CitationRow({ citation }: { citation: Citation }): JSX.Element {
 /** Every source this one answer cited, brand-owned first. */
 function CitationsList({ result }: { result: PromptEngineResult }): JSX.Element {
   if (result.citations.length === 0) {
-    return <p className="text-[12.5px] text-[var(--cat-ink-3)]">This answer cited no sources.</p>
+    return <p className="text-[12.5px] text-[var(--cat-ink-3)]">This response cited no sources.</p>
   }
   const sorted = [...result.citations].sort(
     (a, b) => Number(b.isBrand) - Number(a.isBrand) || a.position - b.position,
@@ -289,7 +289,9 @@ function ResponseBody({
 
   if (!fullText) {
     return (
-      <p className="text-[12.5px] text-[var(--cat-ink-3)]">No answer text captured for this run.</p>
+      <p className="text-[12.5px] text-[var(--cat-ink-3)]">
+        No response text captured for this run.
+      </p>
     )
   }
   return (

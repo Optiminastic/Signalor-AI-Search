@@ -21,7 +21,7 @@ export function isLearning(prompt: TrackedPrompt): boolean {
 /** What the "Learning" badge explains on hover. */
 export function learningNote(prompt: TrackedPrompt): string {
   const answers = answersChecked(prompt) ?? 0
-  return `Learning phase: ${String(answers)} of ${String(LEARNING_MIN_ANSWERS)} AI answers checked. The score can still swing a lot until more answers are in.`
+  return `Learning phase: ${String(answers)} of ${String(LEARNING_MIN_ANSWERS)} AI responses checked. The score can still swing a lot until more responses are in.`
 }
 
 /** How many of these prompts are still learning. */

@@ -32,7 +32,7 @@ function AnswerText({ text, result }: { text: string; result: PromptEngineResult
   if (!text) {
     return (
       <p className="text-[12.5px] text-[var(--cat-ink-3)]">
-        No answer text was captured for this run.
+        No response text was captured for this run.
       </p>
     )
   }
@@ -69,7 +69,7 @@ export function AnswerPanel({ engines, text, brands, day }: AnswerPanelProps): J
             <div
               key={result.id}
               role="region"
-              aria-label={`${chosen.label}'s answer`}
+              aria-label={`${chosen.label}'s response`}
               tabIndex={0}
               className={`${PANE} pr-3`}
             >
@@ -84,7 +84,7 @@ export function AnswerPanel({ engines, text, brands, day }: AnswerPanelProps): J
         </div>
       ) : (
         <p className="mt-4 text-[12.5px] text-[var(--cat-ink-3)]">
-          {chosen?.label ?? 'This engine'} gave no answer on{' '}
+          {chosen?.label ?? 'This engine'} gave no response on{' '}
           {point ? longDate(point.time) : 'this day'}. Pick another day or engine.
         </p>
       )}

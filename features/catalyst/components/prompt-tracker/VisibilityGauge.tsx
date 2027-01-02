@@ -17,7 +17,7 @@ function GaugeNote({
   change,
 }: Omit<VisibilityGaugeProps, 'answers'>): JSX.Element | null {
   if (mentions === 0 && (!change || change.points === 0)) {
-    return <>No AI answer names you yet</>
+    return <>No AI response names you yet</>
   }
   if (!change) return null
   return (
@@ -53,7 +53,7 @@ export function VisibilityGauge({ mentions, answers, change }: VisibilityGaugePr
         viewBox="0 0 220 118"
         className="w-full max-w-[220px]"
         role="img"
-        aria-label={`AI visibility ${pct}%: ${mentions} of ${answers} AI answers name you`}
+        aria-label={`AI visibility ${pct}%: ${mentions} of ${answers} AI responses name you`}
       >
         <Arcs pct={pct} />
         <text
@@ -67,7 +67,7 @@ export function VisibilityGauge({ mentions, answers, change }: VisibilityGaugePr
           {pct}%
         </text>
         <text x={110} y={108} textAnchor="middle" fontSize={12.5} fill="var(--cat-ink-3)">
-          {mentions} of {answers} answers
+          {mentions} of {answers} responses
         </text>
       </svg>
       <p className="mt-3 min-h-5 text-center text-[12.5px] text-[var(--cat-ink-3)]">

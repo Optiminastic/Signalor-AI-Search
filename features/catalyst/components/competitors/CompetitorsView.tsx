@@ -17,7 +17,7 @@ function PageHead({ data }: { data: CompetitorSummary | undefined }): JSX.Elemen
       <div className="min-w-0">
         <h1 className="text-[19px] font-bold tracking-tight text-[var(--cat-ink)]">Competitors</h1>
         <p className="text-[13px] text-[var(--cat-ink-2)]">
-          How often AI names you and your competitors, out of the same answers.
+          How often AI names you and your competitors, out of the same responses.
         </p>
       </div>
       {data && (

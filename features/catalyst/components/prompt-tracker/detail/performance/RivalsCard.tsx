@@ -19,15 +19,15 @@ const FIRST_SHOWN = 3
 const INFO: InfoEntry[] = [
   {
     term: 'How we count',
-    text: 'In each answer we look at whose name appears first, yours or the competitor’s. If only one is named, that one comes first.',
+    text: 'In each response we look at whose name appears first, yours or the competitor’s. If only one is named, that one comes first.',
   },
   {
     term: 'Why it can differ from "Mentioned you"',
-    text: 'Here a name anywhere in the answer counts, for you and for competitors alike.',
+    text: 'Here a name anywhere in the response counts, for you and for competitors alike.',
   },
   {
     term: 'Where this comes from',
-    text: 'The text of these answers, checked for the competitors on your Competitors page.',
+    text: 'The text of these responses, checked for the competitors on your Competitors page.',
   },
 ]
 
@@ -80,7 +80,7 @@ function ShowAll({ all, count, onToggle }: ShowAllProps): JSX.Element {
 
 function barNote(rivals: number, answers: number): string {
   if (rivals === 0) return 'Compares you with the competitors you track.'
-  return answers === 1 ? 'Based on one answer.' : `Each bar is the same ${answers} answers.`
+  return answers === 1 ? 'Based on one response.' : `Each bar is the same ${answers} responses.`
 }
 
 interface RivalsCardProps {

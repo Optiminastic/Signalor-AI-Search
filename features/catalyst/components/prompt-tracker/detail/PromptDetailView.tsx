@@ -78,7 +78,8 @@ function PromptTags({ item }: { item: TrackedPrompt }): JSX.Element {
 function Counts({ answers, runs }: { answers: number; runs: number }): JSX.Element {
   return (
     <p className="py-2 text-[11px] text-[var(--cat-ink-3)] tabular-nums">
-      {answers} engine {answers === 1 ? 'answer' : 'answers'} · {runs} {runs === 1 ? 'run' : 'runs'}
+      {answers} engine {answers === 1 ? 'response' : 'responses'} · {runs}{' '}
+      {runs === 1 ? 'run' : 'runs'}
     </p>
   )
 }

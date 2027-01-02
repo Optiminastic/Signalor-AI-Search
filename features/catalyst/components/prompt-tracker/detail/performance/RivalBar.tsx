@@ -44,7 +44,7 @@ export function RivalBar({ row, open, onToggle, onOpenAnswer }: RivalBarProps): 
           You and {row.name}
         </h3>
         <button type="button" aria-expanded={open} onClick={onToggle} className={LINK}>
-          {open ? 'Hide answers' : 'See answers'}
+          {open ? 'Hide responses' : 'See responses'}
         </button>
       </div>
       <div

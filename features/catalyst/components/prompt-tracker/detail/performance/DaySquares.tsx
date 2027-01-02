@@ -12,7 +12,7 @@ interface DaySquaresProps {
 
 function describe({ time, result }: DayAnswer, isYes: DaySquaresProps['isYes']): string {
   const said = result && isYes(result) ? 'yes' : 'no'
-  return `${shortDate(time)}: ${result ? said : 'no answer'}`
+  return `${shortDate(time)}: ${result ? said : 'no response'}`
 }
 
 /** One square per day, from two days on: coloured for yes, grey for no, outlined when there was no answer. */

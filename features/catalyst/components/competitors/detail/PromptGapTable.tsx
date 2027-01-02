@@ -55,7 +55,7 @@ function Places({ engine, answer, name }: PlacesProps): JSX.Element {
           <PlaceChip side="you" place={answer.you} name="You" />
         </span>
       ) : (
-        <span className="text-[var(--cat-ink-3)]">No answer</span>
+        <span className="text-[var(--cat-ink-3)]">No response</span>
       )}
     </td>
   )
@@ -86,7 +86,7 @@ function Row({
       ))}
       <td className="col-span-2 whitespace-nowrap @2xl:py-2.5 @2xl:text-right">
         <button type="button" className={LINK} onClick={() => onRead(row.text, answers)}>
-          Read answers
+          Read responses
         </button>
       </td>
     </tr>
@@ -109,7 +109,7 @@ function Head({ engines }: { engines: string[] }): JSX.Element {
           </th>
         ))}
         <th scope="col">
-          <span className="sr-only">Answers</span>
+          <span className="sr-only">Responses</span>
         </th>
       </tr>
     </thead>
@@ -129,7 +129,7 @@ export function PromptGapTable({
   return (
     <DetailCard
       title={`Prompts, biggest ${name} lead first`}
-      note="Each brand's place among the tracked brands in the answer"
+      note="Each brand's place among the tracked brands in the response"
       aside={<Legend name={name} />}
     >
       <div className="@container">

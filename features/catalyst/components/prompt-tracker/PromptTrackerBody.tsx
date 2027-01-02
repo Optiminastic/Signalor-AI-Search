@@ -34,7 +34,7 @@ function LearningNote({ count }: { count: number }): JSX.Element {
   return (
     <p className="border-b border-[var(--cat-border)] px-4 py-2 text-[12px] text-[var(--cat-ink-3)]">
       {count === 1 ? '1 prompt is' : `${String(count)} prompts are`} still learning. A score settles
-      once a prompt has {LEARNING_MIN_ANSWERS} AI answers checked.
+      once a prompt has {LEARNING_MIN_ANSWERS} AI responses checked.
     </p>
   )
 }
