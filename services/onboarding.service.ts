@@ -33,6 +33,8 @@ export interface OnboardingResult {
   retryAt?: string
   /** The backend refused the run because the account has no active plan. */
   needsPlan?: boolean
+  /** The account already has every brand its plan allows. */
+  brandLimit?: boolean
 }
 
 /**
@@ -166,7 +168,11 @@ export async function createOrganization(
         error: 'Could not verify your onboarding session. Please click Continue again.',
       }
     }
-    return { ok: false, error: errMessage(error, 'Failed to save company info. Please try again.') }
+    return {
+      ok: false,
+      error: errMessage(error, 'Failed to save company info. Please try again.'),
+      brandLimit: error instanceof ApiError && error.status === 403,
+    }
   }
 }
 

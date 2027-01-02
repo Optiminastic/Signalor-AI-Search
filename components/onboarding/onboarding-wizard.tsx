@@ -21,6 +21,7 @@ import { ProfileStep } from './profile-step'
 import { PromptsStep } from './prompts-step'
 import { StepHeader } from './step-header'
 import { UrlStep } from './url-step'
+import { useOnboardingEntry } from './use-onboarding-entry'
 import { usePhoneLayout } from './use-phone-layout'
 import { useWizardSteps } from './use-wizard-steps'
 import { WizardFooter } from './wizard-footer'
@@ -123,8 +124,8 @@ function WizardBody({ step, newBrand }: { step: WizardStep; newBrand: boolean })
   )
 }
 
-/** Post-signup product onboarding wizard (company → … → launch), also used for each new brand. */
-export function OnboardingWizard({ newBrand = false }: OnboardingWizardProps): JSX.Element {
+/** The wizard itself, once we know this account needs it. */
+function Wizard({ newBrand }: Required<OnboardingWizardProps>): JSX.Element {
   const step = useOnboardingWizardStore(s => s.step)
 
   // Persist the account type carried through a Google OAuth redirect (if any).
@@ -157,4 +158,13 @@ export function OnboardingWizard({ newBrand = false }: OnboardingWizardProps): J
       </div>
     </>
   )
+}
+
+/**
+ * Post-signup product onboarding wizard (company → … → launch), also used for each new brand.
+ * An account that is already set up is taken to its dashboard instead.
+ */
+export function OnboardingWizard({ newBrand = false }: OnboardingWizardProps): JSX.Element {
+  const ready = useOnboardingEntry(newBrand)
+  return ready ? <Wizard newBrand={newBrand} /> : <PhoneBlank />
 }

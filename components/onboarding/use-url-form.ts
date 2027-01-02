@@ -53,6 +53,11 @@ export function useUrlForm(): UrlForm {
         url,
         email: session?.user?.email ?? '',
       })
+      if (result.brandLimit && resume) {
+        setParts(parseSiteUrlInput(resume.url))
+        setError(`Your account already has ${resume.name}. Press Continue to analyse it.`)
+        return
+      }
       if (!result.ok) {
         setError(result.error ?? 'Failed. Please try again.')
         return
