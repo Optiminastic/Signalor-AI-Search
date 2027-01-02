@@ -24,6 +24,7 @@ import {
 import { GapCategoryFilter } from './GapCategoryFilter'
 import { GapOptions } from './GapMatch'
 import { GapEvidence, GapSite } from './GapOffer'
+import { OpenSites } from './OpenSites'
 import { Pager } from './Pager'
 import { RequestNote } from './RequestNote'
 import { SuggestedRow } from './SuggestedRow'
@@ -119,7 +120,7 @@ export function CitationGapsPanel(): JSX.Element {
           isLoading={projectLoading || isLoading}
           skeleton={<SitesSkeleton />}
           isError={isError}
-          isEmpty={!data || data.targets.length === 0}
+          isEmpty={!data || data.targets.length + data.open_sites.length === 0}
           emptyTitle="No citation gaps found"
           emptyHint="Once prompts have run, the domains cited instead of you appear here."
         >
@@ -202,6 +203,16 @@ function GapList({ rows, data, showSimilar, slug }: GapListProps): JSX.Element {
   )
 }
 
+function GapsIntro(): JSX.Element {
+  return (
+    <p className="mt-3 text-[12px] text-[var(--cat-ink-3)]">
+      These sites were cited in AI answers to your prompts that didn&apos;t mention you. Getting
+      onto them feeds those answers directly. Sites marked “Live” now mention your brand; Signalor
+      checks this automatically.
+    </p>
+  )
+}
+
 function GapsBody({ data, slug }: GapsBodyProps): JSX.Element {
   const [showHidden, setShowHidden] = useState(false)
   const [page, setPage] = useState(1)
@@ -218,12 +229,12 @@ function GapsBody({ data, slug }: GapsBodyProps): JSX.Element {
   return (
     <>
       <GapStats data={data} />
-      <GapCategoryFilter gaps={data.targets} value={kind} onChange={selectKind} />
-      <p className="mt-3 text-[12px] text-[var(--cat-ink-3)]">
-        These sites were cited in AI answers to your prompts that didn&apos;t mention you. Getting
-        onto them feeds those answers directly. Sites marked “Live” now mention your brand; Signalor
-        checks this automatically.
-      </p>
+      <GapCategoryFilter
+        gaps={[...data.targets, ...data.open_sites]}
+        value={kind}
+        onChange={selectKind}
+      />
+      <GapsIntro />
       <RequestNote allowance={data.requests} />
       <GapList
         rows={pageRows}
@@ -237,6 +248,7 @@ function GapsBody({ data, slug }: GapsBodyProps): JSX.Element {
         open={showHidden}
         onToggle={() => setShowHidden(v => !v)}
       />
+      <OpenSites sites={filterGaps(data.open_sites, kind)} />
     </>
   )
 }
