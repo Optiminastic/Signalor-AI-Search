@@ -1,14 +1,22 @@
 'use client'
 
 import { useParams } from 'next/navigation'
+import type { ReactNode } from 'react'
 
+import { useAccess } from '@/features/catalyst/components/access/useAccess'
 import { DataState } from '@/features/catalyst/components/DataState'
 import {
   findingDetail,
   guideText,
 } from '@/features/catalyst/components/tasks/detail/action-page-model'
+import { BotResults } from '@/features/catalyst/components/tasks/detail/BotResults'
 import { NumberedSection } from '@/features/catalyst/components/tasks/detail/NumberedSection'
-import { pageTextsOf } from '@/features/catalyst/components/tasks/detail/page-texts-model'
+import {
+  pageTextsOf,
+  type PageTexts,
+} from '@/features/catalyst/components/tasks/detail/page-texts-model'
+import { isAboutBots, readyCode } from '@/features/catalyst/components/tasks/detail/ready-code'
+import { ReadyCode } from '@/features/catalyst/components/tasks/detail/ReadyCode'
 import { TaskAffectedPages } from '@/features/catalyst/components/tasks/detail/TaskAffectedPages'
 import { TaskDetailHeader } from '@/features/catalyst/components/tasks/detail/TaskDetailHeader'
 import { TaskFixGuideBody } from '@/features/catalyst/components/tasks/detail/TaskFixGuide'
@@ -16,6 +24,7 @@ import { TaskPagesTable } from '@/features/catalyst/components/tasks/detail/Task
 import { TaskSidebar } from '@/features/catalyst/components/tasks/detail/TaskSidebar'
 import { TaskStepsBody } from '@/features/catalyst/components/tasks/detail/TaskStepsCard'
 import { TaskTopBar } from '@/features/catalyst/components/tasks/detail/TaskTopBar'
+import { useActiveProject } from '@/hooks/useActiveProject'
 import { useTaskAutoFix, type TaskAutoFix } from '@/hooks/useTaskAutoFix'
 import { useTaskDetail, type TaskDetail } from '@/hooks/useTaskDetail'
 
@@ -56,41 +65,75 @@ function WhatWeFound({ task, hasTable }: { task: TaskDetail; hasTable: boolean }
   )
 }
 
+interface Section {
+  id: string
+  title: string
+  body: ReactNode
+  collapsible?: boolean
+}
+
 /** What to do about it: the agent's steps, or the written guide. */
-function HowToFix({ task, step }: { task: TaskDetail; step: number }): JSX.Element | null {
+function fixSection(task: TaskDetail): Section | null {
   const hasSteps = task.steps.length > 0
   if (!hasSteps && !task.actionGuide) return null
-  return (
-    <NumberedSection step={step} id="fix" title="How to fix it yourself" collapsible>
-      {hasSteps ? (
-        <TaskStepsBody taskId={task.id} steps={task.steps} />
-      ) : (
-        <TaskFixGuideBody guide={guideText(task.actionGuide)} />
-      )}
-    </NumberedSection>
+  const body = hasSteps ? (
+    <TaskStepsBody taskId={task.id} steps={task.steps} />
+  ) : (
+    <TaskFixGuideBody guide={guideText(task.actionGuide)} />
   )
+  return { id: 'fix', title: 'How to fix it yourself', body, collapsible: true }
+}
+
+function pagesSection(task: TaskDetail, texts: PageTexts | null): Section {
+  const pages = task.affectedPages
+  const body = (
+    <TaskPagesTable
+      pages={pages}
+      problem={task.title}
+      recId={task.recommendationId}
+      texts={texts}
+    />
+  )
+  return { id: 'pages', title: `Pages to fix (${pages.length})`, body }
+}
+
+/** Code is part of the fix, so it follows the steps: hidden when the plan hides those. */
+function useCodeSection(task: TaskDetail): Section | null {
+  const { activeOrg } = useActiveProject()
+  const canSee = useAccess('actions') === 'visible'
+  const brand = { name: activeOrg?.name ?? '', url: activeOrg?.url ?? '' }
+  const options = canSee ? readyCode(task.findingCode, brand) : []
+  if (options.length === 0) return null
+  const body = <ReadyCode findingCode={task.findingCode} options={options} />
+  return { id: 'code', title: 'Code to use', body }
 }
 
 /** Found, which pages, how to fix it on the left; where it stands on the right. */
 function TaskBody({ task, fix }: { task: TaskDetail; fix: TaskAutoFix }): JSX.Element {
-  const pages = task.affectedPages
+  const count = task.affectedPages.length
   const texts = pageTextsOf(task.evidence)
-  const hasTable = pages.length >= PAGES_FOR_TABLE || (pages.length > 0 && texts !== null)
+  const hasTable = count >= PAGES_FOR_TABLE || (count > 0 && texts !== null)
+  const code = useCodeSection(task)
+  const bots = isAboutBots(task.findingCode)
+    ? { id: 'bots', title: 'What each AI bot gets', body: <BotResults /> }
+    : null
+  const sections: (Section | null)[] = [
+    hasTable ? pagesSection(task, texts) : null,
+    bots,
+    fixSection(task),
+    code,
+  ]
   return (
     <div className="cat-stagger grid grid-cols-1 items-start gap-4 xl:grid-cols-[minmax(0,1fr)_340px]">
       <div className="flex min-w-0 flex-col gap-4">
         <WhatWeFound task={task} hasTable={hasTable} />
-        {hasTable && (
-          <NumberedSection step={2} id="pages" title={`Pages to fix (${pages.length})`}>
-            <TaskPagesTable
-              pages={pages}
-              problem={task.title}
-              recId={task.recommendationId}
-              texts={texts}
-            />
-          </NumberedSection>
-        )}
-        <HowToFix task={task} step={hasTable ? 3 : 2} />
+        {sections
+          .filter(section => section !== null)
+          .map(({ id, title, body, collapsible }, i) => (
+            <NumberedSection key={id} step={i + 2} id={id} title={title} collapsible={collapsible}>
+              {body}
+            </NumberedSection>
+          ))}
       </div>
       <TaskSidebar task={task} fix={fix} />
     </div>
