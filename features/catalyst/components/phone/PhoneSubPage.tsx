@@ -3,6 +3,7 @@
 import Link from 'next/link'
 import type { ReactNode } from 'react'
 
+import { PreviewBanner } from '@/features/catalyst/components/access/PreviewBanner'
 import { PHONE_TOP } from '@/features/catalyst/components/phone/PhoneFrame'
 import { PhoneMenuButton } from '@/features/catalyst/components/phone/PhoneMenuButton'
 import { ViewAsBanner } from '@/features/catalyst/components/platform/ViewAsBanner'
@@ -40,6 +41,7 @@ export function PhoneSubPage({ title, note, tab, children }: PhoneSubPageProps):
       </header>
       <div className="px-3.5 empty:hidden">
         <ViewAsBanner />
+        <PreviewBanner />
       </div>
       {children}
     </main>
