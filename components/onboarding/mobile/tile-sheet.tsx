@@ -1,5 +1,7 @@
 import { useState } from 'react'
 
+import { canAddProduct } from '../product-rows'
+
 import { BottomSheet } from './bottom-sheet'
 import { withTile, type TileDraft, type TileRow } from './tile-draft'
 import { TileForm } from './tile-form'
@@ -22,13 +24,15 @@ interface TileSheetProps {
   rows: TileRow[]
   /** Shown instead of the tiles while they are being fetched. */
   waiting?: string
+  /** The most the plan allows; null or left out for no limit. */
+  max?: number | null
   onChange: (rows: TileRow[]) => void
   onClose: () => void
 }
 
 /** Competitors or products as tiles. Tapping one opens it in the same panel. */
 export function TileSheet(props: TileSheetProps): JSX.Element {
-  const { open, kind, rows, waiting, onChange, onClose } = props
+  const { open, kind, rows, waiting, max = null, onChange, onClose } = props
   const [draft, setDraft] = useState<TileDraft | null>(null)
   const isNew = draft !== null && draft.index >= rows.length
 
@@ -74,6 +78,7 @@ export function TileSheet(props: TileSheetProps): JSX.Element {
         <TileGrid
           rows={rows}
           withLogo={kind.withLogo}
+          canAdd={canAddProduct(rows.length, max)}
           addLabel={kind.addLabel}
           onOpen={index => setDraft({ index, ...(rows[index] ?? EMPTY_TILE) })}
           onRemove={remove}

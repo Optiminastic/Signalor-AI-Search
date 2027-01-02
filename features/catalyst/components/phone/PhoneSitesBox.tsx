@@ -36,7 +36,14 @@ export function PhoneSitesBox(props: PhoneSitesBoxProps): JSX.Element {
         {rows.map(site => (
           <li key={site.domain} className="flex items-center gap-2 font-medium">
             <SiteFavicon domain={site.domain} size={20} />
-            <span className="truncate">{site.domain}</span>
+            <span className="min-w-0">
+              <span className="block truncate">{site.domain}</span>
+              {site.like && (
+                <span className="block truncate text-[12px] font-normal text-[var(--cat-ink-3)]">
+                  like {site.like}
+                </span>
+              )}
+            </span>
           </li>
         ))}
         {more > 0 && <li className="pl-7 text-[var(--cat-ink-3)]">and {more} more</li>}

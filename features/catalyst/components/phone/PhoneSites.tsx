@@ -10,6 +10,11 @@ import { useBrandPath } from '@/hooks/useBrandPath'
 import { useCitationGaps } from '@/hooks/useCitationGaps'
 import type { CitationGap } from '@/lib/api/prompts'
 
+function siteLabel({ offer, similar, can_request: canRequest, request }: CitationGap): string {
+  if (offer) return 'Available now'
+  return similar && !canRequest && request === null ? 'Similar site' : 'On request'
+}
+
 function Site({ site }: { site: CitationGap }): JSX.Element {
   const count = site.prompts_won
   return (
@@ -28,7 +33,7 @@ function Site({ site }: { site: CitationGap }): JSX.Element {
           site.offer ? 'bg-primary/10 text-primary-ink' : 'bg-[var(--cat-hover)]'
         }`}
       >
-        {site.offer ? 'Available now' : 'On request'}
+        {siteLabel(site)}
       </span>
     </div>
   )

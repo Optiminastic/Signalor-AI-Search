@@ -2,6 +2,7 @@
 
 import type { ReactNode } from 'react'
 
+import { maxProducts } from '@/lib/api/brand-profile'
 import { ArrowLeft, ArrowRight, Loader2 } from '@/lib/icons'
 import { siteKey, useOnboardingWizardStore } from '@/stores/useOnboardingWizardStore'
 
@@ -122,6 +123,7 @@ export function ProfileStep(): JSX.Element {
             onChange={change}
             disabled={saving}
             suggesting={suggesting}
+            maxProducts={maxProducts(draft.profile)}
           />
         }
         error={error}

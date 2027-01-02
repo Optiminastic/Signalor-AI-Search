@@ -1,3 +1,5 @@
+import { maxProducts } from '@/lib/api/brand-profile'
+
 import { parseCompetitorRows, serializeCompetitorRows } from '../competitor-rows'
 import { MarketSelect } from '../market-select'
 import { parseProductRows, serializeProductRows } from '../product-rows'
@@ -61,7 +63,7 @@ interface ProfileSheetProps {
 
 /** Changes one fact of the brand profile. Competitors and products are tiles; the rest are fields. */
 export function ProfileSheet({ field, editor, onClose }: ProfileSheetProps): JSX.Element {
-  const { values, change, suggesting } = editor
+  const { draft, values, change, suggesting } = editor
   const isField = field !== null && field !== 'competitors' && field !== 'products'
   return (
     <>
@@ -85,6 +87,7 @@ export function ProfileSheet({ field, editor, onClose }: ProfileSheetProps): JSX
         open={field === 'products'}
         kind={PRODUCTS}
         rows={parseProductRows(values.products)}
+        max={draft.status === 'ready' ? maxProducts(draft.profile) : null}
         onChange={rows => change({ ...values, products: serializeProductRows(rows) })}
         onClose={onClose}
       />

@@ -9,19 +9,32 @@ export const OFF_PAGE_ID = 'off-page'
 /** A short to-do list; Citation Gaps has every site. */
 const TOP_SITES = 3
 
+const SHOPS = 'marketplaces'
+
 function rank(gap: CitationGap): number {
   if (gap.offer) return 0
   return gap.similar ? 1 : 2
 }
 
+/** The site itself can be had, not only one like it. */
+function canAsk(gap: CitationGap): boolean {
+  return gap.offer !== null || gap.can_request || gap.request !== null
+}
+
+/** Whether there is anything we can do about this site. */
+function canPlace(gap: CitationGap): boolean {
+  return canAsk(gap) || (gap.similar !== null && gap.category !== SHOPS)
+}
+
 /**
  * The cited sites to go after: ones we sell, then ones with a similar site we sell, then
- * ones to request. Left out: shops and rivals (nobody can be placed there), and closed sites.
+ * ones to request. Left out: sites nobody can be placed on, unless we sell a similar one (never
+ * for a shop), and closed sites.
  */
 export function offpageSites(gaps: CitationGap[]): CitationGap[] {
   return gaps
     .filter(g => g.status !== 'dismissed' && g.status !== 'live' && g.request !== 'declined')
-    .filter(g => g.offer !== null || g.can_request || g.request !== null)
+    .filter(canPlace)
     .sort((a, b) => rank(a) - rank(b))
 }
 
@@ -30,9 +43,17 @@ export function topOffpageSites(gaps: CitationGap[]): CitationGap[] {
   return offpageSites(gaps).slice(0, TOP_SITES)
 }
 
-/** The plan's tasks minus "Get mentioned on <site>" for sites already listed above them. */
-export function withoutListedSites(actions: AgentAction[], sites: CitationGap[]): AgentAction[] {
-  const listed = new Set(sites.map(s => `get mentioned on ${s.domain}`.toLowerCase()))
+/**
+ * The plan's tasks minus "Get mentioned on <site>" for sites already listed above them, and for
+ * cited sites nobody can be placed on.
+ */
+export function withoutListedSites(
+  actions: AgentAction[],
+  sites: CitationGap[],
+  cited: CitationGap[],
+): AgentAction[] {
+  const left = [...sites, ...cited.filter(gap => !canAsk(gap))]
+  const listed = new Set(left.map(s => `get mentioned on ${s.domain}`.toLowerCase()))
   return actions.filter(a => !listed.has(a.title.trim().toLowerCase()))
 }
 

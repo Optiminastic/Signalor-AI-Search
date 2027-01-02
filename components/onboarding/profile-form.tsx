@@ -12,6 +12,8 @@ interface ProfileFormProps {
   disabled: boolean
   /** Competitors for a newly picked market are being fetched. */
   suggesting?: boolean
+  /** The most products the plan allows, null for no limit. */
+  maxProducts: number | null
 }
 
 /** Editable brand profile: the facts, competitors with their logos, then products with their links. */
@@ -20,6 +22,7 @@ export function ProfileForm({
   onChange,
   disabled,
   suggesting = false,
+  maxProducts,
 }: ProfileFormProps): JSX.Element {
   return (
     <div className="grid gap-3 lg:grid-cols-5">
@@ -50,6 +53,7 @@ export function ProfileForm({
       <div className="min-w-0 lg:col-span-5">
         <ProductList
           value={values.products}
+          max={maxProducts}
           disabled={disabled}
           onChange={products => onChange({ ...values, products })}
         />
