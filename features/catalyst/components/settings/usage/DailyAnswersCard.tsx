@@ -9,7 +9,8 @@ import { countOf } from '../shared/settings-dates'
 import { SettingsCard } from '../shared/SettingsCard'
 import { SettingsState } from '../shared/SettingsState'
 
-import { dailyAnswers, type DailySeries } from './daily-answers'
+import { dailyAnswers } from './daily-answers'
+import type { DailySeries } from './daily-chart'
 import { DailyBars } from './DailyBars'
 
 function Legend({ series }: { series: DailySeries[] }): JSX.Element {
@@ -52,7 +53,7 @@ export function DailyAnswersCard(): JSX.Element {
       >
         <div className="px-5 pb-4">
           {chart && chart.total > 0 ? (
-            <DailyBars data={chart} />
+            <DailyBars name="daily-answers" data={chart} unit="AI answers" />
           ) : (
             <p className="text-[13px] text-[var(--cat-ink-3)]">
               No answers in the last {data?.window_days} days. They appear after the next analysis.

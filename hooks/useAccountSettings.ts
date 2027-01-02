@@ -5,10 +5,12 @@ import type { UseMutationResult, UseQueryResult } from '@tanstack/react-query'
 
 import {
   getAccountBrands,
+  getAiUsage,
   getEmailChoices,
   getUsageDetail,
   setEmailChoice,
   type AccountBrand,
+  type AiUsage,
   type EmailChoice,
   type EmailKind,
   type UsageDetail,
@@ -55,6 +57,7 @@ export const useInvoices = (): UseQueryResult<Invoice[]> =>
   useAccountQuery('invoices', listInvoices)
 export const useUsageDetail = (): UseQueryResult<UsageDetail> =>
   useAccountQuery('usage-detail', getUsageDetail)
+export const useAiUsage = (): UseQueryResult<AiUsage> => useAccountQuery('ai-usage', getAiUsage)
 export const useAccountBrands = (): UseQueryResult<AccountBrand[]> =>
   useAccountQuery('brands', getAccountBrands)
 export const useEmailChoices = (): UseQueryResult<EmailChoice[]> =>

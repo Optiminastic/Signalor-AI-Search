@@ -52,6 +52,28 @@ const emailChoiceSchema = z.object({
   last_sent_at: z.string().nullable(),
 })
 
+/** AI work in tokens, per day and job. Not the wallet credits, which buy backlinks. */
+const aiUsageSchema = z.object({
+  window_days: z.number(),
+  start: z.string(),
+  end: z.string(),
+  /** The day counting began, when that is inside the window; earlier days are unknown. */
+  counted_since: z.string().nullable(),
+  groups: z.array(z.object({ key: z.string(), label: z.string() })),
+  jobs: z.array(
+    z.object({
+      date: z.string(),
+      group: z.string(),
+      label: z.string(),
+      times: z.number(),
+      tokens_in: z.number(),
+      tokens_out: z.number(),
+    }),
+  ),
+})
+
+export type AiUsage = z.infer<typeof aiUsageSchema>
+export type AiUsageJob = AiUsage['jobs'][number]
 export type UsageDetail = z.infer<typeof usageDetailSchema>
 export type UsageRun = UsageDetail['runs'][number]
 export type AccountBrand = z.infer<typeof accountBrandSchema>
@@ -63,6 +85,11 @@ const emailsSchema = z.object({ emails: z.array(emailChoiceSchema) })
 /** GET /api/payments/usage/detail/ — the analyses and answers behind the usage totals. */
 export async function getUsageDetail(): Promise<UsageDetail> {
   return usageDetailSchema.parse(await apiGet<unknown>('/api/payments/usage/detail/'))
+}
+
+/** GET /api/payments/usage/ai/: the account's AI tokens by day and job. */
+export async function getAiUsage(): Promise<AiUsage> {
+  return aiUsageSchema.parse(await apiGet<unknown>('/api/payments/usage/ai/'))
 }
 
 /** GET /api/account/brands/ — every owned brand with its result, usage and setup. */
