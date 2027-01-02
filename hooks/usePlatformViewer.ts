@@ -4,6 +4,7 @@ import { keepPreviousData, useQuery, useQueryClient } from '@tanstack/react-quer
 import { useRouter } from 'next/navigation'
 import { useCallback, useSyncExternalStore } from 'react'
 
+import { GUARD_QUERY } from '@/hooks/guard-query'
 import type { Paging } from '@/lib/api/paging'
 import { getPlatformBrands, type PlatformBrands } from '@/lib/api/platform'
 import { useSession } from '@/lib/auth-client'
@@ -34,6 +35,7 @@ export function usePlatformBrands(
     placeholderData: paging ? keepPreviousData : undefined,
     enabled: Boolean(email),
     staleTime: 60_000,
+    ...GUARD_QUERY,
   })
   return {
     data: result.data,
