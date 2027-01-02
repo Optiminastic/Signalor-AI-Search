@@ -9,6 +9,8 @@ import {
   TopPagesCard,
 } from '@/features/catalyst/components/crawlers/CrawlerBreakdownCards'
 import { GeoPillarsCard } from '@/features/catalyst/components/crawlers/GeoPillarsCard'
+import { NoBotVisits } from '@/features/catalyst/components/crawlers/NoBotVisits'
+import { PagesByBotCard } from '@/features/catalyst/components/crawlers/PagesByBotCard'
 import { Draw } from '@/features/catalyst/components/Draw'
 import { useActiveProject } from '@/hooks/useActiveProject'
 import { useCrawlerLogs, type CrawlerLogsData } from '@/hooks/useCrawlerLogs'
@@ -54,6 +56,7 @@ function VisitLogs({ data }: { data: CrawlerLogsData }): JSX.Element {
         <TopCrawlersCard bots={data.bots} />
         <TopPagesCard data={data} />
       </div>
+      <PagesByBotCard data={data} />
     </Draw>
   )
 }
@@ -82,7 +85,7 @@ export function CrawlerLogsView(): JSX.Element {
         <div className="cat-stagger mb-2">
           <AiCitedPagesCard />
         </div>
-        {data && data.raw.total_hits > 0 && <VisitLogs data={data} />}
+        {data && (data.raw.total_hits > 0 ? <VisitLogs data={data} /> : <NoBotVisits />)}
       </div>
     </>
   )
