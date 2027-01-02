@@ -31,6 +31,9 @@ export interface FeatureSection {
 }
 
 export const LADDER_PLAN_IDS = ['free', 'basic', 'plus', 'max'] as const
+/** A brand's columns: the same first three plans, then its own Max. */
+export const BRAND_MAX_ID = 'brand-max'
+export const BRAND_LADDER_PLAN_IDS = ['free', 'basic', 'plus', BRAND_MAX_ID] as const
 export const AGENCY_PLAN_IDS = ['agency-basic', 'agency-plus', 'agency-custom'] as const
 
 const PAID_LADDER = ['basic', 'plus', 'max'] as const
@@ -44,20 +47,28 @@ const text = (value: string): Cell => ({ kind: 'text', text: value })
 /** A ladder row: what Free gets, then the same cell on every paid plan. */
 function paidRow(label: string, free: Cell, hint?: string): FeatureRow {
   const cells: Record<string, Cell> = { free }
-  for (const id of PAID_LADDER) cells[id] = YES
+  for (const id of [...PAID_LADDER, BRAND_MAX_ID]) cells[id] = YES
   return { label, hint, cells }
 }
 
+interface ValueRow {
+  label: string
+  /** Free, Basic, Plus, Max. */
+  values: [string, string, string, string]
+  /** A brand's Max, where it differs from an individual's. */
+  brandMax?: string
+  hint?: string
+}
+
+const cellOf = (value: string): Cell => (value === '-' ? NO : text(value))
+
 /** A ladder row whose value differs on each plan. */
-function valueRow(
-  label: string,
-  values: [string, string, string, string],
-  hint?: string,
-): FeatureRow {
+function valueRow({ label, values, brandMax, hint }: ValueRow): FeatureRow {
   const cells: Record<string, Cell> = {}
   LADDER_PLAN_IDS.forEach((id, index) => {
-    cells[id] = values[index] === '-' ? NO : text(values[index])
+    cells[id] = cellOf(values[index])
   })
+  cells[BRAND_MAX_ID] = cellOf(brandMax ?? values[values.length - 1])
   return { label, hint, cells }
 }
 
@@ -71,24 +82,33 @@ function agencyRow(label: string, cell: Cell = YES, hint?: string): FeatureRow {
 const LADDER_LIMITS: FeatureSection = {
   title: 'Plan limits',
   rows: [
-    valueRow('Brands', ['1', '1', '1', '1']),
-    valueRow('Pages analysed', ['1', '5', '25', '1,000'], 'Pages of your site we read and score.'),
-    valueRow(
-      'Prompts tracked',
-      ['-', '10', '20', '50'],
-      'The questions we ask the AI engines about your market.',
-    ),
-    valueRow('Analysis frequency', ['Once', 'Every 2 weeks', 'Weekly', 'Daily']),
-    valueRow(
-      'Credits a month',
-      ['-', '500', '3,000', '50,000'],
-      'Spent on articles, backlinks and other paid actions.',
-    ),
-    valueRow(
-      'AI engines tracked',
-      ['All 6', 'All 6', 'All 6', 'All 6'],
-      'ChatGPT, Claude, Gemini, Perplexity, Copilot and Google AI.',
-    ),
+    valueRow({ label: 'Brands', values: ['1', '1', '1', '1'] }),
+    valueRow({
+      label: 'Pages analysed',
+      values: ['1', '5', '25', '100'],
+      brandMax: '1,000',
+      hint: 'Pages of your site we read and score.',
+    }),
+    valueRow({
+      label: 'Prompts tracked',
+      values: ['-', '10', '20', '50'],
+      hint: 'The questions we ask the AI engines about your market.',
+    }),
+    valueRow({
+      label: 'Analysis frequency',
+      values: ['Once', 'Every 2 weeks', 'Weekly', 'Daily'],
+    }),
+    valueRow({
+      label: 'Credits a month',
+      values: ['-', '500', '3,000', '5,000'],
+      brandMax: '50,000',
+      hint: 'Spent on articles, backlinks and other paid actions.',
+    }),
+    valueRow({
+      label: 'AI engines tracked',
+      values: ['All 6', 'All 6', 'All 6', 'All 6'],
+      hint: 'ChatGPT, Claude, Gemini, Perplexity, Copilot and Google AI.',
+    }),
   ],
 }
 

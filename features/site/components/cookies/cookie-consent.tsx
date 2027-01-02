@@ -44,8 +44,8 @@ export function CookieConsentBanner() {
     >
       <p className="text-foreground text-[13px] font-semibold">We use cookies</p>
       <p className="text-muted-foreground mt-1 text-[13px] leading-relaxed">
-        Cookies keep the app working and, with your permission, help us understand how it is used.
-        See our{' '}
+        Cookies keep the app working and, with your permission, help us understand how it is used
+        and measure our ads. See our{' '}
         <Link
           href="/policy"
           className="text-primary-ink font-medium underline underline-offset-2 hover:opacity-80"

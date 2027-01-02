@@ -1,6 +1,11 @@
 import type { Metadata } from 'next'
 
-import { AGENCY_PLANS, PLANS, type PlanConfig } from '@/features/site/components/pricing/plans'
+import {
+  AGENCY_PLANS,
+  BRAND_MAX_PLAN,
+  PLANS,
+  type PlanConfig,
+} from '@/features/site/components/pricing/plans'
 import { REGIONAL_PLANS } from '@/features/site/components/pricing/regional-plans'
 import { JsonLd } from '@/features/site/components/seo/json-ld'
 import { PRICING_FAQ_ITEMS } from '@/features/site/lib/pricing-marketing-content'
@@ -41,7 +46,7 @@ const pricingProductJsonLd = {
   description: 'Generative Engine Optimization and AI visibility platform for brands and agencies.',
   brand: { '@type': 'Brand', name: 'Signalor.ai' },
   url: `${SITE_URL}/pricing`,
-  offers: [...PLANS, ...AGENCY_PLANS, ...REGIONAL_PLANS].map(offerFor),
+  offers: [...PLANS, BRAND_MAX_PLAN, ...AGENCY_PLANS, ...REGIONAL_PLANS].map(offerFor),
 }
 
 export default function PricingLayout({ children }: { children: React.ReactNode }) {

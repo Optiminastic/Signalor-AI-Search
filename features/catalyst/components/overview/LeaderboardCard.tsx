@@ -31,7 +31,7 @@ const COL = {
 const VISIBILITY_HELP =
   'Ranked by AI visibility: the share of tracked AI responses (ChatGPT, Gemini, Claude and others) that name this brand, highest first. Brands with the same visibility share a rank. Share of voice never changes the order.'
 const SOV_HELP =
-  'Share of voice: this brand’s part of the visibility shown here. You and your competitors together make 100%.'
+  'Share of voice: this brand’s part of all brand mentions. You and every competitor you track together make 100%, including any not listed here.'
 
 /** The column names above the rows: what each number is. */
 function ColumnHeadings(): JSX.Element {
@@ -72,7 +72,7 @@ interface LeaderRowProps {
   ranked: RankedLeader
   /** The leader's visibility, which sets the meter scale. */
   top: number
-  /** This brand's part of 100, out of the rows shown; the column totals exactly 100. */
+  /** This brand's part of 100, out of every tracked brand (also those not listed). */
   percent: number
 }
 
@@ -130,13 +130,30 @@ interface LeaderboardCardProps {
   manageable?: boolean
 }
 
+interface SharedLeader {
+  ranked: RankedLeader
+  percent: number
+}
+
+/** Each brand with its share of voice, split over the whole field so it matches the KPI. */
+function withShares(all: RankedLeader[]): SharedLeader[] {
+  const percents = sharesOfHundred(all.map(r => r.entry.named ?? r.entry.value))
+  return all.map((ranked, i) => ({ ranked, percent: percents[i] ?? 0 }))
+}
+
+/** The top rows; your own brand takes the last one when it ranks lower. */
+function visibleRows(all: SharedLeader[]): SharedLeader[] {
+  const own = all.findIndex(row => row.ranked.entry.isBrand)
+  const you = all[own]
+  return you && own >= SHOWN ? [...all.slice(0, SHOWN - 1), you] : all.slice(0, SHOWN)
+}
+
 /** Everyone in the latest analysis, ranked by visibility, with each one's share of voice. */
 export function LeaderboardCard({ trend, manageable = true }: LeaderboardCardProps): JSX.Element {
   // Ranked by visibility alone; share of voice is worked out from the same rows.
-  const shown = rankLeaders(trend.leaders).slice(0, SHOWN)
-  const top = shown[0]?.entry.value ?? 0
+  const shown = visibleRows(withShares(rankLeaders(trend.leaders)))
+  const top = shown[0]?.ranked.entry.value ?? 0
   const reveal = useReveal<HTMLElement>('leaderboard', !trend.isLoading && shown.length > 0)
-  const percents = sharesOfHundred(shown.map(r => r.entry.named ?? r.entry.value))
   return (
     <section
       {...reveal}
@@ -155,13 +172,8 @@ export function LeaderboardCard({ trend, manageable = true }: LeaderboardCardPro
       >
         <ColumnHeadings />
         <ol className="flex flex-col gap-0.5 pt-1">
-          {shown.map((ranked, i) => (
-            <LeaderRow
-              key={ranked.entry.key}
-              ranked={ranked}
-              top={top}
-              percent={percents[i] ?? 0}
-            />
+          {shown.map(({ ranked, percent }) => (
+            <LeaderRow key={ranked.entry.key} ranked={ranked} top={top} percent={percent} />
           ))}
         </ol>
       </DataState>

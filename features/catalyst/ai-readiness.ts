@@ -23,7 +23,7 @@ export function readinessKpi(
   return {
     key: 'readiness',
     label: 'AI readiness',
-    help: 'How ready your brand is for AI answers, scored 0 to 100. It is the total of your 10 GEO pillars from your latest analysis.',
+    help: 'How ready your brand is for AI responses, scored 0 to 100. It is the total of your 10 GEO pillars from your latest analysis.',
     color: overviewColor(READINESS_INDEX),
     value: score,
     previous: null,

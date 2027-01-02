@@ -59,8 +59,6 @@ export function useLaunch(): Launch {
   const summary: SummaryRow[] = [
     { k: 'Brand', v: companyName || '—' },
     { k: 'Platform', v: stack || (checking ? 'Checking…' : 'Not detected') },
-    // The app is connected later, on the Integrations page.
-    { k: 'App installed', v: 'Not yet', warn: true },
     { k: 'Analytics', v: analyticsConnected ? 'Connected' : 'Skipped' },
     { k: 'Prompts', v: `${prompts.filter(Boolean).length} tracked` },
     { k: 'Keywords', v: `${keywords.length} tracked` },

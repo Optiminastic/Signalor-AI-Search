@@ -38,8 +38,8 @@ describe('DomainAnalysisCard', () => {
         view={{ data: domainAnalysis(DEMO_DOMAINS), fromAllAnswers: true, ...ready }}
       />,
     )
-    expect(all).toContain('No AI answer names you yet')
-    expect(html).not.toContain('No AI answer names you yet')
+    expect(all).toContain('No AI response names you yet')
+    expect(html).not.toContain('No AI response names you yet')
   })
 
   it('shows an empty state before any cited sites', () => {

@@ -9,7 +9,7 @@ import { useReveal } from '@/hooks/useReveal'
 import { Loader2 } from '@/lib/icons'
 
 const HELP =
-  'The sites cited in AI answers that name you, grouped by what kind of site they are. Brand: any company’s own site, yours included. Competitors: only the ones you track. Well-known sites come from a fixed list; AI labels the rest from their domain name.'
+  'The sites cited in AI responses that name you, grouped by what kind of site they are. Brand: any company’s own site, yours included. Competitors: only the ones you track. Well-known sites come from a fixed list; AI labels the rest from their domain name.'
 
 export interface DomainAnalysisView {
   data: DomainAnalysis
@@ -45,8 +45,8 @@ function Header({ data, fromAllAnswers, isLoading }: DomainAnalysisView): JSX.El
         </h2>
         <p className="mt-0.5 text-[12.5px] text-[var(--cat-ink-3)]">
           {fromAllAnswers
-            ? 'No AI answer names you yet, so these are the sites AI cites for your prompts'
-            : 'What kind of sites are cited in AI answers that name you'}
+            ? 'No AI response names you yet, so these are the sites AI cites for your prompts'
+            : 'What kind of sites are cited in AI responses that name you'}
         </p>
       </div>
       <div className="flex shrink-0 flex-wrap items-center justify-end gap-2">

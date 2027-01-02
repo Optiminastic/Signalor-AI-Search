@@ -6,10 +6,10 @@ import {
   type GapCategoryFilter as Filter,
 } from '@/features/catalyst/components/backlinks/gap-categories'
 import { DOMAIN_CATEGORIES } from '@/features/catalyst/domain-categories'
-import type { CitationGap } from '@/lib/api/prompts'
 
 interface GapCategoryFilterProps {
-  gaps: CitationGap[]
+  /** Every cited site, those we can place you on and open platforms alike. */
+  gaps: { category: string | null }[]
   value: Filter
   onChange: (next: Filter) => void
 }
