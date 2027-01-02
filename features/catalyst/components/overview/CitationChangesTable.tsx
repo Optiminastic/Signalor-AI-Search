@@ -166,7 +166,7 @@ function Row({ row, rank, top, hasPrevious }: RowProps): JSX.Element {
       )}
       <td
         className={`${TD} ${COVERAGE} text-right font-semibold text-[var(--cat-ink)] tabular-nums`}
-        title="Share of AI answers that cite this source at least once"
+        title="Share of AI responses that cite this source at least once"
       >
         {row.coverage === null ? '—' : formatShare(row.coverage)}
       </td>

@@ -17,6 +17,8 @@ export const agentActionSchema = z.object({
   action_id: z.number(),
   recommendation_id: z.number().nullable(),
   title: z.string(),
+  /** The rule behind it, which gives it a plain name; "" when there is none. */
+  finding_code: z.string().default(''),
   description: z.string().default(''),
   pillar: z.string().default(''),
   group: z.string(),

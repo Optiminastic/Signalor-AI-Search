@@ -5,6 +5,7 @@ import { ActionRowCta, ctaWidth } from '@/features/catalyst/components/agent/Act
 import { PriorityPill } from '@/features/catalyst/components/agent/PriorityPill'
 import { SowChip } from '@/features/catalyst/components/agent/SowChip'
 import { TaskTypeIcon } from '@/features/catalyst/components/agent/TaskTypeIcon'
+import { plainTaskName } from '@/features/catalyst/task-plain-names'
 import { formatEffort, TASK_TYPE_LABEL, taskTypeOf } from '@/features/catalyst/tasks-data'
 import { useBrandPath } from '@/hooks/useBrandPath'
 import type { AgentAction } from '@/lib/api/agent'
@@ -20,7 +21,7 @@ function ActionTitle({ action }: { action: AgentAction }): JSX.Element {
           href={brandPath(`tasks/${action.action_id}`)}
           className="decoration-[var(--cat-ink-3)] underline-offset-2 group-hover:underline after:absolute after:inset-0"
         >
-          {action.title}
+          {plainTaskName(action.finding_code, action.title)}
         </TransitionLink>
       </p>
       {action.description && (

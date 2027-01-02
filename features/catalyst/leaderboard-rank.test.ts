@@ -75,7 +75,7 @@ describe('the reason given for a rank', () => {
   const why = (name: string): string => board.find(r => r.entry.name === name)?.why ?? ''
 
   it('states the formula with the counts, so it can be checked', () => {
-    expect(why('Otterly')).toContain('named in 10 of 24 tracked answers (41.7%)')
+    expect(why('Otterly')).toContain('named in 10 of 24 tracked responses (41.7%)')
   })
 
   it('says how far ahead the leader is', () => {
@@ -89,7 +89,7 @@ describe('the reason given for a rank', () => {
   })
 
   it('explains a brand nobody named', () => {
-    expect(why('You')).toContain('named in 0 of 24 tracked answers (0%)')
+    expect(why('You')).toContain('named in 0 of 24 tracked responses (0%)')
     expect(why('You')).toContain('33.3 points behind Profound')
   })
 
