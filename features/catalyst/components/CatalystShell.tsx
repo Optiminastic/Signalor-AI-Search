@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react'
 
+import { PreviewBanner } from '@/features/catalyst/components/access/PreviewBanner'
 import { AgentChatPanel } from '@/features/catalyst/components/agent-chat/AgentChatPanel'
 import { GlobalBar } from '@/features/catalyst/components/GlobalBar'
 import { ViewAsBanner } from '@/features/catalyst/components/platform/ViewAsBanner'
@@ -34,6 +35,7 @@ export function CatalystShell({ children }: CatalystShellProps): JSX.Element {
             window scroll too (a second scrollbar). */}
         <div className="relative -mx-3 mt-3 flex min-h-0 min-w-0 flex-1 flex-col overflow-y-auto px-3 pb-3">
           <ViewAsBanner />
+          <PreviewBanner />
           {children}
         </div>
       </main>

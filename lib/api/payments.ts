@@ -82,6 +82,8 @@ const subscriptionSchema = z.object({
   customer_since: z.string().optional(),
   /** What an unpaid account may see of each dashboard section; absent when nothing is hidden. */
   access: z.record(z.string(), accessStateSchema.catch('visible')).optional(),
+  /** When an unpaid account's days of full results end; null when none are running. */
+  preview_ends_at: z.string().nullable().optional(),
   /** Days of free access the first analysis will unlock; 0 when it will not. */
   free_grant_days: z.number().optional(),
   /** Running on the card-less free months, not a paid plan or card trial. */
