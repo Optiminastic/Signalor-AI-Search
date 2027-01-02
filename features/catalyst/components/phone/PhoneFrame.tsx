@@ -1,5 +1,6 @@
 import type { CSSProperties, ReactNode } from 'react'
 
+import { PreviewBanner } from '@/features/catalyst/components/access/PreviewBanner'
 import { PhoneHeader } from '@/features/catalyst/components/phone/PhoneHeader'
 import { ViewAsBanner } from '@/features/catalyst/components/platform/ViewAsBanner'
 
@@ -25,6 +26,7 @@ export function PhoneFrame({ note, children }: PhoneFrameProps): JSX.Element {
       <PhoneHeader note={note} />
       <div className="px-3.5 empty:hidden">
         <ViewAsBanner />
+        <PreviewBanner />
       </div>
       {children}
     </main>
