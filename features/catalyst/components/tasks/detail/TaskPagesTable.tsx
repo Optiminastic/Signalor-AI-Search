@@ -1,6 +1,6 @@
 'use client'
 
-import { useState } from 'react'
+import { useState, type ReactNode } from 'react'
 
 import { CopyButton } from '@/features/catalyst/components/CopyButton'
 import { PLAN_FIELD, PLAN_OUTLINE_BUTTON } from '@/features/catalyst/components/plan/plan-styles'
@@ -9,6 +9,13 @@ import {
   pagePath,
   pagesCsv,
 } from '@/features/catalyst/components/tasks/detail/action-page-model'
+import {
+  textsCsv,
+  type PageTexts,
+} from '@/features/catalyst/components/tasks/detail/page-texts-model'
+import { PageTextRow } from '@/features/catalyst/components/tasks/detail/PageTextRow'
+import { WriteTextsBar } from '@/features/catalyst/components/tasks/detail/WriteTextsBar'
+import { usePageTexts } from '@/hooks/usePageTexts'
 import { downloadCsv } from '@/lib/download-csv'
 import { Download, ExternalLink } from '@/lib/icons'
 
@@ -18,29 +25,34 @@ interface PageRowProps {
   url: string
   checked: boolean
   onToggle: () => void
+  /** What was read on the page, under its address. */
+  detail: ReactNode
 }
 
-function PageRow({ url, checked, onToggle }: PageRowProps): JSX.Element {
+function PageRow({ url, checked, onToggle, detail }: PageRowProps): JSX.Element {
   return (
-    <li className="flex items-center gap-3 border-t border-[var(--cat-border)] px-5 py-2.5 transition-colors hover:bg-[var(--cat-hover)]/50">
-      <input
-        type="checkbox"
-        checked={checked}
-        onChange={onToggle}
-        aria-label={`Select ${url}`}
-        className={CHECKBOX}
-      />
-      <a
-        href={url}
-        target="_blank"
-        rel="noreferrer"
-        title={url}
-        className="group flex min-w-0 flex-1 items-center gap-1.5 font-mono text-[12.5px] text-[var(--cat-ink)]"
-      >
-        <span className="truncate group-hover:underline">{pagePath(url)}</span>
-        <ExternalLink size={12} className="shrink-0 text-[var(--cat-ink-3)]" aria-hidden />
-      </a>
-      <CopyButton text={url} label="Copy address" iconOnly />
+    <li className="border-t border-[var(--cat-border)] px-5 py-2.5 transition-colors hover:bg-[var(--cat-hover)]/50">
+      <div className="flex items-center gap-3">
+        <input
+          type="checkbox"
+          checked={checked}
+          onChange={onToggle}
+          aria-label={`Select ${url}`}
+          className={CHECKBOX}
+        />
+        <a
+          href={url}
+          target="_blank"
+          rel="noreferrer"
+          title={url}
+          className="group flex min-w-0 flex-1 items-center gap-1.5 font-mono text-[12.5px] text-[var(--cat-ink)]"
+        >
+          <span className="truncate group-hover:underline">{pagePath(url)}</span>
+          <ExternalLink size={12} className="shrink-0 text-[var(--cat-ink-3)]" aria-hidden />
+        </a>
+        <CopyButton text={url} label="Copy address" iconOnly />
+      </div>
+      {detail && <div className="pl-7">{detail}</div>}
     </li>
   )
 }
@@ -94,9 +106,10 @@ interface PageRowsProps {
   pages: string[]
   isOn: (url: string) => boolean
   onToggle: (url: string) => void
+  detailOf: (url: string) => ReactNode
 }
 
-function PageRows({ pages, isOn, onToggle }: PageRowsProps): JSX.Element {
+function PageRows({ pages, isOn, onToggle, detailOf }: PageRowsProps): JSX.Element {
   if (pages.length === 0) {
     return (
       <p className="border-t border-[var(--cat-border)] px-5 py-6 text-center text-[13px] text-[var(--cat-ink-3)]">
@@ -107,7 +120,13 @@ function PageRows({ pages, isOn, onToggle }: PageRowsProps): JSX.Element {
   return (
     <ul>
       {pages.map(url => (
-        <PageRow key={url} url={url} checked={isOn(url)} onToggle={() => onToggle(url)} />
+        <PageRow
+          key={url}
+          url={url}
+          checked={isOn(url)}
+          onToggle={() => onToggle(url)}
+          detail={detailOf(url)}
+        />
       ))}
     </ul>
   )
@@ -130,28 +149,70 @@ function Footer({ shown, total, selected }: FooterProps): JSX.Element {
   )
 }
 
-/** Every page to fix: search them, pick some, then copy or export the list for a developer. */
-export function TaskPagesTable({
-  pages,
-  problem,
-}: {
+interface TaskPagesTableProps {
   pages: string[]
   problem: string
-}): JSX.Element {
+  recId: number | null
+  /** The title, summary or status read on each page, when the finding is about one. */
+  texts: PageTexts | null
+}
+
+/** Rows, file and offer for a finding about titles or summaries; plain addresses otherwise. */
+function useTextColumns({ pages, problem, recId, texts }: TaskPagesTableProps): {
+  detailOf: (url: string) => ReactNode
+  csvOf: (selected: string[]) => string
+  bar: ReactNode
+} {
+  const state = usePageTexts(recId, texts)
+  if (!texts) return { detailOf: () => null, csvOf: urls => pagesCsv(urls, problem), bar: null }
+  const { field, current } = texts
+  if (field === 'status') {
+    return {
+      detailOf: url => current[url] && <StatusNote status={current[url]} />,
+      csvOf: urls => pagesCsv(urls, problem),
+      bar: null,
+    }
+  }
+  const missing = pages.filter(url => url in current && !(url in state.proposed)).length
+  return {
+    detailOf: url =>
+      url in current && (
+        <PageTextRow
+          url={url}
+          field={field}
+          current={current[url]}
+          proposed={state.proposed[url]}
+          onEdit={text => state.edit(url, text)}
+        />
+      ),
+    csvOf: urls => textsCsv(urls, current, state.proposed),
+    bar: <WriteTextsBar field={field} state={state} missing={missing} />,
+  }
+}
+
+function StatusNote({ status }: { status: string }): JSX.Element {
+  return <p className="text-[12.5px] text-[var(--cat-ink-2)]">Answers with error {status}</p>
+}
+
+/** Every page to fix: search them, pick some, then copy or export the list for a developer. */
+export function TaskPagesTable(props: TaskPagesTableProps): JSX.Element {
+  const { pages } = props
   const [query, setQuery] = useState('')
   const { isOn, toggle, setMany } = useSelection(pages)
+  const { detailOf, csvOf, bar } = useTextColumns(props)
   const shown = findPages(pages, query)
   const selected = pages.filter(isOn)
   const allOn = shown.length > 0 && shown.every(isOn)
 
   return (
     <div className="-mx-5 -mb-5">
+      {bar}
       <div className="px-5">
         <Toolbar
           query={query}
           onQuery={setQuery}
           disabled={selected.length === 0}
-          onExport={() => downloadCsv('pages-to-fix.csv', pagesCsv(selected, problem))}
+          onExport={() => downloadCsv('pages-to-fix.csv', csvOf(selected))}
         />
       </div>
       <label className="flex items-center gap-3 border-t border-[var(--cat-border)] bg-[var(--cat-hover)]/50 px-5 py-2 text-[12px] font-medium text-[var(--cat-ink-2)]">
@@ -163,7 +224,7 @@ export function TaskPagesTable({
         />
         Page
       </label>
-      <PageRows pages={shown} isOn={isOn} onToggle={toggle} />
+      <PageRows pages={shown} isOn={isOn} onToggle={toggle} detailOf={detailOf} />
       <Footer shown={shown.length} total={pages.length} selected={selected} />
     </div>
   )

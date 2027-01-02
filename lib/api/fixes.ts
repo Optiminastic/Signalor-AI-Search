@@ -1,6 +1,6 @@
 import { z } from 'zod'
 
-import { apiGet, apiGetBlob } from './client'
+import { apiGet, apiGetBlob, apiPost } from './client'
 
 export const FIX_GROUPS = ['on_page', 'off_page', 'content'] as const
 export type FixGroupKey = (typeof FIX_GROUPS)[number]
@@ -52,6 +52,9 @@ export const fixListSchema = z.object({
 export type FixList = z.infer<typeof fixListSchema>
 
 const SHEET_TIMEOUT_MS = 60_000
+const WRITE_TIMEOUT_MS = 90_000
+
+const rewritesSchema = z.object({ rewrites: z.record(z.string(), z.string()) })
 
 function base(slug: string): string {
   return `/api/analyzer/runs/s/${encodeURIComponent(slug)}/fixes/`
@@ -60,6 +63,13 @@ function base(slug: string): string {
 /** Every open fix by group, with the pages it was found on. */
 export async function getFixes(slug: string): Promise<FixList> {
   return fixListSchema.parse(await apiGet<unknown>(base(slug)))
+}
+
+/** A new title or search summary for each page of one fix (address -> text), written once. */
+export async function writePageTexts(slug: string, recId: number): Promise<Record<string, string>> {
+  const path = `${base(slug)}${recId}/rewrites/`
+  const signal = AbortSignal.timeout(WRITE_TIMEOUT_MS)
+  return rewritesSchema.parse(await apiPost<unknown>(path, {}, { signal })).rewrites
 }
 
 /** The same list as an Excel file. */

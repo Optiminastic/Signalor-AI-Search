@@ -8,6 +8,7 @@ import {
   guideText,
 } from '@/features/catalyst/components/tasks/detail/action-page-model'
 import { NumberedSection } from '@/features/catalyst/components/tasks/detail/NumberedSection'
+import { pageTextsOf } from '@/features/catalyst/components/tasks/detail/page-texts-model'
 import { TaskAffectedPages } from '@/features/catalyst/components/tasks/detail/TaskAffectedPages'
 import { TaskDetailHeader } from '@/features/catalyst/components/tasks/detail/TaskDetailHeader'
 import { TaskFixGuideBody } from '@/features/catalyst/components/tasks/detail/TaskFixGuide'
@@ -35,7 +36,11 @@ function WhatWeFound({ task, hasTable }: { task: TaskDetail; hasTable: boolean }
     <NumberedSection step={1} id="found" title="What we found" meta={pagesMeta(count)}>
       <div className="flex flex-col gap-3 text-[13px] leading-relaxed text-[var(--cat-ink-2)]">
         {hasTable ? (
-          <p>The same problem is on {count} pages. They are all listed below.</p>
+          <p>
+            {count === 1
+              ? 'This is on one page, shown below.'
+              : `The same problem is on ${count} pages. They are all listed below.`}
+          </p>
         ) : (
           <TaskAffectedPages pages={task.affectedPages} />
         )}
@@ -69,14 +74,20 @@ function HowToFix({ task, step }: { task: TaskDetail; step: number }): JSX.Eleme
 /** Found, which pages, how to fix it on the left; where it stands on the right. */
 function TaskBody({ task, fix }: { task: TaskDetail; fix: TaskAutoFix }): JSX.Element {
   const pages = task.affectedPages
-  const hasTable = pages.length >= PAGES_FOR_TABLE
+  const texts = pageTextsOf(task.evidence)
+  const hasTable = pages.length >= PAGES_FOR_TABLE || (pages.length > 0 && texts !== null)
   return (
     <div className="cat-stagger grid grid-cols-1 items-start gap-4 xl:grid-cols-[minmax(0,1fr)_340px]">
       <div className="flex min-w-0 flex-col gap-4">
         <WhatWeFound task={task} hasTable={hasTable} />
         {hasTable && (
           <NumberedSection step={2} id="pages" title={`Pages to fix (${pages.length})`}>
-            <TaskPagesTable pages={pages} problem={task.title} />
+            <TaskPagesTable
+              pages={pages}
+              problem={task.title}
+              recId={task.recommendationId}
+              texts={texts}
+            />
           </NumberedSection>
         )}
         <HowToFix task={task} step={hasTable ? 3 : 2} />

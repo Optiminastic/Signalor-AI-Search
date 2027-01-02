@@ -40,7 +40,7 @@ export function findPages(pages: readonly string[], query: string): string[] {
 const FORMULA_START = /^[=+\-@\t\r]/
 
 /** One safe CSV cell: quoted, and never read as a formula by a spreadsheet. */
-function csvCell(value: string): string {
+export function csvCell(value: string): string {
   const safe = FORMULA_START.test(value) ? `'${value}` : value
   return `"${safe.replaceAll('"', '""')}"`
 }
