@@ -1,6 +1,5 @@
 'use client'
 
-import { Switch } from '@/components/base/switch/switch'
 import { ToolbarSelect } from '@/features/catalyst/components/ToolbarSelect'
 import type { MarketplaceFacets } from '@/lib/api/marketplace'
 
@@ -28,7 +27,6 @@ const CLEARED = {
   niche: undefined,
   country: undefined,
   spam: undefined,
-  cited: undefined,
   type: undefined,
   da: undefined,
 }
@@ -69,18 +67,11 @@ function Groups({ filters, facets, onChange }: GroupsProps): JSX.Element {
   )
 }
 
-/** AI cites this site, DA, spam score, niche, country and placement. */
+/** DA, spam score, niche, country and placement. */
 export function FilterPanel({ filters, facets, onChange }: FilterPanelProps): JSX.Element {
   const known = facets ?? EMPTY_FACETS
   return (
     <div className="flex flex-col gap-3.5">
-      <Switch
-        size="sm"
-        isSelected={filters.cited === '1'}
-        onChange={on => onChange({ cited: on ? '1' : undefined })}
-      >
-        AI cites this site ({known.cited})
-      </Switch>
       <ToolbarSelect
         label="Domain authority"
         value={filters.da ?? ''}

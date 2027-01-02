@@ -14,7 +14,12 @@ import { DataState } from '@/features/catalyst/components/DataState'
 import { PrimaryButton } from '@/features/catalyst/components/PrimaryButton'
 import { useActiveProject } from '@/hooks/useActiveProject'
 import { useBrandProfile, useBrandProfileMutations } from '@/hooks/useBrandProfile'
-import type { BrandProfile, BrandProfileSections, ReviewDecision } from '@/lib/api/brand-profile'
+import {
+  maxProducts,
+  type BrandProfile,
+  type BrandProfileSections,
+  type ReviewDecision,
+} from '@/lib/api/brand-profile'
 
 import { ProfileReviewBar } from './ProfileReviewBar'
 import { ProfileSources } from './ProfileSources'
@@ -78,13 +83,12 @@ function SaveRow({
   )
 }
 
-function ProfileBody({
-  profile,
-  mutations,
-}: {
+interface ProfileBodyProps {
   profile: BrandProfile
   mutations: Mutations
-}): JSX.Element {
+}
+
+function ProfileBody({ profile, mutations }: ProfileBodyProps): JSX.Element {
   const [values, setValues] = useState<ProfileValues>(() => toValues(profile))
   const saved = toValues(profile)
   const dirty = JSON.stringify(values) !== JSON.stringify(saved)
@@ -96,7 +100,12 @@ function ProfileBody({
         <p className="mt-0.5 mb-4 text-[12px] text-[var(--cat-ink-3)]">
           What AI engines and our writers are told about this brand.
         </p>
-        <ProfileForm values={values} onChange={setValues} disabled={mutations.saving} />
+        <ProfileForm
+          values={values}
+          onChange={setValues}
+          disabled={mutations.saving}
+          maxProducts={maxProducts(profile)}
+        />
         <SaveRow
           dirty={dirty}
           saving={mutations.saving}

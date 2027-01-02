@@ -19,8 +19,10 @@ function SiteRow({ site }: { site: CitedSite }): JSX.Element {
       <span className="min-w-0 flex-1 truncate text-[13px] font-medium text-[var(--cat-ink)]">
         {site.domain}
       </span>
-      <span className="shrink-0 text-[12px] text-[var(--cat-ink-3)]">
-        {site.prompts} {site.prompts === 1 ? 'prompt' : 'prompts'}
+      <span className="max-w-[55%] shrink-0 truncate text-[12px] text-[var(--cat-ink-3)]">
+        {site.like
+          ? `similar to ${site.like}`
+          : `${site.prompts} ${site.prompts === 1 ? 'prompt' : 'prompts'}`}
       </span>
     </li>
   )

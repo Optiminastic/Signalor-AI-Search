@@ -4,10 +4,7 @@ import { useRouter } from 'next/navigation'
 import { useMemo } from 'react'
 
 import { FaqBuilderRow } from '@/features/catalyst/components/prompt-tracker/FaqBuilderRow'
-import {
-  LEARNING_MIN_ANSWERS,
-  learningCount,
-} from '@/features/catalyst/components/prompt-tracker/learning-phase'
+import { learningCount } from '@/features/catalyst/components/prompt-tracker/learning-phase'
 import { PromptDiagrams } from '@/features/catalyst/components/prompt-tracker/PromptDiagrams'
 import { PromptTable } from '@/features/catalyst/components/prompt-tracker/PromptTable'
 import {
@@ -34,7 +31,7 @@ function LearningNote({ count }: { count: number }): JSX.Element {
   return (
     <p className="border-b border-[var(--cat-border)] px-4 py-2 text-[12px] text-[var(--cat-ink-3)]">
       {count === 1 ? '1 prompt is' : `${String(count)} prompts are`} still learning. A score settles
-      once a prompt has {LEARNING_MIN_ANSWERS} AI responses checked.
+      once all 4 AI engines have answered twice.
     </p>
   )
 }
