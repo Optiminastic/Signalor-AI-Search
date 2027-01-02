@@ -13,6 +13,7 @@ import {
 import { CitedUrlsPages } from '@/features/catalyst/components/cited-urls/CitedUrlsPages'
 import { CitedUrlsSearch } from '@/features/catalyst/components/cited-urls/CitedUrlsSearch'
 import { CitedUrlsSummary } from '@/features/catalyst/components/cited-urls/CitedUrlsSummary'
+import { StartHere } from '@/features/catalyst/components/cited-urls/StartHere'
 import { DataState } from '@/features/catalyst/components/DataState'
 import { InfoTip } from '@/features/catalyst/components/overview/InfoTip'
 import { Segmented } from '@/features/catalyst/components/overview/Segmented'
@@ -114,6 +115,7 @@ function Results({ data }: { data: CitedUrls }): JSX.Element {
   return (
     <>
       <CitedUrlsSummary summary={data.summary} />
+      <StartHere data={data} />
       <div className="flex flex-wrap items-center gap-2">
         <Filters
           rows={found}

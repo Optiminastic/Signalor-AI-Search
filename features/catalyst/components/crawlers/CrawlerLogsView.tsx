@@ -1,5 +1,7 @@
 'use client'
 
+import Link from 'next/link'
+
 import { Card } from '@/features/catalyst/components/Card'
 import { CardHead } from '@/features/catalyst/components/CardHead'
 import { AiCitedPagesCard } from '@/features/catalyst/components/crawlers/AiCitedPagesCard'
@@ -13,6 +15,7 @@ import { NoBotVisits } from '@/features/catalyst/components/crawlers/NoBotVisits
 import { PagesByBotCard } from '@/features/catalyst/components/crawlers/PagesByBotCard'
 import { Draw } from '@/features/catalyst/components/Draw'
 import { useActiveProject } from '@/hooks/useActiveProject'
+import { useBrandPath } from '@/hooks/useBrandPath'
 import { useCrawlerLogs, type CrawlerLogsData } from '@/hooks/useCrawlerLogs'
 
 function LegendDot({ color, children }: { color: string; children: string }): JSX.Element {
@@ -65,6 +68,7 @@ function VisitLogs({ data }: { data: CrawlerLogsData }): JSX.Element {
 export function CrawlerLogsView(): JSX.Element {
   const { slug } = useActiveProject()
   const { data } = useCrawlerLogs(slug)
+  const brandPath = useBrandPath()
 
   return (
     <>
@@ -77,6 +81,12 @@ export function CrawlerLogsView(): JSX.Element {
             How ready your site is for AI engines, and which AI bots can read it
           </p>
         </div>
+        <Link
+          href={`${brandPath('visibility')}?tab=visibility&view=cited-urls`}
+          className="ml-auto text-[13px] font-medium text-[var(--cat-ink)] underline underline-offset-2"
+        >
+          Compare with the pages AI cites
+        </Link>
       </div>
       <div className="-mx-3 mt-3 min-h-0 flex-1 overflow-y-auto px-3">
         <div className="cat-stagger mb-2">

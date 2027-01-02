@@ -5,6 +5,7 @@ import type { CitedUrl } from '@/lib/api/cited-urls'
 import {
   badgeStatus,
   filterRows,
+  focusRows,
   kindCounts,
   pageAction,
   pagePath,
@@ -111,5 +112,16 @@ describe('pagePath', () => {
     expect(pagePath('https://x.com/blog/a?id=2')).toBe('/blog/a?id=2')
     expect(pagePath('https://x.com')).toBe('/')
     expect(pagePath('not a url')).toBe('not a url')
+  })
+})
+
+describe('focusRows', () => {
+  it('keeps the order given and skips pages that are not listed', () => {
+    const urls = [row({ url: 'https://a.com' }), row({ url: 'https://b.com' })]
+    const focus = {
+      prompts: ['buy x'],
+      urls: ['https://b.com', 'https://gone.com', 'https://a.com'],
+    }
+    expect(focusRows({ focus, urls }).map(r => r.url)).toEqual(['https://b.com', 'https://a.com'])
   })
 })

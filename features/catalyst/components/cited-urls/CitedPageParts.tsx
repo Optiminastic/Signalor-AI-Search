@@ -2,8 +2,12 @@ import Link from 'next/link'
 
 import {
   authorityText,
+  CHUNK_LABELS,
+  enhancerQuery,
+  relevancyText,
   retrievalText,
   signalRows,
+  siteText,
 } from '@/features/catalyst/components/cited-urls/cited-page-words'
 import { useBrandPath } from '@/hooks/useBrandPath'
 import type { CitedPage } from '@/lib/api/cited-urls'
@@ -11,6 +15,8 @@ import { Check, X } from '@/lib/icons'
 
 const SECTION_TITLE =
   'mb-2 text-[11.5px] font-semibold tracking-wide text-[var(--cat-ink-3)] uppercase'
+
+const TEXT_LINK = 'text-[13px] font-medium text-[var(--cat-ink)] underline underline-offset-2'
 
 export function Section({
   title,
@@ -40,6 +46,8 @@ export function WhyCited({ page }: { page: CitedPage }): JSX.Element {
   const chips = [
     page.signals?.format_label,
     page.domain_type,
+    siteText(page.site),
+    relevancyText(page.relevancy),
     authorityText(page.authority),
     retrievalText(page.retrieval),
   ].filter((chip): chip is string => Boolean(chip))
@@ -64,6 +72,9 @@ export function InfluentialSection({ page }: { page: CitedPage }): JSX.Element {
   }
   return (
     <div>
+      {CHUNK_LABELS[section.kind] && (
+        <p className="text-[12px] text-[var(--cat-ink-3)]">{CHUNK_LABELS[section.kind]}</p>
+      )}
       <p className="text-[13.5px] font-semibold text-[var(--cat-ink)]">{section.heading}</p>
       <blockquote className="mt-1 border-l-2 border-[var(--cat-border)] pl-3 text-[13px] text-[var(--cat-ink-2)]">
         {section.snippet}
@@ -118,12 +129,14 @@ export function YouVersus({ page }: { page: CitedPage }): JSX.Element {
           <p className="mt-1 text-[13px] text-[var(--cat-ink-2)]">{gap.advice}</p>
         </div>
       ))}
-      <Link
-        href={brandPath('tasks')}
-        className="text-[13px] font-medium text-[var(--cat-ink)] underline underline-offset-2"
-      >
-        See your actions
-      </Link>
+      <div className="flex flex-wrap gap-4">
+        <Link href={`${brandPath('content')}${enhancerQuery(page.own_url)}`} className={TEXT_LINK}>
+          Fix these on your page
+        </Link>
+        <Link href={brandPath('tasks')} className={TEXT_LINK}>
+          See your actions
+        </Link>
+      </div>
     </div>
   )
 }
