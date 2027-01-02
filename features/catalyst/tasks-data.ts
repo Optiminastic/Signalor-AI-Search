@@ -84,6 +84,7 @@ const STATUS_LABEL: Record<string, string> = {
   pending: 'To do',
   open: 'To do',
   in_progress: 'In progress',
+  awaiting_client: 'Awaiting client',
   completed: 'Completed',
   verified: 'Verified',
   dismissed: 'Dismissed',
@@ -223,4 +224,9 @@ export function taskTypesOf(task: TaskTypeSource): TaskType[] {
 /** The task's primary type — the first (most specific) match; drives its icon. */
 export function taskTypeOf(task: TaskTypeSource): TaskType {
   return taskTypesOf(task)[0]
+}
+
+/** True once work has begun and is not done yet, whoever it waits for now. */
+export function isTaskStarted(status: string): boolean {
+  return status === 'in_progress' || status === 'awaiting_client'
 }
