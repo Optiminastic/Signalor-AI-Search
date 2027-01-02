@@ -15,7 +15,8 @@ import { balanceLine } from './credits/balance-line'
 import { creditSource, creditStory } from './credits/credit-source'
 import { nextDate, planPrice, planStatus } from './shared/plan-words'
 import { countOf, inDays } from './shared/settings-dates'
-import { dailyAnswers, niceMax } from './usage/daily-answers'
+import { dailyAnswers } from './usage/daily-answers'
+import { niceMax } from './usage/daily-chart'
 import { usageMeters, type Meter } from './usage/usage-meters'
 
 const NOW = new Date('2026-12-27T09:00:00Z')

@@ -1,5 +1,6 @@
 import { SettingsHead } from '../SettingsHead'
 
+import { AiUsageCard } from './AiUsageCard'
 import { AnalysesTable } from './AnalysesTable'
 import { DailyAnswersCard } from './DailyAnswersCard'
 import { PlanStrip } from './PlanStrip'
@@ -15,6 +16,7 @@ export function UsageView(): JSX.Element {
       />
       <PlanStrip />
       <UsageMeters />
+      <AiUsageCard />
       <DailyAnswersCard />
       <AnalysesTable />
     </div>

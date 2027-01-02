@@ -1,6 +1,6 @@
 import type { CreditEntry } from '@/lib/api/credits'
 
-import { niceMax } from '../usage/daily-answers'
+import { niceMax } from '../usage/daily-chart'
 
 export interface BalanceLine {
   /** Steps in a 0-100 by 0-100 box, left to right, top is 0. */
