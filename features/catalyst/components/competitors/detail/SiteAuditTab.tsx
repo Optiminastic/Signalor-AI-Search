@@ -15,6 +15,7 @@ import { DetailCard } from '@/features/catalyst/components/competitors/detail/De
 import { PartialAudit } from '@/features/catalyst/components/competitors/detail/PartialAudit'
 import { PillarTile } from '@/features/catalyst/components/competitors/detail/PillarTile'
 import { VersusValue } from '@/features/catalyst/components/competitors/detail/VersusValue'
+import { WhatToDoCard } from '@/features/catalyst/components/competitors/detail/WhatToDoCard'
 import { DataState } from '@/features/catalyst/components/DataState'
 import { SiteAuditSkeleton } from '@/features/catalyst/components/skeletons/SiteAuditSkeleton'
 import { useCompetitorAudit } from '@/hooks/useCompetitorAudit'
@@ -65,6 +66,7 @@ function Results({ data, name }: { data: CompetitorAudit; name: string }): JSX.E
         </div>
         {gap && <p className="mt-3 text-[12.5px] text-[var(--cat-ink-2)]">{gap}</p>}
       </DetailCard>
+      {data.you && data.rival && <WhatToDoCard rows={rows} name={name} />}
       <BotAccessCards data={data} name={name} />
       {open && <AuditSheet row={open} data={data} name={name} onClose={close} />}
     </>
