@@ -5,6 +5,7 @@ import { TransitionLink } from '@/components/TransitionLink'
 import { ActionRowCta } from '@/features/catalyst/components/agent/ActionRowCta'
 import { PriorityPill } from '@/features/catalyst/components/agent/PriorityPill'
 import { SowChip } from '@/features/catalyst/components/agent/SowChip'
+import { plainTaskName } from '@/features/catalyst/task-plain-names'
 import { formatEffort, TASK_TYPE_LABEL, taskTypeOf } from '@/features/catalyst/tasks-data'
 import { useBrandPath } from '@/hooks/useBrandPath'
 import type { AgentAction } from '@/lib/api/agent'
@@ -33,7 +34,7 @@ export function ContentActionRow({ action }: { action: AgentAction }): JSX.Eleme
             href={brandPath(`tasks/${action.action_id}`)}
             className="decoration-[var(--cat-ink-3)] underline-offset-2 group-hover:underline after:absolute after:inset-0"
           >
-            {action.title}
+            {plainTaskName(action.finding_code, action.title)}
           </TransitionLink>
         </p>
         {action.description && (

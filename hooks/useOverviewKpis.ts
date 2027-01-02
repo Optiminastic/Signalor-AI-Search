@@ -57,7 +57,7 @@ const COPY: KpiCopy[] = [
   {
     key: 'sov',
     label: 'Share of voice',
-    help: 'Your share of all brand mentions across tracked AI answers this period. You and your tracked competitors total 100%, matching your row in the Competitors leaderboard. Cite-only answers do not count.',
+    help: 'Your share of all brand mentions across tracked AI responses this period. You and your tracked competitors total 100%, matching your row in the Competitors leaderboard. Cite-only responses do not count.',
     unit: '%',
     changeUnit: 'pts',
     comparedWith: VS_PERIOD,
@@ -65,7 +65,7 @@ const COPY: KpiCopy[] = [
   {
     key: 'citations',
     label: 'Citation share',
-    help: 'Links to your domain as a share of all sources cited across tracked AI answers this period.',
+    help: 'Links to your domain as a share of all sources cited across tracked AI responses this period.',
     unit: '%',
     changeUnit: 'pts',
     comparedWith: VS_PERIOD,
@@ -73,7 +73,7 @@ const COPY: KpiCopy[] = [
   {
     key: 'sentiment',
     label: 'AI Sentiment',
-    help: 'How positively AI describes your brand across answers that mention it this period, scored -100 to 100 (positive = 100, neutral = 50, not identified = 0, negative = -100).',
+    help: 'How positively AI describes your brand across responses that mention it this period, scored -100 to 100 (positive = 100, neutral = 50, not identified = 0, negative = -100).',
     unit: '',
     changeUnit: 'pts',
     comparedWith: VS_PERIOD,

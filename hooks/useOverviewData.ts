@@ -21,6 +21,7 @@ import { analysisLabels } from '@/features/catalyst/overview-metrics'
 import { promptPerformance, type PromptPerformance } from '@/features/catalyst/overview-prompts'
 import { sentimentBreakdown, type SentimentBreakdown } from '@/features/catalyst/overview-sentiment'
 import {
+  liveLeadersOr,
   siteAuditChanges,
   siteAuditEngines,
   siteAuditKpis,
@@ -202,7 +203,8 @@ export function useOverviewData(range: number): OverviewData {
   if (DEMO) return demoData(range)
   const base = trackedData({
     kpis: withReadiness(kpis, readinessKpi(geo.data, geo.isLoading)),
-    trend,
+    // The same answers as the KPI tiles, so share of voice and visibility agree with them.
+    trend: { ...trend, leaders: liveLeadersOr(leaderboard, trend.series, trend.leaders) },
     tracked,
     changes,
     domains,

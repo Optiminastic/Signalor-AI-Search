@@ -26,7 +26,7 @@ export const TONE_COLOR: Record<Tone, string> = {
   positive: '#16a34a',
 }
 const HELP =
-  'How AI talks about you in the answers that name you. The score runs -100 to 100 (positive 100, neutral 50, not identified 0, negative -100); not identified means the answer names you but its tone could not be read.'
+  'How AI talks about you in the responses that name you. The score runs -100 to 100 (positive 100, neutral 50, not identified 0, negative -100); not identified means the response names you but its tone could not be read.'
 
 interface GaugeProps {
   score: number
@@ -99,7 +99,7 @@ function ToneStats({ split }: { split: ToneSplit }): JSX.Element {
             {toneShare(split, tone)}%
           </dd>
           <dd className="order-3 mt-0.5 text-[11px] whitespace-nowrap text-[var(--cat-ink-3)] tabular-nums">
-            {split[tone]} {split[tone] === 1 ? 'answer' : 'answers'}
+            {split[tone]} {split[tone] === 1 ? 'response' : 'responses'}
           </dd>
         </div>
       ))}
@@ -176,14 +176,14 @@ export function SentimentCard({ sentiment }: { sentiment: SentimentView }): JSX.
         isError={sentiment.isError}
         isEmpty={breakdown.overall.total === 0 && score === null}
         emptyTitle="No AI sentiment yet"
-        emptyHint="AI sentiment appears once AI names you in an answer."
+        emptyHint="AI sentiment appears once AI names you in a response."
       >
         {score !== null && (
           <Gauge score={score} previous={previous} unmentioned={unmentioned} noTone={noTone} />
         )}
         {unmentioned && (
           <p className="text-center text-[12.5px] text-[var(--cat-ink-3)]">
-            No answer names you yet, so there is nothing to score.
+            No response names you yet, so there is nothing to score.
           </p>
         )}
         <div className="@container">

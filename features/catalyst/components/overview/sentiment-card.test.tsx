@@ -26,7 +26,7 @@ describe('SentimentCard', () => {
 
   it('splits the answers that name you into the four tones, in order', () => {
     expect(html).toContain('65%')
-    expect(html).toContain('31 answers')
+    expect(html).toContain('31 responses')
     const at = ['>Not Identified<', '>Neutral<', '>Negative<', '>Positive<'].map(t =>
       html.indexOf(t),
     )
@@ -77,7 +77,7 @@ describe('SentimentCard', () => {
     // grey like a neutral answer, never the red of a negative score
     expect(unmentioned).toContain(`stroke="${TONE_COLOR.neutral}"`)
     expect(unmentioned).not.toContain(`stroke="${TONE_COLOR.negative}"`)
-    expect(unmentioned).toContain('No answer names you yet')
+    expect(unmentioned).toContain('No response names you yet')
   })
 
   it('stays grey when no answer has a readable tone', () => {
@@ -96,7 +96,7 @@ describe('SentimentCard', () => {
       />,
     )
     expect(unread).toContain(`stroke="${TONE_COLOR.neutral}"`)
-    expect(unread).not.toContain('No answer names you yet')
+    expect(unread).not.toContain('No response names you yet')
   })
 
   it('still reads a real score of 0 as negative when answers name you', () => {
@@ -115,6 +115,6 @@ describe('SentimentCard', () => {
       />,
     )
     expect(allNegative).toContain(`stroke="${TONE_COLOR.negative}"`)
-    expect(allNegative).not.toContain('No answer names you yet')
+    expect(allNegative).not.toContain('No response names you yet')
   })
 })

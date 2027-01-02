@@ -28,7 +28,7 @@ const round1 = (n: number): number => Math.round(n * 10) / 10
 
 function facts(e: LeaderEntry): string {
   if (e.named === undefined || !e.of) return `AI visibility ${round1(e.value)}%`
-  return `named in ${e.named} of ${e.of} tracked answers (${round1(e.value)}%)`
+  return `named in ${e.named} of ${e.of} tracked responses (${round1(e.value)}%)`
 }
 
 function nameList(entries: LeaderEntry[]): string {
