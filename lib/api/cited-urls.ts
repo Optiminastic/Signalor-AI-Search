@@ -33,6 +33,10 @@ const citedUrlsSchema = z.object({
     urls: z.number(),
     domains: z.number(),
   }),
+  /** The most cited outside page of each site, for the top buying prompts. */
+  focus: z
+    .object({ prompts: z.array(z.string()), urls: z.array(z.string()) })
+    .default({ prompts: [], urls: [] }),
   /** Pages cited now or lost since the period before; `urls` lists the first 500. */
   total_rows: z.number(),
   urls: z.array(citedUrlSchema),
@@ -71,14 +75,25 @@ const citedPageSchema = z.object({
   domain_type: z.string(),
   /** False when the page could not be read, so only the site-level facts are present. */
   fetched: z.boolean(),
-  /** Open PageRank 0-10, null when unknown. */
+  /** 0-10, null when unknown. */
   authority: z.number().nullable(),
   retrieval: z.object({ allowed: z.array(z.string()), blocked: z.array(z.string()) }),
   signals: pageSignalsSchema.optional(),
   influential_section: z
-    .object({ heading: z.string(), snippet: z.string(), shared: z.number() })
+    .object({
+      heading: z.string(),
+      snippet: z.string(),
+      shared: z.number(),
+      kind: z.enum(['section', 'table', 'faq']).default('section'),
+    })
     .nullable()
     .optional(),
+  /** Share (0-100) of the prompts' topic words the page covers; null when unknown. */
+  relevancy: z.number().nullable().default(null),
+  /** How much of this whole site the responses cite. */
+  site: z.object({ pages: z.number(), citations: z.number() }).nullable().default(null),
+  /** The brand's page it is compared with. */
+  own_url: z.string().default(''),
   you: pageSignalsSchema.nullable().optional(),
   gaps: z
     .array(

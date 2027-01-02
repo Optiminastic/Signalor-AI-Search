@@ -3,7 +3,7 @@
  * cited page. Pure: no React.
  */
 import type { ChangeBadgeStatus } from '@/features/catalyst/components/overview/ChangeStatusBadge'
-import type { CitedUrl } from '@/lib/api/cited-urls'
+import type { CitedUrl, CitedUrls } from '@/lib/api/cited-urls'
 
 export type KindFilter = 'all' | CitedUrl['kind']
 export type StatusFilter = 'all' | 'new' | 'increased' | 'decreased' | 'lost'
@@ -90,4 +90,10 @@ export function pagePath(url: string): string {
   } catch {
     return url
   }
+}
+
+/** The listed rows of the focus pages, in the server's order; pages not in the list are left out. */
+export function focusRows(data: Pick<CitedUrls, 'focus' | 'urls'>): CitedUrl[] {
+  const byUrl = new Map(data.urls.map(row => [row.url, row]))
+  return data.focus.urls.flatMap(url => byUrl.get(url) ?? [])
 }

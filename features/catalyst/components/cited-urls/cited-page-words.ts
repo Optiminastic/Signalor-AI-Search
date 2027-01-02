@@ -55,6 +55,26 @@ export function retrievalText(retrieval: CitedPage['retrieval']): string {
   return `Blocks ${retrieval.blocked.join(', ')}`
 }
 
+/** "3 pages of this site cited 12 times", or '' when unknown. */
+export function siteText(site: CitedPage['site']): string {
+  if (!site || site.citations === 0) return ''
+  const pages = `${String(site.pages)} ${site.pages === 1 ? 'page' : 'pages'}`
+  return `${pages} of this site cited ${String(site.citations)} ${site.citations === 1 ? 'time' : 'times'}`
+}
+
+/** "Covers 80% of the prompt topics", or '' when unknown. */
+export function relevancyText(relevancy: number | null): string {
+  return relevancy === null ? '' : `Covers ${String(relevancy)}% of the prompt topics`
+}
+
+/** What kind of block AI used, when it is not plain text. */
+export const CHUNK_LABELS = { section: '', table: 'From a table', faq: 'From an FAQ' } as const
+
+/** The Page Enhancer opened on the brand's page; '' when there is no page to open. */
+export function enhancerQuery(ownUrl: string): string {
+  return ownUrl ? `?page=${encodeURIComponent(ownUrl)}` : ''
+}
+
 /** "Authority 4.2 / 10", or '' when unknown. */
 export function authorityText(authority: number | null): string {
   return authority === null ? '' : `Authority ${authority.toFixed(1)} / 10`
