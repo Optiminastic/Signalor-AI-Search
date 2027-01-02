@@ -12,7 +12,16 @@ export const crawlerLogsSchema = z.object({
   total_hits: z.number().default(0),
   days: z.array(z.object({ date: z.string(), bots: z.record(z.string(), z.number()) })).default([]),
   bots: z.array(z.object({ bot: z.string(), label: z.string(), hits: z.number() })).default([]),
-  pages: z.array(z.object({ path: z.string(), hits: z.number() })).default([]),
+  pages: z
+    .array(
+      z.object({
+        path: z.string(),
+        hits: z.number(),
+        /** Visits per bot key; empty from a server that does not send it yet. */
+        bots: z.record(z.string(), z.number()).default({}),
+      }),
+    )
+    .default([]),
 })
 export type CrawlerLogs = z.infer<typeof crawlerLogsSchema>
 
