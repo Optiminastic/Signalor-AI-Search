@@ -12,9 +12,10 @@ import {
 import { BotResults } from '@/features/catalyst/components/tasks/detail/BotResults'
 import { NumberedSection } from '@/features/catalyst/components/tasks/detail/NumberedSection'
 import {
-  pageTextsOf,
-  type PageTexts,
+  leadField,
+  pageStatuses,
 } from '@/features/catalyst/components/tasks/detail/page-texts-model'
+import { PageTextsTable } from '@/features/catalyst/components/tasks/detail/PageTextsTable'
 import { isAboutBots, readyCode } from '@/features/catalyst/components/tasks/detail/ready-code'
 import { ReadyCode } from '@/features/catalyst/components/tasks/detail/ReadyCode'
 import { TaskAffectedPages } from '@/features/catalyst/components/tasks/detail/TaskAffectedPages'
@@ -84,15 +85,14 @@ function fixSection(task: TaskDetail): Section | null {
   return { id: 'fix', title: 'How to fix it yourself', body, collapsible: true }
 }
 
-function pagesSection(task: TaskDetail, texts: PageTexts | null): Section {
-  const pages = task.affectedPages
-  const body = (
-    <TaskPagesTable
-      pages={pages}
-      problem={task.title}
-      recId={task.recommendationId}
-      texts={texts}
-    />
+/** The pages with a ready text for each, or just their addresses when it isn't about a text. */
+function pagesSection(task: TaskDetail): Section {
+  const { affectedPages: pages, evidence } = task
+  const lead = leadField(task.findingCode)
+  const body = lead ? (
+    <PageTextsTable pages={pages} recId={task.recommendationId} lead={lead} evidence={evidence} />
+  ) : (
+    <TaskPagesTable pages={pages} problem={task.title} statuses={pageStatuses(evidence)} />
   )
   return { id: 'pages', title: `Pages to fix (${pages.length})`, body }
 }
@@ -111,14 +111,15 @@ function useCodeSection(task: TaskDetail): Section | null {
 /** Found, which pages, how to fix it on the left; where it stands on the right. */
 function TaskBody({ task, fix }: { task: TaskDetail; fix: TaskAutoFix }): JSX.Element {
   const count = task.affectedPages.length
-  const texts = pageTextsOf(task.evidence)
-  const hasTable = count >= PAGES_FOR_TABLE || (count > 0 && texts !== null)
+  const hasDetail =
+    leadField(task.findingCode) !== null || Object.keys(pageStatuses(task.evidence)).length > 0
+  const hasTable = count >= PAGES_FOR_TABLE || (count > 0 && hasDetail)
   const code = useCodeSection(task)
   const bots = isAboutBots(task.findingCode)
     ? { id: 'bots', title: 'What each AI bot gets', body: <BotResults /> }
     : null
   const sections: (Section | null)[] = [
-    hasTable ? pagesSection(task, texts) : null,
+    hasTable ? pagesSection(task) : null,
     bots,
     fixSection(task),
     code,
