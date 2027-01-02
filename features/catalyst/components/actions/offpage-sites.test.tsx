@@ -40,7 +40,8 @@ function row(item: CitationGap, used = 0): string {
 describe('topOffpageSites', () => {
   it('leaves out shops, hidden sites and refused requests', () => {
     const sites = topOffpageSites([
-      gap('amazon.in', { similar: SIMILAR }),
+      gap('amazon.in', { similar: SIMILAR, category: 'marketplaces' }),
+      gap('slack.com', { category: 'brand' }),
       gap('hidden.com', { can_request: true, status: 'dismissed' }),
       gap('refused.com', { request: 'declined' }),
       gap('asked.com', { request: 'working' }),
@@ -59,6 +60,23 @@ describe('topOffpageSites', () => {
   })
 })
 
+describe('a site nobody can be placed on', () => {
+  const blocked = gap('slack.com', { category: 'brand', similar: SIMILAR })
+
+  it('is listed only for the similar site we sell, never on request', () => {
+    expect(topOffpageSites([blocked]).map(s => s.domain)).toEqual(['slack.com'])
+    expect(row(blocked)).toContain('topic.com')
+    expect(row(blocked)).not.toContain('Request<')
+  })
+
+  it('takes its "Get mentioned on" task out of the plan', () => {
+    const task = { title: 'Get mentioned on slack.com' } as AgentAction
+    const open = { title: 'Get mentioned on blog.net' } as AgentAction
+    const cited = [gap('slack.com'), gap('blog.net', { can_request: true })]
+    expect(withoutListedSites([task, open], [], cited)).toEqual([open])
+  })
+})
+
 describe('citationGapsSchema', () => {
   it('skips the rows blanked out for an unpaid account', () => {
     const blank = { domain: 'xxxxxxxx', status: 'xxxxxxxx', match: 'xxxxxxxx', locked: true }
@@ -72,7 +90,7 @@ describe('withoutListedSites', () => {
   it('drops the plan\u2019s task for a site already listed, and keeps the rest', () => {
     const task = (title: string): AgentAction => ({ title }) as AgentAction
     const tasks = ['Get mentioned on Ask.com', 'Get mentioned on other.com', 'Close the gap']
-    expect(withoutListedSites(tasks.map(task), [gap('ask.com')]).map(t => t.title)).toEqual([
+    expect(withoutListedSites(tasks.map(task), [gap('ask.com')], []).map(t => t.title)).toEqual([
       'Get mentioned on other.com',
       'Close the gap',
     ])

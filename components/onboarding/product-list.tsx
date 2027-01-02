@@ -7,7 +7,12 @@ import { Package, Plus, X } from '@/lib/icons'
 import { cn } from '@/lib/utils'
 
 import { ProductLink } from './product-link'
-import { parseProductRows, serializeProductRows, type ProductRow } from './product-rows'
+import {
+  canAddProduct,
+  parseProductRows,
+  serializeProductRows,
+  type ProductRow,
+} from './product-rows'
 
 const NO_ROW_FOCUSED = -1
 
@@ -72,10 +77,12 @@ interface ProductListProps {
   value: string
   onChange: (value: string) => void
   disabled: boolean
+  /** The most the plan allows, null for no limit. */
+  max: number | null
 }
 
 /** Products and services as rows, each with its own page on the brand's website. */
-export function ProductList({ value, onChange, disabled }: ProductListProps): JSX.Element {
+export function ProductList({ value, onChange, disabled, max }: ProductListProps): JSX.Element {
   const [rows, setRows] = useState<ProductRow[]>(() => parseProductRows(value))
   const [focusIndex, setFocusIndex] = useState(NO_ROW_FOCUSED)
 
@@ -130,15 +137,17 @@ export function ProductList({ value, onChange, disabled }: ProductListProps): JS
           />
         ))}
       </ul>
-      <button
-        type="button"
-        disabled={disabled}
-        onClick={add}
-        className="mt-2.5 flex h-8 w-full items-center justify-center gap-1.5 rounded-md border border-dashed border-neutral-300 text-xs font-medium text-neutral-500 transition hover:border-neutral-400 hover:bg-white hover:text-neutral-700 disabled:opacity-50"
-      >
-        <Plus className="h-3.5 w-3.5" />
-        Add product or service
-      </button>
+      {canAddProduct(rows.length, max) && (
+        <button
+          type="button"
+          disabled={disabled}
+          onClick={add}
+          className="mt-2.5 flex h-8 w-full items-center justify-center gap-1.5 rounded-md border border-dashed border-neutral-300 text-xs font-medium text-neutral-500 transition hover:border-neutral-400 hover:bg-white hover:text-neutral-700 disabled:opacity-50"
+        >
+          <Plus className="h-3.5 w-3.5" />
+          Add product or service
+        </button>
+      )}
     </section>
   )
 }

@@ -35,7 +35,7 @@ describe('marketplace filters in the address', () => {
   })
 
   it('counts every ticked box', () => {
-    expect(activeCount({ country: 'IN,BR', cited: '1', q: 'news', sort: 'traffic' })).toBe(3)
+    expect(activeCount({ country: 'IN,BR', da: '50', q: 'news', sort: 'traffic' })).toBe(3)
   })
 })
 

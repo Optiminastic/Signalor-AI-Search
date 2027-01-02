@@ -20,6 +20,11 @@ export function serializeProductRows(rows: ProductRow[]): string {
   return rows.map(({ name, url }) => (url ? `${name}${FIELD_SEPARATOR}${url}` : name)).join('\n')
 }
 
+/** Whether another product fits. `max` is null when the plan has no limit. */
+export function canAddProduct(count: number, max: number | null): boolean {
+  return max === null || count < max
+}
+
 /** A typed address as a web link. Always http(s), so it is safe to open. */
 export function productHref(url: string): string {
   const typed = url.trim()

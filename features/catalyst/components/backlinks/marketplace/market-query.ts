@@ -24,7 +24,6 @@ export const EMPTY_FACETS: MarketplaceFacets = {
   country: [],
   spam: [],
   link_type: [],
-  cited: 0,
 }
 
 const NO_COUNTRY = 'none'
@@ -57,7 +56,6 @@ export function toQuery(filters: Filters): MarketplaceQuery {
     niche: filters.niche,
     country: filters.country,
     spam: filters.spam,
-    cited: filters.cited,
     link_type: filters.type,
     min_authority: Number(filters.da) || undefined,
     sort: sortOf(filters.sort),
@@ -69,7 +67,7 @@ export function toQuery(filters: Filters): MarketplaceQuery {
 /** How many filters are on, for the phone's "Filters" button. */
 export function activeCount(filters: Filters): number {
   const many = MULTI_GROUPS.reduce((n, group) => n + selectedValues(filters, group).length, 0)
-  return many + ['cited', 'type', 'da'].filter(key => filters[key]).length
+  return many + ['type', 'da'].filter(key => filters[key]).length
 }
 
 /** "IN" -> "India". Blank (nobody confirmed it) -> "Not confirmed". */

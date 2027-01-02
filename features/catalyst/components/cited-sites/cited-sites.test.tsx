@@ -46,6 +46,12 @@ describe('SiteGroup', () => {
     expect(markup).not.toContain('d.com')
   })
 
+  it('says which cited site a similar one stands in for', () => {
+    const markup = html(1, [{ ...site('techblog.com'), like: 'slack.com' }])
+    expect(markup).toContain('similar to slack.com')
+    expect(markup).not.toContain('1 prompt')
+  })
+
   it('shows all four when that is everything', () => {
     const markup = html(4, FIVE.slice(0, 4))
     expect(markup).toContain('d.com')

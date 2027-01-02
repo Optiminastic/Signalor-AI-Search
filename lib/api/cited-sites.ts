@@ -9,6 +9,8 @@ const siteSchema = z.object({
   /** How many of the brand's prompts it was cited for. */
   prompts: z.number(),
   engines: z.array(z.string()).default([]),
+  /** On a similar site we sell: the cited site it stands in for. */
+  like: z.string().optional(),
 })
 export type CitedSite = z.infer<typeof siteSchema>
 
@@ -18,10 +20,12 @@ export type CitedSiteGroup = z.infer<typeof groupSchema>
 const summarySchema = z.object({
   /** True until the brand's second analysis finishes. */
   first_analysis: z.boolean().default(false),
+  /** True while new sites are still being labelled: ask again before showing anything. */
+  sorting: z.boolean().default(false),
   total: z.number(),
   own_site_cited: z.boolean().default(false),
   top: z.array(siteSchema).default([]),
-  /** Sites we sell a placement on. */
+  /** Sites we sell: the cited one, or one like it. */
   available: groupSchema,
   on_request: groupSchema,
 })
